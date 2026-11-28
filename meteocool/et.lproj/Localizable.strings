@@ -326,6 +326,8 @@
 /* Storm log: list, entry, turning it on and off, sorting */
 "storm_log_title" = "Äikesepäevik";
 "storm_log_new" = "Uued äikesed";
+/* The layers button's bubble, for what is new in the layer switcher (ViewController) */
+"layers_new" = "Uus";
 "storm_log_unregistered" = "Äike logitakse, kui see liigub üle asukoha, mille kohta saad vihmahoiatusi. Lülita teavitused sisse ja luba asukohta alati kasutada.";
 "storm_log_failed" = "Äikesepäevikut ei õnnestunud laadida.";
 "storm_log_retry" = "Proovi uuesti";

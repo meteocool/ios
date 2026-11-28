@@ -58,6 +58,12 @@ class ViewController: UIViewController, WKUIDelegate, WKNavigationDelegate, WKSc
     /// The logbook's dot, for storms logged since the log was last opened.
     private let stormLogDot = UIView()
     private var stormLogUnseen = false
+    /// The layers button's "new" bubble: what the page announces in its
+    /// layer switcher, meteoair for now. The page says so on every load
+    /// (`layerSwitcherNew`, `layerSwitcherNotNew`); a page that says nothing,
+    /// one from before, has nothing new.
+    private let layersBubble = UIView()
+    private var layersNew = false
     /// Opens the past alerts, the rain alerts this phone received: the bell
     /// beside the logo.
     let alertsButton = UIButton(type: .system)
@@ -196,6 +202,7 @@ class ViewController: UIViewController, WKUIDelegate, WKNavigationDelegate, WKSc
             installClassicStormLogButton()
         }
         installStormLogDot()
+        installLayersBubble()
         configureLogo()
         installDataLicencesButton()
         refreshExperimentalFeatures()
@@ -447,6 +454,8 @@ class ViewController: UIViewController, WKUIDelegate, WKNavigationDelegate, WKSc
         // The game cannot say it left once its page is gone. Turn back now
         // rather than when the new page reports in, which may never happen.
         setCovered(.flight, false)
+        // The new page says again whether it has something new.
+        showLayersBubble(false)
         guard nativeMap == nil else { return }
         webviewReady = false
         layerSwitcherButton.isEnabled = false
@@ -622,6 +631,7 @@ class ViewController: UIViewController, WKUIDelegate, WKNavigationDelegate, WKSc
                 map.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             ])
             nativeMap = map
+            updateLayersBubble()
             // The native map has its own, by Apple's Legal link.
             dataLicencesButton.isHidden = true
             layerSwitcherButton.isEnabled = true
@@ -636,6 +646,7 @@ class ViewController: UIViewController, WKUIDelegate, WKNavigationDelegate, WKSc
             map.stop()
             map.removeFromSuperview()
             nativeMap = nil
+            updateLayersBubble()
             webView.isHidden = false
             dataLicencesButton.isHidden = glassControls?.isHidden ?? trippleButton.isHidden
             loadMap()
@@ -715,6 +726,8 @@ class ViewController: UIViewController, WKUIDelegate, WKNavigationDelegate, WKSc
         case "showControls": setCovered(.popup, false)
         case "flightEntered": setCovered(.flight, true)
         case "flightLeft": setCovered(.flight, false)
+        case "layerSwitcherNew": showLayersBubble(true)
+        case "layerSwitcherNotNew": showLayersBubble(false)
         default: break
         }
     }
@@ -987,6 +1000,7 @@ extension ViewController {
             shareButtonBackdrop?.isHidden = hidden
             arButtonBackdrop?.alpha = hidden ? 0 : 1
         }
+        updateLayersBubble()
     }
 
     /// Shows or hides the logo together with its glass disc.
@@ -1170,6 +1184,51 @@ extension ViewController {
 
     @objc private func stormLogSeen() {
         showStormLogBadge(false)
+    }
+
+    /// A small capsule with the word, hanging off the layers button's top
+    /// right corner, over the glass and the artwork alike.
+    fileprivate func installLayersBubble() {
+        let label = UILabel()
+        label.text = NSLocalizedString("layers_new", value: "New", comment: "")
+        label.font = .systemFont(ofSize: 11, weight: .bold)
+        label.textColor = .white
+        label.translatesAutoresizingMaskIntoConstraints = false
+        layersBubble.backgroundColor = .systemBlue
+        layersBubble.layer.cornerRadius = 9
+        layersBubble.layer.shadowColor = UIColor.black.cgColor
+        layersBubble.layer.shadowOpacity = 0.3
+        layersBubble.layer.shadowRadius = 2
+        layersBubble.layer.shadowOffset = CGSize(width: 0, height: 1)
+        layersBubble.isUserInteractionEnabled = false
+        layersBubble.isAccessibilityElement = false
+        layersBubble.translatesAutoresizingMaskIntoConstraints = false
+        layersBubble.accessibilityIdentifier = "map.layers.new"
+        layersBubble.addSubview(label)
+        view.addSubview(layersBubble)
+        NSLayoutConstraint.activate([
+            layersBubble.heightAnchor.constraint(equalToConstant: 18),
+            label.leadingAnchor.constraint(equalTo: layersBubble.leadingAnchor, constant: 6),
+            layersBubble.trailingAnchor.constraint(equalTo: label.trailingAnchor, constant: 6),
+            label.centerYAnchor.constraint(equalTo: layersBubble.centerYAnchor),
+            layersBubble.centerXAnchor.constraint(equalTo: layerSwitcherButton.trailingAnchor, constant: -12),
+            layersBubble.centerYAnchor.constraint(equalTo: layerSwitcherButton.topAnchor, constant: 2),
+        ])
+        updateLayersBubble()
+    }
+
+    private func showLayersBubble(_ shown: Bool) {
+        layersNew = shown
+        layerSwitcherButton.accessibilityValue = shown ? NSLocalizedString("layers_new", value: "New", comment: "") : nil
+        updateLayersBubble()
+    }
+
+    /// Shown with the layers button, on the web map only: the native map's
+    /// switcher has nothing new.
+    fileprivate func updateLayersBubble() {
+        let controlsHidden = glassControls?.isHidden ?? layerSwitcherButton.isHidden
+        layersBubble.isHidden = !layersNew || nativeMap != nil || controlsHidden
+        if !layersBubble.isHidden { view.bringSubviewToFront(layersBubble) }
     }
 
     /// Before iOS 26 the logbook and the bell are blurred discs: the bell
