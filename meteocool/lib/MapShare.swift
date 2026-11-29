@@ -77,11 +77,13 @@ struct MapShare: Equatable {
     var previewURL: URL? {
         guard var components = URLComponents(url: url, resolvingAgainstBaseURL: false) else { return nil }
         let latLonZ = components.queryItems?.first { $0.name == "latLonZ" }?.value
+        var moment: [String: String] = [:]
+        for key in ["from", "to", "t"] { moment[key] = components.queryItems?.first { $0.name == key }?.value }
         components.percentEncodedPath = ""
         components.percentEncodedQuery = nil
         components.fragment = nil
         guard let origin = components.string else { return nil }
-        return URL(string: origin + Self.previewPath(latLonZ))
+        return URL(string: origin + Self.previewPath(latLonZ, moment: moment))
     }
 
     /// The card's size, which the OpenGraph tags state alongside it.
@@ -91,11 +93,20 @@ struct MapShare: Equatable {
     /// the default view's card without one (core's `previewPath`). The view
     /// is encoded as `encodeURIComponent` does, so it cannot break out of its
     /// parameter, but its commas are left as the endpoint has always had them.
-    static func previewPath(_ latLonZ: String?) -> String {
+    static func previewPath(_ latLonZ: String?, moment: [String: String] = [:]) -> String {
         let base = "/v3/preview/og.png?aspectRatio=wide&frame=true&"
-        guard let latLonZ, !latLonZ.isEmpty,
-              let encoded = latLonZ.addingPercentEncoding(withAllowedCharacters: uriComponent) else { return base + "default" }
-        return base + "latLonZ=" + encoded.replacingOccurrences(of: "%2C", with: ",")
+        let view = latLonZ.flatMap { value -> String? in
+            guard !value.isEmpty, let encoded = value.addingPercentEncoding(withAllowedCharacters: uriComponent) else { return nil }
+            return "latLonZ=" + encoded.replacingOccurrences(of: "%2C", with: ",")
+        } ?? "default"
+        func valid(_ key: String) -> String? {
+            guard let value = moment[key], value.range(of: "^[0-9]{8}T[0-9]{4}Z$", options: .regularExpression) != nil else { return nil }
+            return value
+        }
+        var suffix = ""
+        if let from = valid("from"), let to = valid("to") { suffix += "&from=\(from)&to=\(to)" }
+        if let time = valid("t") { suffix += "&t=\(time)" }
+        return base + view + suffix
     }
 
     /// What `encodeURIComponent` leaves as it is.

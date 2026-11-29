@@ -49,6 +49,8 @@ enum MapShareCheck {
         }
         // the card is asked for at the link's view, commas as they are
         precondition(card(link) == "https://meteocool.com/v3/preview/og.png?aspectRatio=wide&frame=true&latLonZ=48.13510,11.58200,9.00")
+        precondition(card("https://meteocool.com/?latLonZ=1,2,3&from=20261123T1400Z&to=20261123T1500Z&t=20261123T1430Z")
+                     == "https://meteocool.com/v3/preview/og.png?aspectRatio=wide&frame=true&latLonZ=1,2,3&from=20261123T1400Z&to=20261123T1500Z&t=20261123T1430Z")
         // a link without a view gets the default card
         precondition(card("https://meteocool.com/?layer=radar") == "https://meteocool.com/v3/preview/og.png?aspectRatio=wide&frame=true&default")
         precondition(MapShare.previewPath(nil) == "/v3/preview/og.png?aspectRatio=wide&frame=true&default")

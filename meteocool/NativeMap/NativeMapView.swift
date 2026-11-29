@@ -1326,6 +1326,7 @@ final class NativeMapView: UIView, MKMapViewDelegate, NativeMapContext, UIGestur
         let time = window != nil ? player.step : player.step != player.timeline.now && !player.playing && !tracked ? player.step : nil
         let link = NativeMapLink(latitude: center.latitude, longitude: center.longitude, zoom: shown?.zoom ?? zoomLevel, time: time,
                                  window: window)
+        extra["share_lang"] = CoreStrings.language
         var components = URLComponents()
         components.queryItems = extra.sorted { $0.key < $1.key }.map { URLQueryItem(name: $0.key, value: $0.value) }
         let more = extra.isEmpty ? "" : "&" + (components.percentEncodedQuery ?? "")
