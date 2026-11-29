@@ -1,3 +1,4 @@
+// Core columnMax.test.ts: column maxima from the measured volume.
 //
 //  ThreeDClouds.swift
 //  meteocool

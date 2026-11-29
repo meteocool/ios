@@ -110,6 +110,21 @@ struct StormVolume: Sendable {
         glow ? glowBounds : marchBounds
     }
 
+    /// Core's tinted hull: the strongest measured echo above 4 km per column.
+    func aloftMaximum() -> [UInt8] {
+        var maximum = [UInt8](repeating: 0, count: header.nx * header.ny)
+        voxels.withUnsafeBytes { raw in
+            let bytes = raw.bindMemory(to: UInt8.self)
+            for z in 0 ..< header.nz where originM.z + (Double(z) + 0.5) * header.stepM[2] >= 4000 {
+                for column in maximum.indices {
+                    let index = (z * maximum.count + column) * 2
+                    if bytes[index + 1] > 0 { maximum[column] = max(maximum[column], bytes[index]) }
+                }
+            }
+        }
+        return maximum
+    }
+
     /// Bytes of 3D texture it takes.
     var textureBytes: Int { voxels.count }
 

@@ -1,3 +1,4 @@
+// Core peel.test.ts and cloudPoints.test.ts: style fields and default peel.
 //
 //  CloudStyle.swift
 //  meteocool
@@ -8,21 +9,9 @@
 //  compile this file alone.
 //
 
-/// How the 3D map draws a storm's volume: the same field, two pictures of
-/// it (core's `CloudStyle`).
-///
-/// - `cloud`: a lit, soft cloud of everything from light rain up. What a
-///   storm looks like from outside; its core shows once it peels or is cut.
-/// - `glow`: the field as light, unlit and see-through, from the faintest
-///   echo up. Every reflectivity keeps its own colour, so the core shows
-///   through the envelope around it.
-///
-/// Core's third, `shells` (a surface at every tenth dBZ, nested), is not
-/// offered: core took it off its map again two commits on (`c7fc1307`, kept
-/// to its Studio), since a storm left whole is only its outermost shell. A
-/// link naming it opens the cloud, as core's map does now.
+/// Core's map styles (lib/cloudStyle.ts); shells remain in the web Studio.
 enum CloudStyle: String, CaseIterable, Sendable {
-    case cloud, glow
+    case cloud, sky, tinted, glow, points
 
     static let `default` = CloudStyle.cloud
 
@@ -37,6 +26,24 @@ enum CloudStyle: String, CaseIterable, Sendable {
         switch self {
         case .cloud: 20
         case .glow: 5
+        case .sky, .tinted: 17
+        case .points: 15
+        }
+    }
+
+    // Core lib/peel.ts: a still default, faded out on the regional map.
+    func defaultPeel(zoom: Double) -> Double {
+        let t = min(1, max(0, (zoom - 6) / 1.5))
+        return self == .cloud ? 0.6 * t * t * (3 - 2 * t) : 0
+    }
+
+    var shaderMode: Int32 {
+        switch self {
+        case .cloud: return 0
+        case .glow: return 2
+        case .sky: return 3
+        case .tinted: return 4
+        case .points: return 5
         }
     }
 
@@ -45,6 +52,8 @@ enum CloudStyle: String, CaseIterable, Sendable {
         switch self {
         case .cloud: 14
         case .glow: 45
+        case .sky, .tinted: 13
+        case .points: 40
         }
     }
 }

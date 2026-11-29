@@ -500,6 +500,10 @@ enum ARCheck {
             precondition(sky == MemoryLayout<SkyUniforms>.size, "SkyUniforms: Metal \(sky), Swift \(MemoryLayout<SkyUniforms>.size)")
         }
         precondition(MemoryLayout<LineVertex>.stride == 32)
+        for style in CloudStyle.allCases {
+            let opacity = try threeStorms(device: device, fetch: false, style: style)
+            precondition(opacity > 0.001, "\(style) must render measured voxels")
+        }
 
         // Three storms in a row, each about 0.4 opaque: with the layer limit
         // the one behind the first two is never drawn; through the blender it is.
@@ -525,7 +529,7 @@ enum ARCheck {
 
     /// The alpha at the middle of a frame looking down -z through three
     /// identical 1 km deep boxes of 30 dBZ storm, 10, 12 and 14 km away.
-    static func threeStorms(device: MTLDevice, fetch: Bool, systems: [Float] = [1, 2, 3]) throws -> Float {
+    static func threeStorms(device: MTLDevice, fetch: Bool, systems: [Float] = [1, 2, 3], style: CloudStyle = .cloud) throws -> Float {
         let options = MTLCompileOptions()
         options.preprocessorMacros = ["STORM_FETCH": NSNumber(value: fetch ? 1 : 0)]
         let library = try device.makeLibrary(source: StormShaders.source, options: options)
@@ -583,6 +587,7 @@ enum ARCheck {
         encoder.setRenderPipelineState(pipeline)
         encoder.setFragmentTexture(volume, index: 0)
         encoder.setFragmentTexture(ramp, index: 1)
+        encoder.setFragmentTexture(ramp, index: 2)
 
         let ys: Float = 1 / tan(Float.pi / 6), zs: Float = 100_000 / (1 - 100_000)
         let projection = simd_float4x4(columns: (SIMD4(ys, 0, 0, 0), SIMD4(0, ys, 0, 0), SIMD4(0, 0, zs, -1), SIMD4(0, 0, zs, 0)))
@@ -595,7 +600,7 @@ enum ARCheck {
             worldToBox.columns.0.x = 1 / 10_000
             worldToBox.columns.1.y = 1 / 10_000
             worldToBox.columns.2.z = 1 / 1_000
-            worldToBox.columns.3 = SIMD4(0.5, 0.5, (nearZ + 1_000) / 1_000, 1)
+            worldToBox.columns.3 = SIMD4(style == .points ? 0.25 : 0.5, style == .points ? 0.25 : 0.5, (nearZ + 1_000) / 1_000, 1)
             var u = VolumeUniforms()
             u.inverseViewProjection = projection.inverse
             u.worldToBox = worldToBox
@@ -608,8 +613,11 @@ enum ARCheck {
             u.slab = SIMD2(-1, 2)
             u.dbzFloor = -32
             u.dbzScale = 2
-            u.low = 20
-            u.steps = 96
+            u.low = Float(style.floor)
+            u.high = Float(style.floor + style.band)
+            u.mode = style.shaderMode
+            u.steps = style == .points ? 512 : 96
+            u.stepMetres = style == .points ? 25 : 40_000 / 96
             u.dim = 1
             u.system = systems[box]
             encoder.setFragmentBytes(&u, length: MemoryLayout<VolumeUniforms>.stride, index: 0)

@@ -1,3 +1,4 @@
+// Core StyleGlyph.svelte, layers/cloudPoints.ts, lib/drawOrder.ts, lib/fetchRetries.ts, lib/volumeHandover.ts and cloudTiling.test.ts: native drawing is Metal and the handover/retry owner is StormFeed.
 //
 //  ThreeDMap.swift
 //  meteocool
@@ -1064,6 +1065,7 @@ final class ThreeDMapView: UIView, MTKViewDelegate, UIGestureRecognizerDelegate 
                          satellite: map.model.satellite, terrain: map.isOn(.terrain3d))
         }
         scene.now = Date()
+        scene.defaultPeelZoom = camera.zoom(height: Double(viewport.height)) - 1
         scene.alignmentError = 0
         // Placed again only when the storms or the scene's origin change: the
         // boxes stand still between scans, and placing them all each frame
@@ -1083,7 +1085,7 @@ final class ThreeDMapView: UIView, MTKViewDelegate, UIGestureRecognizerDelegate 
                             height: view.drawableSize.height * renderer.resolutionScale)
         let eye = SIMD3<Double>(pose.position)
         let storms = drawn.compactMap { storm, group -> StormRenderer.Storm? in
-            guard let volume = storm.volume, volume.marchBounds(glow: scene.style == .glow) != nil else { return nil }
+            guard let volume = storm.volume, volume.marchBounds(glow: scene.style != .cloud) != nil else { return nil }
             var uniforms = scene.uniforms(for: storm, group: group, volume: volume, pose: pose, target: target, light: light)
             // Taller than life, as the ground is; and never grey, however
             // far the scan is behind (a storm in colour reads as a storm).
@@ -1447,10 +1449,15 @@ struct StormStyleGlyph: View {
         }
         return ZStack {
             switch style {
-            case .cloud:
+            case .cloud, .sky, .tinted:
                 level(levels[0].opacity(0.55), 26, 18, 16, 13)
                 level(levels[1].opacity(0.8), 16, 12, 15, 12)
                 level(levels[2], 7.6, 6.4, 14.5, 11)
+            case .points:
+                ForEach(0 ..< 9, id: \.self) { dot in
+                    Circle().fill(levels[dot % 3]).frame(width: CGFloat(2 + dot % 3) * unit)
+                        .offset(x: CGFloat(dot % 3 - 1) * 8 * unit, y: CGFloat(dot / 3 - 1) * 6 * unit)
+                }
             case .glow:
                 ZStack {
                     level(levels[0], 22, 15, 16, 12.5)

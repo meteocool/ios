@@ -107,6 +107,7 @@ final class StormRenderer {
     private var ramp: MTLTexture?
     private var rampPalette: String?
     private var volumeTextures: [String: MTLTexture] = [:]
+    private var aloftTextures: [String: MTLTexture] = [:]
     private var offscreen: MTLTexture?
     private var layers: MTLTexture?
     /// Whether storms are drawn near to far with the layer limit
@@ -245,9 +246,25 @@ final class StormRenderer {
         return texture
     }
 
+    private func aloftTexture(for storm: Storm) -> MTLTexture? {
+        if let held = aloftTextures[storm.path] { return held }
+        let header = storm.volume.header
+        let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .r8Unorm, width: header.nx, height: header.ny, mipmapped: false)
+        descriptor.storageMode = .shared
+        descriptor.usage = .shaderRead
+        guard let texture = device.makeTexture(descriptor: descriptor) else { return nil }
+        storm.volume.aloftMaximum().withUnsafeBytes { bytes in
+            texture.replace(region: MTLRegionMake2D(0, 0, header.nx, header.ny), mipmapLevel: 0,
+                            withBytes: bytes.baseAddress!, bytesPerRow: header.nx)
+        }
+        aloftTextures[storm.path] = texture
+        return texture
+    }
+
     /// Let go of the textures of storms no longer held.
     func retain(only paths: Set<String>) {
         for path in volumeTextures.keys where !paths.contains(path) { volumeTextures[path] = nil }
+        for path in aloftTextures.keys where !paths.contains(path) { aloftTextures[path] = nil }
     }
 
     // MARK: Drawing
@@ -290,12 +307,14 @@ final class StormRenderer {
                                                 pose: frame.pose, target: targetSize) else { continue }
                     var uniforms = storm.uniforms
                     uniforms.viewport = SIMD2(Float(targetSize.width), Float(targetSize.height))
-                    uniforms.steps = steps
-                    uniforms.stepMetres = 40_000 / steps
+                    uniforms.steps = uniforms.mode == 5 ? max(steps, 1024) : steps
+                    let voxel = min(storm.volume.header.stepM[0], min(storm.volume.header.stepM[1], storm.volume.header.stepM[2]))
+                    uniforms.stepMetres = uniforms.mode == 5 ? Float(voxel * 0.1) : 40_000 / steps
                     uniforms.system = systems[storm.system] ?? 0
                     encoder.setScissorRect(scissor)
                     encoder.setFragmentBytes(&uniforms, length: MemoryLayout<VolumeUniforms>.stride, index: 0)
                     encoder.setFragmentTexture(texture, index: 0)
+                    encoder.setFragmentTexture(uniforms.mode == 4 ? aloftTexture(for: storm) ?? ramp : ramp, index: 2)
                     encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
                 }
                 encoder.endEncoding()

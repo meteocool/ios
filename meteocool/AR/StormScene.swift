@@ -189,6 +189,7 @@ final class StormScene {
     var palette = "classic"
     /// How the 3D map draws its storms; the AR view keeps the cloud.
     var style = CloudStyle.cloud
+    var defaultPeelZoom: Double?
     var now = Date()
 
     /// Old enough that the storm has visibly moved since: drawn in greys,
@@ -370,10 +371,10 @@ final class StormScene {
         u.dim = storm.entry.openable ? 1 : Self.dimUnopenable
         u.behind = (storm.age ?? 0) > Self.staleAfter ? 1 : 0
         u.ghost = 0
-        u.mode = style == .glow ? 2 : 0
+        u.mode = style.shaderMode
         // Only the drawn part of the box (a tile's apron is its neighbours'),
         // and of that only where there is echo the style draws.
-        if let bounds = volume.marchBounds(glow: style == .glow) {
+        if let bounds = volume.marchBounds(glow: style != .cloud) {
             u.boxMin = SIMD4(bounds.min, 0)
             u.boxMax = SIMD4(bounds.max, 0)
         }
@@ -385,6 +386,10 @@ final class StormScene {
         // so the selected one stands out.
         if !applies { u.dim *= 0.6; return u }
 
+        if mode == .live, let zoom = defaultPeelZoom {
+            u.low = Float(style.floor + max(0, group.peelFloor - style.floor) * style.defaultPeel(zoom: zoom))
+            u.high = max(u.high, u.low + Float(StormVolume.peelBand))
+        }
         switch mode {
         case .peel:
             // From the style's floor to the storm's core. The top of the ramp

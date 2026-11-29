@@ -161,7 +161,7 @@ constant float kGlowOpacityPerKm = 1.2;
 /// `budget` is how opaque this storm may become before the march stops: all
 /// of it when nothing is in front, less behind cloud already composited.
 static float4 raymarch(FullscreenOut in, constant VolumeUniforms &u,
-                       texture3d<float> volume, texture2d<float> ramp, float budget) {
+                       texture3d<float> volume, texture2d<float> ramp, texture2d<float> aloft, float budget) {
     // Clamped, not wrapped: a ray leaving the box must find empty air, not the
     // far side of the storm folded back in.
     constexpr sampler s(address::clamp_to_edge, filter::linear);
@@ -237,6 +237,17 @@ static float4 raymarch(FullscreenOut in, constant VolumeUniforms &u,
         if (i >= count) break;
         float3 p = o + d * (near + dt * (i + dither));
         float2 field = sampleField(volume, s, p, u);
+        float pointCoverage = 1.0;
+        if (u.mode == 5) {
+            // One sphere per measured voxel, without filling the space between.
+            float3 shape = float3(volume.get_width(), volume.get_height(), volume.get_depth());
+            float3 voxel = p * shape - 0.5;
+            float3 centre = floor(voxel + 0.5);
+            field = sampleField(volume, s, (centre + 0.5) / shape, u);
+            float strength = saturate((field.r - u.low) / max(1.0, u.high - u.low));
+            float radius = mix(0.08, 0.45, strength);
+            pointCoverage = 1.0 - smoothstep(radius * 0.8, radius, length(voxel - centre));
+        }
         bool ghosted = p.z < u.slab.x || p.z > u.slab.y;
         if (ghosted && u.ghost <= 0.0) continue;
 
@@ -256,6 +267,7 @@ static float4 raymarch(FullscreenOut in, constant VolumeUniforms &u,
         } else {
             density = smoothstep(u.low, u.high, field.r) * field.g;
         }
+        density *= pointCoverage;
         if (density <= 0.002) continue;
         colour = ramp.sample(rampSampler, float2(saturate((field.r + 32.0) / 96.0), 0.5)).rgb;
         if (cutFace && i < 1.0) {
@@ -271,12 +283,24 @@ static float4 raymarch(FullscreenOut in, constant VolumeUniforms &u,
             float there = smoothstep(u.low, faceHigh, behindField.r) * behindField.g;
             alpha = saturate((here + there) * 1.05);
             colour *= 1.12;
-        } else if (u.mode == 2) {
+        } else if (u.mode == 2 || u.mode == 5) {
             // Unlit: each reflectivity in its own colour, as on the radar beneath.
             alpha = saturate(density * stepKm * kGlowOpacityPerKm);
         } else {
             float lambert = 0.42 + 0.58 * max(dot(fieldNormal(volume, s, p, stepUnit, u), u.light.xyz), 0.0);
             alpha = saturate(density * stepKm * kOpacityPerKm * (u.mode == 1 ? 4.0 : 1.0));
+            if (u.mode == 3 || u.mode == 4) {
+                float3 hull = float3(0.94, 0.96, 1.0);
+                if (u.mode == 4) {
+                    // The strongest measured echo aloft in this column, above 4 km.
+                    float byte = aloft.sample(s, p.xy).r * 255.0;
+                    float strongest = byte > 0.0 ? byte / u.dbzScale + u.dbzFloor : -32.0;
+                    float tint = 0.62 * smoothstep(32.0, 55.0, strongest);
+                    float3 peak = ramp.sample(rampSampler, float2(saturate((strongest + 32.0) / 96.0), 0.5)).rgb;
+                    hull = mix(hull, peak, tint);
+                }
+                colour = hull;
+            }
             colour *= lambert;
         }
         if (ghosted) {
@@ -325,13 +349,14 @@ fragment StormPixel volume_fragment(FullscreenOut in [[stage_in]],
                                     constant VolumeUniforms &u [[buffer(0)]],
                                     texture3d<float> volume [[texture(0)]],
                                     texture2d<float> ramp [[texture(1)]],
+                                    texture2d<float> aloft [[texture(2)]],
                                     float4 front [[color(0)]],
                                     float2 frontLayers [[color(1)]]) {
     bool sameStorm = frontLayers.y == u.system;
     // Behind two other storms already, or behind cloud nothing gets through:
     // done before a single sample is taken.
     if ((frontLayers.x > kMaxLayers - 0.5 && !sameStorm) || front.a >= kOpaque) discard_fragment();
-    float4 storm = raymarch(in, u, volume, ramp, (kOpaque - front.a) / max(1.0 - front.a, 1e-3));
+    float4 storm = raymarch(in, u, volume, ramp, aloft, (kOpaque - front.a) / max(1.0 - front.a, 1e-3));
     if (storm.a <= 0.0) discard_fragment();
     StormPixel out;
     out.colour = front + (1.0 - front.a) * storm;
@@ -343,8 +368,9 @@ fragment StormPixel volume_fragment(FullscreenOut in [[stage_in]],
 fragment float4 volume_fragment(FullscreenOut in [[stage_in]],
                                 constant VolumeUniforms &u [[buffer(0)]],
                                 texture3d<float> volume [[texture(0)]],
-                                texture2d<float> ramp [[texture(1)]]) {
-    float4 storm = raymarch(in, u, volume, ramp, kOpaque);
+                                texture2d<float> ramp [[texture(1)]],
+                                texture2d<float> aloft [[texture(2)]]) {
+    float4 storm = raymarch(in, u, volume, ramp, aloft, kOpaque);
     if (storm.a <= 0.0) discard_fragment();
     return storm;
 }

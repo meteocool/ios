@@ -91,10 +91,14 @@ struct NativeMapThreeDCheck {
     static func checkCloudStyle() {
         // A stored or linked style is taken as it is, and anything else is the cloud.
         for style in CloudStyle.allCases { precondition(CloudStyle.of(style.rawValue) == style) }
+        precondition(CloudStyle.cloud.defaultPeel(zoom: 6) == 0)
+        precondition(CloudStyle.cloud.defaultPeel(zoom: 7.5) == 0.6)
+        precondition(CloudStyle.glow.defaultPeel(zoom: 10) == 0)
         precondition(CloudStyle.of("plasma") == .cloud)
         precondition(CloudStyle.of(nil) == .cloud)
         precondition(CloudStyle.of("true") == .cloud)
         precondition(CloudStyle.of("shells") == .cloud, "core's shells are not on the map")
+        for style in ["sky", "tinted", "points"] { precondition(CloudStyle.of(style).rawValue == style) }
         // The cloud is what a storm is measured above, whatever style it is drawn in.
         precondition(CloudStyle.cloud.floor == CloudRules.dbzLow && CloudStyle.cloud.band == CloudRules.peelBand)
         precondition(CloudStyle.glow.floor == 5 && CloudStyle.glow.band == 45 && StormVolume.glowFloor == CloudStyle.glow.floor)
