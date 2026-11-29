@@ -1,3 +1,4 @@
+// Core lib/linkedFrame.ts and linkedFrame.test.ts: a window keeps its requested frame.
 //
 //  RadarPlayer.swift
 //  meteocool

@@ -17,6 +17,13 @@ Settings → Map View → Native Map (Beta) is on. In simulator debug builds,
 `MC_NATIVE_MAP_LINK='?latLonZ=45.8,4.6,7'` opens it at a view, to compare it
 with the web map.
 
+The native map's sync state and excluded web features are recorded in
+`scripts/core-sync.json`; `AGENTS.md` describes the sync workflow. After
+exporting a pinned core tree, also regenerate its NEXRAD sites, station
+outline and sweep palettes with `scripts/core-radar-sites.py`,
+`scripts/core-station-home.py` and `node scripts/core-sweep-palettes.mjs`,
+each given the exported tree.
+
 <a href="https://itunes.apple.com/de/app/meteocool-rain-radar/id1438364623"><img src="https://raw.githubusercontent.com/v4lli/meteocool/master/frontend/assets/download-on-appstore.png" style="width: 49%; float: left;" alt="Download on Apple Appstore"></a>
 
 ## Building
