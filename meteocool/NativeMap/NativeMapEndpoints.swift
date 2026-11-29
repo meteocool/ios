@@ -1,3 +1,4 @@
+// Core volumesRequest.test.ts: archived cells/volumes and sweeps use at=.
 //
 //  NativeMapEndpoints.swift
 //  meteocool
@@ -14,7 +15,7 @@ import Foundation
 /// The app's other features go through app.meteocool.com, whose Worker
 /// forwards their paths. It does not forward tiles, coverage, `/storms` or
 /// the socket, so the map talks to the cluster directly, as the web map at
-/// app.meteocool.com does: it is core's staging build.
+/// app.meteocool.com does, on the selected deployment.
 struct NativeMapEndpoints: Equatable, Sendable {
     /// `/v3/radar/timeseries`, `/v3/radar/coverage`, and the socket.
     let api: URL
@@ -25,7 +26,11 @@ struct NativeMapEndpoints: Equatable, Sendable {
 
     static func of(_ environment: MeteocoolEnvironment) -> NativeMapEndpoints {
         switch environment {
-        case .app, .staging:
+        case .app:
+            return NativeMapEndpoints(api: URL(string: "https://api.meteocool.com/")!,
+                                      data: URL(string: "https://data.meteocool.com/")!,
+                                      tiles: URL(string: "https://assets.meteocool.com/")!)
+        case .staging:
             return NativeMapEndpoints(api: URL(string: "https://api-next.meteocool.com/")!,
                                       data: URL(string: "https://data-staging.meteocool.com/")!,
                                       tiles: URL(string: "https://assets-staging.meteocool.com/")!)

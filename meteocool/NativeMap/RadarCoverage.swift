@@ -36,7 +36,7 @@ struct RadarCoverage: @unchecked Sendable {
         "sk": (13.8, 46.0, 24.3, 51.5), "lt": (18.2, 52.3, 29.1, 57.9), "ee": (20.1, 56.2, 29.9, 61.7),
         "ie": (-12.7, 50.4, -2.4, 55.7), "hr": (10.9, 40.6, 21.9, 48.2), "dk": (4.8, 52.9, 18.7, 59.7),
         "nl": (1.0, 49.5, 8.8, 55.3), "fi": (17.0, 57.8, 34.7, 70.8), "se": (8.8, 54.0, 27.2, 70.0),
-        "no": (0.4, 56.2, 35.5, 72.8),
+        "no": (0.4, 56.2, 35.5, 72.8), "us": (-130, 20, -60, 55),
     ]
 
     static func mapRect(minLon: Double, minLat: Double, maxLon: Double, maxLat: Double) -> MKMapRect {
@@ -46,7 +46,7 @@ struct RadarCoverage: @unchecked Sendable {
     }
 
     /// The extent of every network's grid (core's `EUROPE.extent`).
-    static let wholeExtent: MKMapRect = extents.values.reduce(MKMapRect.null) {
+    static let wholeExtent: MKMapRect = extents.filter { $0.key != "us" }.values.reduce(MKMapRect.null) {
         $0.union(mapRect(minLon: $1.minLon, minLat: $1.minLat, maxLon: $1.maxLon, maxLat: $1.maxLat))
     }
 
@@ -68,7 +68,7 @@ struct RadarCoverage: @unchecked Sendable {
     init(domains: [String: Domain]) {
         self.domains = domains
         let all = CGMutablePath()
-        for code in RadarTimeline.networks { if let domain = domains[code] { all.addPath(domain.exclusive) } }
+        for code in RadarTimeline.europeanNetworks { if let domain = domains[code] { all.addPath(domain.exclusive) } }
         allNetworks = all
         allNetworksBounds = Self.mapRect(all.boundingBoxOfPath)
     }

@@ -117,41 +117,6 @@ final class PrecipTypesMap: NativeMapFeature {
 
 // MARK: - Lightning
 
-/// NOAA's CONUS base reflectivity under the strikes; asked only over the US.
-final class NOAATileOverlay: MKTileOverlay, @unchecked Sendable {
-    init() {
-        super.init(urlTemplate: nil)
-        canReplaceMapContent = false
-        maximumZ = 10
-    }
-
-    override func loadTile(at path: MKTileOverlayPath, result: @escaping (Data?, Error?) -> Void) {
-        guard LightningRules.noaaCovers(z: path.z, x: path.x, y: path.y), let url = LightningRules.noaaURL(z: path.z, x: path.x, y: path.y)
-        else { return result(nil, nil) }
-        URLSession.meteocool.dataTask(with: url) { data, response, error in
-            result((response as? HTTPURLResponse)?.statusCode == 200 ? data : nil, error)
-        }.resume()
-    }
-}
-
-extension LightningRules {
-    /// Whether the view shows any of the US that NOAA's reflectivity covers.
-    static func noaaCovers(_ rect: MKMapRect) -> Bool {
-        guard !rect.isNull, !rect.isEmpty else { return false }
-        let world = MKMapRect.world
-        if rect.width >= world.width { return true }
-        // A view across the antimeridian: each side on its own.
-        if rect.maxX > world.maxX {
-            return noaaCovers(MKMapRect(x: rect.minX, y: rect.minY, width: world.maxX - rect.minX, height: rect.height))
-                || noaaCovers(MKMapRect(x: 0, y: rect.minY, width: rect.maxX - world.maxX, height: rect.height))
-        }
-        let northWest = MKMapPoint(x: rect.minX, y: rect.minY).coordinate
-        let southEast = MKMapPoint(x: rect.maxX, y: rect.maxY).coordinate
-        return noaaCovers(west: northWest.longitude, east: southEast.longitude,
-                          south: southEast.latitude, north: northWest.latitude)
-    }
-}
-
 /// The strikes after the tile set's newest, drawn as core's crosses.
 final class StrikeOverlay: NSObject, MKOverlay, @unchecked Sendable {
     let coordinate = CLLocationCoordinate2D(latitude: 0, longitude: 0)
@@ -225,7 +190,6 @@ final class LightningMap: NativeMapFeature {
         StrikeOverlay.draw(strikes, in: tile.rect, zoomScale: zoomScale, context: context)
     }
     private let live = StrikeOverlay()
-    private let noaa = NOAATileOverlay()
     private var book = LightningRules.StrikeBook()
     private var layer: LightningRules.Layer?
     private var added = false
@@ -264,11 +228,6 @@ final class LightningMap: NativeMapFeature {
     func renderer(for overlay: MKOverlay) -> MKOverlayRenderer? {
         if overlay === tiles { return VectorTileRenderer(overlay: overlay) }
         if overlay === live { return StrikeRenderer(overlay: overlay) }
-        if overlay === noaa {
-            let renderer = MKTileOverlayRenderer(tileOverlay: noaa)
-            renderer.alpha = 0.75
-            return renderer
-        }
         return nil
     }
 
@@ -278,7 +237,6 @@ final class LightningMap: NativeMapFeature {
         if wanted != added {
             added = wanted
             if wanted {
-                map.mapView.addOverlay(noaa, level: .aboveRoads)
                 map.mapView.addOverlay(tiles, level: .aboveLabels)
                 map.mapView.addOverlay(live, level: .aboveLabels)
                 // The rain under the strikes is the newest picture; in a
@@ -287,7 +245,7 @@ final class LightningMap: NativeMapFeature {
                 chart.dismissed = false
                 startRedraw()
             } else {
-                map.mapView.removeOverlays([noaa, tiles, live])
+                map.mapView.removeOverlays([tiles, live])
                 redraw?.invalidate()
                 redraw = nil
             }

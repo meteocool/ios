@@ -84,8 +84,11 @@ struct RadarInfoCheck {
         let textFiles = Dictionary(uniqueKeysWithValues: names(directory.appendingPathComponent("text")).map { ($0, read($0, [String: String].self)!) })
         precondition(!infoFiles.isEmpty && !textFiles.isEmpty, "no radar files in \(directory.path)")
 
-        // every radar there is has an entry, in its country's file
-        for code in RadarSites.all.keys {
+        // Core has no editorial page for NEXRAD yet; its coordinates and
+        // instrument height still come from the shared catalog.
+        precondition(RadarSites.site("KOKX") != nil && RadarSites.countryOf("KOKX") == "us")
+        // Every European radar has an entry in its country's file.
+        for code in RadarSites.all.keys where RadarSites.countryOf(code) != "us" {
             precondition(infoFiles[RadarInfoRules.infoFileOf(code)]?[code] != nil, "\(code) has no entry in \(RadarInfoRules.infoFileOf(code)).json")
         }
 
@@ -99,7 +102,7 @@ struct RadarInfoCheck {
 
         // every radar has a text of a few sentences in every language the app speaks
         for language in languages {
-            for code in RadarSites.all.keys {
+            for code in RadarSites.all.keys where RadarSites.countryOf(code) != "us" {
                 let text = textFiles[RadarInfoRules.textFileOf(code, language)]?[code] ?? ""
                 precondition(text.count >= 60, "\(code)'s \(language) text is missing or too short")
                 precondition(text.count <= 600, "\(code)'s \(language) text runs to \(text.count) characters")

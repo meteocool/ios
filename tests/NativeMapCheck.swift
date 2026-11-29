@@ -116,7 +116,7 @@ struct NativeMapCheck {
         // The live step: each network's newest fresh frame, DWD holed for all of them.
         precondition(keys(now) == ["ch:v-ch2", "fr:v-fr1", "de:v-c"], "\(keys(now))")
         if case let .dwd(holes) = timeline.layers[now]!.last!.clip {
-            precondition(holes == RadarTimeline.networks)
+            precondition(holes == RadarTimeline.europeanNetworks)
         } else { preconditionFailure() }
         // A past step: only the networks observed on it, and only those holed.
         precondition(keys(now - 900) == ["ch:v-ch1", "de:v-a"])
@@ -161,7 +161,7 @@ struct NativeMapCheck {
         precondition(merged.scanRange! == (now, now))
         let dmax = RadarTimeline(series: products, clock: now + 120, product: .dmax)
         precondition(dmax.layers[now]!.map { "\($0.key):\($0.tileId)" } == ["around:v-cm", "de:v-dm"], "\(dmax.layers[now]!)")
-        if case let .dwd(holes) = dmax.layers[now]!.last!.clip { precondition(holes == RadarTimeline.networks) } else { preconditionFailure() }
+        if case let .dwd(holes) = dmax.layers[now]!.last!.clip { precondition(holes == RadarTimeline.europeanNetworks) } else { preconditionFailure() }
         precondition(dmax.layers[now - 300]!.map { "\($0.key):\($0.tileId)" } == ["around:v-cm", "de:v-dm0"])
         precondition(dmax.scanRange! == (now, now - 300))
         let behind = RadarTimeline(series: products, clock: now + 2000, product: .colmax)

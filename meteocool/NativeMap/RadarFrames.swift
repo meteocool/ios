@@ -182,6 +182,18 @@ enum RadarProduct: String, CaseIterable, Sendable {
         }
     }
 
+    /// The US's matching column product; its 45 and 50 dBZ tops do not exist.
+    var unitedStatesProduct: String? {
+        switch self {
+        case .dmax, .colmax: return "us_colmax"
+        case .echotop18: return "us_echotop18"
+        case .vil: return "us_vil"
+        default: return nil
+        }
+    }
+
+    var allTimeseriesProducts: [String] { timeseriesProducts + (unitedStatesProduct.map { [$0] } ?? []) }
+
     /// Its newest frame alone, for the menu's age: `/v3/radar/<path>`.
     var latestPath: String? {
         switch self {
@@ -271,10 +283,11 @@ struct RadarTimeline: Sendable {
     static let empty = RadarTimeline(steps: [], gridNow: 0, now: nil, lastPlayable: nil, layers: [:], dbz: [:], serverTime: 0)
 
     /// The networks with a place in the composite, in core's priority order.
-    static let networks = ["ch", "fr", "cz", "pl", "be", "sk", "lt", "ee", "ie", "hr", "dk", "nl", "fi", "se", "no"]
+    static let europeanNetworks = ["ch", "fr", "cz", "pl", "be", "sk", "lt", "ee", "ie", "hr", "dk", "nl", "fi", "se", "no"]
     /// The networks meteocool's nowcast runs for (core's `NOWCAST_DOMAINS`,
     /// `lib/nowcast.ts`): all of them, Ireland's too since ng rebuilt
     /// Dublin's clutter map. Always on: core's setting for it is gone.
+    static let networks = europeanNetworks + ["us"]
     static let nowcastNetworks = networks
 
     init(steps: [Int], gridNow: Int, now: Int?, lastPlayable: Int?, layers: [Int: [RadarLayer]], dbz: [Int: Double],
@@ -329,7 +342,8 @@ struct RadarTimeline: Sendable {
 
         let now = window?.end ?? frames.filter { $0.value.isObservation && $0.value.valueTileId != nil }.keys.max()
             ?? frames.filter { $0.value.valueTileId != nil && $0.key <= series.serverTime }.keys.max()
-        let lastPublished = window?.end ?? frames.filter { $0.value.valueTileId != nil }.keys.max()
+            ?? networkFrames.values.flatMap { $0.keys }.filter { $0 <= series.serverTime }.max()
+        let lastPublished = window?.end ?? (Array(frames.filter { $0.value.valueTileId != nil }.keys) + nowcastFrames.values.flatMap { $0.keys } + [now].compactMap { $0 }).max()
         // The step that shows each network's newest frame: live only.
         let liveStep = window == nil ? now : nil
         // Held back to where the nowcast runs end when they are at most two
@@ -346,7 +360,7 @@ struct RadarTimeline: Sendable {
         // it falls on, while it is fresh.
         var newest: [String: (step: Int, frame: RadarFrame)] = [:]
         for code in Self.networks where window == nil {
-            let limit = now ?? series.serverTime
+            let limit = code == "us" ? series.serverTime : (now ?? series.serverTime)
             guard let latest = networkFrames[code]?.filter({ $0.key <= limit }).max(by: { $0.key < $1.key }),
                   series.serverTime - scan(latest.key, latest.value) < Self.networkFreshness else { continue }
             newest[code] = (latest.key, latest.value)
@@ -415,10 +429,10 @@ struct RadarTimeline: Sendable {
                     }
                     if let around = aroundFrame(at: step), let layer = Self.layer("around", around, maxZoom: 8, clip: .allNetworks) {
                         // Around DMAX the column maximum stands where every network would.
-                        holes = Self.networks
+                        holes = Self.europeanNetworks
                         drawnLayers.append(layer)
                     } else {
-                        for code in Self.networks {
+                        for code in Self.europeanNetworks {
                             let network = step == liveStep ? newest[code]?.frame : networkFrames[code]?[step]
                             // On the live step DWD gives way to every network,
                             // which brings its own newest frame (core's `holes`).
@@ -428,7 +442,7 @@ struct RadarTimeline: Sendable {
                         }
                     }
                 } else {
-                    for code in Self.nowcastNetworks {
+                    for code in Self.europeanNetworks {
                         guard let run = nowcastFrames[code]?[step],
                               let layer = Self.layer(code, run, maxZoom: 8, clip: .exclusive(code)) else { continue }
                         holes.append(code)
@@ -446,6 +460,31 @@ struct RadarTimeline: Sendable {
             // A missing scan plays through on the frame before it.
             layers[step] = carried
             step += Self.stepSeconds
+        }
+
+        // The US is a separate grid beside Europe's, even when Europe draws
+        // one whole product or has no frame (lib/observedProduct.ts).
+        for step in steps {
+            let forecast = now.map { step > $0 } ?? false
+            let usFrame: RadarFrame?
+            if forecast {
+                usFrame = nowcastFrames["us"]?[step]
+            } else if let key = drawn.unitedStatesProduct {
+                let history = byStep(series.products?[key])
+                let column = step == liveStep
+                    ? history.filter { $0.key <= series.serverTime && series.serverTime - scan($0.key, $0.value) < Self.networkFreshness }.max { $0.key < $1.key }?.value
+                    : history[step]
+                let composite = step == liveStep ? newest["us"]?.frame : networkFrames["us"]?[step]
+                usFrame = column ?? (key == "us_colmax" ? composite : nil)
+            } else if drawn == .hx || drawn == .merged {
+                usFrame = step == liveStep ? newest["us"]?.frame : networkFrames["us"]?[step]
+            } else {
+                usFrame = nil
+            }
+            if let usFrame, let layer = Self.layer("us", usFrame, maxZoom: 7, clip: .exclusive("us")) {
+                layers[step, default: []].append(layer)
+                if forecast { domains[step, default: []].append("us") }
+            }
         }
 
         // The scans the drawn picture is made of (`scanRange`).
@@ -484,8 +523,9 @@ struct RadarTimeline: Sendable {
     /// legend is its own; nil for reflectivity, which is every step but one
     /// a column product is drawn on (core's `drawnEncoding`).
     func columnEncoding(at step: Int) -> ColumnEncoding? {
-        guard let layers = layers[step], layers.count == 1 else { return nil }
-        return ColumnEncoding(encoding: layers[0].encoding)
+        guard let layers = layers[step], let first = layers.first,
+              layers.allSatisfy({ $0.encoding == first.encoding }) else { return nil }
+        return ColumnEncoding(encoding: first.encoding)
     }
 
     /// The step closest to `time`, among those that can be shown.

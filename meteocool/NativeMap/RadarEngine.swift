@@ -51,7 +51,7 @@ final class RadarEngine {
     var product = RadarProduct.hx {
         didSet {
             guard product != oldValue else { return }
-            if product.timeseriesProducts != seriesProducts { load() } else { compose() }
+            if requestedProducts != seriesProducts { load() } else { compose() }
         }
     }
     private var seriesProducts: [String] = []
@@ -251,10 +251,14 @@ final class RadarEngine {
 
     // MARK: - Series
 
+    private var requestedProducts: [String] {
+        series?.networks?["us"] != nil ? product.allTimeseriesProducts : product.timeseriesProducts
+    }
+
     func load() {
         let point = self.point
         let network = point.flatMap { coverage.network(at: MKMapPoint($0)) }
-        let products = product.timeseriesProducts
+        let products = requestedProducts
         let window = self.window
         let url = window.map { endpoints.timeseries(window: $0, network: network, products: products) }
             ?? endpoints.timeseries(latitude: point?.latitude, longitude: point?.longitude, network: network, products: products)
@@ -292,6 +296,12 @@ final class RadarEngine {
                 self.seriesPoint = point
                 self.seriesNetwork = network
                 self.seriesProducts = products
+                // Older deployments do not accept the US products. Ask for
+                // them only after their own composite establishes support.
+                if self.requestedProducts != products {
+                    self.seriesTask = nil
+                    self.load()
+                }
                 // How fresh publishing is says nothing about a window.
                 let built = window != nil ? [] : series.frames.values.compactMap { $0 }.filter(\.isObservation).map(\.processedTime)
                 self.processedTimes = (built.max(), ConnectionRules.cadence(processedTimes: built))

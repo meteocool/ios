@@ -34,7 +34,13 @@ enum NativeWidgetMap {
         let seriesURL = endpoints.timeseries(latitude: nil, longitude: nil, network: nil,
                                               products: product.timeseriesProducts)
         guard let data = await fetch(seriesURL, session: session, deadline: deadline),
-              let series = try? RadarSeries.decode(data) else { return nil }
+              var series = try? RadarSeries.decode(data) else { return nil }
+        if series.networks?["us"] != nil, product.unitedStatesProduct != nil {
+            let usURL = endpoints.timeseries(latitude: nil, longitude: nil, network: nil, products: product.allTimeseriesProducts)
+            guard let data = await fetch(usURL, session: session, deadline: deadline),
+                  let complete = try? RadarSeries.decode(data) else { return nil }
+            series = complete
+        }
         let timeline = RadarTimeline(series: series, clock: series.serverTime, product: product)
         guard let now = timeline.now, let layers = timeline.layers[now], !layers.isEmpty,
               series.replay == true || abs(Int(Date().timeIntervalSince1970) - now) < RadarTimeline.networkFreshness else {
@@ -100,12 +106,12 @@ enum NativeWidgetMap {
                                       bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
         context.draw(base, in: CGRect(x: 0, y: 0, width: outputWidth, height: outputHeight))
         context.interpolationQuality = .none
-        let palette = RadarLUT(palette: style.colormap)
         let pixelScale = Double(outputWidth) / snapshot.image.size.width
         for tile in tiles {
             let area = RadarTileKey.mapRect(z: z, x: tile.x, y: tile.y)
             var sources: [(RadarLayer, RadarTileKey, CGImage)] = []
             for layer in layers where coverage.bounds(of: layer.clip).intersects(area) {
+                let palette = RadarLUT(encoding: layer.encoding, palette: style.colormap)
                 let sourceZ = min(z, layer.maxZoom)
                 let key = RadarTileKey(layer, z: sourceZ, x: tile.x >> (z - sourceZ), y: tile.y >> (z - sourceZ))
                 guard layer.index.has(z: key.z, x: key.x, y: key.y) else { continue }

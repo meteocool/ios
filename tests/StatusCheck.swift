@@ -213,7 +213,7 @@ struct StatusCheck {
 
         // The outage of 2026-11-12: EUMETNET's feed stopped, every network
         // and its forecast down, DWD's fine.
-        let networks = coverage.keys.filter { $0 != "de" }.sorted()
+        let networks = coverage.keys.filter { $0 != "de" && $0 != "us" }.sorted()
         precondition(networks.count == 15, "\(networks)")
         let eumetnetDown = status([component("radar", .ok, "de"), component("forecast", .ok, "de")]
             + networks.flatMap { [component("radar", .down, $0), StatusComponent(kind: "forecast", domain: $0, state: .down, newest: nil)] })

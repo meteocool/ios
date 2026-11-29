@@ -14,12 +14,60 @@ struct NativeMapRadarCheck {
         columnValues()
         valueTables()
         products()
+        unitedStates()
         motionArrows()
         playbackLoop()
         playbackGate()
         frameSwitch()
         previewTiles()
         print("NativeMapRadarCheck passed")
+    }
+
+    // The US stays beside Europe for every product (observedProduct.test.ts).
+    static func unitedStates() {
+        let now = 1_000_200
+        func frame(_ id: String, _ encoding: String = "rvp6-u8", forecast: Bool = false) -> RadarFrame {
+            RadarFrame(processedTime: now, upstreamTime: now, tileId: id,
+                       source: forecast ? "nowcast_phys" : "observation", dbz: 20, tiles: nil,
+                       values: .init(tileId: id, encoding: encoding))
+        }
+        let series = RadarSeries(frames: [String(now): frame("de")],
+            networks: ["us": [String(now): frame("us")]],
+            products: ["merged": [String(now): frame("eu")], "colmax": [String(now): frame("eu-column")],
+                       "us_colmax": [String(now): frame("us-column")],
+                       "echotop18": [String(now): frame("eu-top", "height-250m-u8")],
+                       "us_echotop18": [String(now): frame("us-top", "height-250m-u8")],
+                       "echotop45": [String(now): frame("eu-core", "height-250m-u8")],
+                       "nowcast_us": [String(now + 300): frame("us-forecast", forecast: true)]],
+            serverTime: now, replay: false)
+        for (product, tile) in [(RadarProduct.hx, "us"), (.merged, "us"), (.colmax, "us-column"), (.echotop18, "us-top")] {
+            let timeline = RadarTimeline(series: series, clock: now, product: product)
+            precondition(timeline.layers[now]?.contains { $0.key == "us" && $0.tileId == tile && $0.clip == .exclusive("us") } == true,
+                         "US \(product) must draw beside Europe")
+            precondition(timeline.layers[now + 300]?.contains { $0.tileId == "us-forecast" } == true)
+            precondition(timeline.layers[now]?.first { $0.key == "us" }?.maxZoom == 7,
+                         "Index-free US frames stop at the served zoom")
+            precondition(timeline.nowcastDomains[now + 300]?.contains("us") == true)
+        }
+        let earlierDWD = RadarSeries(frames: [String(now - 300): frame("de-earlier")], networks: series.networks,
+                                      products: series.products, serverTime: now, replay: false)
+        precondition(RadarTimeline(series: earlierDWD, clock: now).layers[now - 300]?.contains { $0.tileId == "us" } == true,
+                     "The US keeps its own fresh scan while DWD is behind")
+        let tops = RadarTimeline(series: series, clock: now, product: .echotop18)
+        precondition(tops.columnEncoding(at: now) == .echoTop)
+        let missingColumns = RadarSeries(frames: series.frames, networks: series.networks,
+            products: series.products?.filter { !$0.key.hasPrefix("us_") }, serverTime: now, replay: false)
+        for product in [RadarProduct.colmax, .dmax] {
+            let fallback = RadarTimeline(series: missingColumns, clock: now, product: product)
+            precondition(fallback.layers[now]?.contains { $0.key == "us" && $0.tileId == "us" } == true,
+                         "A missing optional US column product keeps usable reflectivity")
+        }
+        precondition(RadarTimeline(series: missingColumns, clock: now, product: .echotop18).layers[now]?.contains { $0.key == "us" } == false)
+        let core = RadarTimeline(series: series, clock: now, product: .echotop45)
+        precondition(core.layers[now]?.contains { $0.key == "us" } == false, "No US reflectivity under a height legend")
+        let onlyUS = RadarSeries(frames: [:], networks: series.networks, products: series.products, serverTime: now, replay: false)
+        precondition(RadarTimeline(series: onlyUS, clock: now).layers[now]?.contains { $0.tileId == "us" } == true,
+                     "US radar must survive an absent DWD frame")
     }
 
     // MARK: - Echo tops and VIL (columnValues.test.ts)

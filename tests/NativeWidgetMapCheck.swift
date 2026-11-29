@@ -32,9 +32,9 @@ enum NativeWidgetMapCheck {
         defer { session.invalidateAndCancel() }
         let card = PreviewCard(latitude: 48.1372, longitude: 11.5755, zoom: 9.5, wide: false)
         let pixels = CGSize(width: 660, height: 1248)
-        func render(_ mode: String, dark: Bool = false) async -> NativeWidgetMap.Picture? {
+        func render(_ mode: String, dark: Bool = false, at selected: PreviewCard? = nil) async -> NativeWidgetMap.Picture? {
             let origin = URL(string: "https://widget-check.invalid/\(mode)/")!
-            return await NativeWidgetMap.render(card: card, pixels: pixels,
+            return await NativeWidgetMap.render(card: selected ?? card, pixels: pixels,
                 style: MapStyle(baseLayer: dark ? "dark" : "light", colormap: "classic", native: true),
                 endpoints: NativeMapEndpoints(api: origin, data: origin, tiles: origin), session: session)
         }
@@ -77,6 +77,14 @@ enum NativeWidgetMapCheck {
         if await render("corrupt") != nil { failures.append("An invalid radar tile must not produce a dry-looking map") }
         if await render("zero") != nil { failures.append("An empty HTTP 200 tile must not produce a dry-looking map") }
         if await render("absent") == nil { failures.append("An unpublished 404 tile must remain a valid empty radar tile") }
+        let us = PreviewCard(latitude: 40.7, longitude: -74, zoom: 9.5, wide: false)
+        if let dry = await render("us-dry", at: us), let rain = await render("us-rain", at: us),
+           let dryImage = UIImage(data: dry.data)?.cgImage, let rainImage = UIImage(data: rain.data)?.cgImage {
+            try! rain.data.write(to: directory.appendingPathComponent("native-us-radar.png"))
+            let a = rgba(dryImage), b = rgba(rainImage)
+            let changed = stride(from: 0, to: a.count, by: 4).filter { abs(Int(a[$0]) - Int(b[$0])) > 30 }.count
+            if changed < rainImage.width * rainImage.height / 10 { failures.append("US radar must cover the New York snapshot") }
+        } else { failures.append("US MapKit snapshots must render measured radar") }
         print("Native MapKit snapshots: \(radarPixels) radar pixels, \(darkPixels) appearance pixels")
         return failures
     }
@@ -107,13 +115,15 @@ private final class WidgetRadarProtocol: URLProtocol, @unchecked Sendable {
             else if mode == "absent" { status = 404; data = Data() }
             else if mode == "zero" { data = Data() }
             else if mode == "corrupt" { data = Data("invalid PNG".utf8) }
-            else { data = Self.tile(rain: mode == "rain") }
+            else { data = Self.tile(rain: mode == "rain" || mode == "us-rain") }
         } else {
             let now = Int(Date().timeIntervalSince1970) / 300 * 300
-            data = Data("""
-            {"server_time":\(now),"frames":{"\(now)":{"processed_time":\(now),"tile_id":"unused",
-             "source":"observation","values":{"tile_id":"fixture","encoding":"rvp6-u8"}}}}
-            """.utf8)
+            let frame = """
+            {"processed_time":\(now),"tile_id":"unused","source":"observation",
+             "values":{"tile_id":"fixture","encoding":"rvp6-u8"}}
+            """
+            let us = mode.hasPrefix("us-") ? ",\"networks\":{\"us\":{\"\(now)\":\(frame)}}" : ""
+            data = Data("{\"server_time\":\(now),\"frames\":{\"\(now)\":\(frame)}\(us)}".utf8)
         }
         client?.urlProtocol(self, didReceive: HTTPURLResponse(url: url, statusCode: status, httpVersion: nil, headerFields: nil)!,
                             cacheStoragePolicy: .notAllowed)
