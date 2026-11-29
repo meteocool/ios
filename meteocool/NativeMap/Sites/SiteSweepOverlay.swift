@@ -41,7 +41,8 @@ final class SiteSweepScene: @unchecked Sendable {
     /// velocity in its own, and SRV with the motion taken out per ray.
     static func drawing(_ sweep: Sweep, quantity: SiteQuantity, motion: StormMotion?, reflectivity: RadarLUT) -> Drawn {
         let geometry = sweep.header.geometry
-        let palette = sweep.header.isVelocity ? velocityEntries : reflectivity.entries
+        let palette = SweepPalettes.tables[sweep.header.encoding]
+            ?? (sweep.header.isVelocity ? velocityEntries : reflectivity.entries)
         var along: [Double]?
         if quantity == .srv, let motion, sweep.header.isVelocity {
             along = (0 ..< geometry.nrays).map { ray in

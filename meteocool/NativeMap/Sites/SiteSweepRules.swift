@@ -49,6 +49,10 @@ struct ListedSite: Decodable, Equatable, Sendable {
     var newest: String?
     var reflectivity: [ListedTilt]?
     var velocity: [ListedTilt]?
+    var rhohv: [ListedTilt]?
+    var zdr: [ListedTilt]?
+    var shear: [ListedTilt]?
+    var divergence: [ListedTilt]?
 }
 
 /// `/sweeps`' answer.
@@ -59,7 +63,10 @@ struct SweepListing: Decodable, Sendable {
 /// What to draw of a radar: reflectivity, radial velocity, or velocity
 /// relative to the selected storm.
 enum SiteQuantity: String, CaseIterable, Sendable {
-    case reflectivity, velocity, srv
+    case reflectivity, velocity, srv, rhohv, zdr, shear, divergence
+
+    var lowestOnly: Bool { self == .rhohv || self == .zdr }
+    var perTilt: Bool { self == .shear || self == .divergence }
 }
 
 /// What the reader has open: one site, what to draw of it, and at which tilt.
@@ -67,6 +74,7 @@ struct SiteMode: Equatable, Sendable {
     var site: String
     var quantity: SiteQuantity
     var elevation: Double
+    var returnTo: Double?
 }
 
 /// One tilt as the tray offers it.
@@ -90,7 +98,49 @@ enum SiteSweepRules {
 
     /// The listing a quantity is drawn from: SRV is the velocity sweep, less the storm's motion.
     static func listed(_ site: ListedSite, _ quantity: SiteQuantity) -> [ListedTilt] {
-        (quantity == .reflectivity ? site.reflectivity : site.velocity) ?? []
+        switch quantity {
+        case .reflectivity: return site.reflectivity ?? []
+        case .velocity, .srv: return site.velocity ?? []
+        case .rhohv: return site.rhohv ?? []
+        case .zdr: return site.zdr ?? []
+        case .shear: return site.shear ?? []
+        case .divergence: return site.divergence ?? []
+        }
+    }
+
+    static func offered(_ site: ListedSite, _ mode: SiteMode) -> [SiteQuantity] {
+        SiteQuantity.allCases.filter { quantity in
+            if quantity == .reflectivity { return true }
+            let tilts = listed(site, quantity)
+            return quantity.perTilt ? perTiltAt(site, quantity, mode.returnTo ?? mode.elevation) : !tilts.isEmpty
+        }
+    }
+
+    private static func perTiltAt(_ site: ListedSite, _ quantity: SiteQuantity, _ elevation: Double) -> Bool {
+        let drawn = tiltNear(listed(site, .velocity), elevation)?.elevationDeg ?? elevation
+        return listed(site, quantity).contains { abs($0.elevationDeg - drawn) <= sameTiltDeg }
+    }
+
+    static func withQuantity(_ site: ListedSite, _ mode: SiteMode, _ quantity: SiteQuantity) -> SiteMode {
+        let chosen = mode.returnTo ?? mode.elevation
+        return SiteMode(site: mode.site, quantity: quantity,
+                        elevation: quantity.lowestOnly ? listed(site, quantity).first?.elevationDeg ?? chosen : chosen,
+                        returnTo: quantity.lowestOnly ? chosen : nil)
+    }
+
+    static func settled(_ site: ListedSite, _ mode: SiteMode) -> SiteMode {
+        if mode.quantity.perTilt, !perTiltAt(site, mode.quantity, mode.elevation) {
+            return SiteMode(site: mode.site, quantity: listed(site, .velocity).isEmpty ? .reflectivity : .velocity, elevation: mode.elevation)
+        }
+        if mode.quantity.lowestOnly {
+            guard let tilt = listed(site, mode.quantity).first else {
+                return SiteMode(site: mode.site, quantity: .reflectivity, elevation: mode.returnTo ?? mode.elevation)
+            }
+            var result = mode
+            result.elevation = tilt.elevationDeg
+            return result
+        }
+        return mode
     }
 
     /// The tilt nearest an elevation, within `sameTiltDeg`; else the lowest,
@@ -190,9 +240,20 @@ enum SiteSweepRules {
         case .unmeasured: return ReadingParts(value: t("site.read.unmeasured", [:]), where: place)
         case .noEcho: return ReadingParts(value: t("site.read.no_echo", [:]), where: place)
         case .unresolved: return ReadingParts(value: t("site.read.unresolved", [:]), where: place)
+        case .tooWeak: return ReadingParts(value: t("site.read.too_weak", [:]), where: place)
+        case .noEstimate: return ReadingParts(value: t("site.read.no_estimate", [:]), where: place)
+        case .masked: return ReadingParts(value: t("site.read.masked", [:]), where: place)
         case .value(let value):
             if quantity == .reflectivity {
                 return ReadingParts(value: t("site.read.dbz", ["value": fixed1(value)]), where: place)
+            }
+            if quantity == .rhohv { return ReadingParts(value: t("site.read.cc", ["value": String(format: "%.2f", value)]), where: place) }
+            if quantity == .zdr { return ReadingParts(value: t("site.read.zdr", ["value": (value > 0 ? "+" : "") + fixed1(value)]), where: place) }
+            if quantity.perTilt {
+                let magnitude = fixed1(abs(value * 1000))
+                let key = Double(magnitude) == 0 ? "rate_zero" : quantity == .shear
+                    ? (value > 0 ? "cyclonic" : "anticyclonic") : (value > 0 ? "divergent" : "convergent")
+                return ReadingParts(value: t("site.read.\(key)", ["value": magnitude]), where: place)
             }
             let key = value > 0 ? "site.read.away" : value < 0 ? "site.read.toward" : "site.read.calm"
             return ReadingParts(value: t(key, ["value": fixed1(abs(value))]), where: place)
@@ -232,6 +293,7 @@ struct SweepHeader: Decodable, Equatable, Sendable {
     let encoding: String
     /// The fastest radial wind the tilt measures before it folds.
     var nyquistMs: Double?
+    var sourceQuantity: String?
     /// Whether the server unfolded it: a fold looks exactly like a couplet.
     var dealiased: Bool?
     var dealiaser: String?
@@ -241,7 +303,7 @@ struct SweepHeader: Decodable, Equatable, Sendable {
     enum CodingKeys: String, CodingKey {
         case site, network, lat, lon, heightM = "height_m", elevationDeg = "elevation_deg", rangeStartM = "range_start_m",
              rangeStepM = "range_step_m", nrays, nbins, azimuth0Deg = "azimuth0_deg", azimuthStepDeg = "azimuth_step_deg",
-             encoding, nyquistMs = "nyquist_m_s", dealiased, dealiaser, scannedAt = "scanned_at", startedAt = "started_at"
+             encoding, nyquistMs = "nyquist_m_s", sourceQuantity = "source_quantity", dealiased, dealiaser, scannedAt = "scanned_at", startedAt = "started_at"
     }
 
     var isVelocity: Bool { encoding == Sweep.vrad }
@@ -253,7 +315,7 @@ struct SweepHeader: Decodable, Equatable, Sendable {
 
 /// What one bin holds.
 enum BinReading: Equatable, Sendable {
-    case unmeasured, noEcho, unresolved
+    case unmeasured, noEcho, unresolved, tooWeak, noEstimate, masked
     case value(Double)
 }
 
@@ -305,6 +367,18 @@ struct Sweep: Sendable {
             if byte == 255 { return .unmeasured }
             if byte == 0 { return .noEcho }
             return .value(Double(byte) / 2 - 32.5)
+        }
+        switch encoding {
+        case "rhohv-u8":
+            if byte == 0 || byte == 255 { return .unmeasured }
+            return byte == 1 ? .tooWeak : .value(0.2 + Double(Int(byte) - 2) * 0.004)
+        case "zdr-u8":
+            if byte == 0 || byte == 255 { return .unmeasured }
+            return byte == 1 ? .noEcho : .value(Double(Int(byte) - 128) / 16)
+        case "shear-u8", "divshear-u8":
+            if byte == 0 || byte == 255 { return .noEstimate }
+            return byte == 1 ? .masked : .value(Double(Int(byte) - 128) * (encoding == "shear-u8" ? 0.0001 : 0.0002))
+        default: break
         }
         switch byte {
         case 0: return .unmeasured

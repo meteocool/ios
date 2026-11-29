@@ -15,6 +15,26 @@ struct NativeMapSitesCheck {
     }
 
     static func main() {
+        precondition(Sweep.read("rhohv-u8", 2) == .value(0.2))
+        precondition(Sweep.read("zdr-u8", 144) == .value(1))
+        precondition(Sweep.read("shear-u8", 138) == .value(0.001))
+        precondition(Sweep.read("divshear-u8", 138) == .value(0.002))
+        let low = ListedTilt(elevationDeg: 0.5, scans: [])
+        let high = ListedTilt(elevationDeg: 1.5, scans: [])
+        let site = ListedSite(site: "kokx", network: "us", lat: 40, lon: -74,
+                              reflectivity: [low, high], velocity: [low, high], rhohv: [low], shear: [low])
+        let original = SiteMode(site: "kokx", quantity: .velocity, elevation: 1.5)
+        let cc = SiteSweepRules.withQuantity(site, original, .rhohv)
+        precondition(cc.elevation == 0.5 && cc.returnTo == 1.5)
+        precondition(SiteSweepRules.withQuantity(site, cc, .velocity).elevation == 1.5)
+        precondition(!SiteSweepRules.offered(site, original).contains(.shear))
+        let linked = SiteSweepRules.fromLink(radar: "kokx", sweep: "shear", tilt: nil)!
+        precondition(SiteSweepRules.settled(site, linked).quantity == .shear,
+                     "An omitted tilt resolves through the lowest velocity tilt")
+        precondition(SiteSweepRules.offered(site, linked).contains(.shear))
+        precondition(SiteSweepRules.settled(site, SiteMode(site: "kokx", quantity: .shear, elevation: 1.5)).quantity == .velocity)
+        let derivedOnly = ListedSite(site: "kokx", network: "us", lat: 40, lon: -74, shear: [low])
+        precondition(SiteSweepRules.offered(derivedOnly, SiteMode(site: "kokx", quantity: .shear, elevation: 0.5)).contains(.shear))
         srvMotion()
         siteSweeps()
         sweep()

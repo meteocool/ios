@@ -69,10 +69,10 @@ struct SiteSweepTray: View {
                         Text(CoreStrings.t("site.quantity.\(quantity.rawValue)")).tag(quantity)
                     }
                 }
-                .pickerStyle(.segmented)
+                .pickerStyle(.menu)
                 .accessibilityIdentifier("nativeMap.site.quantity")
                 HStack(spacing: 8) {
-                    if let tilts = state.view?.tilts, !tilts.isEmpty {
+                    if let tilts = state.view?.tilts, !tilts.isEmpty, !mode.quantity.lowestOnly {
                         tiltMenu(tilts, mode)
                     }
                     if let note = note(mode) {
@@ -97,11 +97,15 @@ struct SiteSweepTray: View {
     }
 
     private var quantities: [SiteQuantity] {
-        state.view?.hasVelocity == true ? SiteQuantity.allCases : [.reflectivity]
+        guard let site = state.view?.site, let mode = state.mode else { return [.reflectivity] }
+        return SiteSweepRules.offered(site, mode)
     }
 
     private func quantity(_ mode: SiteMode) -> Binding<SiteQuantity> {
-        Binding(get: { mode.quantity }, set: { quantity in state.mode?.quantity = quantity })
+        Binding(get: { mode.quantity }, set: { quantity in
+            guard let site = state.view?.site else { return }
+            state.mode = SiteSweepRules.withQuantity(site, mode, quantity)
+        })
     }
 
     /// The tilts in a menu, each with how high its beam is 100 km out.
@@ -109,7 +113,10 @@ struct SiteSweepTray: View {
         let chosen = tilts.min { abs($0.elevation - mode.elevation) < abs($1.elevation - mode.elevation) } ?? tilts[0]
         return Menu {
             Picker(CoreStrings.t("site.tilt"), selection: Binding(get: { chosen.elevation },
-                                                                   set: { elevation in state.mode?.elevation = elevation })) {
+                                                                   set: { elevation in
+                    guard let site = state.view?.site else { return }
+                    state.mode = SiteSweepRules.settled(site, SiteMode(site: mode.site, quantity: mode.quantity, elevation: elevation))
+                })) {
                 ForEach(tilts, id: \.elevation) { tilt in
                     Text(SiteSweepRules.tiltLabel(tilt.elevation, tilt.beamKmAt100)).tag(tilt.elevation)
                 }
@@ -150,11 +157,14 @@ struct SiteSweepTray: View {
     /// What the server says of the fold, or that SRV needs a storm.
     private func note(_ mode: SiteMode) -> (text: String, warn: Bool)? {
         guard let view = state.view else { return nil }
+        if mode.quantity == .rhohv, view.sourceQuantity == "URHOHV" {
+            return (CoreStrings.t("site.unfiltered"), false)
+        }
         // Storm-relative with nothing to take out: no storm, no motion set.
         if mode.quantity == .srv && view.srv.source == .manual && view.srv.motion.speedMs == 0 {
             return (CoreStrings.t("site.srv_hint"), false)
         }
-        guard mode.quantity != .reflectivity else { return nil }
+        guard mode.quantity == .velocity || mode.quantity == .srv else { return nil }
         if view.dealiased == true { return (CoreStrings.t("site.dealiased"), false) }
         if view.dealiased == false { return (CoreStrings.t("site.not_dealiased"), true) }
         return nil

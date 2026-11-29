@@ -51,7 +51,9 @@ struct PlayerTray: View {
             HStack(spacing: 6) {
                 PlayButton(player: player, theme: theme)
                 Group {
-                    if let mode = site.mode, mode.quantity != .reflectivity {
+                    if let mode = site.mode, mode.quantity.lowestOnly || mode.quantity.perTilt {
+                        SweepLegend(quantity: mode.quantity, theme: theme)
+                    } else if let mode = site.mode, mode.quantity != .reflectivity {
                         VelocityLegend(nyquist: site.view?.nyquist, relative: mode.quantity == .srv, theme: theme)
                     } else if site.mode == nil, let encoding = player.step.flatMap(player.timeline.columnEncoding(at:)) {
                         // An echo top or VIL on the step on screen: its own scale. Not

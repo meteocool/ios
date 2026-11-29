@@ -20,6 +20,7 @@ struct SiteSweepView: Equatable {
     let hasVelocity: Bool
     let status: Status
     /// The drawn sweep's own scan, Nyquist and dealiasing, as its header says.
+    var sourceQuantity: String?
     var startedAt: String?
     var scannedAt: String?
     var nyquist: Double?
@@ -425,6 +426,8 @@ final class SiteSweeps: NativeMapFeature {
     /// Draws what the step on screen should show of the open site, fetching it if need be.
     private func redraw() {
         guard let state, let mode = state.mode, let site = openSite else { return }
+        let settled = SiteSweepRules.settled(site, mode)
+        if settled != mode { state.mode = settled; return }
         generation += 1
         let generation = generation
         let tilts = SiteSweepRules.listed(site, mode.quantity)
@@ -480,7 +483,7 @@ final class SiteSweeps: NativeMapFeature {
             view.dealiaser = sweep.header.dealiaser
             // Offered again with the drawn antenna's own height.
             state.view = SiteSweepView(site: view.site, tilts: self.offered(site, mode), hasVelocity: view.hasVelocity, status: .shown,
-                                       startedAt: view.startedAt, scannedAt: view.scannedAt, nyquist: view.nyquist,
+                                       sourceQuantity: sweep.header.sourceQuantity, startedAt: view.startedAt, scannedAt: view.scannedAt, nyquist: view.nyquist,
                                        dealiased: view.dealiased, dealiaser: view.dealiaser, srv: self.srv,
                                        stormMoves: view.stormMoves, stormName: view.stormName)
             // The next few, so a step forward finds its sweep already here.
@@ -591,7 +594,7 @@ final class SiteSweeps: NativeMapFeature {
 
 private extension SiteSweepView {
     func with(status: Status) -> SiteSweepView {
-        SiteSweepView(site: site, tilts: tilts, hasVelocity: hasVelocity, status: status, startedAt: startedAt, scannedAt: scannedAt,
+        SiteSweepView(site: site, tilts: tilts, hasVelocity: hasVelocity, status: status, sourceQuantity: sourceQuantity, startedAt: startedAt, scannedAt: scannedAt,
                       nyquist: nyquist, dealiased: dealiased, dealiaser: dealiaser, srv: srv, stormMoves: stormMoves,
                       stormName: stormName)
     }
