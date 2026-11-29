@@ -22,6 +22,16 @@ struct NativeMapStormsCheck {
     }
 
     static func main() {
+        let detections = try! JSONDecoder().decode([RadarDetection].self, from: Data("""
+        [{"lat":1,"lon":2,"time":100000,"intensity":3},
+         {"lat":1,"lon":2,"scanned_at":100000,"source":"meteocool"},
+         {"lat":1,"lon":2,"time":100000,"source":"unknown"},
+         {"lat":1,"lon":2,"source":"dwd"}]
+        """.utf8))
+        precondition(!detections[0].isSignature && detections[0].measuredAt == 100)
+        precondition(detections[1].isSignature && detections[1].measuredAt == 100)
+        precondition(detections[2].measuredAt == nil && detections[3].measuredAt == nil)
+
         stormMarks()
         stormSelection()
         stormResolver()

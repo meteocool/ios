@@ -249,11 +249,14 @@ final class MesocycloneAnnotation: NSObject, MKAnnotation {
     let time: Date
     let intensity: Int
     let title: String?
+    let signature: Bool
+    var subtitle: String?
 
     init(coordinate: CLLocationCoordinate2D, time: Date, intensity: Int, signature: Bool = false) {
         self.coordinate = coordinate
         self.time = time
         self.intensity = intensity
+        self.signature = signature
         title = signature
             ? NSLocalizedString("native_map_rotation_signature", value: "Rotation signature", comment: "")
             : String(format: NSLocalizedString("native_map_mesocyclone", comment: ""), intensity)
@@ -281,9 +284,16 @@ final class MesocycloneView: MKAnnotationView {
     /// Size by intensity (`MesocycloneRules`), which a tap measures against too.
     private func update() {
         guard let meso = annotation as? MesocycloneAnnotation, let icon = Self.icon else { return }
-        let scale = CGFloat(MesocycloneRules.scale(meso.intensity))
-        let scaled = CGSize(width: scale * icon.size.width, height: scale * icon.size.height)
-        image = UIGraphicsImageRenderer(size: scaled).image { _ in icon.draw(in: CGRect(origin: .zero, size: scaled)) }
+        if meso.signature {
+            image = UIImage(systemName: "diamond.circle", withConfiguration: UIImage.SymbolConfiguration(pointSize: 26, weight: .semibold))?
+                .withTintColor(.systemCyan, renderingMode: .alwaysOriginal)
+            accessibilityIdentifier = "nativeMap.rotationSignature"
+        } else {
+            let scale = CGFloat(MesocycloneRules.scale(meso.intensity))
+            let scaled = CGSize(width: scale * icon.size.width, height: scale * icon.size.height)
+            image = UIGraphicsImageRenderer(size: scaled).image { _ in icon.draw(in: CGRect(origin: .zero, size: scaled)) }
+            accessibilityIdentifier = "nativeMap.mesocyclone"
+        }
         accessibilityLabel = meso.title
     }
 }
@@ -330,7 +340,7 @@ final class MesocycloneMarks: NativeMapFeature {
     /// middle and all), and opens the storm it turns in; a ring no storm is
     /// near shows its callout.
     func didSelect(_ annotation: MKAnnotation) -> Bool {
-        guard let meso = annotation as? MesocycloneAnnotation, openStorm(meso.coordinate) else { return false }
+        guard let meso = annotation as? MesocycloneAnnotation, !meso.signature, openStorm(meso.coordinate) else { return false }
         mapView?.deselectAnnotation(annotation, animated: false)
         return true
     }
@@ -357,30 +367,30 @@ final class MesocycloneMarks: NativeMapFeature {
         if name == "mesocyclones" { load(data) }
     }
 
-    struct Wire: Decodable {
-        let lat: Double
-        let lon: Double
-        let time: Double?
-        let intensity: Int?
-        /// `dwd`, or `meteocool` for a rotation signature, which brings
-        /// `scanned_at` in place of `time` and no `intensity`.
-        let source: String?
-        let scannedAt: Double?
-
-        enum CodingKeys: String, CodingKey {
-            case lat, lon, time, intensity, source
-            case scannedAt = "scanned_at"
-        }
-    }
+    typealias Wire = RadarDetection
 
     func load(_ data: Data) {
         guard let wires = try? JSONDecoder().decode([Wire].self, from: data) else { return }
         let now = Date()
         all = wires.prefix(100).compactMap { wire in
-            let time = Date(timeIntervalSince1970: (wire.time ?? wire.scannedAt ?? now.timeIntervalSince1970 * 1000) / 1000)
+            guard let measured = wire.measuredAt else { return nil }
+            let time = Date(timeIntervalSince1970: measured)
             guard now.timeIntervalSince(time) < LightningMarks.maxAge else { return nil }
-            return MesocycloneAnnotation(coordinate: WebMercator.coordinate(x: wire.lon, y: wire.lat),
-                                         time: time, intensity: wire.intensity ?? 1, signature: wire.source == "meteocool")
+            let mark = MesocycloneAnnotation(coordinate: WebMercator.coordinate(x: wire.lon, y: wire.lat),
+                                            time: time, intensity: wire.intensity ?? 1, signature: wire.isSignature)
+            if wire.isSignature {
+                var lines: [String] = []
+                if let value = wire.vrot, value.isFinite { lines.append(CoreStrings.t("signature.vrot", ["value": String(format: "%.1f", value)])) }
+                if let heights = wire.heights?.filter(\.isFinite), let low = heights.min(), let high = heights.max() {
+                    lines.append(CoreStrings.t("signature.depth", ["count": heights.count, "lowest": String(format: "%.1f", low / 1000), "highest": String(format: "%.1f", high / 1000)]))
+                }
+                if let range = wire.rangeKm, range.isFinite, let site = wire.site {
+                    lines.append(CoreStrings.t("signature.range", ["range": Int(range.rounded()), "site": site.uppercased()]))
+                }
+                if wire.persistent == true { lines.append(CoreStrings.t("signature.persistent")) }
+                mark.subtitle = lines.joined(separator: " · ")
+            }
+            return mark
         }
         show()
     }

@@ -8,6 +8,35 @@
 
 import Foundation
 
+/// Both feeds share a list; source and measured time keep their meaning apart
+/// (lib/rotationSignatures.ts, lib/mesocyclones.ts).
+struct RadarDetection: Decodable {
+    let lat: Double
+    let lon: Double
+    let time: Double?
+    let intensity: Int?
+    let source: String?
+    let scannedAt: Double?
+    let site: String?
+    let vrot: Double?
+    let heights: [Double]?
+    let rangeKm: Double?
+    let persistent: Bool?
+
+    enum CodingKeys: String, CodingKey {
+        case lat, lon, time, intensity, source, site, persistent
+        case scannedAt = "scanned_at", vrot = "vrot_m_s", heights = "heights_m", rangeKm = "range_km"
+    }
+
+    var isSignature: Bool { source == "meteocool" }
+    var measuredAt: Double? {
+        guard source == nil || source == "dwd" || isSignature,
+              lat.isFinite, lon.isFinite,
+              let value = time ?? scannedAt, value.isFinite else { return nil }
+        return value / 1000
+    }
+}
+
 // No app dependencies here: `scripts/check.sh` compiles this file alone.
 
 /// A storm still being tracked, where it is drawn now (core's `LiveStorm`).
