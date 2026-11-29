@@ -124,6 +124,12 @@ final class RadarTileStore: @unchecked Sendable {
     /// The palette and its ink, as the caches key them.
     var paletteName: String { lock.withLock { lut.id } }
 
+    /// Already loaded values only; the stations' default never fetches weather.
+    func loadedValues(_ key: RadarTileKey) -> GreyPNG.Image? {
+        guard let png = pngs.object(forKey: cacheName(key, palette: false)) else { return nil }
+        return GreyPNG.decode(png as Data)
+    }
+
     func setPalette(_ palette: String, ink: RadarLUT.Ink? = nil) {
         let changed = lock.withLock { () -> Bool in
             let next = RadarLUT(palette: palette, ink: ink)

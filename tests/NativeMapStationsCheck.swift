@@ -13,6 +13,26 @@ struct NativeMapStationsCheck {
     }
 
     static func main() {
+        precondition(StationDefaultRules.inGermany(lon: 13.4, lat: 52.5))
+        precondition(!StationDefaultRules.inGermany(lon: 7.5, lat: 46.8))
+        precondition(!StationDefaultRules.inGermany(lon: -74, lat: 40.7))
+        precondition(StationDefaultRules.shown(false, atHome: true, echo: 0.01))
+        precondition(!StationDefaultRules.shown(false, atHome: true, echo: 0.02))
+        precondition(StationDefaultRules.shown(true, atHome: true, echo: 0.02))
+        precondition(!StationDefaultRules.shown(true, atHome: true, echo: 0.04))
+        precondition(!StationDefaultRules.shown(false, atHome: true, echo: nil))
+        precondition(!StationDefaultRules.shown(true, atHome: false, echo: 0))
+        var answers = StationAnswers<String>()
+        answers.put(600, answer: "past", asked: 700)
+        precondition(answers.get(600, now: 999) == "past")
+        precondition(answers.get(600, now: 1000) == nil)
+        answers.put(600, answer: "settled", asked: 6000)
+        precondition(answers.get(600, now: 100000) == "settled")
+        answers.put(nil, answer: "live", asked: 6000)
+        precondition(answers.get(nil, now: 6300) == nil)
+        precondition(StationAnswers<String>.timesToLoad([600, 900, 1200], shown: 900) == [1200, 600])
+        for at in 0 ..< 75 { answers.put(at, answer: "x", asked: 10000) }
+        precondition(answers.get(0, now: 10000) == nil)
         stations()
         barbs()
         history()

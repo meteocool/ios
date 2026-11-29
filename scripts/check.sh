@@ -40,7 +40,7 @@ xcrun swiftc meteocool/NativeMap/Sites/SiteSweepRules.swift meteocool/NativeMap/
 "$scratch/check-native-map-sites" "$scratch/sweeps"
 xcrun swiftc meteocool/NativeMap/Sites/RadarInfoRules.swift meteocool/NativeMap/Storms/RadarSites.swift tests/RadarInfoCheck.swift -o "$scratch/check-radar-info"
 "$scratch/check-radar-info" meteocool/NativeMap/RadarInfo
-xcrun swiftc meteocool/NativeMap/Stations/StationRules.swift tests/NativeMapStationsCheck.swift -o "$scratch/check-native-map-stations"
+xcrun swiftc meteocool/NativeMap/Stations/StationRules.swift meteocool/NativeMap/Stations/StationAnswers.swift meteocool/NativeMap/Stations/StationGermany.swift meteocool/NativeMap/Stations/StationDefaultRules.swift tests/NativeMapStationsCheck.swift -o "$scratch/check-native-map-stations"
 "$scratch/check-native-map-stations"
 "$scratch/check-native-map-storms"
 xcrun swiftc Shared/RainForecast.swift meteocool/AR/Colormaps.swift RainActivity/Widgets/RainForecast+Widgets.swift RainActivity/Widgets/PreviewCard.swift tests/WidgetCheck.swift -o "$scratch/check-widgets"

@@ -249,6 +249,45 @@ final class RadarEngine {
         prepareAhead()
     }
 
+    /// Rain in the visible, fully loaded reflectivity frame (lib/echoShare.ts).
+    /// Missing pixels leave the default undecided, rather than saying dry.
+    func echoInView() -> Double? {
+        guard let mapView, let step = player.step, isReady(frame(for: step)) else { return nil }
+        let layers = player.timeline.layers[step] ?? []
+        guard !layers.isEmpty, layers.allSatisfy({ $0.encoding == ValueEncoding.rvp6 }) else { return nil }
+        let view = mapView.visibleMapRect
+        var decoded: [RadarTileKey: GreyPNG.Image] = [:]
+        var rainy = 0
+        for row in 0 ..< 24 {
+            for column in 0 ..< 24 {
+                let point = MKMapPoint(x: view.minX + view.width * (Double(column) + 0.5) / 24,
+                                       y: view.minY + view.height * (Double(row) + 0.5) / 24)
+                let cgPoint = CGPoint(x: point.x, y: point.y)
+                guard let layer = layers.last(where: { layer in
+                    guard coverage.bounds(of: layer.clip).contains(point) else { return false }
+                    switch layer.clip {
+                    case .whole: return true
+                    case .exclusive(let code): return coverage.domains[code]?.exclusive.contains(cgPoint, using: .evenOdd) == true
+                    case .allNetworks: return coverage.allNetworks.contains(cgPoint, using: .evenOdd)
+                    case .dwd(let holes): return !holes.contains { coverage.domains[$0]?.dwdHole.contains(cgPoint, using: .evenOdd) == true }
+                    }
+                }) else { return nil }
+                let z = min(drawZoom, layer.maxZoom)
+                let size = MKMapSize.world.width / Double(1 << z)
+                let key = RadarTileKey(layer, z: z, x: Int(point.x / size), y: Int(point.y / size))
+                if !layer.index.has(z: z, x: key.x, y: key.y) { continue }
+                guard let image = decoded[key] ?? store.loadedValues(key) else { return nil }
+                decoded[key] = image
+                let x = min(image.width - 1, Int((point.x / size - Double(key.x)) * Double(image.width)))
+                let y = min(image.height - 1, Int((point.y / size - Double(key.y)) * Double(image.height)))
+                let value = image.pixels[y * image.width + x]
+                if value == 255 { return nil }
+                if value >= 79 { rainy += 1 }
+            }
+        }
+        return Double(rainy) / (24 * 24)
+    }
+
     // MARK: - Series
 
     private var requestedProducts: [String] {

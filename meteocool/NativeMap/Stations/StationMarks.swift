@@ -201,6 +201,11 @@ final class StationMarkView: MKAnnotationView {
 final class StationMarks: NativeMapFeature {
     private weak var map: NativeMapContext?
     private var stations: [ObservedStation] = []
+    private var answers = StationAnswers<[ObservedStation]>()
+    private var answerScope: String?
+    private var answerEpoch = 0
+    private var loadingAhead = Set<Int>()
+    private var ahead: [Int] = []
     private var drawnChoice: StationChoice?
     private var marks: [String: StationAnnotation] = [:]
     private var shown = false
@@ -367,14 +372,29 @@ final class StationMarks: NativeMapFeature {
         // A window's stations are its steps', never today's.
         if let window = map.model.window, !(at.map(window.contains) ?? false) { return }
         let choice = map.model.stations.choice
+        let scope = "\(map.endpoints.data)|\(choice.rawValue)"
+        if answerScope != scope {
+            answerScope = scope
+            answerEpoch += 1
+            answers = StationAnswers()
+            loadingAhead = []
+            ahead = []
+        }
+        let askedAt = at.map(StationAnswers<[ObservedStation]>.measured)
         generation += 1
         let generation = generation
         lastFetch = Date()
+        if let cached = answers.get(askedAt, now: lastFetch.timeIntervalSince1970) {
+            asking = false
+            publish(cached, choice: choice)
+            preload()
+            return
+        }
         asking = true
         var components = URLComponents(url: map.endpoints.data.appendingPathComponent("stations/observations"), resolvingAgainstBaseURL: false)!
         components.queryItems = StationRules.parameters(choice).map { URLQueryItem(name: "parameter", value: $0) }
             + [URLQueryItem(name: "max_age_minutes", value: String(StationRules.maxAgeMinutes))]
-            + (at.map { [URLQueryItem(name: "at", value: ISO8601DateFormatter().string(from: Date(timeIntervalSince1970: TimeInterval($0))))] } ?? [])
+            + (askedAt.map { [URLQueryItem(name: "at", value: ISO8601DateFormatter().string(from: Date(timeIntervalSince1970: TimeInterval($0))))] } ?? [])
         map.fetch(components.url!) { [weak self] data, status in
             guard let self, generation == self.generation, self.shown else { return }
             self.asking = false
@@ -385,13 +405,50 @@ final class StationMarks: NativeMapFeature {
                 self.resolvePending()
                 return
             }
-            self.stations = answer
-            self.drawnChoice = choice
-            self.draw()
-            let newest = answer.compactMap { StationHistory.seconds($0.observedAt) }.max()
-            self.state?.observedAt = newest.map { Date(timeIntervalSince1970: $0) }
-            self.state?.answered = true
-            self.resolvePending()
+            self.answers.put(askedAt, answer: answer, asked: Date().timeIntervalSince1970)
+            self.publish(answer, choice: choice)
+            self.preload()
+        }
+    }
+
+    private func publish(_ answer: [ObservedStation], choice: StationChoice) {
+        stations = answer
+        drawnChoice = choice
+        draw()
+        let newest = answer.compactMap { StationHistory.seconds($0.observedAt) }.max()
+        state?.observedAt = newest.map { Date(timeIntervalSince1970: $0) }
+        state?.answered = true
+        resolvePending()
+    }
+
+    /// Load nearby measured times with two requests at a time, never forecasts.
+    private func preload() {
+        guard let map, shown, let now = map.player.timeline.now else { return }
+        let steps = map.player.timeline.steps.filter { $0 <= now }
+        ahead = StationAnswers<[ObservedStation]>.timesToLoad(steps, shown: map.player.step ?? now)
+        loadAhead()
+    }
+
+    private func loadAhead() {
+        guard let map, shown else { return }
+        let choice = map.model.stations.choice
+        let epoch = answerEpoch
+        while loadingAhead.count < 2, !ahead.isEmpty {
+            let at = ahead.removeFirst()
+            if loadingAhead.contains(at) || answers.get(at, now: Date().timeIntervalSince1970) != nil { continue }
+            loadingAhead.insert(at)
+            var url = URLComponents(url: map.endpoints.data.appendingPathComponent("stations/observations"), resolvingAgainstBaseURL: false)!
+            url.queryItems = StationRules.parameters(choice).map { URLQueryItem(name: "parameter", value: $0) }
+                + [URLQueryItem(name: "max_age_minutes", value: String(StationRules.maxAgeMinutes)),
+                   URLQueryItem(name: "at", value: ISO8601DateFormatter().string(from: Date(timeIntervalSince1970: TimeInterval(at))))]
+            map.fetch(url.url!) { [weak self] data, status in
+                guard let self, epoch == self.answerEpoch else { return }
+                self.loadingAhead.remove(at)
+                if let answer = data.flatMap(ObservedStation.decode) ?? (status == 404 ? [] : nil) {
+                    self.answers.put(at, answer: answer, asked: Date().timeIntervalSince1970)
+                }
+                self.loadAhead()
+            }
         }
     }
 

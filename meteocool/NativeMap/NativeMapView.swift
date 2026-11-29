@@ -843,6 +843,7 @@ final class NativeMapView: UIView, MKMapViewDelegate, NativeMapContext, UIGestur
     }
 
     private func tick() {
+        updateDefaultStations()
         radar.tick()
         for feature in features { feature.tick() }
         updateCredits()
@@ -937,14 +938,49 @@ final class NativeMapView: UIView, MKMapViewDelegate, NativeMapContext, UIGestur
 
     // MARK: - Settings
 
+    private var automaticStations: Bool?
+    private var stationJudgment: String?
+
     func isOn(_ layer: NativeMapLayer) -> Bool {
-        linkOverrides[layer] ?? defaults?.object(forKey: "nativeMap.\(layer.rawValue)") as? Bool ?? layer.defaultOn
+        linkOverrides[layer] ?? defaults?.object(forKey: "nativeMap.\(layer.rawValue)") as? Bool ?? (layer == .stations ? automaticStations : nil) ?? layer.defaultOn
     }
 
     func setOn(_ layer: NativeMapLayer, _ on: Bool) {
         // The reader's own switch wins over what a link said.
         linkOverrides[layer] = nil
         defaults?.set(on, forKey: "nativeMap.\(layer.rawValue)")
+        applySettings()
+    }
+
+    /// Core's stations over a dry Germany, held for this visit until the
+    /// reader makes their own choice. Only the loaded radar can say dry.
+    private func updateDefaultStations() {
+        guard defaults?.object(forKey: "nativeMap.stations") == nil,
+              linkOverrides[.stations] == nil, model.capability == .radar,
+              model.window == nil, model.site.mode == nil, !model.stale,
+              player.isLive, !player.playing, !radar.moving else { return }
+        let rect = mapView.visibleMapRect
+        guard rect.width > 0, rect.height > 0, let step = player.step else { return }
+        let position = model.userLocation?.coordinate
+        let key = "\(radar.frame(for: step).key)|\(rect.origin.x),\(rect.origin.y),\(rect.width),\(rect.height)|\(position?.latitude ?? 0),\(position?.longitude ?? 0)"
+        guard stationJudgment != key else { return }
+        var homeSamples = 0
+        for row in 0 ..< 12 {
+            for column in 0 ..< 12 {
+                let coordinate = MKMapPoint(x: rect.minX + rect.width * (Double(column) + 0.5) / 12,
+                                            y: rect.minY + rect.height * (Double(row) + 0.5) / 12).coordinate
+                if StationDefaultRules.inGermany(lon: coordinate.longitude, lat: coordinate.latitude) { homeSamples += 1 }
+            }
+        }
+        let atHome = position.map { StationDefaultRules.inGermany(lon: $0.longitude, lat: $0.latitude) && homeSamples > 0 }
+            ?? (homeSamples > 72)
+        let echo = atHome ? radar.echoInView() : nil
+        if atHome && echo == nil { return }
+        stationJudgment = key
+        let next = StationDefaultRules.shown(isOn(.stations), atHome: atHome, echo: echo)
+        if !next, features.contains(where: { $0.linkParameters()["station"] != nil }) { stationJudgment = nil; return }
+        guard next != isOn(.stations) else { return }
+        automaticStations = next
         applySettings()
     }
 
