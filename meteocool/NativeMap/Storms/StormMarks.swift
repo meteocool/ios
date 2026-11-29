@@ -754,7 +754,7 @@ final class StormMarks: NativeMapFeature {
             EaseDrawn(key: mark.id, look: Self.lookOf(mark), moves: mark.kind == .position || mark.kind == .path,
                       shape: EaseShape(mark.geometry), value: mark)
         }
-        let outlines = StormGroupRules.groupOutlines(store.groups, reference).map { outline in
+        let outlines = StormGroupRules.groupOutlines(map.model.hiddenStormMarks.contains(.system) ? [] : store.groups, reference).map { outline in
             // A system that catches up with the radar cross-fades from dashed to solid.
             EaseDrawn(key: outline.id, look: outline.stale ? "stale" : "", moves: false, shape: .multiPolygon(outline.polygons), value: outline)
         }

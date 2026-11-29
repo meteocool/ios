@@ -99,7 +99,7 @@ struct NativeMapLink: Equatable {
 
     /// The storm marks the key can put away, in the order a link lists them.
     static let stormMarks = ["dwd", "meteocool", "weak", "moderate", "strong", "extreme",
-                             "live", "path", "join", "hail", "rotation", "forecast", "volume"]
+                             "live", "path", "join", "hail", "rotation", "forecast", "volume", "system"]
 
     /// `hide=weak,path`, or `none` for nothing put away; a list naming none
     /// the key has is dropped.

@@ -56,7 +56,7 @@ struct StormMark: Equatable, Sendable {
 /// What the map key can turn off of the storm marks (core's
 /// `StormMarkToggle`): a tracker's storms, a strength's, or one kind of mark.
 enum StormMarkToggle: String, CaseIterable, Sendable {
-    case dwd, meteocool, weak, moderate, strong, extreme, live, path, join, hail, rotation, forecast, volume
+    case system, dwd, meteocool, weak, moderate, strong, extreme, live, path, join, hail, rotation, forecast, volume
 }
 
 /// Where a live ring goes, and how long its storm has been tracked.

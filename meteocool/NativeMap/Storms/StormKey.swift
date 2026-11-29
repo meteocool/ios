@@ -71,7 +71,13 @@ struct StormKeyView: View {
         NavigationStack {
             List {
                 Section {
-                    if storms { stormRows }
+                    if storms {
+                        stormRows
+                        row(.system) {
+                            RoundedRectangle(cornerRadius: 4).stroke(Color.accentColor, style: StrokeStyle(lineWidth: 1.5, dash: [4, 2]))
+                                .frame(width: 28, height: 18)
+                        }
+                    }
                     let lightningKept = NativeMapLayer.lightning.hasPast || model.window == nil
                     item(CoreStrings.t("storm.key.lightning"),
                          CoreStrings.t(lightningKept ? "storm.key.lightning_body" : "chrome.archive.no_past"), on: lightning,
