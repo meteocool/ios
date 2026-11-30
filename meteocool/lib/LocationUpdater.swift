@@ -105,6 +105,8 @@ import CoreLocation
         if let location = getCurrentLocation() {
             postLocation(location: location, pressure: -1)
         } else if authorizationStatus == .authorizedAlways || authorizationStatus == .authorizedWhenInUse {
+            // The fix that comes is posted even where the phone has not moved.
+            lastPostedLocation = nil
             locationManager.requestLocation()
         }
     }
@@ -316,9 +318,9 @@ import CoreLocation
             "locationPermission": LocationPermissionWarning.reported,
             // Muted alerts (Settings), held back by the backend; null when on.
             "pausedUntil": SharedAlertMute.pausedUntil,
-            // Whether the user turned the storm log on. ng logs every
-            // registration's storms for now and ignores this, so the app
-            // wipes the log when it is turned on or off (StormLogViewController).
+            // Whether the user turned the storm log on. ng keeps the log only
+            // while this is true and deletes it once it is false, so switching
+            // it registers again at once (StormLogConsent).
             "stormLog": userDefaults?.bool(forKey: StormLogRules.enabledKey) ?? false,
             ] as [String: Any]
 
