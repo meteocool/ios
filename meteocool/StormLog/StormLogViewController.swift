@@ -8,10 +8,12 @@
 //  order the user picked, opens one (`StormLogDetailViewController`) and
 //  wipes the log on request.
 //
-//  It is off until the user turns it on (`open(from:)`, `Pages.stormLog`).
-//  ng logs every registration's storms whether or not, so turning it on
-//  wipes what the server had before the list first shows, and turning it off
-//  wipes it again. The app keeps no copy of the log.
+//  It is off until the user turns it on (`open(from:)`, `Pages.stormLog`),
+//  and ng keeps it only while the phone's registration says so
+//  (`StormLogConsent`). Turning it on wipes what the server may still hold
+//  from before ng asked, before the list first shows; a wipe leaves the
+//  registration's flag alone, so either may reach the server first. Turning
+//  it off wipes it too. The app keeps no copy of the log.
 //
 
 import SwiftUI
@@ -76,8 +78,7 @@ final class StormLogViewController: UIViewController, UITableViewDataSource, UIT
         }
         guard !isEnabled else { return show() }
         let page = Pages.stormLog { done in
-            defaults?.set(true, forKey: StormLogRules.enabledKey)
-            defaults?.set(true, forKey: StormLogRules.wipePendingKey)
+            StormLogConsent.set(true)
             done(true, nil)
         }
         presenter.present(OnboardingViewController(pages: [page]) {
@@ -143,7 +144,7 @@ final class StormLogViewController: UIViewController, UITableViewDataSource, UIT
         }
         if passages.isEmpty { state = .loading }
         loading = Task { [weak self] in
-            // Just turned on: what ng logged before goes first.
+            // Just turned on: anything logged before goes first.
             var log: StormLog?
             if Self.defaults?.bool(forKey: StormLogRules.wipePendingKey) == true {
                 if await Self.wipe(token: token) {
@@ -418,8 +419,7 @@ final class StormLogViewController: UIViewController, UITableViewDataSource, UIT
     /// Wipes the log, then turns it off and closes it; stays on when the wipe failed.
     private func turnOff() {
         let off = { [weak self] in
-            Self.defaults?.set(false, forKey: StormLogRules.enabledKey)
-            Self.defaults?.set(false, forKey: StormLogRules.wipePendingKey)
+            StormLogConsent.set(false)
             self?.dismiss(animated: true)
         }
         guard let token else { return off() }

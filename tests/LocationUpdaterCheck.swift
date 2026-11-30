@@ -43,6 +43,10 @@ final class LocationManagerSpy: CLLocationManager {
     override func stopUpdatingLocation() { stops += 1 }
     override func startMonitoringSignificantLocationChanges() {}
     override func stopMonitoringSignificantLocationChanges() {}
+    var fix: CLLocation?
+    override var location: CLLocation? { fix }
+    var requested = 0
+    override func requestLocation() { requested += 1 }
 }
 
 @MainActor final class LocationObserverSpy: NSObject, LocationObserver {
@@ -56,10 +60,27 @@ final class DelayedTransport: URLProtocol, @unchecked Sendable {
     static let lock = NSLock()
     nonisolated(unsafe) static var count = 0
     static var requests: Int { lock.withLock { count } }
+    nonisolated(unsafe) private static var sent: [[String: Any]] = []
+    /// The `stormLog` of every request so far, in order.
+    static var stormLogs: [Bool?] { lock.withLock { sent.map { $0["stormLog"] as? Bool } } }
+    private static func body(_ request: URLRequest) -> [String: Any] {
+        var data = request.httpBody ?? Data()
+        if let stream = request.httpBodyStream {
+            stream.open()
+            defer { stream.close() }
+            var buffer = [UInt8](repeating: 0, count: 4096)
+            while case let read = stream.read(&buffer, maxLength: buffer.count), read > 0 { data.append(contentsOf: buffer[..<read]) }
+        }
+        return (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] ?? [:]
+    }
     override class func canInit(with request: URLRequest) -> Bool { true }
     override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
     override func startLoading() {
-        Self.lock.withLock { Self.count += 1 }
+        let body = Self.body(request)
+        Self.lock.withLock {
+            Self.count += 1
+            Self.sent.append(body)
+        }
         DispatchQueue.global().asyncAfter(deadline: .now() + 0.5) { [self] in
             client?.urlProtocol(self, didReceive: HTTPURLResponse(url: request.url!, statusCode: 200,
                                 httpVersion: nil, headerFields: nil)!, cacheStoragePolicy: .notAllowed)
@@ -98,6 +119,34 @@ final class DelayedTransport: URLProtocol, @unchecked Sendable {
         precondition(DelayedTransport.requests == 2, "A fresh fix must still be sent after skipping stale work")
 
         let defaults = updater.userDefaults!
+        // Switching the storm log registers again at once, each way, in order.
+        // `select` stores the environment; it is put back as found.
+        let environment = MeteocoolEnvironment.current
+        defer { MeteocoolEnvironment.select(environment) }
+        MeteocoolEnvironment.select(.staging)
+        let consent = [StormLogRules.enabledKey, StormLogRules.wipePendingKey]
+        let consented = consent.map { defaults.object(forKey: $0) }
+        defer {
+            for (key, value) in zip(consent, consented) { defaults.set(value, forKey: key) }
+        }
+        manager.fix = fix(age: 0)
+        StormLogConsent.set(true, updater: updater)
+        precondition(defaults.bool(forKey: StormLogRules.wipePendingKey), "Turning it on wipes what was logged before")
+        StormLogConsent.set(false, updater: updater)
+        precondition(!defaults.bool(forKey: StormLogRules.wipePendingKey))
+        try await Task.sleep(for: .seconds(1.4))
+        precondition(DelayedTransport.stormLogs.suffix(2) == [true, false], "Switching the storm log must register at once")
+
+        // Elsewhere the log cannot be seen or turned off, so it is never sent as on.
+        for other in [MeteocoolEnvironment.app, .demo] {
+            defaults.set(true, forKey: StormLogRules.enabledKey)
+            MeteocoolEnvironment.select(other)
+            updater.refreshNotificationRegistration()
+            try await Task.sleep(for: .seconds(0.8))
+            precondition(DelayedTransport.stormLogs.last == false, "The storm log is off outside Experimental Features")
+        }
+        MeteocoolEnvironment.select(.staging)
+
         let keys = ["lat", "lon", "accuracy", "locationTime"]
         let saved = keys.map { defaults.object(forKey: $0) }
         defer {
@@ -118,6 +167,19 @@ final class DelayedTransport: URLProtocol, @unchecked Sendable {
         updater.locationManager(manager, didUpdateLocations: [late])
         precondition(observer.locations.count == 1, "Authorized fixes must still reach observers when rain alerts are off")
         precondition(defaults.double(forKey: "lat") == 49 && defaults.double(forKey: "lon") == 12)
-        print("CarPlay ownership, delayed queue and revoked location checks passed")
+
+        // Without a fresh fix the next one registers, though the phone has not moved.
+        SharedNotificationManager.canRegister = true
+        let still = fix(age: 0)
+        updater.locationManager(manager, didUpdateLocations: [still])
+        try await Task.sleep(for: .seconds(0.8))
+        let before = DelayedTransport.requests
+        manager.fix = fix(age: 400)
+        StormLogConsent.set(true, updater: updater)
+        precondition(manager.requested == 1 && DelayedTransport.requests == before, "A stale fix is asked for again")
+        updater.locationManager(manager, didUpdateLocations: [still])
+        try await Task.sleep(for: .seconds(0.8))
+        precondition(DelayedTransport.requests == before + 1 && DelayedTransport.stormLogs.last == true, "The fix asked for must be posted")
+        print("CarPlay ownership, delayed queue, storm log switch and revoked location checks passed")
     }
 }
