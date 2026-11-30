@@ -320,8 +320,10 @@ import CoreLocation
             "pausedUntil": SharedAlertMute.pausedUntil,
             // Whether the user turned the storm log on. ng keeps the log only
             // while this is true and deletes it once it is false, so switching
-            // it registers again at once (StormLogConsent).
-            "stormLog": userDefaults?.bool(forKey: StormLogRules.enabledKey) ?? false,
+            // it registers again at once (StormLogConsent). Only where the log
+            // can be seen and turned off; elsewhere it counts as off.
+            "stormLog": MeteocoolEnvironment.current.hasExperimentalFeatures
+                && userDefaults?.bool(forKey: StormLogRules.enabledKey) == true,
             ] as [String: Any]
 
         let origin = NetworkHelper.apiURL

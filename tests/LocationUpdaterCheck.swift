@@ -120,6 +120,10 @@ final class DelayedTransport: URLProtocol, @unchecked Sendable {
 
         let defaults = updater.userDefaults!
         // Switching the storm log registers again at once, each way, in order.
+        // `select` stores the environment; it is put back as found.
+        let environment = MeteocoolEnvironment.current
+        defer { MeteocoolEnvironment.select(environment) }
+        MeteocoolEnvironment.select(.staging)
         let consent = [StormLogRules.enabledKey, StormLogRules.wipePendingKey]
         let consented = consent.map { defaults.object(forKey: $0) }
         defer {
@@ -132,6 +136,16 @@ final class DelayedTransport: URLProtocol, @unchecked Sendable {
         precondition(!defaults.bool(forKey: StormLogRules.wipePendingKey))
         try await Task.sleep(for: .seconds(1.4))
         precondition(DelayedTransport.stormLogs.suffix(2) == [true, false], "Switching the storm log must register at once")
+
+        // Elsewhere the log cannot be seen or turned off, so it is never sent as on.
+        for other in [MeteocoolEnvironment.app, .demo] {
+            defaults.set(true, forKey: StormLogRules.enabledKey)
+            MeteocoolEnvironment.select(other)
+            updater.refreshNotificationRegistration()
+            try await Task.sleep(for: .seconds(0.8))
+            precondition(DelayedTransport.stormLogs.last == false, "The storm log is off outside Experimental Features")
+        }
+        MeteocoolEnvironment.select(.staging)
 
         let keys = ["lat", "lon", "accuracy", "locationTime"]
         let saved = keys.map { defaults.object(forKey: $0) }
