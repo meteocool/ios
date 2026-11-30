@@ -177,12 +177,13 @@
 "source_smhi" = "Radar Sverige · CC BY 4.0, bearbeidet";
 "source_met_norway" = "Radar Norge · Basert på data fra MET Norge. NLOD 2.0 / CC BY 4.0, bearbeidet";
 "source_noaa" = "Radar USA, hver radars egne sveip (NEXRAD Level III) · allemannseie; bearbeidet av meteocool og derfor ikke NOAAs originale data";
-"source_noaa_mrms" = "Radar USA: kompositt, kolonnemaks, ekkotopper, VIL og 3D-volumer · allemannseie; bearbeidet av meteocool og derfor ikke NOAAs originale data";
+"source_noaa_mrms" = "Radar USA og det sørlige Canada: kompositt, kolonnemaks, ekkotopper, VIL og 3D-volumer · allemannseie; bearbeidet av meteocool og derfor ikke NOAAs originale data";
+"source_environment_canada" = "Radar det sørlige Canada, i MRMS-mosaikken · Canadian radar data was provided courtesy of Environment Canada";
 "source_blitzortung" = "Lyn";
 "source_openmeteo" = "Modellsammenligning · CC BY 4.0";
 "source_osm" = "Kartdata for bakgrunnskart · ODbL";
 "source_protomaps" = "Kartfliser for bakgrunnskart";
-"source_eumetnet" = "Radar fra alle nettverkene over unntatt Tysklands og USAs, levert gjennom denne";
+"source_eumetnet" = "Radar fra alle nettverkene over unntatt Tysklands, USAs og Canadas, levert gjennom denne";
 "source_mapterhorn" = "Terreng i 3D-kartet · åpne høydedata, for det meste CC BY 4.0. Trykk for å se alle kildene.";
 "source_freepik" = "Grafikk laget av Freepik fra Flaticon";
 "source_gorbachev" = "Ikoner i tegnforklaringen";

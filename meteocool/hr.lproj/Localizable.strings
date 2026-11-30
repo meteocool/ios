@@ -177,12 +177,13 @@
 "source_smhi" = "Radar Švedska · CC BY 4.0, izmijenjeno";
 "source_met_norway" = "Radar Norveška · Na temelju podataka MET Norwaya. NLOD 2.0 / CC BY 4.0, izmijenjeno";
 "source_noaa" = "Radar SAD, vlastiti prolazi svakog radara (NEXRAD Level III) · javno dobro; obradio meteocool, stoga to nisu izvorni podaci NOAA-e";
-"source_noaa_mrms" = "Radar SAD: kompozit, maksimum stupca, vrhovi odjeka, VIL i 3D volumeni · javno dobro; obradio meteocool, stoga to nisu izvorni podaci NOAA-e";
+"source_noaa_mrms" = "Radar SAD i južna Kanada: kompozit, maksimum stupca, vrhovi odjeka, VIL i 3D volumeni · javno dobro; obradio meteocool, stoga to nisu izvorni podaci NOAA-e";
+"source_environment_canada" = "Radar južna Kanada, u mozaiku MRMS · Canadian radar data was provided courtesy of Environment Canada";
 "source_blitzortung" = "Munje";
 "source_openmeteo" = "Usporedba modela · CC BY 4.0";
 "source_osm" = "Podaci podloge karte · ODbL";
 "source_protomaps" = "Pločice podloge karte";
-"source_eumetnet" = "Radar svih gore navedenih mreža osim njemačke i američke, dostavljeno putem ove usluge";
+"source_eumetnet" = "Radar svih gore navedenih mreža osim njemačke, američke i kanadske, dostavljeno putem ove usluge";
 "source_mapterhorn" = "Teren na 3D karti · otvoreni visinski podaci, uglavnom CC BY 4.0. Dodirni za sve izvore.";
 "source_freepik" = "Artwork designed by Freepik from Flaticon";
 "source_gorbachev" = "Ikone legende";

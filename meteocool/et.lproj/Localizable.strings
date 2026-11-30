@@ -177,12 +177,13 @@
 "source_smhi" = "Radar Rootsi · CC BY 4.0, muudetud";
 "source_met_norway" = "Radar Norra · Põhineb MET Norway andmetel. NLOD 2.0 / CC BY 4.0, muudetud";
 "source_noaa" = "Radar Ameerika Ühendriigid, iga radari enda ringskaneeringud (NEXRAD Level III) · avalik omand; meteocooli töödeldud, seega mitte NOAA algandmed";
-"source_noaa_mrms" = "Radar Ameerika Ühendriigid: liitpilt, sambamaksimum, kajade ülapiirid, VIL ja 3D-mahud · avalik omand; meteocooli töödeldud, seega mitte NOAA algandmed";
+"source_noaa_mrms" = "Radar Ameerika Ühendriigid ja Lõuna-Kanada: liitpilt, sambamaksimum, kajade ülapiirid, VIL ja 3D-mahud · avalik omand; meteocooli töödeldud, seega mitte NOAA algandmed";
+"source_environment_canada" = "Radar Lõuna-Kanada, MRMS-mosaiigis · Canadian radar data was provided courtesy of Environment Canada";
 "source_blitzortung" = "Välk";
 "source_openmeteo" = "Mudelite võrdlus · CC BY 4.0";
 "source_osm" = "Aluskaardi andmed · ODbL";
 "source_protomaps" = "Aluskaardi paanid";
-"source_eumetnet" = "Radar kõigist ülaltoodud võrkudest peale Saksamaa ja Ameerika Ühendriikide oma, edastatud selle kaudu";
+"source_eumetnet" = "Radar kõigist ülaltoodud võrkudest peale Saksamaa, Ameerika Ühendriikide ja Kanada oma, edastatud selle kaudu";
 "source_mapterhorn" = "Maastik 3D-kaardil · avatud kõrgusandmed, enamasti CC BY 4.0. Puuduta, et näha kõiki allikaid.";
 "source_freepik" = "Graafika: Freepik, Flaticon";
 "source_gorbachev" = "Legendi ikoonid";

@@ -177,12 +177,13 @@
 "source_smhi" = "Radar Zweden · CC BY 4.0, bewerkt";
 "source_met_norway" = "Radar Noorwegen · Gebaseerd op gegevens van MET Norway. NLOD 2.0 / CC BY 4.0, bewerkt";
 "source_noaa" = "Radar Verenigde Staten, de eigen sweeps van elke radar (NEXRAD Level III) · publiek domein; bewerkt door meteocool, dus niet de oorspronkelijke gegevens van NOAA";
-"source_noaa_mrms" = "Radar Verenigde Staten: composiet, kolommaximum, echotops, VIL en 3D-volumes · publiek domein; bewerkt door meteocool, dus niet de oorspronkelijke gegevens van NOAA";
+"source_noaa_mrms" = "Radar Verenigde Staten en Zuid-Canada: composiet, kolommaximum, echotops, VIL en 3D-volumes · publiek domein; bewerkt door meteocool, dus niet de oorspronkelijke gegevens van NOAA";
+"source_environment_canada" = "Radar Zuid-Canada, in het MRMS-mozaïek · Canadian radar data was provided courtesy of Environment Canada";
 "source_blitzortung" = "Bliksem";
 "source_openmeteo" = "Modelvergelijking · CC BY 4.0";
 "source_osm" = "Basiskaartgegevens · ODbL";
 "source_protomaps" = "Basiskaarttegels";
-"source_eumetnet" = "Radar van elk netwerk hierboven behalve dat van Duitsland en van de Verenigde Staten, via deze bron geleverd";
+"source_eumetnet" = "Radar van elk netwerk hierboven behalve dat van Duitsland, de Verenigde Staten en Canada, via deze bron geleverd";
 "source_mapterhorn" = "Terrein in de 3D-kaart · open hoogtegegevens, meest CC BY 4.0. Tik voor alle bronnen.";
 "source_freepik" = "Artwork designed by Freepik from Flaticon";
 "source_gorbachev" = "Legendapictogrammen";

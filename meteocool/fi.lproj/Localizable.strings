@@ -177,12 +177,13 @@
 "source_smhi" = "Tutka Ruotsi · CC BY 4.0, muokattu";
 "source_met_norway" = "Tutka Norja · Perustuu MET Norwayn tietoihin. NLOD 2.0 / CC BY 4.0, muokattu";
 "source_noaa" = "Tutka Yhdysvallat, kunkin tutkan omat pyyhkäisyt (NEXRAD Level III) · public domain; meteocoolin muokkaamia, joten ne eivät ole NOAA:n alkuperäisiä tietoja";
-"source_noaa_mrms" = "Tutka Yhdysvallat: yhdistelmä, pylväsmaksimi, kaikujen huiput, VIL ja 3D-tilavuudet · public domain; meteocoolin muokkaamia, joten ne eivät ole NOAA:n alkuperäisiä tietoja";
+"source_noaa_mrms" = "Tutka Yhdysvallat ja Etelä-Kanada: yhdistelmä, pylväsmaksimi, kaikujen huiput, VIL ja 3D-tilavuudet · public domain; meteocoolin muokkaamia, joten ne eivät ole NOAA:n alkuperäisiä tietoja";
+"source_environment_canada" = "Tutka Etelä-Kanada, osana MRMS-mosaiikkia · Canadian radar data was provided courtesy of Environment Canada";
 "source_blitzortung" = "Salamat";
 "source_openmeteo" = "Mallivertailu · CC BY 4.0";
 "source_osm" = "Taustakartan tiedot · ODbL";
 "source_protomaps" = "Taustakartan tiilet";
-"source_eumetnet" = "Tutka kaikista yllä olevista verkoista paitsi Saksan ja Yhdysvaltojen, toimitettu sen kautta";
+"source_eumetnet" = "Tutka kaikista yllä olevista verkoista paitsi Saksan, Yhdysvaltojen ja Kanadan, toimitettu sen kautta";
 "source_mapterhorn" = "Maasto 3D-kartalla · avoimet korkeustiedot, enimmäkseen CC BY 4.0. Napauta nähdäksesi kaikki lähteet.";
 "source_freepik" = "Artwork designed by Freepik from Flaticon";
 "source_gorbachev" = "Selitteen kuvakkeet";
