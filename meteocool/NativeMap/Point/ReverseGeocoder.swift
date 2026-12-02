@@ -30,9 +30,9 @@ enum GeocodeScale: String, Sendable {
     /// The fields a name is picked from, first non-empty wins (core's `ORDER`).
     var order: [KeyPath<GeoPlace, String?>] {
         switch self {
-        case .local: return [\.city, \.locality, \.principalSubdivision, \.countryName, \.sea]
-        case .regional: return [\.principalSubdivision, \.city, \.countryName, \.sea]
-        case .country: return [\.countryName, \.principalSubdivision, \.sea]
+        case .local: return [\.city, \.locality, \.principalSubdivision, \.countryName]
+        case .regional: return [\.principalSubdivision, \.city, \.countryName]
+        case .country: return [\.countryName, \.principalSubdivision]
         }
     }
 }
@@ -50,14 +50,13 @@ struct NearPlace: Equatable, Sendable {
     }
 }
 
-/// The fields a name is built from, BigDataCloud's names (core's `Place`).
+/// The fields a name is built from, mapped from Nominatim's address (core's `Place`).
 struct GeoPlace: Equatable, Sendable {
     var city: String?
     var locality: String?
     var principalSubdivision: String?
     var countryName: String?
     var county: String?
-    var sea: String?
 
     /// The first non-empty field for `scale` (core's `pickLabel`).
     func label(_ scale: GeocodeScale) -> String? {
@@ -89,49 +88,19 @@ struct GeoPlace: Equatable, Sendable {
                         countryName: address.country,
                         county: address.county)
     }
-
-    /// BigDataCloud's answer (core's `fromBigDataCloudBody`): at sea, the
-    /// locality is an economic zone and the sea's own name stands in.
-    static func bigDataCloud(_ data: Data) -> GeoPlace? {
-        struct Body: Decodable {
-            struct Area: Decodable {
-                let name: String?
-                let description: String?
-                let adminLevel: Int?
-            }
-            struct Info: Decodable {
-                let administrative: [Area]?
-                let informative: [Area]?
-            }
-            let city, locality, principalSubdivision, countryName: String?
-            let localityInfo: Info?
-        }
-        guard let body = try? JSONDecoder().decode(Body.self, from: data) else { return nil }
-        func blank(_ text: String?) -> Bool { (text ?? "").isEmpty }
-        let atSea = blank(body.city) && blank(body.principalSubdivision) && blank(body.countryName)
-        return GeoPlace(city: body.city,
-                        locality: atSea ? nil : body.locality,
-                        principalSubdivision: body.principalSubdivision,
-                        countryName: body.countryName,
-                        county: body.localityInfo?.administrative?.first { $0.adminLevel == 6 }?.name,
-                        sea: atSea ? body.localityInfo?.informative?.first {
-                            !blank($0.description) && !($0.name ?? "").contains("/")
-                        }?.name : nil)
-    }
 }
 
-/// Names places: meteocool's own Nominatim first, BigDataCloud where it has
-/// no answer (core's `reverseGeocode`, `nearPlace`). Cached by about 100 m,
-/// a failure not; a newer lookup on the same channel ("point-menu",
-/// "forecast", "compare", "lightning") cancels that channel's older one,
-/// which then answers nil. Never throws.
+/// Names places from meteocool's own Nominatim, and nobody else where it
+/// has no answer (core's `reverseGeocode`, `nearPlace`). Cached by about
+/// 100 m, a miss too, a failure not; a newer lookup on the same channel
+/// ("point-menu", "forecast", "compare", "lightning") cancels that
+/// channel's older one, which then answers nil. Never throws.
 ///
 /// No app dependencies here: `scripts/check.sh` compiles this file alone.
 actor ReverseGeocoder {
     /// meteocool's Nominatim, on the staging cluster the native map reads
-    /// from (core's `geocodingUrl`); nil goes straight to BigDataCloud.
+    /// from (core's `geocodingUrl`); nil names nothing.
     static let shared = ReverseGeocoder(nominatim: URL(string: "https://geocoding-staging.meteocool.com"))
-    static let bigDataCloud = URL(string: "https://api.bigdatacloud.net/data/reverse-geocode-client")!
     static let cacheSize = 200
 
     enum Answer: Equatable, Sendable {
@@ -156,7 +125,7 @@ actor ReverseGeocoder {
         String(format: "%.3f,%.3f,", latitude, longitude) + "\(language),\(kind)"
     }
 
-    /// Some locales arrive as "de-DE"; the providers take the bare language.
+    /// Some locales arrive as "de-DE"; the geocoder takes the bare language.
     static func language(_ locale: String) -> String {
         String(locale.prefix(2)).lowercased()
     }
@@ -169,16 +138,6 @@ actor ReverseGeocoder {
             URLQueryItem(name: "format", value: "jsonv2"),
             URLQueryItem(name: "zoom", value: String(zoom)),
             URLQueryItem(name: "accept-language", value: language),
-        ]
-        return components?.url
-    }
-
-    static func bigDataCloudURL(latitude: Double, longitude: Double, language: String) -> URL? {
-        var components = URLComponents(url: bigDataCloud, resolvingAgainstBaseURL: false)
-        components?.queryItems = [
-            URLQueryItem(name: "latitude", value: String(latitude)),
-            URLQueryItem(name: "longitude", value: String(longitude)),
-            URLQueryItem(name: "localityLanguage", value: language),
         ]
         return components?.url
     }
@@ -211,20 +170,13 @@ actor ReverseGeocoder {
         let nominatim = self.nominatim
         let session = self.session
         let task = Task<Answer??, Never> {
-            // Ours being down or knowing nothing here sends the lookup on.
-            if let nominatim, let url = Self.nominatimURL(base: nominatim, latitude: latitude, longitude: longitude,
-                                                          language: lang, zoom: zoom) {
-                if let data = await Self.get(url, session: session), let place = GeoPlace.nominatim(data),
-                   let answer = read(place) {
-                    return .some(answer)
-                }
-                if Task.isCancelled { return nil }
-            }
-            guard let url = Self.bigDataCloudURL(latitude: latitude, longitude: longitude, language: lang),
+            // Failed or cancelled: no answer, and none cached, so the next tap asks again.
+            guard let nominatim,
+                  let url = Self.nominatimURL(base: nominatim, latitude: latitude, longitude: longitude,
+                                              language: lang, zoom: zoom),
                   let data = await Self.get(url, session: session), !Task.isCancelled else { return nil }
-            // Not cached as an answer when the body is not one.
-            guard let place = GeoPlace.bigDataCloud(data) else { return nil }
-            return .some(read(place))
+            // "Unable to geocode" (a few kilometres offshore, say) is a miss, cached like an answer.
+            return .some(GeoPlace.nominatim(data).flatMap(read))
         }
         inFlight[channel] = (id, task)
         let result = await task.value

@@ -118,18 +118,6 @@ struct NativeMapPointCheck {
         precondition(village.city == "Dorf" && village.principalSubdivision == "Kreis" && village.near?.district == nil)
         // Nothing there is a 200 with an error, which is no place.
         precondition(GeoPlace.nominatim(Data(#"{"error":"Unable to geocode"}"#.utf8)) == nil)
-        // BigDataCloud at sea: the zone is not a locality, the sea is the name.
-        let sea = GeoPlace.bigDataCloud(Data("""
-        {"city":"","locality":"German EEZ","principalSubdivision":"","countryName":"",
-         "localityInfo":{"administrative":[],"informative":[{"name":"Europe/Berlin","description":"time zone"},
-          {"name":"Exclusive Economic Zone"},{"name":"North Sea","description":"sea"}]}}
-        """.utf8))!
-        precondition(sea.locality == nil && sea.sea == "North Sea" && sea.label(.local) == "North Sea")
-        let land = GeoPlace.bigDataCloud(Data("""
-        {"city":"Munich","locality":"Maxvorstadt","principalSubdivision":"Bavaria","countryName":"Germany",
-         "localityInfo":{"administrative":[{"name":"Upper Bavaria","adminLevel":5},{"name":"Munich","adminLevel":6}]}}
-        """.utf8))!
-        precondition(land.county == "Munich" && land.sea == nil && land.label(.regional) == "Bavaria")
         precondition(GeocodeScale.forZoom(9) == .local && GeocodeScale.forZoom(8.9) == .regional
             && GeocodeScale.forZoom(6) == .regional && GeocodeScale.forZoom(5.9) == .country)
         precondition(GeocodeScale.local.nominatimZoom == 12 && GeocodeScale.regional.nominatimZoom == 8
