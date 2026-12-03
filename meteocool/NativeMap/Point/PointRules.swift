@@ -36,6 +36,15 @@ enum PointMenuLayout {
     /// The card's width, at least and at most.
     static let minWidth = 232.0
     static let maxWidth = 280.0
+    /// Kept clear between the menu and the chrome above or below it (`EDGE_GAP`).
+    static let edgeGap = 8.0
+    /// The top line's controls under the safe area, which a menu above the
+    /// point stops under (`TOP_LINE_PX`).
+    static let topLine = 44.0
+    /// The least a card too tall for its room is cut to; it scrolls inside (`MIN_HEIGHT`).
+    static let minHeight = 120.0
+    /// What the menu has besides its card: the dot, the notch and the gap between.
+    static let stem = 28.0
 
     enum Side: Equatable, Sendable { case left, center, right }
 
@@ -45,22 +54,33 @@ enum PointMenuLayout {
         let side: Side
         /// How far in from the card's leaning edge the point is.
         let lean: Double
+        /// The card's height where it fits neither way, cut to its room and
+        /// scrolled; nil where it fits.
+        var cardHeight: Double? = nil
     }
 
     /// `x`, `y`: the point in the map view; `width`: the map view's.
-    /// `menuHeight`: the menu as laid out, which grows with the text size
-    /// (core's fixed room when unknown). `safeTop`, `bottom`: where the map
-    /// view's safe area starts and ends, so the menu never goes under the
-    /// status bar or the home indicator. Over the point while it fits there,
-    /// else under it where there is more room.
+    /// `menuHeight`: the menu as laid out for this point, every row
+    /// included, which grows with the text size (core's fixed room when
+    /// unknown). `safeTop`: where the map view's safe area starts, under
+    /// which the top line's controls sit; `bottom`: the map's foot, the top
+    /// of the player or a radar's tray.
+    ///
+    /// Over the point where it fits; under it where it does not and there
+    /// is more room there; and its card cut to the room it gets, to scroll,
+    /// where it fits neither way (core's `place`).
     static func placement(x: Double, y: Double, width: Double, shareAvailable: Bool,
                           menuHeight: Double? = nil, safeTop: Double = 0, bottom: Double = .infinity) -> Placement {
-        let needed = menuHeight.map { $0 + dotHalf + 8 } ?? needsAbove + (shareAvailable ? shareEntry : 0)
-        let above = y - safeTop
-        let below = above < needed && bottom - y > above
+        // How far the menu reaches from the point: the dot's centre is on it.
+        let extent = menuHeight.map { $0 - dotHalf } ?? needsAbove + (shareAvailable ? shareEntry : 0)
+        let roomAbove = y - (safeTop + topLine) - edgeGap
+        let roomBelow = bottom - y - edgeGap
+        let below = extent > roomAbove && roomBelow > roomAbove
+        let given = below ? roomBelow : roomAbove
+        let cardHeight = menuHeight != nil && extent > given ? max(minHeight, given + dotHalf - stem) : nil
         let side: Side = x < needsSide ? .left : (x > width - needsSide ? .right : .center)
         let room = side == .left ? x - 8 : width - x - 8
-        return Placement(below: below, side: side, lean: side == .center ? 0 : max(0, min(lean, room)))
+        return Placement(below: below, side: side, lean: side == .center ? 0 : max(0, min(lean, room)), cardHeight: cardHeight)
     }
 }
 

@@ -105,9 +105,11 @@ final class PointFeature: NativeMapFeature {
         let menuHeight = probe.sizeThatFits(in: CGSize(width: PointMenuLayout.maxWidth, height: map.view.bounds.height)).height
         probe.view.removeFromSuperview()
         let safe = map.view.safeAreaInsets
-        let placement = PointMenuLayout.placement(x: point.x, y: point.y, width: map.view.bounds.width, shareAvailable: true,
-                                                  menuHeight: menuHeight, safeTop: safe.top,
-                                                  bottom: map.view.bounds.height - safe.bottom)
+        // The map's foot: the top of the player or a radar's tray, which set
+        // the map's bottom margin 8 pt above themselves.
+        let foot = map.view.bounds.height - safe.bottom - max(0, map.mapView.layoutMargins.bottom - 8)
+        let placement = PointMenuLayout.placement(x: point.x, y: point.y, width: map.view.bounds.width, shareAvailable: live,
+                                                  menuHeight: menuHeight, safeTop: safe.top, bottom: foot)
         let menu = PointMenuModel(placement: placement, shareAvailable: live,
                                   onRadar: { [weak self] in self?.inspect(coordinate) },
                                   onForecast: { [weak self] in

@@ -163,6 +163,8 @@ struct PointMenuView: View {
                 }
             }
         }
+        // Cut to its room where a point leaves it too little, and scrolled.
+        .cut(to: placement.cardHeight.map { CGFloat($0) - 12 })
         .padding(6)
         .frame(minWidth: PointMenuLayout.minWidth, maxWidth: PointMenuLayout.maxWidth, alignment: .leading)
         .fixedSize(horizontal: true, vertical: false)
@@ -327,5 +329,18 @@ final class PointMenuOverlay: UIView {
     override func accessibilityPerformEscape() -> Bool {
         onClose?()
         return true
+    }
+}
+
+private extension View {
+    /// Itself, or scrolled inside `height` where it is given one.
+    @ViewBuilder func cut(to height: CGFloat?) -> some View {
+        if let height {
+            ScrollView(.vertical) { self }
+                .scrollBounceBehavior(.basedOnSize)
+                .frame(maxHeight: height)
+        } else {
+            self
+        }
     }
 }
