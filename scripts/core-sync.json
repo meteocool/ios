@@ -1,5 +1,5 @@
 {
-  "core": "0a7f0354ae37e90b6cc1d1c9b84dd20c153943fc",
+  "core": "641435f37318a964d5728580552a223e9a6a6997",
   "pending": {},
   "webOnly": {
     "src/sw.ts": "the web app's service worker",

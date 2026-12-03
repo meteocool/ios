@@ -315,7 +315,7 @@ enum ARCheck {
                      "https://app.meteocool.com.evil.example/?layer=radar", "https://evil.example/?layer=radar"] {
             precondition(opening(link) == nil, link)
         }
-        // The 3D map's own page: a link naming no map opens the 3D one.
+        // The 3D map's own page (core's `lib/map3dPath.ts`): a link naming no map opens the 3D one.
         precondition(opening("https://app.meteocool.com/3d.html") == "?layer=cells3d")
         precondition(opening("https://app.meteocool.com/3d?latLonZ=48.1,11.5,9") == "?layer=cells3d&latLonZ=48.1,11.5,9")
         precondition(opening("https://app.meteocool.com/3d/?layer=radar") == "?layer=radar")
