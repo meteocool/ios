@@ -428,6 +428,34 @@ final class NativeMapUITests: XCTestCase {
         XCTAssertTrue(element("nativeMap.explainer").waitForNonExistence(timeout: 5))
     }
 
+    /// The reflectivity at a height: one row with the heights under it. A
+    /// height draws and leaves the menu open; the row closes it (core's
+    /// `cappi.spec.ts`).
+    func testHeightsAreOneRowWithAPicker() {
+        launch()
+        waitForSeries()
+        element("nativeMap.productPill").tap()
+        let menu = element("nativeMap.productMenu")
+        XCTAssertTrue(menu.waitForExistence(timeout: 5))
+        let row = element("nativeMap.product.heights")
+        let picker = element("nativeMap.product.height")
+        for _ in 0 ..< 5 where !picker.isHittable { menu.swipeUp() }
+        XCTAssertTrue(row.exists)
+        XCTAssertEqual(row.value as? String, "New", "Badged until a height is picked")
+        XCTAssertFalse(row.isSelected)
+        picker.buttons["5 km"].tap()
+        XCTAssertTrue(waitFor(timeout: 5) { row.isSelected }, "A height is the heights' row")
+        XCTAssertTrue(menu.exists, "A height leaves the menu open")
+        XCTAssertTrue(picker.buttons["5 km"].isSelected)
+        XCTAssertNotEqual(row.value as? String, "New")
+        screenshot("heights")
+        picker.buttons["8 km"].tap()
+        XCTAssertTrue(menu.exists)
+        row.tap()
+        XCTAssertTrue(menu.waitForNonExistence(timeout: 5), "The row closes it, as any choice does")
+        XCTAssertTrue(app.staticTexts["CAPPI 8 km"].waitForExistence(timeout: 10), "The tray names the height")
+    }
+
     /// The echo tops and VIL: their own group in the menu, each drawn with a
     /// legend in its own unit, and reflectivity's legend again on a step it
     /// does not draw (core's `column-products.spec.ts`).
@@ -2833,6 +2861,16 @@ final class NativeMapUITests: XCTestCase {
         element("nativeMap.layers.close").tap()
         XCTAssertTrue(tray.waitForNonExistence(timeout: 5))
         XCTAssertFalse(element("nativeMap.site.deoft").exists)
+    }
+
+    /// Polls `condition` until it holds or `timeout` passes.
+    private func waitFor(timeout: TimeInterval, _ condition: () -> Bool) -> Bool {
+        let deadline = Date().addingTimeInterval(timeout)
+        while Date() < deadline {
+            if condition() { return true }
+            RunLoop.current.run(until: Date().addingTimeInterval(0.2))
+        }
+        return condition()
     }
 
     private func waitForLabel(_ element: XCUIElement, timeout: TimeInterval = 10, _ matches: (String) -> Bool) -> Bool {

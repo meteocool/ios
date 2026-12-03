@@ -150,12 +150,37 @@ enum RadarProduct: String, CaseIterable, Sendable {
     /// `colmax` and drawn whole like it, in palettes of their own
     /// (`ColumnEncoding`).
     case echotop18, echotop45, echotop50, vil
+    /// The reflectivity at 2, 3, 5 and 8 km above sea level, a CAPPI, from
+    /// the same tilts in the same pass and drawn whole like it: dBZ, in
+    /// reflectivity's palette. The picker offers them as one row and a
+    /// height (`cappiAt`, `heightOf`).
+    case cappi2km, cappi3km, cappi5km, cappi8km
+
+    /// The heights the reflectivity is drawn at, km, lowest first
+    /// (`CAPPI_HEIGHTS_KM`). None at 1 km, which a radar's tilts bracket
+    /// only close to it.
+    static let heights = [2, 3, 5, 8]
+    /// The height the heights' row picks when none was chosen before
+    /// (`DEFAULT_CAPPI_HEIGHT`): the middle, where most tilts reach furthest.
+    static let defaultHeight = 3
+    static let heightProducts: [RadarProduct] = [.cappi2km, .cappi3km, .cappi5km, .cappi8km]
 
     /// The picker's groups, in order: the lowest scans, the column maxima,
-    /// then the echo tops upward through the storm and VIL (`PRODUCT_GROUPS`).
+    /// the echo tops upward through the storm and VIL, then the heights
+    /// (`PRODUCT_GROUPS`).
     static let groups: [(group: String, products: [RadarProduct])] = [
         ("lowest", [.hx, .merged]), ("column", [.dmax, .colmax]), ("tops", [.echotop18, .echotop45, .echotop50, .vil]),
+        ("heights", heightProducts),
     ]
+
+    /// The height it is the reflectivity at, km; nil for any other product (`heightOf`).
+    var height: Int? {
+        guard rawValue.hasPrefix("cappi") else { return nil }
+        return Int(rawValue.dropFirst(5).dropLast(2))
+    }
+
+    /// The product that is the reflectivity at a height (`cappiAt`); nil for a height not offered.
+    static func at(height km: Int) -> RadarProduct? { RadarProduct(rawValue: "cappi\(km)km") }
 
     /// The products of every network at once, each one frame over all of
     /// Europe drawn whole in place of HX and the networks' composites; not
@@ -169,7 +194,7 @@ enum RadarProduct: String, CaseIterable, Sendable {
         switch self {
         case .hx: return .max
         case .merged, .dmax: return 600
-        case .colmax, .echotop18, .echotop45, .echotop50, .vil: return 900
+        case .colmax, .echotop18, .echotop45, .echotop50, .vil, .cappi2km, .cappi3km, .cappi5km, .cappi8km: return 900
         }
     }
 
@@ -204,7 +229,17 @@ enum RadarProduct: String, CaseIterable, Sendable {
     }
 
     init(setting: String?) {
-        self = setting.flatMap(RadarProduct.init(rawValue:)) ?? .hx
+        self = RadarProduct(named: setting) ?? .hx
+    }
+
+    /// A product by its name in a setting or a link; the 1 km reflectivity,
+    /// offered for a while and dropped, is the next height up
+    /// (`parseObservedProduct`, `RETIRED_HEIGHT`).
+    init?(named name: String?) {
+        guard let name else { return nil }
+        if name == "cappi1km" { self = .cappi2km; return }
+        guard let product = RadarProduct(rawValue: name) else { return nil }
+        self = product
     }
 }
 

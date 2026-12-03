@@ -39,6 +39,8 @@ struct RadarExplainer: View {
                     section("products") { paragraphs("products", 3) }
                     // Echo tops and VIL: the picker's third group, read up the column maximum's tilts.
                     section("tops") { paragraphs("tops", 3) }
+                    // The reflectivity at a height: the picker's fourth group, the same tilts sliced flat.
+                    section("heights") { paragraphs("heights", 2) }
                     section("cycle") {
                         paragraphs("cycle", 3)
                         table(["pcp_done", "hx", "frame", "wn", "sweep_low", "vol_done", "dmax", "sweep_last", "clouds", "next_frame"],
@@ -47,7 +49,7 @@ struct RadarExplainer: View {
                     }
                     section("made") {
                         Text(t("made.caption")).font(.footnote).foregroundStyle(.secondary)
-                        ForEach(["de", "forecast", "types", "networks", "europe", "colmax", "echotops", "vil", "cells",
+                        ForEach(["de", "forecast", "types", "networks", "europe", "colmax", "echotops", "vil", "cappi", "cells",
                                  "clouds", "meso", "lightning"], id: \.self) { key in
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(t("made.\(key)")).font(.subheadline.weight(.semibold))
