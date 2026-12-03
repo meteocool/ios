@@ -149,6 +149,7 @@ targets:
       # The tile store's order of fetching (`nextToFetch`).
       - path: meteocool/NativeMap/PlaybackRules.swift
       - path: meteocool/NativeMap/NativeMapEndpoints.swift
+      - path: meteocool/NativeMap/Point/SectionRules.swift
       - path: meteocool/NativeMap/radar-coverage.json
     settings:
       base:

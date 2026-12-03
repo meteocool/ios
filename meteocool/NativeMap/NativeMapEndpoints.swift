@@ -103,6 +103,15 @@ struct NativeMapEndpoints: Equatable, Sendable {
         return at.map { query(url, ["at": RadarWindow.at($0)]) } ?? url
     }
 
+    /// A cross-section of reflectivity along a line at a moment (core's
+    /// `lib/SectionManager.ts`, `sectionQuery`): `MCXS`, gzipped; 410 for a
+    /// moment whose sweeps are no longer kept.
+    func section(from: (lon: Double, lat: Double), to: (lon: Double, lat: Double), at: Date) -> URL {
+        var components = URLComponents(url: data.appendingPathComponent("sections"), resolvingAgainstBaseURL: false)!
+        components.queryItems = SectionRules.query(from: from, to: to, at: at).map { URLQueryItem(name: $0.0, value: $0.1) }
+        return components.url!
+    }
+
     var coverage: URL { api.appendingPathComponent("v3/radar/coverage") }
     /// What the backend judges late, and its notices (404 from a backend without it).
     var status: URL { api.appendingPathComponent("v3/status") }

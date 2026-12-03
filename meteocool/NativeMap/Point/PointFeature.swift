@@ -46,19 +46,25 @@ final class PointFeature: NativeMapFeature {
         map.player.$playing
             .sink { [weak self] playing in if playing { DispatchQueue.main.async { self?.compare?.close() } } }
             .store(in: &observers)
+        // One sheet at a time: a cross-section or a station opened puts the comparison away.
+        map.model.sheetOpened
+            .sink { [weak self] owner in if owner != "compare" { self?.compare?.close() } }
+            .store(in: &observers)
     }
 
     // MARK: - The hold
 
     func didLongPress(at coordinate: CLLocationCoordinate2D) -> Bool {
-        // A point's reading and outlook are live only: none in a past window.
-        guard let map, map.model.capability == .radar, map.model.window == nil else { return false }
+        // A point's reading and outlook are live only: in a past window the
+        // hold offers the cross-section alone, where the window has one.
+        guard let map, map.model.capability == .radar,
+              map.model.window == nil || SectionFeature.offered(on: map, at: coordinate) else { return false }
         openMenu(at: coordinate)
         return true
     }
 
     func windowDidChange(_ window: RadarWindow?) {
-        if window != nil { closeMenu() }
+        closeMenu()
     }
 
     func regionWillChange() {
@@ -82,11 +88,14 @@ final class PointFeature: NativeMapFeature {
         // A storm's selection and a point's menu do not stand together.
         map.model.selectedStorm = nil
         let point = map.mapView.convert(coordinate, toPointTo: map.view)
-        let arAvailable = map.host?.arAvailable == true
+        let live = map.model.window == nil
+        let arAvailable = map.host?.arAvailable == true && live
+        let section = SectionFeature.offered(on: map, at: coordinate)
         // Laid out once in a throwaway host for its height at this text size.
         let reading = map.model.site.read(coordinate)
-        let probeMenu = PointMenuModel(placement: .init(below: false, side: .center, lean: 0), shareAvailable: true,
-                                       onRadar: {}, onForecast: {}, onShare: {}, onAR: arAvailable ? {} : nil)
+        let probeMenu = PointMenuModel(placement: .init(below: false, side: .center, lean: 0), shareAvailable: live,
+                                       onRadar: {}, onForecast: {}, onShare: {}, onAR: arAvailable ? {} : nil,
+                                       onSection: section ? {} : nil, pointRows: live)
         probeMenu.siteReading = reading
         let probe = UIHostingController(rootView: PointMenuView(menu: probeMenu).chromeTypeSize())
         // Without the map's safe area, which would otherwise count in its height.
@@ -99,14 +108,16 @@ final class PointFeature: NativeMapFeature {
         let placement = PointMenuLayout.placement(x: point.x, y: point.y, width: map.view.bounds.width, shareAvailable: true,
                                                   menuHeight: menuHeight, safeTop: safe.top,
                                                   bottom: map.view.bounds.height - safe.bottom)
-        let menu = PointMenuModel(placement: placement, shareAvailable: true,
+        let menu = PointMenuModel(placement: placement, shareAvailable: live,
                                   onRadar: { [weak self] in self?.inspect(coordinate) },
                                   onForecast: { [weak self] in
                                       self?.closeMenu()
                                       self?.openCompare(at: coordinate, hours: 24)
                                   },
                                   onShare: { [weak self] in self?.sharePoint(coordinate) },
-                                  onAR: arAvailable ? { [weak self] in self?.openAR(at: coordinate) } : nil)
+                                  onAR: arAvailable ? { [weak self] in self?.openAR(at: coordinate) } : nil,
+                                  onSection: section ? { [weak self] in self?.startSection(at: coordinate) } : nil,
+                                  pointRows: live)
         menu.siteReading = reading
         let overlay = PointMenuOverlay(frame: map.view.bounds)
         overlay.autoresizingMask = [.flexibleWidth, .flexibleHeight]
@@ -138,6 +149,13 @@ final class PointFeature: NativeMapFeature {
         menuAt = nil
         map?.model.covers.remove("pointMenu")
         UIView.animate(withDuration: 0.12, animations: { overlay.alpha = 0 }) { _ in overlay.removeFromSuperview() }
+    }
+
+    /// "Cross-section": the line starts here, and the next tap ends it (`startSectionAt`).
+    private func startSection(at coordinate: CLLocationCoordinate2D) {
+        closeMenu()
+        WhatsNewStore.shared.seen(.section)
+        map?.model.sectionStart.send(coordinate)
     }
 
     // MARK: - The inspected point
@@ -226,6 +244,7 @@ final class PointFeature: NativeMapFeature {
     private func openCompare(at coordinate: CLLocationCoordinate2D, hours: Int) {
         guard let map else { return }
         map.model.selectedStorm = nil
+        map.model.sheetOpened.send("compare")
         compare?.open(latitude: coordinate.latitude, longitude: coordinate.longitude, hours: hours)
     }
 

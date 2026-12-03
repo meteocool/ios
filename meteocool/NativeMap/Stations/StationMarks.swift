@@ -229,6 +229,10 @@ final class StationMarks: NativeMapFeature {
     private var state: StationState? { map?.model.stations }
 
     func attach(to map: NativeMapContext) {
+        // One sheet at a time: a cross-section drawn puts the station's away.
+        map.model.sheetOpened
+            .sink { [weak self] owner in if owner != "station" { self?.sheet?.dismiss(animated: true) } }
+            .store(in: &observers)
         self.map = map
         map.mapView.register(StationMarkView.self, forAnnotationViewWithReuseIdentifier: StationMarkView.reuse)
         map.model.stations.$choice.dropFirst().removeDuplicates()
@@ -351,6 +355,7 @@ final class StationMarks: NativeMapFeature {
     private func present(_ station: ObservedStation) {
         guard let map else { return }
         map.model.selectedStorm = nil
+        map.model.sheetOpened.send("station")
         var controller: UIViewController?
         let sheet = StationSheet(station: station, endpoints: map.endpoints, fetch: { [weak map] url, done in map?.fetch(url, done) },
                                  close: { controller?.dismiss(animated: true) })

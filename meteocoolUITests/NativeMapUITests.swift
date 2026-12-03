@@ -646,6 +646,33 @@ final class NativeMapUITests: XCTestCase {
         }
     }
 
+    func testHoldDrawsACrossSection() {
+        launch(link: "?latLonZ=48.14,11.58,8")
+        waitForSeries()
+        hold(0.5, 0.4)
+        let row = element("nativeMap.point.section")
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        XCTAssertEqual(row.value as? String, "New", "Badged until first drawn")
+        screenshot("point menu with the cross-section")
+        row.tap()
+        // A is down at the hold; the next tap puts B down and opens the panel.
+        XCTAssertTrue(element("nativeMap.section.hint").waitForExistence(timeout: 5))
+        XCTAssertTrue(element("nativeMap.section.A").exists)
+        map.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.3)).tap()
+        XCTAssertTrue(element("nativeMap.section.panel").waitForExistence(timeout: 5))
+        XCTAssertTrue(element("nativeMap.section.B").exists)
+        XCTAssertFalse(element("nativeMap.section.hint").exists)
+        XCTAssertTrue(element("nativeMap.section.place").waitForExistence(timeout: 30), "The section arrived")
+        screenshot("cross-section")
+        element("nativeMap.section.close").tap()
+        XCTAssertTrue(element("nativeMap.section.panel").waitForNonExistence(timeout: 5))
+        XCTAssertFalse(element("nativeMap.section.A").exists, "The line goes with the panel")
+        // Tried once, the badge is gone.
+        hold(0.5, 0.4)
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        XCTAssertNotEqual(row.value as? String, "New")
+    }
+
     func testShowForMyLocationAfterInspectingAPoint() {
         app.launchEnvironment["MC_USER_LOCATION"] = "48.14,11.58"
         launch(link: "?latLonZ=48.14,11.58,8")
