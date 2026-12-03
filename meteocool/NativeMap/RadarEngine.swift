@@ -745,8 +745,9 @@ final class RadarEngine {
     }
 
     /// Core's credit per network (`layers/attributions.ts`). The United
-    /// States' is public domain, so it carries no ©.
-    static let noaaCredit = "NOAA/NWS, NOAA/NSSL MRMS"
+    /// States' is public domain, so it carries no ©; its mosaic takes in
+    /// southern Canada, credited in the words Environment Canada asks for.
+    static let noaaCredit = "NOAA/NWS, NOAA/NSSL MRMS. Canadian radar data was provided courtesy of Environment Canada"
     private static let networkCredits = [
         "ch": "© MeteoSwiss", "fr": "© Météo-France", "cz": "© ČHMÚ", "pl": "© IMGW-PIB", "be": "© RMI, © VMM",
         "sk": "© SHMÚ", "lt": "© LHMT", "ee": "© Keskkonnaagentuur", "ie": "© Met Éireann (CC BY 4.0)", "hr": "© DHMZ",

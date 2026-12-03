@@ -1,4 +1,5 @@
 import Foundation
+import MapKit
 
 /// Checks what the map says is late (core's `feedOutage.test.ts`,
 /// `status.test.ts`, `noticeQueue.test.ts`): which countries' radar has
@@ -14,6 +15,7 @@ struct StatusCheck {
         if arguments.count > 2, let coverage = RadarCoverage(json: try! Data(contentsOf: URL(fileURLWithPath: arguments[1]))),
            let reach = RadarReach(json: try! Data(contentsOf: URL(fileURLWithPath: arguments[2]))) {
             groundCoverage(coverage.statusCoverage(dwdReach: reach.dwd))
+            northAmerica(coverage, reach)
         } else {
             fatalError("usage: check-status radar-coverage.json radar-wash.json")
         }
@@ -201,6 +203,25 @@ struct StatusCheck {
     }
 
     /// The map's own ground, from the coverage built into the app.
+    /// Core's `networkAt.test.ts` and `coverage.test.ts` over North America:
+    /// MRMS's radars reach 460 km, Canada's 330, all of it the US network's.
+    static func northAmerica(_ coverage: RadarCoverage, _ reach: RadarReach) {
+        func at(_ lat: Double, _ lon: Double) -> MKMapPoint { MKMapPoint(CLLocationCoordinate2D(latitude: lat, longitude: lon)) }
+        func washed(_ point: MKMapPoint) -> Bool { reach.radar.contains(CGPoint(x: point.x, y: point.y), using: .evenOdd) }
+        let us = ["Toronto": at(43.65, -79.38), "Monterrey": at(25.69, -100.32), "the Gulf 315 km from Key West": at(24.63, -84.82),
+                  "Winnipeg": at(49.90, -97.14), "Edmonton": at(53.55, -113.49), "Calgary": at(51.05, -114.07)]
+        for (name, point) in us {
+            precondition(coverage.network(at: point) == "us", "\(name) is the US network's")
+            precondition(!washed(point), "\(name) is washed")
+        }
+        for (name, point) in ["Mexico City": at(19.43, -99.13), "the middle of the Gulf": at(24.63, -87.50), "Anchorage": at(61.22, -149.90)] {
+            precondition(coverage.network(at: point) == nil, "\(name) is nobody's")
+            precondition(washed(point), "\(name) is not washed")
+        }
+        // The six islands in the West between the mountain radars are gone.
+        for point in [at(38.08, -116.58), at(36.74, -109.52), at(46.06, -104.92)] { precondition(!washed(point)) }
+    }
+
     static func groundCoverage(_ coverage: StatusRules.Coverage) {
         let poland = Extent(19, 51.5, 21, 52.5), bavaria = Extent(11, 48, 12.5, 48.8)
         let pl = component("radar", .down, "pl")
