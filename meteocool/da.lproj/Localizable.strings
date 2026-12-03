@@ -195,19 +195,13 @@
 "Py-ART Colour Maps" = "Py-ART-farveskalaer";
 "Web Map Libraries" = "Biblioteker til webkortet";
 
-/* Mode (EnvironmentPickerViewController, MeteocoolEnvironment) and the demo notice */
+/* Mode (EnvironmentPickerViewController, MeteocoolEnvironment) */
 "Mode" = "Tilstand";
 "mode_production" = "Produktion";
 "mode_production_detail" = "Aktuelt vejr. Anbefales.";
 "Experimental Features" = "Eksperimentelle funktioner";
 "mode_experimental_detail" = "Aktuelt vejr med funktioner, der stadig er under udvikling. Kan opføre sig uventet. 🐛";
-"mode_demo" = "Demo";
-"mode_demo_detail" = "Et optaget uvejr, afspillet som om det skete nu. Ikke aktuelt vejr.";
 "mode_footer" = "Træder i kraft med det samme: kortet genindlæses, og regnvarsler kommer fra den valgte tilstand.";
-"demo_notice_title" = "Dette er ikke et rigtigt uvejr";
-"demo_notice_message" = "Demotilstand er slået til: kortet afspiller et optaget uvejr, som om det skete nu. Intet af det, der vises, er aktuelt vejr.";
-"demo_notice_disable" = "Slå demotilstand fra";
-"demo_notice_continue" = "Fortsæt til demo";
 
 /* AR storm view */
 "map_ar" = "AR-uvejrsvisning";

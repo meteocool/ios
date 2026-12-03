@@ -693,31 +693,33 @@ final class meteocoolUITests: XCTestCase {
         let options = app.tables["settings.options"]
         XCTAssertTrue(options.staticTexts["Experimental Features"].waitForExistence(timeout: 5))
         screenshot("Mode picker")
-        options.staticTexts["Demo"].tap()
+        // Production and Experimental Features: the demo is retired (core 6e7bde62).
+        XCTAssertEqual(options.cells.count, 2, "Two modes")
+        XCTAssertFalse(options.staticTexts["Demo"].exists, "No demo")
+        options.staticTexts["Experimental Features"].tap()
         tap("Cancel")
         XCTAssertTrue(app.staticTexts["Production"].waitForExistence(timeout: 5), "Cancel keeps the mode")
         mode.tap()
-        options.staticTexts["Demo"].tap()
+        options.staticTexts["Experimental Features"].tap()
         tap("picker.save")
-        XCTAssertTrue(app.staticTexts["Demo"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Experimental Features"].waitForExistence(timeout: 5))
         XCTAssertFalse(app.alerts.firstMatch.exists, "Switching needs no restart notice")
         tap("Done")
         XCTAssertTrue(app.webViews.staticTexts["Map connection restored"].waitForExistence(timeout: 15))
         let reloaded = try await mapLoads()
         XCTAssertGreaterThan(reloaded, loads, "Switching the mode reloads the map")
 
+        // Kept across launches, with nothing to warn about.
         app.terminate()
         app.launchArguments.removeAll { $0 == "--ui-test-reset" }
         app.launch()
-        let disable = app.alerts.buttons["Disable Demo Mode"]
-        XCTAssertTrue(disable.waitForExistence(timeout: 10), "Demo mode still warns at launch")
-        disable.tap()
+        XCTAssertFalse(app.alerts.firstMatch.waitForExistence(timeout: 5), "No notice at launch")
         tap("map.settings")
         for _ in 0..<4 {
             if mode.isHittable { break }
             app.tables.firstMatch.swipeUp()
         }
-        XCTAssertTrue(app.staticTexts["Production"].exists, "Disabling demo mode returns to production")
+        XCTAssertTrue(app.staticTexts["Experimental Features"].exists, "The mode is kept")
     }
 
     func testDeniedPermissionsRemainUsable() {

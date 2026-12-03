@@ -307,7 +307,7 @@ enum ARCheck {
             == "?layer=cells3d&cell=2026100612340000012345&shared=20261006T1234Z")
         precondition(opening("https://APP.meteocool.com/?latLonZ=48.1,11.5,9") == "?latLonZ=48.1,11.5,9")
         precondition(opening("https://next.meteocool.com/?layer=radar") == "?layer=radar")
-        precondition(opening("https://demo.meteocool.com?layer=radar") == "?layer=radar")
+        precondition(opening("https://demo.meteocool.com?layer=radar") == "?layer=radar", "The retired demo's links open on the live weather")
         precondition(opening("https://app.meteocool.com/?q=%3Cscript%3E") == "?q=%3Cscript%3E", "Stays percent-encoded")
         for link in ["https://app.meteocool.com/", "https://app.meteocool.com/?", "https://app.meteocool.com/ios.html?layer=radar",
                      "https://app.meteocool.com/post_location?x=1", "http://app.meteocool.com/?layer=radar",
@@ -336,7 +336,7 @@ enum ARCheck {
         precondition(page.path == "/ios.html" && page.fragment == "meteoair", page.absoluteString)
         precondition(page.query?.hasPrefix("version=") == true && page.query?.hasSuffix("&fly=46.31,10.24&weather=demo") == true, page.absoluteString)
         precondition(MeteocoolEnvironment.app.flightURL(query: "").query?.contains("&") == false)
-        precondition(MeteocoolEnvironment.demo.flightPageURL(query: "fly=1,2").absoluteString == "https://demo.meteocool.com/meteoair.html?fly=1,2")
+        precondition(MeteocoolEnvironment.staging.flightPageURL(query: "fly=1,2").absoluteString == "https://next.meteocool.com/meteoair.html?fly=1,2")
         let script = MapLink.openScript(search: "?a=\"</script>")!
         precondition(script.contains(#"["?a=\"<\/script>"][0]"#) || script.contains(#"["?a=\"</script>"][0]"#), script)
     }

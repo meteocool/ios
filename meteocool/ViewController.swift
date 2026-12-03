@@ -300,7 +300,7 @@ class ViewController: UIViewController, WKUIDelegate, WKNavigationDelegate, WKSc
 
         NotificationCenter.default.addObserver(self, selector: #selector(ViewController.settingsChanged),
                                                name: NSNotification.Name("SettingsChanged"), object: nil)
-        // Mode in Settings, or "Disable Demo Mode", switched the deployment:
+        // Mode in Settings switched the deployment:
         // load that deployment's map, with its features, without a restart.
         NotificationCenter.default.addObserver(self, selector: #selector(environmentChanged),
                                                name: MeteocoolEnvironment.didChange, object: nil)
@@ -326,8 +326,6 @@ class ViewController: UIViewController, WKUIDelegate, WKNavigationDelegate, WKSc
         feedbackMedium?.prepare()
         feedbackHeavy = UIImpactFeedbackGenerator(style: .heavy)
         feedbackHeavy?.prepare()
-
-        presentDemoNoticeIfNeeded()
 
         guard userDefaults?.bool(forKey: "onboardingDone") != true,
               presentedViewController == nil, !onboardingPresented else { return }
@@ -358,31 +356,6 @@ class ViewController: UIViewController, WKUIDelegate, WKNavigationDelegate, WKSc
     }
 
     private var onboardingPresented = false
-
-    /// Shows a demo mode alert once per launch.
-    /// The map shows a recorded storm as if it were happening now. A user who
-    /// forgot that demo mode is on must not take it for real weather.
-    /// Not shown over onboarding: demo mode is only in Settings, which the
-    /// user reaches after onboarding.
-    private func presentDemoNoticeIfNeeded() {
-        guard MeteocoolEnvironment.current == .demo, !demoNoticeShown,
-              userDefaults?.bool(forKey: "onboardingDone") == true,
-              presentedViewController == nil else { return }
-        demoNoticeShown = true
-        let alert = UIAlertController(title: NSLocalizedString("demo_notice_title", comment: ""),
-                                      message: NSLocalizedString("demo_notice_message", comment: ""),
-                                      preferredStyle: .alert)
-        alert.addAction(UIAlertAction(title: NSLocalizedString("demo_notice_disable", comment: ""), style: .destructive) { _ in
-            // Reloads the map and moves the push registration (`didChange`).
-            MeteocoolEnvironment.select(.app)
-        })
-        let proceed = UIAlertAction(title: NSLocalizedString("demo_notice_continue", comment: ""), style: .default)
-        alert.addAction(proceed)
-        alert.preferredAction = proceed
-        present(alert, animated: true)
-    }
-
-    private var demoNoticeShown = false
 
     /// Shows the user's position without a tap when the map has loaded and
     /// location permission is already granted.

@@ -195,19 +195,13 @@
 "Py-ART Colour Maps" = "Py-ART-väriasteikot";
 "Web Map Libraries" = "Verkkokartan kirjastot";
 
-/* Mode (EnvironmentPickerViewController, MeteocoolEnvironment) and the demo notice */
+/* Mode (EnvironmentPickerViewController, MeteocoolEnvironment) */
 "Mode" = "Tila";
 "mode_production" = "Tuotanto";
 "mode_production_detail" = "Nykyinen sää. Suositeltu.";
 "Experimental Features" = "Kokeelliset ominaisuudet";
 "mode_experimental_detail" = "Nykyinen sää sekä ominaisuuksia, jotka ovat vielä kehitteillä. Saattaa toimia odottamattomasti. 🐛";
-"mode_demo" = "Demo";
-"mode_demo_detail" = "Tallennettu ukkonen, toistettuna ikään kuin se tapahtuisi juuri nyt. Ei nykyinen sää.";
 "mode_footer" = "Tulee voimaan heti: kartta latautuu uudelleen, ja sadehälytykset tulevat valitusta tilasta.";
-"demo_notice_title" = "Tämä ei ole oikea ukkonen";
-"demo_notice_message" = "Demotila on päällä: kartta toistaa tallennettua ukkosta ikään kuin se tapahtuisi juuri nyt. Mikään näkyvä ei ole nykyistä säätä.";
-"demo_notice_disable" = "Poista demotila käytöstä";
-"demo_notice_continue" = "Jatka demoon";
 
 /* AR storm view */
 "map_ar" = "AR-ukkosnäkymä";

@@ -2,7 +2,7 @@
 //  EnvironmentPickerViewController.swift
 //  meteocool
 //
-//  Mode in Settings: Production, Experimental Features or Demo.
+//  Mode in Settings: Production or Experimental Features.
 //
 
 import UIKit
@@ -14,7 +14,7 @@ import UIKit
 /// was. Applying switches at once, without a restart: the map reloads and a push registration moves to the
 /// new deployment (`MeteocoolEnvironment.select`).
 final class EnvironmentPickerViewController: UITableViewController {
-    private let options: [MeteocoolEnvironment] = [.app, .staging, .demo]
+    private let options: [MeteocoolEnvironment] = [.app, .staging]
     private var selection = MeteocoolEnvironment.current
 
     /// The name Settings shows for `environment`.
@@ -22,7 +22,6 @@ final class EnvironmentPickerViewController: UITableViewController {
         switch environment {
         case .app: return NSLocalizedString("mode_production", comment: "mode")
         case .staging: return NSLocalizedString("Experimental Features", comment: "mode")
-        case .demo: return NSLocalizedString("mode_demo", comment: "mode")
         }
     }
 
@@ -30,7 +29,6 @@ final class EnvironmentPickerViewController: UITableViewController {
         switch environment {
         case .app: return NSLocalizedString("mode_production_detail", comment: "mode")
         case .staging: return NSLocalizedString("mode_experimental_detail", comment: "mode")
-        case .demo: return NSLocalizedString("mode_demo_detail", comment: "mode")
         }
     }
 

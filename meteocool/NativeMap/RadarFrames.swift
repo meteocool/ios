@@ -259,7 +259,7 @@ struct RadarTimeline: Sendable {
     /// 0 for dry, absent where nothing measured or forecast it.
     let dbz: [Int: Double]
     let serverTime: Int
-    /// The backend replays a recorded day (demo).
+    /// The backend replays a recorded day (a local replay; the demo deployment that did is retired).
     let replay: Bool
     /// The product chosen, and the one drawn (HX while the choice is behind).
     let product: RadarProduct

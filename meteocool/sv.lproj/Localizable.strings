@@ -196,18 +196,12 @@
 "Py-ART Colour Maps" = "Färgskalor från Py-ART";
 "Web Map Libraries" = "Bibliotek för webbkartan";
 
-/* Mode (EnvironmentPickerViewController, MeteocoolEnvironment) and the demo notice */
+/* Mode (EnvironmentPickerViewController, MeteocoolEnvironment) */
 "Mode" = "Läge";
 "mode_production" = "Produktion";
 "mode_production_detail" = "Aktuellt väder. Rekommenderas.";
 "mode_experimental_detail" = "Aktuellt väder, med funktioner som fortfarande utvecklas. Kan bete sig oväntat. 🐛";
-"mode_demo" = "Demo";
-"mode_demo_detail" = "Ett inspelat oväder, uppspelat som om det pågick nu. Inte aktuellt väder.";
 "mode_footer" = "Gäller direkt: kartan laddas om och regnvarningarna kommer från det valda läget.";
-"demo_notice_title" = "Det här är inget riktigt oväder";
-"demo_notice_message" = "Demoläget är på: kartan spelar upp ett inspelat oväder som om det pågick nu. Inget av det som visas är aktuellt väder.";
-"demo_notice_disable" = "Stäng av demoläget";
-"demo_notice_continue" = "Fortsätt till demon";
 
 /* AR storm view */
 "map_ar" = "AR-vy för åskväder";

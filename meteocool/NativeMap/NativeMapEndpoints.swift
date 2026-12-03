@@ -34,10 +34,6 @@ struct NativeMapEndpoints: Equatable, Sendable {
             return NativeMapEndpoints(api: URL(string: "https://api-next.meteocool.com/")!,
                                       data: URL(string: "https://data-staging.meteocool.com/")!,
                                       tiles: URL(string: "https://assets-staging.meteocool.com/")!)
-        case .demo:
-            return NativeMapEndpoints(api: URL(string: "https://api-demo.meteocool.com/")!,
-                                      data: URL(string: "https://data-demo.meteocool.com/")!,
-                                      tiles: URL(string: "https://assets-demo.meteocool.com/")!)
         }
     }
 

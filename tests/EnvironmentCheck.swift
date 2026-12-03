@@ -17,8 +17,12 @@ enum EnvironmentCheck {
         precondition(migrate(experimental: nil, demo: nil) == .app, "A new install starts on production")
         precondition(migrate(experimental: true, demo: false) == .app, "Experimental Features resets to production")
         precondition(defaults.object(forKey: "experimentalFeatures") == nil, "The old switches are removed")
-        precondition(migrate(experimental: false, demo: true) == .demo, "Demo Mode carries over")
-        precondition(defaults.string(forKey: "environment") == "demo")
+        precondition(migrate(experimental: false, demo: true) == .app, "Demo Mode, retired, goes back to production")
+        precondition(defaults.string(forKey: "environment") == "app")
+        defaults.set("demo", forKey: "environment")
+        precondition(MeteocoolEnvironment.stored(in: defaults) == .app, "The retired Demo mode goes back to production")
+        precondition(defaults.string(forKey: "environment") == "app")
+        precondition(MeteocoolEnvironment.allCases == [.app, .staging], "Mode offers Production and Experimental Features")
 
         defaults.set("staging", forKey: "environment")
         defaults.set(true, forKey: "demoMode")
@@ -27,8 +31,7 @@ enum EnvironmentCheck {
         defaults.removeObject(forKey: "demoMode")
         precondition(MeteocoolEnvironment.stored(in: defaults) == .app, "An unknown mode falls back to production")
         precondition(MeteocoolEnvironment.staging.hasExperimentalFeatures, "Experimental Features offers them")
-        precondition(!MeteocoolEnvironment.app.hasExperimentalFeatures && !MeteocoolEnvironment.demo.hasExperimentalFeatures,
-                     "Production and Demo hide the experimental features")
+        precondition(!MeteocoolEnvironment.app.hasExperimentalFeatures, "Production hides the experimental features")
         print("Environment selection and migration checks passed")
     }
 }

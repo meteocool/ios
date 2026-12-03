@@ -138,7 +138,7 @@ final class DelayedTransport: URLProtocol, @unchecked Sendable {
         precondition(DelayedTransport.stormLogs.suffix(2) == [true, false], "Switching the storm log must register at once")
 
         // Elsewhere the log cannot be seen or turned off, so it is never sent as on.
-        for other in [MeteocoolEnvironment.app, .demo] {
+        for other in [MeteocoolEnvironment.app] {
             defaults.set(true, forKey: StormLogRules.enabledKey)
             MeteocoolEnvironment.select(other)
             updater.refreshNotificationRegistration()

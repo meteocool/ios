@@ -195,19 +195,13 @@
 "Py-ART Colour Maps" = "Py-ART palete boja";
 "Web Map Libraries" = "Biblioteke web karte";
 
-/* Mode (EnvironmentPickerViewController, MeteocoolEnvironment) and the demo notice */
+/* Mode (EnvironmentPickerViewController, MeteocoolEnvironment) */
 "Mode" = "Način rada";
 "mode_production" = "Standardni";
 "mode_production_detail" = "Trenutačno vrijeme. Preporučeno.";
 "Experimental Features" = "Eksperimentalne značajke";
 "mode_experimental_detail" = "Trenutačno vrijeme, sa značajkama koje su još u razvoju. Moguće je neočekivano ponašanje. 🐛";
-"mode_demo" = "Demo";
-"mode_demo_detail" = "Snimljena oluja, reproducirana kao da se događa sada. Nije trenutačno vrijeme.";
 "mode_footer" = "Primjenjuje se odmah: karta se ponovno učitava, a upozorenja na kišu dolaze iz odabranog načina rada.";
-"demo_notice_title" = "Ovo nije stvarna oluja";
-"demo_notice_message" = "Uključen je demo način: karta reproducira snimljenu oluju kao da se događa sada. Ništa od prikazanog nije trenutačno vrijeme.";
-"demo_notice_disable" = "Isključi demo način";
-"demo_notice_continue" = "Nastavi na demo";
 
 /* AR storm view */
 "map_ar" = "AR prikaz oluja";

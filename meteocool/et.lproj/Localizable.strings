@@ -195,19 +195,13 @@
 "Py-ART Colour Maps" = "Py-ART värviskaalad";
 "Web Map Libraries" = "Veebikaardi teegid";
 
-/* Mode (EnvironmentPickerViewController, MeteocoolEnvironment) and the demo notice */
+/* Mode (EnvironmentPickerViewController, MeteocoolEnvironment) */
 "Mode" = "Režiim";
 "mode_production" = "Tavaline";
 "mode_production_detail" = "Praegune ilm. Soovitatav.";
 "Experimental Features" = "Katselised funktsioonid";
 "mode_experimental_detail" = "Praegune ilm koos veel arendatavate funktsioonidega. Võib käituda ootamatult. 🐛";
-"mode_demo" = "Demo";
-"mode_demo_detail" = "Salvestatud äike, mida esitatakse nii, nagu toimuks see praegu. Mitte praegune ilm.";
 "mode_footer" = "Rakendub kohe: kaart laaditakse uuesti ja vihmahoiatused tulevad valitud režiimist.";
-"demo_notice_title" = "See ei ole päris äike";
-"demo_notice_message" = "Demorežiim on sees: kaart esitab salvestatud äikest nii, nagu toimuks see praegu. Miski, mida see näitab, ei ole praegune ilm.";
-"demo_notice_disable" = "Lülita demorežiim välja";
-"demo_notice_continue" = "Jätka demoga";
 
 /* AR storm view */
 "map_ar" = "AR-äikesevaade";
