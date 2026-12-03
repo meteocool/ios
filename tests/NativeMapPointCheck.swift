@@ -20,6 +20,7 @@ struct NativeMapPointCheck {
         links()
         dryness()
         places()
+        geocoderAlone()
         consensus()
         openMeteo()
         outlook()
@@ -129,18 +130,6 @@ struct NativeMapPointCheck {
         precondition(village.city == "Dorf" && village.principalSubdivision == "Kreis" && village.near?.district == nil)
         // Nothing there is a 200 with an error, which is no place.
         precondition(GeoPlace.nominatim(Data(#"{"error":"Unable to geocode"}"#.utf8)) == nil)
-        // BigDataCloud at sea: the zone is not a locality, the sea is the name.
-        let sea = GeoPlace.bigDataCloud(Data("""
-        {"city":"","locality":"German EEZ","principalSubdivision":"","countryName":"",
-         "localityInfo":{"administrative":[],"informative":[{"name":"Europe/Berlin","description":"time zone"},
-          {"name":"Exclusive Economic Zone"},{"name":"North Sea","description":"sea"}]}}
-        """.utf8))!
-        precondition(sea.locality == nil && sea.sea == "North Sea" && sea.label(.local) == "North Sea")
-        let land = GeoPlace.bigDataCloud(Data("""
-        {"city":"Munich","locality":"Maxvorstadt","principalSubdivision":"Bavaria","countryName":"Germany",
-         "localityInfo":{"administrative":[{"name":"Upper Bavaria","adminLevel":5},{"name":"Munich","adminLevel":6}]}}
-        """.utf8))!
-        precondition(land.county == "Munich" && land.sea == nil && land.label(.regional) == "Bavaria")
         precondition(GeocodeScale.forZoom(9) == .local && GeocodeScale.forZoom(8.9) == .regional
             && GeocodeScale.forZoom(6) == .regional && GeocodeScale.forZoom(5.9) == .country)
         precondition(GeocodeScale.local.nominatimZoom == 12 && GeocodeScale.regional.nominatimZoom == 8
@@ -151,6 +140,59 @@ struct NativeMapPointCheck {
                                                longitude: 11.575, language: "en", zoom: 12)!
         precondition(url.absoluteString
             == "https://geocoding-staging.meteocool.com/reverse?lat=48.137&lon=11.575&format=jsonv2&zoom=12&accept-language=en")
+    }
+
+    // MARK: The geocoder alone (core's reverseGeocode.test.ts)
+
+    /// Answers every request as `answer` says, and counts them.
+    final class Geocoder: URLProtocol {
+        nonisolated(unsafe) static var answer: (status: Int, body: String) = (200, "{}")
+        nonisolated(unsafe) static var calls: [URL] = []
+        override class func canInit(with request: URLRequest) -> Bool { true }
+        override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
+        override func startLoading() {
+            Self.calls.append(request.url!)
+            let response = HTTPURLResponse(url: request.url!, statusCode: Self.answer.status, httpVersion: nil,
+                                           headerFields: ["content-type": "application/json"])!
+            client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
+            client?.urlProtocol(self, didLoad: Data(Self.answer.body.utf8))
+            client?.urlProtocolDidFinishLoading(self)
+        }
+        override func stopLoading() {}
+    }
+
+    static func await<T: Sendable>(_ work: @escaping @Sendable () async -> T) -> T {
+        nonisolated(unsafe) var result: T?
+        let done = DispatchSemaphore(value: 0)
+        Task.detached {
+            result = await work()
+            done.signal()
+        }
+        done.wait()
+        return result!
+    }
+
+    static func geocoderAlone() {
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [Geocoder.self]
+        let base = URL(string: "https://geocoding-staging.meteocool.com")!
+        let geocoder = ReverseGeocoder(nominatim: base, session: URLSession(configuration: configuration))
+
+        // A point the geocoder has no answer for is nameless, and nobody else is asked.
+        Geocoder.answer = (200, #"{"error":"Unable to geocode"}"#)
+        precondition(self.await { await geocoder.name(latitude: 54.4, longitude: 7.1, language: "en") } == nil)
+        precondition(Geocoder.calls.count == 1 && Geocoder.calls.allSatisfy { $0.absoluteString.hasPrefix("\(base.absoluteString)/reverse?") })
+        // A miss is an answer: the same tap again asks nobody.
+        precondition(self.await { await geocoder.name(latitude: 54.4, longitude: 7.1, language: "en") } == nil)
+        precondition(Geocoder.calls.count == 1)
+
+        // A geocoder that fails is asked again next time, not remembered as a miss.
+        Geocoder.answer = (502, "{}")
+        precondition(self.await { await geocoder.name(latitude: 47.88, longitude: 11.7, language: "en") } == nil)
+        precondition(Geocoder.calls.count == 2)
+        Geocoder.answer = (200, #"{"address":{"town":"Holzkirchen","county":"Landkreis Miesbach","state":"Bavaria","country":"Germany"}}"#)
+        precondition(self.await { await geocoder.name(latitude: 47.88, longitude: 11.7, language: "en") } == "Holzkirchen")
+        precondition(Geocoder.calls.count == 3)
     }
 
     // MARK: Consensus (core's consensus.ts)

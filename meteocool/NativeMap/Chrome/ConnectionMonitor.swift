@@ -57,7 +57,7 @@ final class NetworkLog: @unchecked Sendable {
         if url.pathExtension == "png", path.contains("/meteo") { return "radar_tiles" }
         if path.contains("lightning") { return "lightning" }
         if path.contains("mesocyclones") { return "mesocyclones" }
-        if url.host?.contains("geocoding") == true || url.host?.contains("bigdatacloud") == true { return "geocoder" }
+        if url.host?.contains("geocoding") == true { return "geocoder" }
         if url.host?.hasPrefix("map.") == true { return "basemap" }
         return "api_other"
     }
