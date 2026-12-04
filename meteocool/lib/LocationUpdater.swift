@@ -253,12 +253,6 @@ import CoreLocation
             }
             SharedLiveActivities.refresh()
             SharedAlertMute.follow()
-
-            if (!background) {
-                if location.horizontalAccuracy <= 20 {
-                    locationManager.desiredAccuracy = kCLLocationAccuracyKilometer
-                }
-            }
         }
     }
 
