@@ -4,11 +4,12 @@ import Foundation
 /// When the app posts its push registration (`post_location`) and the Live
 /// Activity tokens, rather than doing it on every wake.
 enum RegistrationRules {
-    /// A cold launch or background wake used to post the registration and
-    /// the tokens again, and wake the GPS for a fix to post with. One made
-    /// with the same token, API and settings this recently is what the
-    /// backend still holds: a moved phone posts through its location updates,
-    /// and the backend's `location_check` push asks after a quiet day anyway.
+    /// How long a background launch or wake leaves a registration alone: one
+    /// made with the same token, API and settings this recently is what the
+    /// backend still holds, so it is not posted again, nor the GPS woken for
+    /// a fix to post with. A moved phone posts through its location updates,
+    /// opening the app posts, and the backend's `location_check` push asks
+    /// after a quiet day.
     static let refreshInterval: TimeInterval = 6 * 3600
 
     /// The app group keys of the last registration the backend accepted.
@@ -37,11 +38,11 @@ enum RegistrationRules {
     }
 
     /// Whether a fix is posted after `last`, the last one posted. In the
-    /// foreground: a surer fix, or 500 m moved over at least a minute, as
-    /// before. In the background (significant changes; CarPlay, about once a
-    /// second, often with the phone locked): every fix, except one that only
-    /// repeats the last, which used to post, measure the air pressure and
-    /// redraw the settings once a second while the car stood still.
+    /// foreground: a surer fix, or 500 m moved over at least a minute. In
+    /// the background (significant changes; CarPlay, about once a second,
+    /// often with the phone locked): every fix but a repeat of the last, so
+    /// a car standing still does not post and measure the air pressure
+    /// every second.
     static func shouldPost(_ fix: CLLocation, after last: CLLocation?, background: Bool) -> Bool {
         guard let last else { return true }
         // An unknown altitude (-1) is no gain.
@@ -51,10 +52,11 @@ enum RegistrationRules {
         return surer || (fix.distance(from: last) > 500 && fix.timestamp.timeIntervalSince(last.timestamp) >= 60)
     }
 
-    /// The same place, within the fix's own uncertainty, at the same speed:
-    /// nothing the backend would learn (its travel mode reads the speed).
+    /// Standing where the last one stood, within the fix's own uncertainty
+    /// and 50 m, at the same speed: nothing the backend would learn (its
+    /// travel mode reads the speed). A moving or unknown-speed fix is never a repeat.
     static func repeats(_ fix: CLLocation, _ last: CLLocation) -> Bool {
-        let speed = fix.speed >= 0 && last.speed >= 0 ? abs(fix.speed - last.speed) < 1 : (fix.speed < 0) == (last.speed < 0)
-        return fix.distance(from: last) <= fix.horizontalAccuracy && speed
+        guard fix.speed >= 0, fix.speed < 1, last.speed >= 0, abs(fix.speed - last.speed) < 1 else { return false }
+        return fix.distance(from: last) <= min(fix.horizontalAccuracy, 50)
     }
 }

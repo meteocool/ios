@@ -9,7 +9,8 @@ import CoreLocation
 }
 @MainActor final class NotificationState {
     var canRegister = true
-    func getToken() -> String? { String(repeating: "a", count: 64) }
+    var token: String? = String(repeating: "a", count: 64)
+    func getToken() -> String? { token }
     func unregister() {}
     func registrationWillBegin(origin: URL) {}
     var lastKnown: Bool?
@@ -157,7 +158,7 @@ final class DelayedTransport: URLProtocol, @unchecked Sendable {
         let still = manager.fix!
         func again() -> CLLocation {
             CLLocation(coordinate: still.coordinate, altitude: still.altitude, horizontalAccuracy: still.horizontalAccuracy,
-                       verticalAccuracy: still.verticalAccuracy, timestamp: Date())
+                       verticalAccuracy: still.verticalAccuracy, course: 0, speed: 0, timestamp: Date())
         }
         updater.carPlayConnected = true
         updater.locationManager(manager, didUpdateLocations: [again()])
@@ -173,6 +174,27 @@ final class DelayedTransport: URLProtocol, @unchecked Sendable {
         updater.carPlayConnected = false
         try await Task.sleep(for: .seconds(0.8))
         precondition(DelayedTransport.requests == posted + 6, "The fix asked for must be posted, though the phone has not moved")
+
+        // Opening the app before APNs hands this launch its token: the post waits for the token, then goes.
+        manager.fix = fix(age: 0)
+        SharedNotificationManager.token = nil
+        updater.refreshNotificationRegistration(force: true)
+        try await Task.sleep(for: .seconds(0.8))
+        precondition(DelayedTransport.requests == posted + 6, "No token, nothing to post yet")
+        SharedNotificationManager.token = String(repeating: "a", count: 64)
+        updater.refreshNotificationRegistration() // as `setToken` does
+        try await Task.sleep(for: .seconds(0.8))
+        precondition(DelayedTransport.requests == posted + 7, "The token's arrival must post what opening the app asked for")
+
+        // CarPlay's first fix before the token: unsent, so the same fix after it is no repeat.
+        SharedNotificationManager.token = nil
+        updater.carPlayConnected = true
+        updater.locationManager(manager, didUpdateLocations: [again()])
+        SharedNotificationManager.token = String(repeating: "a", count: 64)
+        updater.locationManager(manager, didUpdateLocations: [again()])
+        updater.carPlayConnected = false
+        try await Task.sleep(for: .seconds(0.8))
+        precondition(DelayedTransport.requests == posted + 8, "A fix never sent must not make the next one a repeat")
         print("CarPlay ownership, delayed queue, revoked location and registration skip checks passed")
     }
 }

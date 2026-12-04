@@ -29,6 +29,8 @@ import CoreLocation
 
     // the last location reported to the backend
     private var lastPostedLocation: CLLocation?
+    /// A forced refresh found no APNs token yet (`refreshNotificationRegistration`).
+    private var forcePending = false
     private var postTask: Task<Void, Never>?
 
     /// default accuracy for monitoring significant location changes
@@ -105,7 +107,12 @@ import CoreLocation
     func refreshNotificationRegistration(force: Bool = false) {
         updateBackgroundMonitoring()
         guard SharedNotificationManager.canRegister else { return }
+        let force = force || forcePending
         if !force, registrationIsCurrent { return }
+        // Before APNs hands this launch its token nothing can be posted:
+        // `setToken`'s refresh, when it comes, is forced instead, and finds
+        // the fix asked for here.
+        forcePending = force && SharedNotificationManager.getToken() == nil
         if let location = getCurrentLocation() {
             postLocation(location: location, pressure: -1)
         } else if authorizationStatus == .authorizedAlways || authorizationStatus == .authorizedWhenInUse {
@@ -223,10 +230,11 @@ import CoreLocation
            abs(location.timestamp.timeIntervalSinceNow) < 300 {
             if SharedNotificationManager.canRegister,
                RegistrationRules.shouldPost(location, after: lastPostedLocation, background: background) {
+                // Before the post, which may run at once and forget an unsent fix.
+                self.lastPostedLocation = location
                 // take pressure measurement and send json request
                 pressure.getPressure(completion: {
                     pressure in self.postLocationDeferred(location: location, pressure: pressure)  })
-                self.lastPostedLocation = location
             }
 
             UserDefaults.init(suiteName: "group.org.frcy.app.meteocool")?.setValue(location.coordinate.latitude, forKey: "lat")
@@ -265,10 +273,14 @@ import CoreLocation
 
     func postLocation(location: CLLocation, pressure: Float) {
         guard SharedNotificationManager.canRegister,
-              let tokenValue = SharedNotificationManager.getToken(),
               authorizationStatus == .authorizedAlways || authorizationStatus == .authorizedWhenInUse,
               location.horizontalAccuracy >= 0,
               abs(location.timestamp.timeIntervalSinceNow) < 300 else { return }
+        guard let tokenValue = SharedNotificationManager.getToken() else {
+            // Not sent: the next fix is posted rather than taken for a repeat of this one.
+            lastPostedLocation = nil
+            return
+        }
 
         let settings = registrationSettings(token: tokenValue)
         var locationDict = settings

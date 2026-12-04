@@ -48,7 +48,7 @@ enum RegistrationRulesCheck {
         let last = fix(48.1)
         check(RegistrationRules.shouldPost(last, after: nil, background: false), "the first fix posts")
         check(RegistrationRules.shouldPost(last, after: nil, background: true), "the first background fix posts")
-        // CarPlay while driving: a fix a second, each 14 m on, every one posts as before.
+        // CarPlay while driving: a fix a second, each 14 m on, every one posts.
         var posts = 0
         var previous = last
         for second in 1 ... 60 {
@@ -79,7 +79,13 @@ enum RegistrationRulesCheck {
               "an unknown altitude is no gain")
         check(RegistrationRules.shouldPost(fix(48.11, seconds: 60), after: last, background: false), "1.1 km on after a minute posts")
         check(!RegistrationRules.shouldPost(fix(48.11, seconds: 30), after: last, background: false),
-              "in the foreground, not within the minute, as before")
+              "in the foreground, not within the minute")
+        check(RegistrationRules.shouldPost(fix(48.1001, accuracy: 65, speed: 12, seconds: 1), after: fix(48.1, accuracy: 65, speed: 12),
+                                           background: true), "a moving car posts though its fix is unsure")
+        check(RegistrationRules.shouldPost(fix(48.112, accuracy: 1414, speed: -1, seconds: 300), after: fix(48.1, accuracy: 1414, speed: -1),
+                                           background: true), "a significant change 1.3 km on posts, however unsure the cell fix")
+        check(RegistrationRules.shouldPost(fix(48.1006, accuracy: 200, speed: 0, seconds: 60), after: fix(48.1, accuracy: 200, speed: 0),
+                                           background: true), "a standing fix 67 m on posts, however unsure")
         print("RegistrationRulesCheck: all checks passed")
     }
 }

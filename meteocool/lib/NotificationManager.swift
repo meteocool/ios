@@ -186,8 +186,8 @@ import UserNotifications
             coverageCheckPending = false
             checkCoverage(origin: origin, token: token, at: coordinate)
         }
-        // Only a change redraws: CarPlay posts a fix a second while driving,
-        // and each `changed` redrew the map and settings for nothing.
+        // Only a change redraws the map and settings: CarPlay posts about a
+        // fix a second while driving.
         if syncFailed != failed { changed() }
     }
 
