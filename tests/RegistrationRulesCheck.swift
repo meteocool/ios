@@ -40,32 +40,46 @@ enum RegistrationRulesCheck {
         check(!RegistrationRules.isCurrent(stored, stored: stored, at: nil, now: now), "no time recorded posts")
         check(!RegistrationRules.isCurrent(stored, stored: stored, at: now.addingTimeInterval(60), now: now), "a clock set back posts")
 
-        func fix(_ latitude: Double, accuracy: Double = 10, vertical: Double = 10, seconds: Double = 0) -> CLLocation {
+        func fix(_ latitude: Double, accuracy: Double = 10, vertical: Double = 10, speed: Double = 0, seconds: Double = 0) -> CLLocation {
             CLLocation(coordinate: CLLocationCoordinate2D(latitude: latitude, longitude: 11.575), altitude: 500,
-                       horizontalAccuracy: accuracy, verticalAccuracy: vertical, course: 0, speed: 30,
+                       horizontalAccuracy: accuracy, verticalAccuracy: vertical, course: 0, speed: speed,
                        timestamp: now.addingTimeInterval(seconds))
         }
         let last = fix(48.1)
-        check(RegistrationRules.shouldPost(last, after: nil, significantChange: false), "the first fix posts")
-        check(RegistrationRules.shouldPost(fix(48.1, seconds: 1), after: last, significantChange: true), "a significant change posts")
-        // CarPlay with the phone locked: a fix a second, a few metres on, the accuracy wobbling.
+        check(RegistrationRules.shouldPost(last, after: nil, background: false), "the first fix posts")
+        check(RegistrationRules.shouldPost(last, after: nil, background: true), "the first background fix posts")
+        // CarPlay while driving: a fix a second, each 14 m on, every one posts as before.
         var posts = 0
         var previous = last
-        for second in 1 ... 59 {
-            let next = fix(48.1 + Double(second) * 0.0003, accuracy: second.isMultiple(of: 2) ? 9.5 : 10,
-                           vertical: second.isMultiple(of: 3) ? -1 : 9, seconds: Double(second))
-            if RegistrationRules.shouldPost(next, after: previous, significantChange: false) {
+        for second in 1 ... 60 {
+            let next = fix(48.1 + Double(second) * 0.000125, speed: 14, seconds: Double(second))
+            if RegistrationRules.shouldPost(next, after: previous, background: true) {
                 posts += 1
                 previous = next
             }
         }
-        check(posts == 0, "a minute of CarPlay fixes posts nothing new, not one a second (\(posts))")
-        check(RegistrationRules.shouldPost(fix(48.11, seconds: 60), after: last, significantChange: false), "1.1 km on after a minute posts")
-        check(!RegistrationRules.shouldPost(fix(48.11, seconds: 30), after: last, significantChange: false), "but not within the minute")
-        check(RegistrationRules.shouldPost(fix(48.1, accuracy: 30, seconds: 5), after: fix(48.1, accuracy: 1000), significantChange: false),
-              "a cell fix sharpened to Wi-Fi posts")
-        check(RegistrationRules.shouldPost(fix(48.1, seconds: 5), after: fix(48.1, vertical: -1), significantChange: false),
-              "an altitude newly known posts")
+        check(posts == 60, "every moving CarPlay fix posts (\(posts))")
+        // Standing still: the same place within its uncertainty, same speed, is a repeat.
+        posts = 0
+        previous = fix(48.1, speed: 0)
+        for second in 1 ... 60 {
+            let next = fix(48.1 + (second.isMultiple(of: 2) ? 0.00003 : -0.00003), vertical: second.isMultiple(of: 3) ? -1 : 10,
+                           speed: 0, seconds: Double(second))
+            if RegistrationRules.shouldPost(next, after: previous, background: true) {
+                posts += 1
+                previous = next
+            }
+        }
+        check(posts == 0, "a still car's repeats post nothing (\(posts))")
+        check(RegistrationRules.shouldPost(fix(48.1, speed: 0, seconds: 1), after: fix(48.1, speed: 14), background: true),
+              "stopping posts: the backend's travel mode reads the speed")
+        check(RegistrationRules.shouldPost(fix(48.1, accuracy: 5, seconds: 1), after: last, background: true), "a surer fix posts")
+        check(RegistrationRules.shouldPost(fix(48.1, vertical: 5, seconds: 1), after: last, background: false), "a surer altitude posts")
+        check(!RegistrationRules.shouldPost(fix(48.1, vertical: -1, seconds: 1), after: last, background: false),
+              "an unknown altitude is no gain")
+        check(RegistrationRules.shouldPost(fix(48.11, seconds: 60), after: last, background: false), "1.1 km on after a minute posts")
+        check(!RegistrationRules.shouldPost(fix(48.11, seconds: 30), after: last, background: false),
+              "in the foreground, not within the minute, as before")
         print("RegistrationRulesCheck: all checks passed")
     }
 }

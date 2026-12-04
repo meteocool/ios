@@ -503,10 +503,7 @@ class ViewController: UIViewController, WKUIDelegate, WKNavigationDelegate, WKSc
     @objc func willResignActive() {
         linkPlacedView = false
         nativeMap?.player.leftForeground()
-        if webviewReady {
-            recovery.leavingForeground()
-            webView.evaluateJavaScript("window.leaveForeground?.();")
-        }
+        if webviewReady { webView.evaluateJavaScript("window.leaveForeground?.();") }
     }
 
     @objc func willEnterForeground() {

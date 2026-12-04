@@ -86,11 +86,9 @@ final class DelayedTransport: URLProtocol, @unchecked Sendable {
         let manager = LocationManagerSpy()
         let updater = LocationUpdater(locationManager: manager)
         updater.carPlayConnected = true
-        precondition(manager.distanceFilter == RegistrationRules.distanceFilter, "CarPlay's stream reports movement, not a fix a second")
         updater.stopAccurateLocationUpdates()
         precondition(manager.stops == 0, "Phone tracking off must preserve the CarPlay stream")
         updater.carPlayConnected = false
-        precondition(manager.distanceFilter == kCLDistanceFilterNone, "The phone's own stream must keep a still phone's fix fresh")
         updater.stopAccurateLocationUpdates()
         precondition(manager.stops == 1, "Stopping after CarPlay disconnect must still work")
 
@@ -155,7 +153,7 @@ final class DelayedTransport: URLProtocol, @unchecked Sendable {
         precondition(SharedNotificationManager.lastKnown == true, "A known registration's fix alone must not resend the tokens")
 
         // A changed setting with no fresh fix asks for one, and posts it though the phone has not moved.
-        // CarPlay stands in for a foreground stream: a background fix alone is always posted.
+        // The same fix again is a repeat, posted only when it was asked for.
         let still = manager.fix!
         func again() -> CLLocation {
             CLLocation(coordinate: still.coordinate, altitude: still.altitude, horizontalAccuracy: still.horizontalAccuracy,

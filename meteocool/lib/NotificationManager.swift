@@ -170,6 +170,7 @@ import UserNotifications
     /// `known`: the backend held this registration already, and only its
     /// fix moved; the Live Activity tokens it holds need not be sent again.
     func registrationFinished(success: Bool, origin: URL, token: String, at coordinate: CLLocationCoordinate2D, known: Bool = false) {
+        let failed = syncFailed
         syncFailed = !success
         // Recorded again because a removal that ran meanwhile cleared it, and
         // the server now holds this registration.
@@ -185,7 +186,9 @@ import UserNotifications
             coverageCheckPending = false
             checkCoverage(origin: origin, token: token, at: coordinate)
         }
-        changed()
+        // Only a change redraws: CarPlay posts a fix a second while driving,
+        // and each `changed` redrew the map and settings for nothing.
+        if syncFailed != failed { changed() }
     }
 
     /// Tells the user when the alerts do not reach where the phone is. Asked

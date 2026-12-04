@@ -36,23 +36,25 @@ enum RegistrationRules {
         return isRecent(at, now: now)
     }
 
-    /// Movement CarPlay's accurate updates report: enough for the car's
-    /// map, without a fix every second.
-    static let distanceFilter: CLLocationDistance = 50
+    /// Whether a fix is posted after `last`, the last one posted. In the
+    /// foreground: a surer fix, or 500 m moved over at least a minute, as
+    /// before. In the background (significant changes; CarPlay, about once a
+    /// second, often with the phone locked): every fix, except one that only
+    /// repeats the last, which used to post, measure the air pressure and
+    /// redraw the settings once a second while the car stood still.
+    static func shouldPost(_ fix: CLLocation, after last: CLLocation?, background: Bool) -> Bool {
+        guard let last else { return true }
+        // An unknown altitude (-1) is no gain.
+        let surer = fix.horizontalAccuracy < last.horizontalAccuracy
+            || (fix.verticalAccuracy >= 0 && fix.verticalAccuracy + 1 < last.verticalAccuracy)
+        if background { return surer || !repeats(fix, last) }
+        return surer || (fix.distance(from: last) > 500 && fix.timestamp.timeIntervalSince(last.timestamp) >= 60)
+    }
 
-    /// A fix this accurate is enough for the alerts and the map: the updates
-    /// drop to `kCLLocationAccuracyKilometer` after it (they asked for 100 m).
-    static let goodEnoughAccuracy: CLLocationAccuracy = 100
-
-    /// Whether a fix is worth posting after `last`. A significant-change fix
-    /// is the movement itself; other fixes, about one a second from CarPlay
-    /// or the location button, post when they moved 500 m over at least a
-    /// minute, or halved the uncertainty.
-    static func shouldPost(_ fix: CLLocation, after last: CLLocation?, significantChange: Bool) -> Bool {
-        guard let last, !significantChange else { return true }
-        if fix.horizontalAccuracy >= 0, fix.horizontalAccuracy < last.horizontalAccuracy / 2 { return true }
-        // Altitude newly known, or much surer; an unknown one (-1) is no gain.
-        if fix.verticalAccuracy >= 0, last.verticalAccuracy < 0 || fix.verticalAccuracy < last.verticalAccuracy / 2 { return true }
-        return fix.distance(from: last) > 500 && fix.timestamp.timeIntervalSince(last.timestamp) >= 60
+    /// The same place, within the fix's own uncertainty, at the same speed:
+    /// nothing the backend would learn (its travel mode reads the speed).
+    static func repeats(_ fix: CLLocation, _ last: CLLocation) -> Bool {
+        let speed = fix.speed >= 0 && last.speed >= 0 ? abs(fix.speed - last.speed) < 1 : (fix.speed < 0) == (last.speed < 0)
+        return fix.distance(from: last) <= fix.horizontalAccuracy && speed
     }
 }

@@ -25,25 +25,7 @@ import CoreLocation
     /// significant-change updates, which move the map about once a kilometre.
     /// With CarPlay connected the phone is often locked and the car screen is
     /// the one in use, so accurate updates keep running.
-    ///
-    var carPlayConnected: Bool = false {
-        didSet { updateDistanceFilter() }
-    }
-
-    /// The phone's own scene is in front (`willEnterForeground` to
-    /// `willResignActive`). Not the app's state, which an active CarPlay
-    /// scene keeps `.active` with the phone locked.
-    private var phoneInFront = false {
-        didSet { updateDistanceFilter() }
-    }
-
-    /// The car's stream comes about once a second and runs with the phone
-    /// locked: it reports movement only (`RegistrationRules.distanceFilter`).
-    /// With the phone in front it stays unfiltered, as a still phone's page
-    /// and location button wait for a fresh fix.
-    private func updateDistanceFilter() {
-        locationManager.distanceFilter = carPlayConnected && !phoneInFront ? RegistrationRules.distanceFilter : kCLDistanceFilterNone
-    }
+    var carPlayConnected: Bool = false
 
     // the last location reported to the backend
     private var lastPostedLocation: CLLocation?
@@ -181,7 +163,6 @@ import CoreLocation
 
     // =============== Notification center callbacks ==========
     @objc func willResignActive() {
-        phoneInFront = false
         if carPlayConnected {
             return
         }
@@ -193,7 +174,6 @@ import CoreLocation
     }
 
     @objc func willEnterForeground() {
-        phoneInFront = true
         updateBackgroundMonitoring()
         if (accurateLocationUpdatesEnabled) {
             startAccurateLocationUpdates()
@@ -241,10 +221,8 @@ import CoreLocation
         if authorizationStatus == .authorizedAlways || authorizationStatus == .authorizedWhenInUse,
            let location = locations.last, location.horizontalAccuracy >= 0,
            abs(location.timestamp.timeIntervalSinceNow) < 300 {
-            // In the background without CarPlay only significant-change fixes come.
-            let significantChange = background && !carPlayConnected
             if SharedNotificationManager.canRegister,
-               RegistrationRules.shouldPost(location, after: lastPostedLocation, significantChange: significantChange) {
+               RegistrationRules.shouldPost(location, after: lastPostedLocation, background: background) {
                 // take pressure measurement and send json request
                 pressure.getPressure(completion: {
                     pressure in self.postLocationDeferred(location: location, pressure: pressure)  })
@@ -268,10 +246,10 @@ import CoreLocation
             SharedLiveActivities.refresh()
             SharedAlertMute.follow()
 
-            // Indoors a Wi-Fi fix of 30-65 m is as good as it gets: waiting
-            // for 20 m kept the GPS on for as long as the map was open.
-            if !background, location.horizontalAccuracy <= RegistrationRules.goodEnoughAccuracy {
-                locationManager.desiredAccuracy = kCLLocationAccuracyKilometer
+            if (!background) {
+                if location.horizontalAccuracy <= 20 {
+                    locationManager.desiredAccuracy = kCLLocationAccuracyKilometer
+                }
             }
         }
     }
