@@ -24,8 +24,9 @@ import WebKit
 /// the network comes back or the app returns to the foreground.
 ///
 /// While the page runs, the view on screen (`window.shareLink()`, the link
-/// the share sheet offers) is noted every `viewInterval`, except in the
-/// background, where asking would wake the suspended page. The first reload
+/// the share sheet offers) is noted every `viewInterval` and as the app
+/// leaves the foreground, but not in the background, where asking would wake
+/// the suspended page. The first reload
 /// after a page that ran opens that view again, so a crash in the 3D map
 /// comes back to the same storm rather than the radar. Should the page die
 /// again before `stableAfter`, the view may be what kills it, and the next
@@ -45,8 +46,10 @@ final class MapRecovery {
     /// A page up this long resets the backoff when it fails, so a single
     /// crash reloads at once while a page that keeps crashing backs off.
     static let stableAfter: TimeInterval = 60
-    /// How often the view on screen is noted.
-    static let viewInterval: TimeInterval = 3
+    /// How often the view on screen is noted. Every 3 s evaluated script in
+    /// the page for as long as the map was open; most pages die in the
+    /// background, after `leavingForeground` noted the view.
+    static let viewInterval: TimeInterval = 15
 
     /// Seconds to wait before retry number `failures`: 1, 2, 4, 8, then `maxDelay`.
     static func delay(afterFailures failures: Int) -> TimeInterval {
@@ -198,14 +201,23 @@ final class MapRecovery {
                     try? await Task.sleep(for: .seconds(Self.viewInterval))
                     continue
                 }
-                let json = try? await webView.evaluateJavaScript("JSON.stringify(window.shareLink ? window.shareLink() : null)") as? String
-                guard !Task.isCancelled, let self else { return }
-                if let json, let share = MapShare(json: json, mapHost: webView.url?.host) {
-                    self.lastView = share.viewSearch
-                }
+                await self?.noteView(in: webView)
                 try? await Task.sleep(for: .seconds(Self.viewInterval))
             }
         }
+    }
+
+    /// The app is leaving the foreground, where the page may die unseen:
+    /// the view as it is now, not as it was up to `viewInterval` ago.
+    func leavingForeground() {
+        guard viewWatch != nil, let webView else { return }
+        Task { await noteView(in: webView) }
+    }
+
+    private func noteView(in webView: WKWebView) async {
+        let json = try? await webView.evaluateJavaScript("JSON.stringify(window.shareLink ? window.shareLink() : null)") as? String
+        guard !Task.isCancelled, viewWatch != nil, let json, let share = MapShare(json: json, mapHost: webView.url?.host) else { return }
+        lastView = share.viewSearch
     }
 
     /// A new page, other than a retry, starts from its own view.

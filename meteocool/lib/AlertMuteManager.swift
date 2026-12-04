@@ -55,7 +55,12 @@ import CoreLocation
         guard !following, let mute = current, mute.length == .rain else { return }
         if let lastFollowed, Date().timeIntervalSince(lastFollowed) < Self.followInterval { return }
         following = true
-        let background = UIApplication.shared.beginBackgroundTask(withName: "Alert mute", expirationHandler: nil)
+        var background = UIBackgroundTaskIdentifier.invalid
+        // Ended when time runs out too: a task left running gets the app killed.
+        background = UIApplication.shared.beginBackgroundTask(withName: "Alert mute") {
+            UIApplication.shared.endBackgroundTask(background)
+            background = .invalid
+        }
         Task {
             if let forecast = await forecast() {
                 lastFollowed = Date()
@@ -64,7 +69,10 @@ import CoreLocation
                 if current == mute, next != mute { set(next) }
             }
             following = false
-            UIApplication.shared.endBackgroundTask(background)
+            if background != .invalid {
+                UIApplication.shared.endBackgroundTask(background)
+                background = .invalid
+            }
         }
     }
 

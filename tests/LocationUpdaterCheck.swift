@@ -12,7 +12,11 @@ import CoreLocation
     func getToken() -> String? { String(repeating: "a", count: 64) }
     func unregister() {}
     func registrationWillBegin(origin: URL) {}
-    func registrationFinished(success: Bool, origin: URL, token: String, at coordinate: CLLocationCoordinate2D) { precondition(success) }
+    var lastKnown: Bool?
+    func registrationFinished(success: Bool, origin: URL, token: String, at coordinate: CLLocationCoordinate2D, known: Bool = false) {
+        precondition(success)
+        lastKnown = known
+    }
 }
 @MainActor let SharedNotificationManager = NotificationState()
 @MainActor final class WidgetsStub {
@@ -39,7 +43,11 @@ extension URLSession {
 final class LocationManagerSpy: CLLocationManager {
     var stops = 0
     var status: CLAuthorizationStatus = .authorizedAlways
+    var fix: CLLocation?
     override var authorizationStatus: CLAuthorizationStatus { status }
+    override var location: CLLocation? { fix }
+    var requested = 0
+    override func requestLocation() { requested += 1 }
     override func stopUpdatingLocation() { stops += 1 }
     override func startMonitoringSignificantLocationChanges() {}
     override func stopMonitoringSignificantLocationChanges() {}
@@ -78,9 +86,11 @@ final class DelayedTransport: URLProtocol, @unchecked Sendable {
         let manager = LocationManagerSpy()
         let updater = LocationUpdater(locationManager: manager)
         updater.carPlayConnected = true
+        precondition(manager.distanceFilter == RegistrationRules.distanceFilter, "CarPlay's stream reports movement, not a fix a second")
         updater.stopAccurateLocationUpdates()
         precondition(manager.stops == 0, "Phone tracking off must preserve the CarPlay stream")
         updater.carPlayConnected = false
+        precondition(manager.distanceFilter == kCLDistanceFilterNone, "The phone's own stream must keep a still phone's fix fresh")
         updater.stopAccurateLocationUpdates()
         precondition(manager.stops == 1, "Stopping after CarPlay disconnect must still work")
 
@@ -118,6 +128,53 @@ final class DelayedTransport: URLProtocol, @unchecked Sendable {
         updater.locationManager(manager, didUpdateLocations: [late])
         precondition(observer.locations.count == 1, "Authorized fixes must still reach observers when rain alerts are off")
         precondition(defaults.double(forKey: "lat") == 49 && defaults.double(forKey: "lon") == 12)
-        print("CarPlay ownership, delayed queue and revoked location checks passed")
+
+        // A launch or wake posts the registration again only when the backend may not hold it.
+        let registrationKeys = [RegistrationRules.fingerprintKey, RegistrationRules.atKey, "withDBZ"]
+        let savedRegistration = registrationKeys.map { defaults.object(forKey: $0) }
+        defer {
+            for (key, value) in zip(registrationKeys, savedRegistration) { defaults.set(value, forKey: key) }
+        }
+        for key in registrationKeys { defaults.removeObject(forKey: key) }
+        SharedNotificationManager.canRegister = true
+        manager.fix = fix(age: 0)
+        let posted = DelayedTransport.requests
+        func refresh(force: Bool = false, expecting count: Int, _ message: String) async throws {
+            updater.refreshNotificationRegistration(force: force)
+            try await Task.sleep(for: .seconds(0.8))
+            precondition(DelayedTransport.requests == posted + count, message)
+        }
+        try await refresh(expecting: 1, "Nothing recorded: the registration must be posted")
+        precondition(SharedNotificationManager.lastKnown == false, "A new backend record must be sent the Live Activity tokens")
+        try await refresh(expecting: 1, "A wake with nothing changed must post nothing")
+        defaults.set(true, forKey: "withDBZ")
+        try await refresh(expecting: 2, "A changed setting must be posted")
+        defaults.removeObject(forKey: RegistrationRules.fingerprintKey) // as `unregister` does
+        try await refresh(expecting: 3, "A removed registration must be posted again")
+        try await refresh(force: true, expecting: 4, "The backend's location check must always be answered")
+        precondition(SharedNotificationManager.lastKnown == true, "A known registration's fix alone must not resend the tokens")
+
+        // A changed setting with no fresh fix asks for one, and posts it though the phone has not moved.
+        // CarPlay stands in for a foreground stream: a background fix alone is always posted.
+        let still = manager.fix!
+        func again() -> CLLocation {
+            CLLocation(coordinate: still.coordinate, altitude: still.altitude, horizontalAccuracy: still.horizontalAccuracy,
+                       verticalAccuracy: still.verticalAccuracy, timestamp: Date())
+        }
+        updater.carPlayConnected = true
+        updater.locationManager(manager, didUpdateLocations: [again()])
+        try await Task.sleep(for: .seconds(0.8))
+        precondition(DelayedTransport.requests == posted + 5, "The stream's first fix must be posted")
+        updater.carPlayConnected = false
+        defaults.set(false, forKey: "withDBZ")
+        manager.fix = nil
+        updater.refreshNotificationRegistration()
+        precondition(manager.requested == 1, "No fresh fix: one must be asked for")
+        updater.carPlayConnected = true
+        updater.locationManager(manager, didUpdateLocations: [again()])
+        updater.carPlayConnected = false
+        try await Task.sleep(for: .seconds(0.8))
+        precondition(DelayedTransport.requests == posted + 6, "The fix asked for must be posted, though the phone has not moved")
+        print("CarPlay ownership, delayed queue, revoked location and registration skip checks passed")
     }
 }

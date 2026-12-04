@@ -73,7 +73,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
     func sceneWillEnterForeground(_ scene: UIScene) {
         SharedNotificationManager.clearNotifications()
-        SharedNotificationManager.refreshAuthorization()
+        SharedNotificationManager.enteredForeground()
     }
 
     func sceneWillResignActive(_ scene: UIScene) {

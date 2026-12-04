@@ -105,7 +105,8 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
                 if LocationPermissionWarning.applies {
                     await LocationPermissionWarning.notifyIfNeeded()
                 } else {
-                    SharedLocationUpdater.refreshNotificationRegistration()
+                    // The backend has not heard from us, whatever we last sent.
+                    SharedLocationUpdater.refreshNotificationRegistration(force: true)
                     // Time for the location to come in and be posted.
                     try? await Task.sleep(for: .seconds(10))
                 }

@@ -92,11 +92,20 @@ final class LiveActivityTransport: URLProtocol, @unchecked Sendable {
         precondition(URLProtocol.registerClass(LiveActivityTransport.self))
         defer { URLProtocol.unregisterClass(LiveActivityTransport.self) }
 
+        // What an earlier run of this check left as accepted.
+        let defaults = UserDefaults(suiteName: "group.org.frcy.app.meteocool")
+        defaults?.removeObject(forKey: "liveActivitySynced")
+        defaults?.removeObject(forKey: "liveActivitySyncedAt")
+
         // The backend recreated the registration; the unchanged token payload
         // must be uploaded again even after the forced resend loses its connection.
         let manager = LiveActivityManager()
         manager.sync()
         try await waitFor("initial token upload") { LiveActivityTransport.count == 1 }
+        // A cold launch or wake sends nothing the backend already holds.
+        LiveActivityManager().sync()
+        try await Task.sleep(for: .milliseconds(200))
+        precondition(LiveActivityTransport.count == 1, "a relaunch must not upload unchanged tokens again")
         let original = try JSONSerialization.jsonObject(with: LiveActivityTransport.saved!) as! NSDictionary
         LiveActivityTransport.lock.withLock {
             LiveActivityTransport.stored = nil

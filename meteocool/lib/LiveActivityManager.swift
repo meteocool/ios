@@ -20,7 +20,20 @@ import UIKit
     private var observed: Set<String> = []
     private var startToken: String?
     private var activityTokens: [String: String] = [:]
-    private var synced: Data?
+    /// The last body the backend accepted, kept across launches: each cold
+    /// launch or wake (a push, a location) used to send the same tokens
+    /// again. Sent again after `RegistrationRules.refreshInterval` anyway,
+    /// and with `force` after every registration.
+    private var synced: Data? {
+        get {
+            guard RegistrationRules.isRecent(defaults?.object(forKey: "liveActivitySyncedAt") as? Date, now: Date()) else { return nil }
+            return defaults?.data(forKey: "liveActivitySynced")
+        }
+        set {
+            defaults?.set(newValue, forKey: "liveActivitySynced")
+            defaults?.set(newValue == nil ? nil : Date(), forKey: "liveActivitySyncedAt")
+        }
+    }
     private var attemptedSync: Data?
     private var syncing = false
     private var syncPending = false
@@ -220,7 +233,12 @@ import UIKit
         if !force, let lastRefresh, Date().timeIntervalSince(lastRefresh) < Self.refreshInterval { return nil }
         lastRefresh = Date()
         let id = activity.id
-        let background = UIApplication.shared.beginBackgroundTask(withName: "Live Activity", expirationHandler: nil)
+        var background = UIBackgroundTaskIdentifier.invalid
+        // Ended when time runs out too: a task left running gets the app killed.
+        background = UIApplication.shared.beginBackgroundTask(withName: "Live Activity") {
+            UIApplication.shared.endBackgroundTask(background)
+            background = .invalid
+        }
         let task = Task {
             if let saved = await Self.saveImage(from: url),
                let current = activities.first(where: { $0.id == id }) {
@@ -229,7 +247,10 @@ import UIKit
                 await Self.update(id, content: ActivityContent(state: state, staleDate: current.content.staleDate))
             }
             refreshing = nil
-            UIApplication.shared.endBackgroundTask(background)
+            if background != .invalid {
+                UIApplication.shared.endBackgroundTask(background)
+                background = .invalid
+            }
         }
         refreshing = task
         return task

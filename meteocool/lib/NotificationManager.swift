@@ -77,7 +77,15 @@ import UserNotifications
 
     /// Rereads notification permission and registers or unregisters to match.
     /// Called on launch and after returning from Settings. Never shows a prompt.
-    @objc func refreshAuthorization() {
+    @objc func refreshAuthorization() { refresh(foreground: false) }
+
+    /// The app came to the front: as `refreshAuthorization`, and the
+    /// registration is posted with where the phone is now, which nothing else
+    /// tells the backend after a trip with When In Use access. Background
+    /// launches and wakes leave a current registration alone (`RegistrationRules`).
+    func enteredForeground() { refresh(foreground: true) }
+
+    private func refresh(foreground: Bool) {
         Task {
             let settings = await UNUserNotificationCenter.current().notificationSettings()
             authorized = settings.authorizationStatus == .authorized || settings.authorizationStatus == .provisional
@@ -86,7 +94,7 @@ import UserNotifications
                 if let origin = registrationOrigin, origin != NetworkHelper.apiURL {
                     unregister()
                 } else {
-                    SharedLocationUpdater.refreshNotificationRegistration()
+                    SharedLocationUpdater.refreshNotificationRegistration(force: foreground)
                 }
             } else {
                 unregister()
@@ -121,6 +129,8 @@ import UserNotifications
     /// The stored token is used only for removal. New registrations use the
     /// token APNs delivers in the current launch.
     func unregister() {
+        // Whatever happens to the request, the next registration is posted in full.
+        defaults?.removeObject(forKey: RegistrationRules.fingerprintKey)
         if unregistering {
             removalPending = true
             return
@@ -150,18 +160,22 @@ import UserNotifications
                 syncFailed = true
             }
             changed()
+            // A post that finished during the removal noted a registration the backend no longer holds.
+            defaults?.removeObject(forKey: RegistrationRules.fingerprintKey)
             // Register again if the user turned alerts back on during the removal request.
             if canRegister { SharedLocationUpdater.refreshNotificationRegistration() }
         }
     }
 
-    func registrationFinished(success: Bool, origin: URL, token: String, at coordinate: CLLocationCoordinate2D) {
+    /// `known`: the backend held this registration already, and only its
+    /// fix moved; the Live Activity tokens it holds need not be sent again.
+    func registrationFinished(success: Bool, origin: URL, token: String, at coordinate: CLLocationCoordinate2D, known: Bool = false) {
         syncFailed = !success
         // Recorded again because a removal that ran meanwhile cleared it, and
         // the server now holds this registration.
         if success {
             registrationWillBegin(origin: origin)
-            SharedLiveActivities.sync(force: true)
+            SharedLiveActivities.sync(force: !known)
         }
         // Remove the new registration if alerts were turned off, or the
         // deployment changed, while the POST was running.
