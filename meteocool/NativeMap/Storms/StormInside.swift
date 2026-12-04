@@ -191,7 +191,6 @@ struct StormCutaway: View {
     @ObservedObject var cut: StormCut
 
     @State private var started = Date()
-    @State private var turned = false
     @State private var dragFrom: Double?
     @Environment(\.accessibilityReduceMotion) private var still
 
@@ -199,18 +198,10 @@ struct StormCutaway: View {
     static let turnSeconds = 24.0
 
     var body: some View {
-        // After its one turn every frame is the same picture (the spin is
-        // clamped, nothing else runs on the clock): redrawn only when the cut
-        // turns, rather than raymarched 30 times a second while it is open.
-        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: still || turned)) { context in
+        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: still)) { context in
             let elapsed = min(context.date.timeIntervalSince(started), Self.turnSeconds)
             let spin = still ? Double.pi * 0.25 : elapsed / Self.turnSeconds * 2 * .pi
             StormVolumeView(volume: volume, palette: palette, cut: .vertical((headingDeg ?? 0) + cut.shown), spin: spin, tilt: 0.32)
-        }
-        // Not a `.task`, which a UIKit-presented sheet's panel never started (`CellModelView`).
-        .onAppear {
-            let left = Self.turnSeconds - Date().timeIntervalSince(started)
-            DispatchQueue.main.asyncAfter(deadline: .now() + max(0, left)) { turned = true }
         }
         .gesture(DragGesture(minimumDistance: 2)
             .onChanged { value in
