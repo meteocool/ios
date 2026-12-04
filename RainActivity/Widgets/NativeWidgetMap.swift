@@ -33,26 +33,26 @@ enum NativeWidgetMap {
     /// the radar is incomplete: a partial picture must not look like dry weather.
     @MainActor static func render(card: PreviewCard, pixels: CGSize, styles: [MapStyle],
                                   endpoints: NativeMapEndpoints, session: URLSession) async -> [Picture?] {
-        let none = [Picture?](repeating: nil, count: styles.count)
+        let blank = [Picture?](repeating: nil, count: styles.count)
         guard pixels.width > 0, pixels.height > 0, let colormap = styles.first?.colormap,
-              styles.allSatisfy({ $0.product == styles[0].product && $0.colormap == colormap }) else { return none }
+              styles.allSatisfy({ $0.product == styles[0].product && $0.colormap == colormap }) else { return blank }
         // Each further appearance's snapshot may take its 8 s before the tiles are asked for.
         let deadline = Date().addingTimeInterval(20 + 8 * Double(styles.count - 1))
         let product = RadarProduct(setting: styles[0].product)
         let seriesURL = endpoints.timeseries(latitude: nil, longitude: nil, network: nil,
                                               products: product.timeseriesProducts)
         guard let data = await fetch(seriesURL, session: session, deadline: deadline),
-              var series = try? RadarSeries.decode(data) else { return none }
+              var series = try? RadarSeries.decode(data) else { return blank }
         if series.networks?["us"] != nil, product.unitedStatesProduct != nil {
             let usURL = endpoints.timeseries(latitude: nil, longitude: nil, network: nil, products: product.allTimeseriesProducts)
             guard let data = await fetch(usURL, session: session, deadline: deadline),
-                  let complete = try? RadarSeries.decode(data) else { return none }
+                  let complete = try? RadarSeries.decode(data) else { return blank }
             series = complete
         }
         let timeline = RadarTimeline(series: series, clock: series.serverTime, product: product)
         guard let now = timeline.now, let layers = timeline.layers[now], !layers.isEmpty,
               series.replay == true || abs(Int(Date().timeIntervalSince1970) - now) < RadarTimeline.networkFreshness else {
-            return none
+            return blank
         }
 
         // Match the preview card's geographic extent after its center crop.
@@ -71,16 +71,16 @@ enum NativeWidgetMap {
         for style in styles {
             canvases.append(await canvas(rect: rect, size: size, style: style))
         }
-        guard let first = canvases.lazy.compactMap({ $0 }).first else { return none }
+        guard let first = canvases.lazy.compactMap({ $0 }).first else { return blank }
         let visible = MKMapRect(x: first.projection.x, y: first.projection.y,
                                 width: first.projection.width, height: first.projection.height)
         let coverage = RadarCoverage.bundled()
         // Without the clipping document, adjacent countries would be missing.
-        guard !coverage.domains.isEmpty else { return none }
+        guard !coverage.domains.isEmpty else { return blank }
         let frame = RadarFrameRef(layers: layers, coverage: coverage)
         let z = frame.zoom(for: RadarTileKey.zoom(forScale: Double(first.context.width) / visible.width))
         let tiles = frame.tiles(z: z, in: visible)
-        guard !tiles.isEmpty, tiles.count <= 36 else { return none }
+        guard !tiles.isEmpty, tiles.count <= 36 else { return blank }
         for tile in tiles {
             let area = RadarTileKey.mapRect(z: z, x: tile.x, y: tile.y)
             var sources: [(RadarLayer, RadarTileKey, CGImage)] = []
@@ -90,21 +90,21 @@ enum NativeWidgetMap {
                 let key = RadarTileKey(layer, z: sourceZ, x: tile.x >> (z - sourceZ), y: tile.y >> (z - sourceZ))
                 guard layer.index.has(z: key.z, x: key.x, y: key.y) else { continue }
                 guard let png = await fetch(key.url(base: endpoints.tiles), session: session, deadline: deadline) else {
-                    return none // A partial picture must not look like dry weather.
+                    return blank // A partial picture must not look like dry weather.
                 }
                 if png.isEmpty { continue } // A 404 is an unpublished, empty tile.
                 guard let source = CGImageSourceCreateWithData(png as CFData, nil),
                       let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
                       properties[kCGImagePropertyPixelWidth] as? Int == 512,
                       properties[kCGImagePropertyPixelHeight] as? Int == 512,
-                      let grey = GreyPNG.decode(png) else { return none }
+                      let grey = GreyPNG.decode(png) else { return blank }
                 if let image = palette.colour(grey) { sources.append((layer, key, image)) }
             }
             if sources.isEmpty { continue }
-            guard let image = RadarCompositor.compose(sources, into: area, coverage: coverage) else { return none }
+            guard let image = RadarCompositor.compose(sources, into: area, coverage: coverage) else { return blank }
             for canvas in canvases.compactMap({ $0 }) { canvas.draw(image, over: area) }
         }
-        guard !Task.isCancelled else { return none }
+        guard !Task.isCancelled else { return blank }
         return canvases.map { canvas in
             guard let canvas, let image = canvas.context.makeImage(), let png = UIImage(cgImage: image).pngData() else { return nil }
             return Picture(data: png, projection: canvas.projection, rendered: Date(timeIntervalSince1970: Double(now)))

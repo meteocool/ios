@@ -137,14 +137,14 @@ enum WidgetStore {
                            location: location.coordinate, projection: light.projection, darkRendered: dark?.saved)
     }
 
-    private typealias Map = (image: UIImage, saved: Date, projection: NativeWidgetMap.Projection?)
+    private typealias ShownMap = (image: UIImage, saved: Date, projection: NativeWidgetMap.Projection?)
 
     /// Each style's map, in order. The native maps that need drawing again
     /// are drawn together, sharing the radar; each is kept on its own.
-    private static func maps(_ card: PreviewCard, styles: [MapStyle], pixels: CGSize) async -> [Map?] {
+    private static func maps(_ card: PreviewCard, styles: [MapStyle], pixels: CGSize) async -> [ShownMap?] {
         let environment = MeteocoolEnvironment.stored(in: defaults)
         guard styles.first?.native == true else {
-            var maps: [Map?] = []
+            var maps: [ShownMap?] = []
             for style in styles { maps.append(await previewMap(card, style: style, pixels: pixels)) }
             return maps
         }
@@ -175,7 +175,7 @@ enum WidgetStore {
     }
 
     /// The backend's preview of the web map, for one style.
-    private static func previewMap(_ card: PreviewCard, style: MapStyle, pixels: CGSize) async -> Map? {
+    private static func previewMap(_ card: PreviewCard, style: MapStyle, pixels: CGSize) async -> ShownMap? {
         let environment = MeteocoolEnvironment.stored(in: defaults)
         let file = directory?.appendingPathComponent("\(environment.rawValue)-map-\(card.key)\(style.key).jpg")
         var image = cached(file, expiry: mapExpiry)
