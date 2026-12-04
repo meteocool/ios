@@ -128,33 +128,55 @@ enum WidgetStore {
         let baseLayer = defaults?.string(forKey: "baseLayer") ?? "system"
         let followsSystem = lightStyle.native
             ? !["light", "dark"].contains(baseLayer) : baseLayer == "system"
-        guard let light = await map(card, style: lightStyle, pixels: pixels) else { return nil }
-        let dark = followsSystem ? await map(card, style: darkStyle, pixels: pixels) : nil
+        let shown = await maps(card, styles: followsSystem ? [lightStyle, darkStyle] : [lightStyle], pixels: pixels)
+        guard let light = shown[0] else { return nil }
+        let dark = shown.count > 1 ? shown[1] : nil
         guard environment == MeteocoolEnvironment.stored(in: defaults),
               lightStyle == MapStyle.stored(dark: false), darkStyle == MapStyle.stored(dark: true) else { return nil }
         return MapSnapshot(image: light.image, darkImage: dark?.image, rendered: light.saved, card: card,
                            location: location.coordinate, projection: light.projection, darkRendered: dark?.saved)
     }
 
-    private static func map(_ card: PreviewCard, style: MapStyle, pixels: CGSize) async -> (image: UIImage, saved: Date, projection: NativeWidgetMap.Projection?)? {
+    private typealias Map = (image: UIImage, saved: Date, projection: NativeWidgetMap.Projection?)
+
+    /// Each style's map, in order. The native maps that need drawing again
+    /// are drawn together, sharing the radar; each is kept on its own.
+    private static func maps(_ card: PreviewCard, styles: [MapStyle], pixels: CGSize) async -> [Map?] {
         let environment = MeteocoolEnvironment.stored(in: defaults)
-        if style.native {
-            let name = "\(environment.rawValue)-apple-\(card.key)-\(Int(pixels.width))x\(Int(pixels.height))\(style.key).json"
-            let file = directory?.appendingPathComponent(name)
-            var picture = cached(file, expiry: mapExpiry).flatMap { data, saved in
-                (try? JSONDecoder().decode(NativeWidgetMap.Picture.self, from: data)).map { ($0, saved) }
-            }
-            if !(picture.map { reusable($0.1) } ?? false),
-               let rendered = await NativeWidgetMap.render(card: card, pixels: pixels, style: style,
-                    endpoints: .of(environment), session: URLSession.meteocool) {
-                picture = (rendered, Date())
-                if let file, let data = try? JSONEncoder().encode(rendered) { save(data, to: file) }
-            }
-            guard environment == MeteocoolEnvironment.stored(in: defaults),
-                  style == MapStyle.stored(dark: style.darkAppearance),
-                  let picture, let image = UIImage(data: picture.0.data) else { return nil }
-            return (image, picture.0.rendered, picture.0.projection)
+        guard styles.first?.native == true else {
+            var maps: [Map?] = []
+            for style in styles { maps.append(await previewMap(card, style: style, pixels: pixels)) }
+            return maps
         }
+        let files = styles.map { style in
+            directory?.appendingPathComponent("\(environment.rawValue)-apple-\(card.key)-\(Int(pixels.width))x\(Int(pixels.height))\(style.key).json")
+        }
+        var pictures = files.map { file in
+            cached(file, expiry: mapExpiry).flatMap { data, saved in
+                (try? JSONDecoder().decode(NativeWidgetMap.Picture.self, from: data)).map { (picture: $0, saved: saved) }
+            }
+        }
+        let stale = styles.indices.filter { !(pictures[$0].map { reusable($0.saved) } ?? false) }
+        if !stale.isEmpty {
+            let rendered = await NativeWidgetMap.render(card: card, pixels: pixels, styles: stale.map { styles[$0] },
+                                                        endpoints: .of(environment), session: URLSession.meteocool)
+            for (index, picture) in zip(stale, rendered) {
+                guard let picture else { continue }
+                pictures[index] = (picture, Date())
+                if let file = files[index], let data = try? JSONEncoder().encode(picture) { save(data, to: file) }
+            }
+        }
+        return styles.indices.map { index in
+            guard environment == MeteocoolEnvironment.stored(in: defaults),
+                  styles[index] == MapStyle.stored(dark: styles[index].darkAppearance),
+                  let picture = pictures[index], let image = UIImage(data: picture.picture.data) else { return nil }
+            return (image, picture.picture.rendered, picture.picture.projection)
+        }
+    }
+
+    /// The backend's preview of the web map, for one style.
+    private static func previewMap(_ card: PreviewCard, style: MapStyle, pixels: CGSize) async -> Map? {
+        let environment = MeteocoolEnvironment.stored(in: defaults)
         let file = directory?.appendingPathComponent("\(environment.rawValue)-map-\(card.key)\(style.key).jpg")
         var image = cached(file, expiry: mapExpiry)
         if !(image.map { reusable($0.saved) } ?? false),

@@ -32,11 +32,14 @@ enum NativeWidgetMapCheck {
         defer { session.invalidateAndCancel() }
         let card = PreviewCard(latitude: 48.1372, longitude: 11.5755, zoom: 9.5, wide: false)
         let pixels = CGSize(width: 660, height: 1248)
-        func render(_ mode: String, dark: Bool = false, at selected: PreviewCard? = nil) async -> NativeWidgetMap.Picture? {
+        func style(dark: Bool) -> MapStyle { MapStyle(baseLayer: dark ? "dark" : "light", colormap: "classic", native: true) }
+        func render(_ mode: String, styles: [MapStyle], at selected: PreviewCard? = nil) async -> [NativeWidgetMap.Picture?] {
             let origin = URL(string: "https://widget-check.invalid/\(mode)/")!
-            return await NativeWidgetMap.render(card: selected ?? card, pixels: pixels,
-                style: MapStyle(baseLayer: dark ? "dark" : "light", colormap: "classic", native: true),
+            return await NativeWidgetMap.render(card: selected ?? card, pixels: pixels, styles: styles,
                 endpoints: NativeMapEndpoints(api: origin, data: origin, tiles: origin), session: session)
+        }
+        func render(_ mode: String, dark: Bool = false, at selected: PreviewCard? = nil) async -> NativeWidgetMap.Picture? {
+            await render(mode, styles: [style(dark: dark)], at: selected)[0]
         }
         guard let dry = await render("dry"), let rain = await render("rain"),
               let night = await render("rain", dark: true),
@@ -73,6 +76,24 @@ enum NativeWidgetMapCheck {
         if restored.data != rain.data || restored.projection.width != rain.projection.width {
             failures.append("The native cache must retain its image and marker projection")
         }
+        // Light and dark together: one series and one fetch per tile, both drawn.
+        let single = WidgetRadarProtocol.requests(of: "shared")
+        _ = await render("shared", styles: [style(dark: false)])
+        let perAppearance = WidgetRadarProtocol.requests(of: "shared") - single
+        let both = await render("shared", styles: [style(dark: false), style(dark: true)])
+        let together = WidgetRadarProtocol.requests(of: "shared") - single - perAppearance
+        if together != perAppearance || both.count != 2 || both.contains(where: { $0 == nil }) {
+            failures.append("Both appearances must share the series and tiles (\(together) requests, \(perAppearance) for one)")
+        } else if let light = both[0].flatMap({ UIImage(data: $0.data)?.cgImage }), let dark = both[1].flatMap({ UIImage(data: $0.data)?.cgImage }) {
+            let a = rgba(light), b = rgba(dark), r = rgba(rainImage), n = rgba(nightImage)
+            let differs = stride(from: 0, to: min(a.count, b.count), by: 4).filter { abs(Int(a[$0]) - Int(b[$0])) > 30 }.count
+            let offLight = stride(from: 0, to: min(a.count, r.count), by: 4).filter { abs(Int(a[$0]) - Int(r[$0])) > 30 }.count
+            let offDark = stride(from: 0, to: min(b.count, n.count), by: 4).filter { abs(Int(b[$0]) - Int(n[$0])) > 30 }.count
+            if differs < light.width * light.height / 10 || offLight > light.width * light.height / 100
+                || offDark > dark.width * dark.height / 100 {
+                failures.append("Shared light and dark maps must match the ones drawn alone")
+            }
+        }
         if await render("failure") != nil { failures.append("A failed radar tile must not produce a dry-looking map") }
         if await render("corrupt") != nil { failures.append("An invalid radar tile must not produce a dry-looking map") }
         if await render("zero") != nil { failures.append("An empty HTTP 200 tile must not produce a dry-looking map") }
@@ -105,9 +126,14 @@ private final class WidgetRadarProtocol: URLProtocol, @unchecked Sendable {
     override class func canInit(with request: URLRequest) -> Bool { request.url?.host == "widget-check.invalid" }
     override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
 
+    private static let lock = NSLock()
+    nonisolated(unsafe) private static var counts: [String: Int] = [:]
+    static func requests(of mode: String) -> Int { lock.withLock { counts[mode] ?? 0 } }
+
     override func startLoading() {
         let url = request.url!
         let mode = url.pathComponents[1]
+        Self.lock.withLock { Self.counts[mode, default: 0] += 1 }
         let data: Data
         var status = 200
         if url.pathExtension == "png" {
@@ -115,7 +141,7 @@ private final class WidgetRadarProtocol: URLProtocol, @unchecked Sendable {
             else if mode == "absent" { status = 404; data = Data() }
             else if mode == "zero" { data = Data() }
             else if mode == "corrupt" { data = Data("invalid PNG".utf8) }
-            else { data = Self.tile(rain: mode == "rain" || mode == "us-rain") }
+            else { data = Self.tile(rain: mode == "rain" || mode == "us-rain" || mode == "shared") }
         } else {
             let now = Int(Date().timeIntervalSince1970) / 300 * 300
             let frame = """

@@ -3,8 +3,9 @@ import MapKit
 import UIKit
 
 /// A MapKit basemap with the same value tiles, palette and coverage clipping
-/// as the app. Only one radar tile is composed at a time; the interactive
-/// map's large playback caches are never created in the widget extension.
+/// as the app. Only one radar tile is composed at a time, and drawn into
+/// every appearance's canvas; the interactive map's large playback caches
+/// are never created in the widget extension.
 enum NativeWidgetMap {
     struct Projection: Codable, Sendable {
         let x: Double
@@ -26,25 +27,32 @@ enum NativeWidgetMap {
         let rendered: Date
     }
 
-    @MainActor static func render(card: PreviewCard, pixels: CGSize, style: MapStyle,
-                                  endpoints: NativeMapEndpoints, session: URLSession) async -> Picture? {
-        guard pixels.width > 0, pixels.height > 0 else { return nil }
-        let deadline = Date().addingTimeInterval(20)
-        let product = RadarProduct(setting: style.product)
+    /// One picture per style, in order, nil where its basemap failed. The
+    /// styles share the series, the radar tiles and their decoding: only
+    /// the basemap differs between the light and the dark map. All nil when
+    /// the radar is incomplete: a partial picture must not look like dry weather.
+    @MainActor static func render(card: PreviewCard, pixels: CGSize, styles: [MapStyle],
+                                  endpoints: NativeMapEndpoints, session: URLSession) async -> [Picture?] {
+        let none = [Picture?](repeating: nil, count: styles.count)
+        guard pixels.width > 0, pixels.height > 0, let colormap = styles.first?.colormap,
+              styles.allSatisfy({ $0.product == styles[0].product && $0.colormap == colormap }) else { return none }
+        // Each further appearance's snapshot may take its 8 s before the tiles are asked for.
+        let deadline = Date().addingTimeInterval(20 + 8 * Double(styles.count - 1))
+        let product = RadarProduct(setting: styles[0].product)
         let seriesURL = endpoints.timeseries(latitude: nil, longitude: nil, network: nil,
                                               products: product.timeseriesProducts)
         guard let data = await fetch(seriesURL, session: session, deadline: deadline),
-              var series = try? RadarSeries.decode(data) else { return nil }
+              var series = try? RadarSeries.decode(data) else { return none }
         if series.networks?["us"] != nil, product.unitedStatesProduct != nil {
             let usURL = endpoints.timeseries(latitude: nil, longitude: nil, network: nil, products: product.allTimeseriesProducts)
             guard let data = await fetch(usURL, session: session, deadline: deadline),
-                  let complete = try? RadarSeries.decode(data) else { return nil }
+                  let complete = try? RadarSeries.decode(data) else { return none }
             series = complete
         }
         let timeline = RadarTimeline(series: series, clock: series.serverTime, product: product)
         guard let now = timeline.now, let layers = timeline.layers[now], !layers.isEmpty,
               series.replay == true || abs(Int(Date().timeIntervalSince1970) - now) < RadarTimeline.networkFreshness else {
-            return nil
+            return none
         }
 
         // Match the preview card's geographic extent after its center crop.
@@ -57,6 +65,70 @@ enum NativeWidgetMap {
         let reduction = min(1, 1200 / max(pixels.width, pixels.height))
         let size = CGSize(width: (pixels.width * reduction).rounded() / 2,
                           height: (pixels.height * reduction).rounded() / 2)
+        // Each style's basemap drawn into its own canvas; the snapshot is let
+        // go at once, so only the canvases stay in the extension's memory.
+        var canvases: [Canvas?] = []
+        for style in styles {
+            canvases.append(await canvas(rect: rect, size: size, style: style))
+        }
+        guard let first = canvases.lazy.compactMap({ $0 }).first else { return none }
+        let visible = MKMapRect(x: first.projection.x, y: first.projection.y,
+                                width: first.projection.width, height: first.projection.height)
+        let coverage = RadarCoverage.bundled()
+        // Without the clipping document, adjacent countries would be missing.
+        guard !coverage.domains.isEmpty else { return none }
+        let frame = RadarFrameRef(layers: layers, coverage: coverage)
+        let z = frame.zoom(for: RadarTileKey.zoom(forScale: Double(first.context.width) / visible.width))
+        let tiles = frame.tiles(z: z, in: visible)
+        guard !tiles.isEmpty, tiles.count <= 36 else { return none }
+        for tile in tiles {
+            let area = RadarTileKey.mapRect(z: z, x: tile.x, y: tile.y)
+            var sources: [(RadarLayer, RadarTileKey, CGImage)] = []
+            for layer in layers where coverage.bounds(of: layer.clip).intersects(area) {
+                let palette = RadarLUT(encoding: layer.encoding, palette: colormap)
+                let sourceZ = min(z, layer.maxZoom)
+                let key = RadarTileKey(layer, z: sourceZ, x: tile.x >> (z - sourceZ), y: tile.y >> (z - sourceZ))
+                guard layer.index.has(z: key.z, x: key.x, y: key.y) else { continue }
+                guard let png = await fetch(key.url(base: endpoints.tiles), session: session, deadline: deadline) else {
+                    return none // A partial picture must not look like dry weather.
+                }
+                if png.isEmpty { continue } // A 404 is an unpublished, empty tile.
+                guard let source = CGImageSourceCreateWithData(png as CFData, nil),
+                      let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
+                      properties[kCGImagePropertyPixelWidth] as? Int == 512,
+                      properties[kCGImagePropertyPixelHeight] as? Int == 512,
+                      let grey = GreyPNG.decode(png) else { return none }
+                if let image = palette.colour(grey) { sources.append((layer, key, image)) }
+            }
+            if sources.isEmpty { continue }
+            guard let image = RadarCompositor.compose(sources, into: area, coverage: coverage) else { return none }
+            for canvas in canvases.compactMap({ $0 }) { canvas.draw(image, over: area) }
+        }
+        guard !Task.isCancelled else { return none }
+        return canvases.map { canvas in
+            guard let canvas, let image = canvas.context.makeImage(), let png = UIImage(cgImage: image).pngData() else { return nil }
+            return Picture(data: png, projection: canvas.projection, rendered: Date(timeIntervalSince1970: Double(now)))
+        }
+    }
+
+    /// A style's basemap, drawn and waiting for the radar over it.
+    private struct Canvas {
+        let context: CGContext
+        let projection: Projection
+
+        /// The radar over `area`, where MapKit's snapshot puts it: Mercator
+        /// is linear, so the projection places it as `snapshot.point(for:)` does.
+        func draw(_ image: CGImage, over area: MKMapRect) {
+            let width = Double(context.width), height = Double(context.height)
+            let left = (area.minX - projection.x) / projection.width * width
+            let right = (area.maxX - projection.x) / projection.width * width
+            let top = (area.minY - projection.y) / projection.height * height
+            let bottom = (area.maxY - projection.y) / projection.height * height
+            context.draw(image, in: CGRect(x: left, y: height - bottom, width: right - left, height: bottom - top))
+        }
+    }
+
+    @MainActor private static func canvas(rect: MKMapRect, size: CGSize, style: MapStyle) async -> Canvas? {
         let options = MKMapSnapshotter.Options()
         options.mapRect = rect
         options.size = size
@@ -89,53 +161,17 @@ enum NativeWidgetMap {
         let top = snapshot.point(for: rect.origin.coordinate)
         let bottom = snapshot.point(for: MKMapPoint(x: rect.maxX, y: rect.maxY).coordinate)
         let sx = (bottom.x - top.x) / rect.width, sy = (bottom.y - top.y) / rect.height
-        guard sx > 0, sy > 0 else { return nil }
-        let projection = Projection(x: rect.minX - top.x / sx, y: rect.minY - top.y / sy,
-                                    width: snapshot.image.size.width / sx, height: snapshot.image.size.height / sy)
-        let visible = MKMapRect(x: projection.x, y: projection.y, width: projection.width, height: projection.height)
-        let coverage = RadarCoverage.bundled()
-        // Without the clipping document, adjacent countries would be missing.
-        guard !coverage.domains.isEmpty else { return nil }
-        let frame = RadarFrameRef(layers: layers, coverage: coverage)
-        let z = frame.zoom(for: RadarTileKey.zoom(forScale: Double(outputWidth) / visible.width))
-        let tiles = frame.tiles(z: z, in: visible)
-        guard !tiles.isEmpty, tiles.count <= 36,
+        guard sx > 0, sy > 0,
               let space = CGColorSpace(name: CGColorSpace.sRGB),
               let context = CGContext(data: nil, width: outputWidth, height: outputHeight,
                                       bitsPerComponent: 8, bytesPerRow: outputWidth * 4, space: space,
                                       bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
+        let projection = Projection(x: rect.minX - top.x / sx, y: rect.minY - top.y / sy,
+                                    width: snapshot.image.size.width / sx, height: snapshot.image.size.height / sy)
         context.draw(base, in: CGRect(x: 0, y: 0, width: outputWidth, height: outputHeight))
         context.interpolationQuality = .none
-        let pixelScale = Double(outputWidth) / snapshot.image.size.width
-        for tile in tiles {
-            let area = RadarTileKey.mapRect(z: z, x: tile.x, y: tile.y)
-            var sources: [(RadarLayer, RadarTileKey, CGImage)] = []
-            for layer in layers where coverage.bounds(of: layer.clip).intersects(area) {
-                let palette = RadarLUT(encoding: layer.encoding, palette: style.colormap)
-                let sourceZ = min(z, layer.maxZoom)
-                let key = RadarTileKey(layer, z: sourceZ, x: tile.x >> (z - sourceZ), y: tile.y >> (z - sourceZ))
-                guard layer.index.has(z: key.z, x: key.x, y: key.y) else { continue }
-                guard let png = await fetch(key.url(base: endpoints.tiles), session: session, deadline: deadline) else {
-                    return nil // A partial picture must not look like dry weather.
-                }
-                if png.isEmpty { continue } // A 404 is an unpublished, empty tile.
-                guard let source = CGImageSourceCreateWithData(png as CFData, nil),
-                      let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
-                      properties[kCGImagePropertyPixelWidth] as? Int == 512,
-                      properties[kCGImagePropertyPixelHeight] as? Int == 512,
-                      let grey = GreyPNG.decode(png) else { return nil }
-                if let image = palette.colour(grey) { sources.append((layer, key, image)) }
-            }
-            if sources.isEmpty { continue }
-            guard let image = RadarCompositor.compose(sources, into: area, coverage: coverage) else { return nil }
-            let a = snapshot.point(for: area.origin.coordinate)
-            let b = snapshot.point(for: MKMapPoint(x: area.maxX, y: area.maxY).coordinate)
-            context.setAlpha(0.75)
-            context.draw(image, in: CGRect(x: a.x * pixelScale, y: Double(outputHeight) - b.y * pixelScale,
-                                           width: (b.x - a.x) * pixelScale, height: (b.y - a.y) * pixelScale))
-        }
-        guard !Task.isCancelled, let image = context.makeImage(), let png = UIImage(cgImage: image).pngData() else { return nil }
-        return Picture(data: png, projection: projection, rendered: Date(timeIntervalSince1970: Double(now)))
+        context.setAlpha(0.75)
+        return Canvas(context: context, projection: projection)
     }
 
     private static func fetch(_ url: URL, session: URLSession, deadline: Date) async -> Data? {
