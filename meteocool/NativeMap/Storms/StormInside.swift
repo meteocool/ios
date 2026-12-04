@@ -199,8 +199,9 @@ struct StormCutaway: View {
     static let turnSeconds = 24.0
 
     var body: some View {
-        // At rest it is redrawn only when the cut turns: raymarching the same
-        // picture 30 times a second ran the GPU for as long as it was open.
+        // After its one turn every frame is the same picture (the spin is
+        // clamped, nothing else runs on the clock): redrawn only when the cut
+        // turns, rather than raymarched 30 times a second while it is open.
         TimelineView(.animation(minimumInterval: 1.0 / 30, paused: still || turned)) { context in
             let elapsed = min(context.date.timeIntervalSince(started), Self.turnSeconds)
             let spin = still ? Double.pi * 0.25 : elapsed / Self.turnSeconds * 2 * .pi
@@ -281,7 +282,6 @@ struct StormCappi: View {
     let palette: String
 
     @State private var started = Date()
-    @State private var settled = false
     @State private var held: Double?
     @State private var dragFrom: Double?
     @Environment(\.accessibilityReduceMotion) private var still
@@ -290,11 +290,6 @@ struct StormCappi: View {
     static let turnSeconds = 60.0
     static let cycles = 2.0
     static let restAt = 0.6
-    /// The sweep's end, where the height comes to rest (`height(at:)`).
-    static let restPhase = cycles + acos(1 - 2 * restAt) / (2 * .pi)
-    /// When the height comes to rest; the turn stops there with it, so the
-    /// slice is not raymarched 24 times a second for as long as it is open.
-    static let settleSeconds = restPhase * cycleSeconds
 
     private var range: (low: Double, high: Double) {
         let ceiling = volume.extentM.z / 1000
@@ -306,7 +301,7 @@ struct StormCappi: View {
     private func height(at elapsed: Double) -> Double {
         if let held { return held }
         let (low, high) = range
-        let end = Self.restPhase
+        let end = Self.cycles + acos(1 - 2 * Self.restAt) / (2 * .pi)
         let phase = still ? end : min(elapsed / Self.cycleSeconds, end)
         return low + (high - low) * (1 - cos(phase * 2 * .pi)) / 2
     }
@@ -344,8 +339,8 @@ struct StormCappi: View {
     }
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 24, paused: still || settled)) { context in
-            let elapsed = min(context.date.timeIntervalSince(started), Self.settleSeconds)
+        TimelineView(.animation(minimumInterval: 1.0 / 24, paused: still)) { context in
+            let elapsed = context.date.timeIntervalSince(started)
             let km = height(at: elapsed)
             VStack(alignment: .leading, spacing: 6) {
                 // The slice is the slider: dragged, or adjusted by VoiceOver.
@@ -378,11 +373,6 @@ struct StormCappi: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("nativeMap.storm.cappi.caption")
             }
-        }
-        // Not a `.task`, which a UIKit-presented sheet's panel never started (`CellModelView`).
-        .onAppear {
-            let left = Self.settleSeconds - Date().timeIntervalSince(started)
-            DispatchQueue.main.asyncAfter(deadline: .now() + max(0, left)) { settled = true }
         }
     }
 }

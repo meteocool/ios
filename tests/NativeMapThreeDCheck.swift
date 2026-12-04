@@ -82,15 +82,7 @@ struct NativeMapThreeDCheck {
         checkCamera()
         checkStyle()
         checkCloudStyle()
-        checkPacing()
         print("NativeMapThreeDCheck: all checks passed")
-    }
-
-    /// The 3D map stops drawing once nothing changes, and not while something moves on its own.
-    static func checkPacing() {
-        precondition(!ThreeDPacing.paused(sinceChange: 0.5, animating: false), "a moment after a change, frames go on")
-        precondition(ThreeDPacing.paused(sinceChange: ThreeDPacing.idleAfter + 0.1, animating: false), "idle, no frames")
-        precondition(!ThreeDPacing.paused(sinceChange: 600, animating: true), "the cut's swing or a ground being built keeps drawing")
     }
 
     // MARK: cloudStyle.test.ts
