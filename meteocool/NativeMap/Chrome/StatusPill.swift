@@ -66,7 +66,15 @@ struct StatusPill: View {
         .fixedSize()
         .environment(\.colorScheme, theme.colorScheme)
         .task(id: wakes) { await dimAfterAWhile() }
-        .task { await blink() }
+        // Only while a blinking dot shows: hidden, it woke the app every second.
+        .task(id: blinks(state)) { if blinks(state) { await blink() } }
+    }
+
+    /// The live dot and catching up's blink; neither under Reduce Motion,
+    /// nor with the pill hidden off the radar map (`PillHost`).
+    private func blinks(_ state: PillState) -> Bool {
+        guard !reduceMotion, model.capability == .radar else { return false }
+        return (state == .live && !warned) || state == .catchingUp
     }
 
     private var warned: Bool { model.statusVerdict?.notices.contains { $0.level == .warning } ?? false }

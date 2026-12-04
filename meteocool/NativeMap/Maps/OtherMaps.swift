@@ -254,7 +254,16 @@ final class LightningMap: NativeMapFeature {
         updateChart()
     }
 
-    func wake() { if added { load(backfill: true) } }
+    func wake() {
+        guard added else { return }
+        startRedraw()
+        load(backfill: true)
+    }
+
+    func stop() {
+        redraw?.invalidate()
+        redraw = nil
+    }
 
     func tick() { if added, map?.model.window == nil { load(backfill: false) } }
 
@@ -355,7 +364,9 @@ final class LightningMap: NativeMapFeature {
     /// The crosses change colour as they age: redrawn every half minute.
     private func startRedraw() {
         redraw?.invalidate()
-        redraw = Timer.scheduledTimer(withTimeInterval: 30, repeats: true) { [weak self] _ in
+        redraw = Timer.scheduledTimer(withTimeInterval: 30, repeats: true) { [weak self] timer in
+            // Gone with its map: a repeating timer would otherwise run on for ever.
+            guard self != nil else { return timer.invalidate() }
             Task { @MainActor in
                 guard let self, let map = self.map else { return }
                 map.mapView.renderer(for: self.live)?.setNeedsDisplay()

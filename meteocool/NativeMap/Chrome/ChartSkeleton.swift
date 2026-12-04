@@ -17,7 +17,8 @@ struct ChartSkeleton: View {
     var body: some View {
         let heights = LightningRules.skeletonHeights(bars)
         let stagger = (900.0 / Double(max(bars, 1))).rounded() / 1000
-        TimelineView(.animation(paused: reduceMotion)) { timeline in
+        // 30 frames a second is plenty for a crest of light (ProMotion would draw 120).
+        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: reduceMotion)) { timeline in
             let t = timeline.date.timeIntervalSinceReferenceDate
             GeometryReader { geometry in
                 HStack(alignment: .bottom, spacing: 2) {

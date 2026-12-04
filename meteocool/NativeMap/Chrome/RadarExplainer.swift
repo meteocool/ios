@@ -132,7 +132,8 @@ private struct SweepDiagram: View {
     }
 
     var body: some View {
-        TimelineView(.animation(paused: reduceMotion)) { context in
+        // 30 frames a second is plenty for this motion (ProMotion would draw 120).
+        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: reduceMotion)) { context in
             Canvas { graphics, size in
                 let radius = min(size.width, size.height) / 2 - 4
                 let centre = CGPoint(x: size.width / 2, y: size.height / 2)

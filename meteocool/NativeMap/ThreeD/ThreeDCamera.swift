@@ -352,3 +352,15 @@ struct CameraEase: Sendable {
 
     func finished(at now: Double) -> Bool { progress(at: now) >= 1 }
 }
+
+/// When the 3D map draws (`ThreeDMapView`): every frame while a finger, new
+/// data or a setting changed it in the last `idleAfter` seconds, or while it
+/// moves on its own (the cut swinging, a ground being built); otherwise not
+/// at all, as raymarching the same picture 30 times a second ran the GPU.
+enum ThreeDPacing {
+    static let idleAfter = 2.0
+
+    static func paused(sinceChange: Double, animating: Bool) -> Bool {
+        !animating && sinceChange > idleAfter
+    }
+}

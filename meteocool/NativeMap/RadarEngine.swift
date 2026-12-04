@@ -149,6 +149,8 @@ final class RadarEngine {
         refreshAt = nil
         seriesRetry?.invalidate()
         seriesTask?.cancel()
+        // Up to 1,200 tiles may wait to be fetched and drawn for a map nobody sees.
+        store.replacePlan([:])
     }
 
     func wake() {
@@ -684,7 +686,8 @@ final class RadarEngine {
     /// `precacheForecast`), at the zoom MapKit draws.
     private func prefetch() {
         let timeline = player.timeline
-        guard !timeline.steps.isEmpty, let mapView, mapView.bounds.width > 0 else { return }
+        // Stopped: a tile landing or the map moving offscreen plans nothing; `wake` plans again.
+        guard running, !timeline.steps.isEmpty, let mapView, mapView.bounds.width > 0 else { return }
         let visible = mapView.visibleMapRect
         let zoom = drawZoom
         var plan: [RadarTileKey: Int] = [:]

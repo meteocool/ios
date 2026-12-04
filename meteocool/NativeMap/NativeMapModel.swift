@@ -26,6 +26,8 @@ final class NativeMapModel: ObservableObject {
     }
 
     @Published var capability: Capability = .radar
+    /// Bumped on each foreground and wake, for the pill's dimming.
+    @Published var wakes = 0
     /// Who the data on screen is from (core's `layers/attributions.ts`).
     @Published var credits = ""
     /// The selected storm's id (`/storms/{id}`), nil without one.

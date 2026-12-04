@@ -98,7 +98,7 @@ final class ThreeDGround {
     private(set) var current: StormRenderer.MapGround?
     private(set) var centre: CLLocationCoordinate2D?
     private(set) var radius = 0.0
-    private var building = false
+    private(set) var building = false
     private var builtFor: String?
     private var token = 0
 
@@ -446,7 +446,10 @@ final class ThreeDMapView: UIView, MTKViewDelegate, UIGestureRecognizerDelegate 
         }
         feed.onChange = { [weak self] in self?.feedChanged() }
         locationChanged = map.model.$userLocation.sink { [weak self] location in
-            DispatchQueue.main.async { self?.userLocation = location?.coordinate }
+            DispatchQueue.main.async {
+                self?.userLocation = location?.coordinate
+                self?.redraw()
+            }
         }
         // The storm closed (its panel, the layer switcher): its highlight goes too.
         stormClosed = map.model.$stormOpen.dropFirst().filter { !$0 }.sink { [weak self] _ in
@@ -454,6 +457,10 @@ final class ThreeDMapView: UIView, MTKViewDelegate, UIGestureRecognizerDelegate 
         }
         openedChanged = map.model.$opened.removeDuplicates().sink { [weak self] opened in
             DispatchQueue.main.async { self?.openedDidChange(opened) }
+        }
+        // The open storm's cut, turned in its panel or swinging.
+        cutChanged = map.model.cut.objectWillChange.sink { [weak self] _ in
+            DispatchQueue.main.async { self?.redraw() }
         }
         installGestures()
         installActions()
@@ -465,15 +472,33 @@ final class ThreeDMapView: UIView, MTKViewDelegate, UIGestureRecognizerDelegate 
     private var stormClosed: AnyCancellable?
     private var openedChanged: AnyCancellable?
     private var locationChanged: AnyCancellable?
+    private var cutChanged: AnyCancellable?
 
     /// Full rate while a finger moves the map and a moment after; half when
     /// it is only looked at, where the storms' own motion reads the same and
-    /// the GPU and battery do half the work.
+    /// the GPU and battery do half the work; none once nothing changes
+    /// (`ThreeDPacing`).
     private var touchedAt = CACurrentMediaTime()
-    static let idleAfter: CFTimeInterval = 2
     private func touched() {
         touchedAt = CACurrentMediaTime()
         if metalView.preferredFramesPerSecond != 60 { metalView.preferredFramesPerSecond = 60 }
+        redraw()
+    }
+
+    /// Something drawn changed: frames again for a while, if on screen.
+    private var changedAt = CACurrentMediaTime()
+    private var shown = false
+    func redraw() {
+        changedAt = CACurrentMediaTime()
+        guard shown, window != nil, metalView.isPaused else { return }
+        metalView.isPaused = false
+    }
+
+    /// Behind a full-screen cover (the AR view, Safari) or with the app
+    /// gone, nothing is drawn.
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        if window == nil { metalView.isPaused = true } else { redraw() }
     }
 
     @available(*, unavailable)
@@ -489,8 +514,8 @@ final class ThreeDMapView: UIView, MTKViewDelegate, UIGestureRecognizerDelegate 
         openedKey = nil
         followStep()
         feed.start()
+        shown = true
         touched()
-        metalView.isPaused = false
         refreshStatus()
     }
 
@@ -536,6 +561,7 @@ final class ThreeDMapView: UIView, MTKViewDelegate, UIGestureRecognizerDelegate 
 
     /// A storm opened, closed, or the same one with a newer heading.
     private func openedDidChange(_ next: OpenedStorm?) {
+        redraw()
         let same = next?.isSame(as: opened) ?? false
         opened = next
         guard !same else { return }
@@ -690,19 +716,24 @@ final class ThreeDMapView: UIView, MTKViewDelegate, UIGestureRecognizerDelegate 
     }
 
     func hide() {
+        shown = false
         feed.stop()
         metalView.isPaused = true
         // The swing only where the cut is drawn.
         map?.model.cut.stopSweep(keep: true)
     }
 
+    /// Back on screen with the map (`ThreeDMap.wake`, only while it is the map shown).
     func wake() {
         feed.stop()
         followStep()
         feed.start()
+        shown = true
+        redraw()
     }
 
     func applySettings() {
+        redraw()
         guard let scene, let map else { return }
         scene.palette = UserDefaults(suiteName: "group.org.frcy.app.meteocool")?.string(forKey: "radarColorMapping") ?? "classic"
         renderer?.setPalette(scene.palette)
@@ -721,6 +752,7 @@ final class ThreeDMapView: UIView, MTKViewDelegate, UIGestureRecognizerDelegate 
     func stepChanged(_ step: RadarStep) {
         stepKey = step.time.map(String.init) ?? ""
         followStep()
+        redraw()
     }
 
     /// In a past window the storms are the step's on screen; live, the newest.
@@ -738,6 +770,7 @@ final class ThreeDMapView: UIView, MTKViewDelegate, UIGestureRecognizerDelegate 
     private func feedChanged() {
         labelsBuiltAt = .distantPast
         refreshStatus()
+        redraw()
     }
 
     // MARK: The guide
@@ -849,6 +882,7 @@ final class ThreeDMapView: UIView, MTKViewDelegate, UIGestureRecognizerDelegate 
         guard let scene else { return }
         let next = toggle && scene.selectedKey == key ? nil : key
         guard next != scene.selectedKey else { return }
+        redraw()
         scene.selectedKey = next
         state.selected = next
         labelsBuiltAt = .distantPast
@@ -1031,7 +1065,9 @@ final class ThreeDMapView: UIView, MTKViewDelegate, UIGestureRecognizerDelegate 
 
     // MARK: Drawing
 
-    nonisolated func mtkView(_ view: MTKView, drawableSizeWillChange size: CGSize) {}
+    nonisolated func mtkView(_ view: MTKView, drawableSizeWillChange size: CGSize) {
+        MainActor.assumeIsolated { redraw() }
+    }
 
     nonisolated func draw(in view: MTKView) {
         MainActor.assumeIsolated { render(in: view) }
@@ -1039,6 +1075,11 @@ final class ThreeDMapView: UIView, MTKViewDelegate, UIGestureRecognizerDelegate 
 
     private func render(in view: MTKView) {
         let started = CACurrentMediaTime()
+        // After this frame, whatever it drew: nothing left to change, no more frames.
+        defer {
+            let animating = framePending || ground.building || (map?.model.cut.sweeping ?? false)
+            if ThreeDPacing.paused(sinceChange: CACurrentMediaTime() - changedAt, animating: animating) { view.isPaused = true }
+        }
         defer {
             if FrameTiming.on {
                 timing.frame(cpu: CACurrentMediaTime() - started, storms: drawn.count,
@@ -1052,7 +1093,7 @@ final class ThreeDMapView: UIView, MTKViewDelegate, UIGestureRecognizerDelegate 
         }
         guard let renderer, let scene else { return }
         renderer.resolutionScale = resolution.scale
-        if CACurrentMediaTime() - touchedAt > Self.idleAfter, view.preferredFramesPerSecond != 30 {
+        if CACurrentMediaTime() - touchedAt > ThreeDPacing.idleAfter, view.preferredFramesPerSecond != 30 {
             view.preferredFramesPerSecond = 30
         }
         let viewport = view.bounds.size
@@ -1634,6 +1675,11 @@ final class ThreeDMap: NativeMapFeature {
 
     func wake() {
         if map?.model.capability == .cells3d { view?.wake() }
+    }
+
+    /// Every half minute: the storms' ages and the strikes' fading move on.
+    func tick() {
+        if map?.model.capability == .cells3d { view?.redraw() }
     }
 
     func stop() { view?.hide() }

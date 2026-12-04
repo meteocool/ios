@@ -24,7 +24,7 @@ import UIKit
 /// shows this in place of the web view while the native map is on
 /// (`nativeMap` in Settings).
 @MainActor
-final class NativeMapView: UIView, MKMapViewDelegate, NativeMapContext, UIGestureRecognizerDelegate, ObservableObject {
+final class NativeMapView: UIView, MKMapViewDelegate, NativeMapContext, UIGestureRecognizerDelegate {
     /// Where the map opens without a link or a location (core's `latLonZ` default).
     static let defaultView = NativeMapLink(latitude: 49.0, longitude: 11.0, zoom: 6)
     /// The stored switch that puts this map in place of the web view.
@@ -70,9 +70,6 @@ final class NativeMapView: UIView, MKMapViewDelegate, NativeMapContext, UIGestur
     private var socketDownTimer: Timer?
     private var socketDownTick: Timer?
     let productScans = ProductScans()
-    /// Bumped on each foreground and wake, for the pill's dimming.
-    @Published private var wakes = 0
-    var wakeCount: Int { wakes }
     private let chromeState = ChromeState()
     private let defaults = UserDefaults(suiteName: "group.org.frcy.app.meteocool")
     private var ticker: Timer?
@@ -804,9 +801,11 @@ final class NativeMapView: UIView, MKMapViewDelegate, NativeMapContext, UIGestur
     /// Starts loading and listening; the map is on screen.
     func start() {
         player.returnedToForeground()
-        wakes += 1
+        model.wakes += 1
         guard !started else { return }
         started = true
+        mapView.showsUserLocation = model.userLocation != nil && heldLocation == nil
+        monitor.start()
         radar.start()
         socket.start()
         statusFeed.start(socketDown: model.socketDown)
@@ -829,6 +828,9 @@ final class NativeMapView: UIView, MKMapViewDelegate, NativeMapContext, UIGestur
         setSocketDown(false)
         ticker?.invalidate()
         ticker = nil
+        monitor.stop()
+        // MapKit's own location updates for the dot, which nobody sees now.
+        mapView.showsUserLocation = false
         for feature in features { feature.stop() }
     }
 
@@ -1209,7 +1211,7 @@ final class NativeMapView: UIView, MKMapViewDelegate, NativeMapContext, UIGestur
     /// centres on it. Nil hides the dot.
     func showLocation(_ location: CLLocation?, zoom: Bool, focus: Bool) {
         let location = heldLocation ?? location
-        mapView.showsUserLocation = location != nil && heldLocation == nil
+        mapView.showsUserLocation = started && location != nil && heldLocation == nil
         model.userLocation = location
         guard let location else { return }
         if focus {
@@ -1414,7 +1416,8 @@ private struct PillHost: View {
     @ObservedObject var player: RadarPlayer
     @ObservedObject var model: NativeMapModel
     @ObservedObject var monitor: ConnectionMonitor
-    @ObservedObject var owner: NativeMapView
+    /// Weak: the map holds this host, and a strong owner kept the map alive for good.
+    weak var owner: NativeMapView?
     /// The capsule changed width ("Latest", a time, a warning): the host is
     /// measured again. Left at its first size it stays a point wide, and
     /// the capsule spills out of it over the logo's row.
@@ -1424,11 +1427,11 @@ private struct PillHost: View {
         VStack(spacing: 0) {
             if let window = model.window {
                 ArchiveTab(window: window, step: player.step, theme: ChromeTheme(dark: model.isDark),
-                           choose: { owner.openArchive() }, live: { owner.leaveWindow() })
+                           choose: { owner?.openArchive() }, live: { owner?.leaveWindow() })
             }
             if model.window == nil || saysSomething {
-                StatusPill(player: player, model: model, monitor: monitor, open: { owner.openStatusSheet() },
-                           wakes: owner.wakeCount)
+                StatusPill(player: player, model: model, monitor: monitor, open: { owner?.openStatusSheet() },
+                           wakes: model.wakes)
             }
         }
         .opacity(model.capability == .radar ? 1 : 0)

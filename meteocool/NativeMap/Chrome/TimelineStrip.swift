@@ -344,7 +344,8 @@ struct StripSkeleton: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        TimelineView(.animation(paused: reduceMotion)) { context in
+        // 30 frames a second is plenty for this motion (ProMotion would draw 120).
+        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: reduceMotion)) { context in
             Canvas { graphics, size in
                 let count = 25
                 let gap: CGFloat = 2

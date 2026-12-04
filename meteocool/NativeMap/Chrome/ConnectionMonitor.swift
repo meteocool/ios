@@ -117,13 +117,21 @@ final class ConnectionMonitor: ObservableObject {
             }
         }
         path.start(queue: DispatchQueue(label: "org.frcy.meteocool.native-map.path"))
-        timer = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] _ in
-            Task { @MainActor in self?.evaluate() }
-        }
+        start()
     }
 
     deinit {
         path.cancel()
+    }
+
+    /// Judges every two seconds while the map runs (`NativeMapView.start`).
+    func start() {
+        guard timer == nil else { return }
+        timer = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] timer in
+            // Gone with its map: a repeating timer would otherwise run on for ever.
+            guard self != nil else { return timer.invalidate() }
+            Task { @MainActor in self?.evaluate() }
+        }
     }
 
     func stop() {
@@ -138,7 +146,9 @@ final class ConnectionMonitor: ObservableObject {
         // Unreachable: a call got no answer and nothing has answered since.
         let lastAnswer = records.last { $0.status != nil }?.time
         let lastSilence = records.last { $0.status == nil }?.time
-        unreachable = lastSilence.map { silence in lastAnswer.map { $0 < silence } ?? true } ?? false
+        // Each published value only when it changes: every assignment redraws the chrome.
+        let unreachable = lastSilence.map { silence in lastAnswer.map { $0 < silence } ?? true } ?? false
+        if unreachable != self.unreachable { self.unreachable = unreachable }
 
         var reasons: [DegradedReason] = []
         let failing = ConnectionRules.failingEndpoints(records, now: now)
@@ -170,6 +180,7 @@ final class ConnectionMonitor: ObservableObject {
         if reasons != degradedReasons { degradedReasons = reasons }
 
         // Slow: Low Data Mode, held five seconds before it shows (`SLOW_SETTLE_MS`).
+        let slow: Bool
         if constrained {
             constrainedSince = constrainedSince ?? now
             slow = now.timeIntervalSince(constrainedSince!) >= 5
@@ -177,9 +188,11 @@ final class ConnectionMonitor: ObservableObject {
             constrainedSince = nil
             slow = false
         }
+        if slow != self.slow { self.slow = slow }
 
         // The state machine (`connectionState.ts`).
         let offline = offlinePath || unreachable
+        var connection = self.connection
         switch connection {
         case _ where offline:
             connection = .offline
@@ -199,6 +212,7 @@ final class ConnectionMonitor: ObservableObject {
         default:
             connection = reasons.isEmpty ? .online : .degraded
         }
+        if connection != self.connection { self.connection = connection }
     }
 
     /// What the pill shows, given the step on screen and the backend's

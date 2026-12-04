@@ -446,6 +446,8 @@ final class StormMarks: NativeMapFeature {
     private var drawn = StormDrawingResult()
     private var crowded = Set<String>()
     private var ringTimer: Timer?
+    /// Between the map's `stop` and its next `wake` nothing turns.
+    private var running = true
     private var labelTimer: Timer?
     private var moving = false
     private var sheet: StormSheet?
@@ -459,7 +461,6 @@ final class StormMarks: NativeMapFeature {
         map.mapView.register(StormLeadView.self, forAnnotationViewWithReuseIdentifier: StormLeadView.reuse)
         sheet = StormSheet(store: store, map: map)
         settingsDidChange()
-        startRings()
         observe()
     }
 
@@ -566,7 +567,11 @@ final class StormMarks: NativeMapFeature {
         if laidAt != resolution { redraw() }
     }
 
-    func wake() { store.refresh() }
+    func wake() {
+        running = true
+        updateRings()
+        store.refresh()
+    }
 
     /// A window's storms are every one that overlapped it, rewound to each
     /// step (`stepDidChange` shows them at it: no step of a window is live).
@@ -672,6 +677,8 @@ final class StormMarks: NativeMapFeature {
 
     func stop() {
         sheet?.dismiss()
+        running = false
+        updateRings()
     }
 
     /// Drops the selection, its panel put away first (`StormSheet.close`).
@@ -852,6 +859,7 @@ final class StormMarks: NativeMapFeature {
         mapView.removeAnnotations(discs.filter { wanted[$0.key] == nil }.map(\.value))
         mapView.addAnnotations(added)
         discs = wanted
+        updateRings()
 
         let scene = StormOverlay.Scene(marks: lines, picked: picked, dark: dark)
         if scene != overlay.scene {
@@ -881,6 +889,7 @@ final class StormMarks: NativeMapFeature {
         groupOverlay.scene = .init()
         mapView.removeAnnotations(Array(discs.values) + labels)
         discs = [:]
+        updateRings()
         labels = []
         mapView.renderer(for: overlay)?.setNeedsDisplay()
         mapView.renderer(for: groupOverlay)?.setNeedsDisplay()
@@ -918,10 +927,18 @@ final class StormMarks: NativeMapFeature {
     }
 
     /// Every ring turns one notch every 200 ms, off the wall clock, so all of
-    /// them step together; still under Reduce Motion.
-    private func startRings() {
-        ringTimer?.invalidate()
-        ringTimer = Timer.scheduledTimer(withTimeInterval: StormPulse.tickMs / 1000, repeats: true) { [weak self] _ in
+    /// them step together; still under Reduce Motion. The timer runs only
+    /// while a live storm's ring is on the map and the map runs.
+    private func updateRings() {
+        guard running, discs.values.contains(where: { $0.look.live }) else {
+            ringTimer?.invalidate()
+            ringTimer = nil
+            return
+        }
+        guard ringTimer == nil else { return }
+        ringTimer = Timer.scheduledTimer(withTimeInterval: StormPulse.tickMs / 1000, repeats: true) { [weak self] timer in
+            // Gone with its map: a repeating timer would otherwise run on for ever.
+            guard self != nil else { return timer.invalidate() }
             Task { @MainActor in self?.stepRings() }
         }
     }
