@@ -481,7 +481,7 @@ final class NativeMapUITests: XCTestCase {
         for product in ["echotop18", "echotop45", "echotop50", "vil"] {
             XCTAssertTrue(element("nativeMap.product.\(product)").exists, product)
         }
-        XCTAssertTrue(app.staticTexts["Echo Tops & VIL"].exists)
+        XCTAssertTrue(app.staticTexts["Echo tops and VIL"].exists)
         app.buttons["Close"].firstMatch.tap()
         XCTAssertTrue(element("nativeMap.productMenu").waitForNonExistence(timeout: 5))
 
