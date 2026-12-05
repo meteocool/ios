@@ -20,6 +20,7 @@ struct NativeMapPointCheck {
         links()
         dryness()
         places()
+        geocoderAlone()
         consensus()
         openMeteo()
         outlook()
@@ -37,11 +38,12 @@ struct NativeMapPointCheck {
         // Mid-screen: above, centred.
         precondition(PointMenuLayout.placement(x: 200, y: 400, width: width, shareAvailable: true)
             == .init(below: false, side: .center, lean: 0))
-        // Near the top: 170 pt without the share row, 226 with it.
-        precondition(PointMenuLayout.placement(x: 200, y: 169, width: width, shareAvailable: false).below)
-        precondition(!PointMenuLayout.placement(x: 200, y: 170, width: width, shareAvailable: false).below)
-        precondition(PointMenuLayout.placement(x: 200, y: 225, width: width, shareAvailable: true).below)
-        precondition(!PointMenuLayout.placement(x: 200, y: 226, width: width, shareAvailable: true).below)
+        // Near the top: 170 pt without the share row, 226 with it, under the
+        // top line's 44 pt and 8 pt clear of it.
+        precondition(PointMenuLayout.placement(x: 200, y: 221, width: width, shareAvailable: false).below)
+        precondition(!PointMenuLayout.placement(x: 200, y: 222, width: width, shareAvailable: false).below)
+        precondition(PointMenuLayout.placement(x: 200, y: 277, width: width, shareAvailable: true).below)
+        precondition(!PointMenuLayout.placement(x: 200, y: 278, width: width, shareAvailable: true).below)
         // Near the edges it leans inwards, 30 pt past the point, but stays 8 pt in.
         precondition(PointMenuLayout.placement(x: 100, y: 400, width: width, shareAvailable: true)
             == .init(below: false, side: .left, lean: 30))
@@ -50,17 +52,27 @@ struct NativeMapPointCheck {
         precondition(PointMenuLayout.placement(x: 390, y: 400, width: width, shareAvailable: true)
             == .init(below: false, side: .right, lean: 4))
         precondition(PointMenuLayout.placement(x: 120, y: 400, width: width, shareAvailable: true).side == .center)
-        // Measured: a 250 pt menu needs 265 pt over the point, inside the
-        // safe area; under the status bar is not room.
+        // Measured as drawn for the point: a 250 pt menu reaches 243 pt over
+        // it, which must clear the top line under the safe area, 8 pt apart.
         let tall = { (y: Double) in
-            PointMenuLayout.placement(x: 200, y: y, width: width, shareAvailable: true, menuHeight: 250, safeTop: 62, bottom: 840).below
+            PointMenuLayout.placement(x: 200, y: y, width: width, shareAvailable: true, menuHeight: 250, safeTop: 62, bottom: 840)
         }
-        precondition(tall(262) && tall(326) && !tall(327) && !tall(600))
-        // Too tall for either side: the side with more room.
+        precondition(tall(262).below && tall(356).below && !tall(357).below && !tall(600).below)
+        precondition(tall(262).cardHeight == nil && tall(600).cardHeight == nil, "It fits: not cut")
+        // Below only where there is more room there, short of the map's foot.
+        let short = { (y: Double) in
+            PointMenuLayout.placement(x: 200, y: y, width: width, shareAvailable: true, menuHeight: 250, safeTop: 62, bottom: 400).below
+        }
+        precondition(short(150) && !short(260))
+        // Too tall for either side: the side with more room, its card cut to
+        // that room and scrolled, never under 120 pt.
         let huge = { (y: Double) in
-            PointMenuLayout.placement(x: 200, y: y, width: width, shareAvailable: true, menuHeight: 600, safeTop: 62, bottom: 840).below
+            PointMenuLayout.placement(x: 200, y: y, width: width, shareAvailable: true, menuHeight: 600, safeTop: 62, bottom: 840)
         }
-        precondition(huge(300) && !huge(500))
+        precondition(huge(300).below && !huge(500).below)
+        precondition(huge(300).cardHeight == 511 && huge(500).cardHeight == 365, "\(String(describing: huge(300).cardHeight))")
+        precondition(PointMenuLayout.placement(x: 200, y: 150, width: width, shareAvailable: true, menuHeight: 600, safeTop: 62,
+                                               bottom: 280).cardHeight == 120)
         precondition(LongPress.duration == 0.45 && LongPress.slop == 10)
     }
 
@@ -128,6 +140,59 @@ struct NativeMapPointCheck {
                                                longitude: 11.575, language: "en", zoom: 12)!
         precondition(url.absoluteString
             == "https://geocoding-staging.meteocool.com/reverse?lat=48.137&lon=11.575&format=jsonv2&zoom=12&accept-language=en")
+    }
+
+    // MARK: The geocoder alone (core's reverseGeocode.test.ts)
+
+    /// Answers every request as `answer` says, and counts them.
+    final class Geocoder: URLProtocol {
+        nonisolated(unsafe) static var answer: (status: Int, body: String) = (200, "{}")
+        nonisolated(unsafe) static var calls: [URL] = []
+        override class func canInit(with request: URLRequest) -> Bool { true }
+        override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
+        override func startLoading() {
+            Self.calls.append(request.url!)
+            let response = HTTPURLResponse(url: request.url!, statusCode: Self.answer.status, httpVersion: nil,
+                                           headerFields: ["content-type": "application/json"])!
+            client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
+            client?.urlProtocol(self, didLoad: Data(Self.answer.body.utf8))
+            client?.urlProtocolDidFinishLoading(self)
+        }
+        override func stopLoading() {}
+    }
+
+    static func await<T: Sendable>(_ work: @escaping @Sendable () async -> T) -> T {
+        nonisolated(unsafe) var result: T?
+        let done = DispatchSemaphore(value: 0)
+        Task.detached {
+            result = await work()
+            done.signal()
+        }
+        done.wait()
+        return result!
+    }
+
+    static func geocoderAlone() {
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [Geocoder.self]
+        let base = URL(string: "https://geocoding-staging.meteocool.com")!
+        let geocoder = ReverseGeocoder(nominatim: base, session: URLSession(configuration: configuration))
+
+        // A point the geocoder has no answer for is nameless, and nobody else is asked.
+        Geocoder.answer = (200, #"{"error":"Unable to geocode"}"#)
+        precondition(self.await { await geocoder.name(latitude: 54.4, longitude: 7.1, language: "en") } == nil)
+        precondition(Geocoder.calls.count == 1 && Geocoder.calls.allSatisfy { $0.absoluteString.hasPrefix("\(base.absoluteString)/reverse?") })
+        // A miss is an answer: the same tap again asks nobody.
+        precondition(self.await { await geocoder.name(latitude: 54.4, longitude: 7.1, language: "en") } == nil)
+        precondition(Geocoder.calls.count == 1)
+
+        // A geocoder that fails is asked again next time, not remembered as a miss.
+        Geocoder.answer = (502, "{}")
+        precondition(self.await { await geocoder.name(latitude: 47.88, longitude: 11.7, language: "en") } == nil)
+        precondition(Geocoder.calls.count == 2)
+        Geocoder.answer = (200, #"{"address":{"town":"Holzkirchen","county":"Landkreis Miesbach","state":"Bavaria","country":"Germany"}}"#)
+        precondition(self.await { await geocoder.name(latitude: 47.88, longitude: 11.7, language: "en") } == "Holzkirchen")
+        precondition(Geocoder.calls.count == 3)
     }
 
     // MARK: Consensus (core's consensus.ts)

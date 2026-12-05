@@ -351,10 +351,12 @@ import CoreLocation
             "locationPermission": LocationPermissionWarning.reported,
             // Muted alerts (Settings), held back by the backend; null when on.
             "pausedUntil": SharedAlertMute.pausedUntil,
-            // Whether the user turned the storm log on. ng logs every
-            // registration's storms for now and ignores this, so the app
-            // wipes the log when it is turned on or off (StormLogViewController).
-            "stormLog": userDefaults?.bool(forKey: StormLogRules.enabledKey) ?? false,
+            // Whether the user turned the storm log on. ng keeps the log only
+            // while this is true and deletes it once it is false, so switching
+            // it registers again at once (StormLogConsent). Only where the log
+            // can be seen and turned off; elsewhere it counts as off.
+            "stormLog": MeteocoolEnvironment.current.hasExperimentalFeatures
+                && userDefaults?.bool(forKey: StormLogRules.enabledKey) == true,
             ] as [String: Any]
     }
 

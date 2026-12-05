@@ -1,9 +1,12 @@
 import CoreLocation
 import XCTest
 
-/// The native MapKit map (`meteocool/NativeMap`), against the staging and
-/// demo backends: these need the network. Storms, the 3D map and the other
-/// maps run on the demo deployment, which always replays a storm.
+/// The native MapKit map (`meteocool/NativeMap`), against the staging
+/// backend: these need the network. The storms and their cores are core's
+/// pinned weather (`pinned`): a past window of 2026-11-25, 14:00 to 16:00
+/// UTC, thunderstorms from Provence to Corsica, the day core records its own
+/// UI tests from (core `0a7f0354`). The demo deployment that replayed a
+/// storm for them is retired (core `6e7bde62`).
 final class NativeMapUITests: XCTestCase {
     let app = XCUIApplication()
 
@@ -13,19 +16,21 @@ final class NativeMapUITests: XCTestCase {
 
     /// Starts the app on the native map: `link` is a map search to open at
     /// (`MC_NATIVE_MAP_LINK`, read by simulator debug builds). Experimental
-    /// Features (staging) unless `demo`, or `production` for app.meteocool.com,
-    /// where the experimental features are hidden.
-    private func launch(link: String? = nil, demo: Bool = false, production: Bool = false, arguments: [String] = []) {
+    /// Features (staging), or `production` for app.meteocool.com, where the
+    /// experimental features are hidden. `pinned` opens the link in the
+    /// pinned window, on its last frame.
+    private func launch(link: String? = nil, pinned: Bool = false, production: Bool = false, arguments: [String] = []) {
         app.launchArguments = ["--ui-test-reset", "--native-map", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
-                               "-environment", production ? "app" : demo ? "demo" : "staging"] + arguments
+                               "-environment", production ? "app" : "staging"] + arguments
+        let link = pinned ? "?\(Self.pinnedWindow)" + (link.map { "&" + $0.drop { $0 == "?" } } ?? "") : link
         if let link { app.launchEnvironment["MC_NATIVE_MAP_LINK"] = link }
         app.launch()
-        if demo {
-            // "This Is Not a Real Storm": the demo deployment says so first.
-            let proceed = app.alerts.buttons["Continue to Demo"].firstMatch
-            if proceed.waitForExistence(timeout: 15) { proceed.tap() }
-        }
     }
+
+    /// Core's pinned weather: the window as a link opens it (`from=`, `to=`).
+    static let pinnedWindow = "from=20261125T1400Z&to=20261125T1600Z"
+    /// The window's last frame, which a link without `t=` opens on.
+    static let pinnedEnd = "2026-11-25T16:00:00Z"
 
     private var map: XCUIElement { app.otherElements["nativeMap"].firstMatch }
     private var timeline: XCUIElement { app.descendants(matching: .any)["nativeMap.timeline"].firstMatch }
@@ -152,9 +157,8 @@ final class NativeMapUITests: XCTestCase {
     }
 
     func testPlayingMovesThroughTheSteps() {
-        // The demo: it always has a forecast to play into, where a live
-        // deployment can be without one for a while.
-        launch(demo: true)
+        // Staging's live map, with its forecast to play into.
+        launch()
         waitForSeries()
         let start = timeline.value as? String ?? ""
         playButton.tap()
@@ -168,7 +172,7 @@ final class NativeMapUITests: XCTestCase {
     /// The loop keeps playing while the map is panned and zoomed: a step
     /// is not held for pictures of a view the map is only passing through.
     func testPlayingGoesOnWhileTheMapMoves() {
-        launch(link: "?latLonZ=47.0,8.0,7", demo: true)
+        launch(link: "?latLonZ=47.0,8.0,7")
         waitForSeries()
         playButton.tap()
         XCTAssertEqual(playButton.value as? String, "playing")
@@ -360,9 +364,9 @@ final class NativeMapUITests: XCTestCase {
 
     /// A link to a storm opens it; with details=0, its hint on a phone first.
     func testStormLinkOpensTheStorm() throws {
-        let id = try XCTUnwrap(demoStormId(), "The demo lists storms")
-        let storm = try XCTUnwrap(demoStorm())
-        launch(link: "?latLonZ=\(storm.lat),\(storm.lon),7&storm=\(id)&details=0", demo: true)
+        let id = try XCTUnwrap(pinnedStormId(), "Staging lists the pinned window's storms")
+        let storm = try XCTUnwrap(pinnedStorm())
+        launch(link: "?latLonZ=\(storm.lat),\(storm.lon),7&storm=\(id)&details=0", pinned: true)
         let hint = element("nativeMap.storm.hint"), details = element("nativeMap.storm.details")
         // Selected on the map either way; a wide screen keeps its panel shut for details=0.
         XCTAssertTrue(element("nativeMap.storm.\(id)").waitForExistence(timeout: 30), "The linked storm on the map")
@@ -380,7 +384,7 @@ final class NativeMapUITests: XCTestCase {
     /// north up and looking straight down.
     func testThreeDMapTurnsAndTheCompassPutsItBack() {
         // Over open ground: a gesture on a storm's label opens the storm.
-        launch(link: "?latLonZ=47.5,-0.5,7&layer=cells3d&pitch=40&bearing=120", demo: true)
+        launch(link: "?latLonZ=47.5,-0.5,7&layer=cells3d&pitch=40&bearing=120")
         let canvas = element("nativeMap.3d.canvas")
         XCTAssertTrue(canvas.waitForExistence(timeout: 20))
         XCTAssertTrue(waitForValue(canvas) { $0.hasPrefix("40,120,") }, "As linked: \(canvas.value ?? "")")
@@ -424,11 +428,39 @@ final class NativeMapUITests: XCTestCase {
         XCTAssertTrue(element("nativeMap.explainer").waitForNonExistence(timeout: 5))
     }
 
+    /// The reflectivity at a height: one row with the heights under it. A
+    /// height draws and leaves the menu open; the row closes it (core's
+    /// `cappi.spec.ts`).
+    func testHeightsAreOneRowWithAPicker() {
+        launch()
+        waitForSeries()
+        element("nativeMap.productPill").tap()
+        let menu = element("nativeMap.productMenu")
+        XCTAssertTrue(menu.waitForExistence(timeout: 5))
+        let row = element("nativeMap.product.heights")
+        let picker = element("nativeMap.product.height")
+        for _ in 0 ..< 5 where !picker.isHittable { menu.swipeUp() }
+        XCTAssertTrue(row.exists)
+        XCTAssertEqual(row.value as? String, "New", "Badged until a height is picked")
+        XCTAssertFalse(row.isSelected)
+        picker.buttons["5 km"].tap()
+        XCTAssertTrue(waitFor(timeout: 5) { row.isSelected }, "A height is the heights' row")
+        XCTAssertTrue(menu.exists, "A height leaves the menu open")
+        XCTAssertTrue(picker.buttons["5 km"].isSelected)
+        XCTAssertNotEqual(row.value as? String, "New")
+        screenshot("heights")
+        picker.buttons["8 km"].tap()
+        XCTAssertTrue(menu.exists)
+        row.tap()
+        XCTAssertTrue(menu.waitForNonExistence(timeout: 5), "The row closes it, as any choice does")
+        XCTAssertTrue(app.staticTexts["CAPPI 8 km"].waitForExistence(timeout: 10), "The tray names the height")
+    }
+
     /// The echo tops and VIL: their own group in the menu, each drawn with a
     /// legend in its own unit, and reflectivity's legend again on a step it
     /// does not draw (core's `column-products.spec.ts`).
     func testEchoTopsAndVILHaveTheirOwnLegend() {
-        launch(demo: true)
+        launch()
         waitForSeries()
         XCTAssertTrue(element("nativeMap.legend").exists)
         func choose(_ product: String) {
@@ -642,6 +674,33 @@ final class NativeMapUITests: XCTestCase {
         }
     }
 
+    func testHoldDrawsACrossSection() {
+        launch(link: "?latLonZ=48.14,11.58,8")
+        waitForSeries()
+        hold(0.5, 0.4)
+        let row = element("nativeMap.point.section")
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        XCTAssertEqual(row.value as? String, "New", "Badged until first drawn")
+        screenshot("point menu with the cross-section")
+        row.tap()
+        // A is down at the hold; the next tap puts B down and opens the panel.
+        XCTAssertTrue(element("nativeMap.section.hint").waitForExistence(timeout: 5))
+        XCTAssertTrue(element("nativeMap.section.A").exists)
+        map.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.3)).tap()
+        XCTAssertTrue(element("nativeMap.section.panel").waitForExistence(timeout: 5))
+        XCTAssertTrue(element("nativeMap.section.B").exists)
+        XCTAssertFalse(element("nativeMap.section.hint").exists)
+        XCTAssertTrue(element("nativeMap.section.place").waitForExistence(timeout: 30), "The section arrived")
+        screenshot("cross-section")
+        element("nativeMap.section.close").tap()
+        XCTAssertTrue(element("nativeMap.section.panel").waitForNonExistence(timeout: 5))
+        XCTAssertFalse(element("nativeMap.section.A").exists, "The line goes with the panel")
+        // Tried once, the badge is gone.
+        hold(0.5, 0.4)
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        XCTAssertNotEqual(row.value as? String, "New")
+    }
+
     func testShowForMyLocationAfterInspectingAPoint() {
         app.launchEnvironment["MC_USER_LOCATION"] = "48.14,11.58"
         launch(link: "?latLonZ=48.14,11.58,8")
@@ -766,34 +825,43 @@ final class NativeMapUITests: XCTestCase {
 
     // MARK: - Storms
 
-    /// The demo's storm for a test: of those seen last, the strongest within
-    /// the tests' view of southern France (44° N, 3.5° E at zoom 7), else
-    /// anywhere. Its replay moves on, and a tie on the newest picked a storm
-    /// off Ireland.
-    private func demoStormFeature(active: Bool = false) -> [String: Any]? {
-        let since = ISO8601DateFormatter().string(from: Date().addingTimeInterval(-3 * 3600))
-        guard let answer = demoJSON("storms?bbox=-10,35,30,60&since=\(since)") as? [String: Any],
-              let storms = answer["features"] as? [[String: Any]] else { return nil }
-        func properties(_ storm: [String: Any]) -> [String: Any] { storm["properties"] as? [String: Any] ?? [:] }
-        func point(_ storm: [String: Any]) -> [Double] { (storm["geometry"] as? [String: Any])?["coordinates"] as? [Double] ?? [] }
-        let newest = storms.compactMap { properties($0)["last_seen"] as? String }.max()
-        let latest = storms.filter { storm in
-            properties(storm)["last_seen"] as? String == newest && point(storm).count >= 2
-                && (!active || properties(storm)["status"] as? String == "active")
-        }
-        let near = latest.filter { abs(point($0)[1] - 44) < 1.5 && abs(point($0)[0] - 3.5) < 2 }
-        return (near.isEmpty ? latest : near).max { (properties($0)["peak_dbz"] as? Double ?? 0) < (properties($1)["peak_dbz"] as? Double ?? 0) }
+    /// The storms staging lists, `pinned`: those of the pinned window;
+    /// else those of the last three hours.
+    private func storms(pinned: Bool) -> [[String: Any]] {
+        let iso = ISO8601DateFormatter()
+        let query = pinned ? "since=2026-11-25T13:00:00Z&until=\(Self.pinnedEnd)"
+            : "since=\(iso.string(from: Date().addingTimeInterval(-3 * 3600)))"
+        return (dataJSON("storms?bbox=-10,35,30,60&\(query)") as? [String: Any])?["features"] as? [[String: Any]] ?? []
     }
 
-    /// The demo's storm's id, for a link to it.
-    private func demoStormId() -> String? {
-        guard let storm = demoStormFeature() else { return nil }
+    /// The pinned window's storm for a test: of those still seen at its last
+    /// frame, where their mark is, the strongest over Provence, else
+    /// anywhere. `live`: staging's storm seen last and still active, now.
+    private func stormFeature(live: Bool = false) -> [String: Any]? {
+        func properties(_ storm: [String: Any]) -> [String: Any] { storm["properties"] as? [String: Any] ?? [:] }
+        func point(_ storm: [String: Any]) -> [Double] { (storm["geometry"] as? [String: Any])?["coordinates"] as? [Double] ?? [] }
+        let all = storms(pinned: !live).filter { point($0).count >= 2 }
+        let seen: [[String: Any]]
+        if live {
+            let newest = all.compactMap { properties($0)["last_seen"] as? String }.max()
+            seen = all.filter { properties($0)["last_seen"] as? String == newest && properties($0)["status"] as? String == "active" }
+        } else {
+            // Seen at the last frame, and no later: the mark is where its path ends.
+            seen = all.filter { ["2026-11-25T16:00:00Z", "2026-11-25T16:05:00Z"].contains(properties($0)["last_seen"] as? String ?? "") }
+        }
+        let near = seen.filter { abs(point($0)[1] - 43.8) < 1.5 && abs(point($0)[0] - 5.5) < 2 }
+        return (near.isEmpty ? seen : near).max { (properties($0)["peak_dbz"] as? Double ?? 0) < (properties($1)["peak_dbz"] as? Double ?? 0) }
+    }
+
+    /// The pinned storm's id, for a link to it.
+    private func pinnedStormId() -> String? {
+        guard let storm = stormFeature() else { return nil }
         return (storm["properties"] as? [String: Any])?["id"] as? String ?? storm["id"] as? String
     }
 
-    /// Where the demo's storm is now.
-    private func demoStorm() -> (lat: Double, lon: Double)? {
-        guard let point = (demoStormFeature()?["geometry"] as? [String: Any])?["coordinates"] as? [Double], point.count >= 2 else { return nil }
+    /// Where the pinned storm is at the window's last frame.
+    private func pinnedStorm() -> (lat: Double, lon: Double)? {
+        guard let point = (stormFeature()?["geometry"] as? [String: Any])?["coordinates"] as? [Double], point.count >= 2 else { return nil }
         return (point[1], point[0])
     }
 
@@ -816,11 +884,11 @@ final class NativeMapUITests: XCTestCase {
         // closer in, they part.
         var onScreen: CGRect?
         for zoom in [8, 9, 10] where onScreen == nil {
-            let storm = try XCTUnwrap(demoStorm(), "The demo lists storms")
-            launch(link: "?latLonZ=\(storm.lat),\(storm.lon),\(zoom)", demo: true)
+            let storm = try XCTUnwrap(pinnedStorm(), "Staging lists the pinned window's storms")
+            launch(link: "?latLonZ=\(storm.lat),\(storm.lon),\(zoom)", pinned: true)
             waitForSeries()
             let storms = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'nativeMap.storm.01'"))
-            XCTAssertTrue(storms.firstMatch.waitForExistence(timeout: 30), "The demo replays a storm")
+            XCTAssertTrue(storms.firstMatch.waitForExistence(timeout: 30), "The pinned window's storms")
             let deadline = Date().addingTimeInterval(10)
             while onScreen == nil, Date() < deadline {
                 onScreen = stormInView()
@@ -858,11 +926,12 @@ final class NativeMapUITests: XCTestCase {
     }
 
     /// A tap on a mesocyclone opens the storm it turns in: the tracked one
-    /// nearest it. One detection 4 km east of the demo's storm and 3 km
+    /// nearest it. One detection 4 km east of a live storm and 3 km
     /// north, as EPSG:3857 metres the way the feed files them: too far off
     /// for a tap on it to be a tap on the storm's own mark.
     func testMesocycloneTapOpensTheStormItTurnsIn() throws {
-        let feature = try XCTUnwrap(demoStormFeature(active: true), "The demo lists storms")
+        // Live: a past window draws no mesocyclones.
+        guard let feature = stormFeature(live: true) else { throw XCTSkip("Staging has no active storm now") }
         let id = try XCTUnwrap((feature["properties"] as? [String: Any])?["id"] as? String)
         let point = try XCTUnwrap((feature["geometry"] as? [String: Any])?["coordinates"] as? [Double])
         let storm = (lat: point[1], lon: point[0])
@@ -870,15 +939,15 @@ final class NativeMapUITests: XCTestCase {
         let y = log(tan(.pi / 4 + storm.lat * .pi / 360)) * 6_378_137
         let scale = 1 / cos(storm.lat * .pi / 180)
         app.launchEnvironment["MC_MESOCYCLONES"] = "[{\"intensity\":3,\"lon\":\(x + 4000 * scale),\"lat\":\(y + 3000 * scale)}]"
-        launch(link: "?latLonZ=\(storm.lat),\(storm.lon),10", demo: true)
+        launch(link: "?latLonZ=\(storm.lat),\(storm.lon),10")
         waitForSeries()
         let discs = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'nativeMap.storm.01'"))
-        XCTAssertTrue(discs.firstMatch.waitForExistence(timeout: 30), "The demo replays a storm")
-        // Only a storm still being seen takes a mesocyclone: the demo's
+        XCTAssertTrue(discs.firstMatch.waitForExistence(timeout: 30), "The pinned window's storms")
+        // Only a storm still being seen takes a mesocyclone: staging's
         // newest storms now and then lag its newest scan by more than that.
         let disc = element("nativeMap.storm.\(id)")
         guard waitForValue(disc, timeout: 15, { $0.contains("live") }) else {
-            throw XCTSkip("The demo's storm \(id) is not live on the map now (\(disc.value ?? "none"))")
+            throw XCTSkip("Staging's storm \(id) is not live on the map now (\(disc.value ?? "none"))")
         }
         let meso = element("nativeMap.mesocyclone")
         XCTAssertTrue(meso.waitForExistence(timeout: 15), "The mesocyclone on the map")
@@ -913,13 +982,13 @@ final class NativeMapUITests: XCTestCase {
     /// rest are quiet dots, which still open, and are drawn in full while
     /// they are.
     func testQuietStormsAreDotsThatStillOpen() throws {
-        let storm = try XCTUnwrap(demoStorm(), "The demo lists storms")
+        let storm = try XCTUnwrap(pinnedStorm(), "Staging lists the pinned window's storms")
         var quiet: (id: String, frame: CGRect, value: String)?
         for zoom in [8, 9] where quiet == nil {
-            launch(link: "?latLonZ=\(storm.lat),\(storm.lon),\(zoom)", demo: true)
+            launch(link: "?latLonZ=\(storm.lat),\(storm.lon),\(zoom)", pinned: true)
             waitForSeries()
             let discs = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'nativeMap.storm.01'"))
-            XCTAssertTrue(discs.firstMatch.waitForExistence(timeout: 30), "The demo replays a storm")
+            XCTAssertTrue(discs.firstMatch.waitForExistence(timeout: 30), "The pinned window's storms")
             let screen = app.windows.firstMatch.frame
             let deadline = Date().addingTimeInterval(10)
             while quiet == nil, Date() < deadline {
@@ -949,14 +1018,13 @@ final class NativeMapUITests: XCTestCase {
         XCTAssertTrue(disc.isSelected, "The quiet storm opened")
         XCTAssertFalse((disc.value as? String ?? "").contains("quiet"), "Drawn in full while open")
         screenshot("quiet storm opened")
-        // Its panel names its system, when the demo groups it with others.
+        // Its panel names its system, when staging groups it with others.
         if UIDevice.current.userInterfaceIdiom == .phone, element("nativeMap.storm.hint.details").waitForExistence(timeout: 5) {
             element("nativeMap.storm.hint.details").tap()
         }
         XCTAssertTrue(element("nativeMap.storm.details").waitForExistence(timeout: 10))
-        let since = ISO8601DateFormatter().string(from: Date().addingTimeInterval(-3 * 3600))
-        let storms = (demoJSON("storms?bbox=-10,35,30,60&since=\(since)") as? [String: Any])?["features"] as? [[String: Any]] ?? []
-        let groups = (demoJSON("storms/groups?bbox=-10,35,30,60&since=\(since)") as? [String: Any])?["features"] as? [[String: Any]] ?? []
+        let storms = storms(pinned: true)
+        let groups = (dataJSON("storms/groups?bbox=-10,35,30,60&since=2026-11-25T13:00:00Z&until=\(Self.pinnedEnd)") as? [String: Any])?["features"] as? [[String: Any]] ?? []
         let group = storms.compactMap { $0["properties"] as? [String: Any] }.first { $0["id"] as? String == target.id }?["group"] as? String
         let size = groups.first { $0["id"] as? String == group }.flatMap { ($0["properties"] as? [String: Any])?["storms"] as? [Any] }?.count ?? 0
         if size >= 2 {
@@ -972,13 +1040,13 @@ final class NativeMapUITests: XCTestCase {
     /// answers 404 or 422: every storm marked as before, no outline, and
     /// nothing said about it.
     func testOlderBackendMarksEveryStormAsBefore() throws {
-        let storm = try XCTUnwrap(demoStorm(), "The demo lists storms")
+        let storm = try XCTUnwrap(pinnedStorm(), "Staging lists the pinned window's storms")
         for status in ["404", "422"] {
             app.launchEnvironment["MC_OLDER_STORMS"] = status
-            launch(link: "?latLonZ=\(storm.lat),\(storm.lon),8", demo: true)
+            launch(link: "?latLonZ=\(storm.lat),\(storm.lon),8", pinned: true)
             waitForSeries()
             let discs = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'nativeMap.storm.01'"))
-            XCTAssertTrue(discs.firstMatch.waitForExistence(timeout: 30), "The demo replays a storm")
+            XCTAssertTrue(discs.firstMatch.waitForExistence(timeout: 30), "The pinned window's storms")
             RunLoop.current.run(until: Date().addingTimeInterval(2))
             let all = stormDiscs()
             XCTAssertGreaterThan(all.count, 1, status)
@@ -993,21 +1061,22 @@ final class NativeMapUITests: XCTestCase {
     /// then rather than jumping there. The transition is slowed down to be
     /// watched (`MC_STORM_EASE_MS`).
     func testAStepBackSlidesTheStorms() throws {
-        let storm = try XCTUnwrap(demoStorm(), "The demo lists storms")
+        let storm = try XCTUnwrap(pinnedStorm(), "Staging lists the pinned window's storms")
         app.launchEnvironment["MC_STORM_EASE_MS"] = "6000"
-        launch(link: "?latLonZ=\(storm.lat),\(storm.lon),9", demo: true)
+        launch(link: "?latLonZ=\(storm.lat),\(storm.lon),9", pinned: true)
         waitForSeries()
         let discs = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'nativeMap.storm.01'"))
-        XCTAssertTrue(discs.firstMatch.waitForExistence(timeout: 30), "The demo replays a storm")
+        XCTAssertTrue(discs.firstMatch.waitForExistence(timeout: 30), "The pinned window's storms")
         // Settled on the first answer, drawn at once.
         RunLoop.current.run(until: Date().addingTimeInterval(8))
         func centres() -> [String: CGPoint] {
             Dictionary(stormDiscs().map { ($0.id, CGPoint(x: $0.frame.midX, y: $0.frame.midY)) }) { first, _ in first }
         }
         let before = centres()
-        // Ten minutes back: one step, long after the last.
-        timeline.coordinate(withNormalizedOffset: CGVector(dx: 0.5 - 10.0 / 240, dy: 0.4)).tap()
-        XCTAssertTrue(waitForValue(timeline) { $0.hasPrefix("-") }, "Stepped back: \(timeline.value ?? "")")
+        let last = timeline.value as? String ?? ""
+        // Ten minutes back in the two hours' window: a step or two, long after the last.
+        timeline.coordinate(withNormalizedOffset: CGVector(dx: 1 - 10.0 / 120, dy: 0.4)).tap()
+        XCTAssertTrue(waitForValue(timeline) { $0 != last }, "Stepped back: \(timeline.value ?? "")")
         RunLoop.current.run(until: Date().addingTimeInterval(1.5))
         let midway = centres()
         RunLoop.current.run(until: Date().addingTimeInterval(8))
@@ -1022,9 +1091,9 @@ final class NativeMapUITests: XCTestCase {
 
     // MARK: - Storm cores
 
-    /// The demo deployment's answer at `path`, as JSON.
-    private func demoJSON(_ path: String) -> Any? {
-        guard let url = URL(string: "https://data-demo.meteocool.com/" + path), let data = try? Data(contentsOf: url) else { return nil }
+    /// Staging's data service's answer at `path`, as JSON.
+    private func dataJSON(_ path: String) -> Any? {
+        guard let url = URL(string: "https://data-staging.meteocool.com/" + path), let data = try? Data(contentsOf: url) else { return nil }
         return try? JSONSerialization.jsonObject(with: data)
     }
 
@@ -1037,24 +1106,22 @@ final class NativeMapUITests: XCTestCase {
         var link: String { path.split(separator: "/").suffix(2).joined(separator: "/").replacingOccurrences(of: ".mcvx", with: "") }
     }
 
-    /// The openable storm cores the demo lists now, strongest first.
-    /// Runs `find` on the demo's strongest core, and once more on the next
-    /// scan's when it finds nothing there: when the demo's replay starts
-    /// over, the cores it lists and the storms on the map part for a scan.
-    private func onDemoCore<T>(_ find: (Core) throws -> T?) throws -> T? {
-        for attempt in 0 ..< 2 {
-            if attempt > 0 {
-                app.terminate()
-                RunLoop.current.run(until: Date().addingTimeInterval(60))
-            }
-            let core = try XCTUnwrap(demoCores().first, "The demo lists storm cores")
+    /// Runs `find` on the pinned window's strongest core, and once more on
+    /// the next strongest when it finds nothing there.
+    private func onPinnedCore<T>(_ find: (Core) throws -> T?) throws -> T? {
+        let cores = pinnedCores()
+        XCTAssertFalse(cores.isEmpty, "Staging lists the pinned window's storm cores")
+        for (attempt, core) in cores.prefix(2).enumerated() {
+            if attempt > 0 { app.terminate() }
             if let found = try find(core) { return found }
         }
         return nil
     }
 
-    private func demoCores() -> [Core] {
-        guard let answer = demoJSON("cells/volumes") as? [String: Any], let volumes = answer["volumes"] as? [[String: Any]] else { return [] }
+    /// The openable storm cores of the pinned window's last frame, strongest first.
+    private func pinnedCores() -> [Core] {
+        guard let answer = dataJSON("cells/volumes?at=\(Self.pinnedEnd)") as? [String: Any],
+              let volumes = answer["volumes"] as? [[String: Any]] else { return [] }
         return volumes
             .filter { ($0["tier"] as? Int ?? 2) >= 2 && ($0["coarse"] as? Bool) != true }
             .sorted { ($0["peak_dbz"] as? Double ?? 0) > ($1["peak_dbz"] as? Double ?? 0) }
@@ -1065,8 +1132,8 @@ final class NativeMapUITests: XCTestCase {
     }
 
     func testCloudLinkOpensItsCoreOnTheThreeDMap() throws {
-        let core = try XCTUnwrap(demoCores().first, "The demo lists storm cores")
-        launch(link: "?latLonZ=\(core.lat),\(core.lon),8&layer=cells3d&cloud=\(core.link)", demo: true)
+        let core = try XCTUnwrap(pinnedCores().first, "Staging lists the pinned window's storm cores")
+        launch(link: "?latLonZ=\(core.lat),\(core.lon),8&layer=cells3d&cloud=\(core.link)", pinned: true)
         XCTAssertTrue(element("nativeMap.3d").waitForExistence(timeout: 20))
         XCTAssertTrue(element("nativeMap.storm.details").waitForExistence(timeout: 30))
         // Its slice at a height, and the radars that saw it.
@@ -1135,7 +1202,7 @@ final class NativeMapUITests: XCTestCase {
     }
 
     func testThreeDTagOpensTheCoreOnTheThreeDMap() throws {
-        let target = try XCTUnwrap(onDemoCore { core in try tagSpot(at: core) }, "A tag in view, clear of the storms")
+        let target = try XCTUnwrap(onPinnedCore { core in try tagSpot(at: core) }, "A tag in view, clear of the storms")
         screenshot("3D tags")
         let origin = app.windows.firstMatch.coordinate(withNormalizedOffset: .zero)
         origin.withOffset(CGVector(dx: target.x, dy: target.y)).tap()
@@ -1161,7 +1228,7 @@ final class NativeMapUITests: XCTestCase {
     /// The flat map opened at `core`: where to tap a "3D" tag in view, clear
     /// of the storms' discs.
     private func tagSpot(at core: Core) throws -> CGPoint? {
-        launch(link: "?latLonZ=\(core.lat),\(core.lon),8", demo: true)
+        launch(link: "?latLonZ=\(core.lat),\(core.lon),8", pinned: true)
         waitForSeries()
         let tags = app.descendants(matching: .any).matching(identifier: "nativeMap.cloudHint")
         guard tags.firstMatch.waitForExistence(timeout: 30) else { return nil }
@@ -1191,8 +1258,8 @@ final class NativeMapUITests: XCTestCase {
     }
 
     func testThreeDLabelOpensTheStormOnTheFlatMap() throws {
-        let core = try XCTUnwrap(demoCores().first, "The demo lists storm cores")
-        launch(link: "?latLonZ=\(core.lat),\(core.lon),7&layer=cells3d", demo: true)
+        let core = try XCTUnwrap(pinnedCores().first, "Staging lists the pinned window's storm cores")
+        launch(link: "?latLonZ=\(core.lat),\(core.lon),7&layer=cells3d", pinned: true)
         XCTAssertTrue(element("nativeMap.3d").waitForExistence(timeout: 20))
         // A storm's label, in the open part of the screen.
         let labels = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'ar.storm.'"))
@@ -1212,13 +1279,13 @@ final class NativeMapUITests: XCTestCase {
     }
 
     func testStormPanelCutsItOpenAndOpensItInThreeD() throws {
-        // A cell of the test's own whose volume is a core the demo lists:
-        // the demo's storms and its cores do not always meet in one scan.
-        let core = try XCTUnwrap(demoCores().first, "The demo lists storm cores")
+        // A cell of the test's own whose volume is a core the window lists:
+        // its storms and its cores do not always meet in one scan.
+        let core = try XCTUnwrap(pinnedCores().first, "Staging lists the pinned window's storm cores")
         let code = "2026102012009999999998"
         app.launchEnvironment["MC_CELL_FIXTURE"] = Self.cellFixture(code: code, lat: core.lat, lon: core.lon, volume: core.path)
         // Cut across, as the link says.
-        launch(link: "?latLonZ=\(core.lat),\(core.lon),8&cell=\(code)&cut=90", demo: true)
+        launch(link: "?latLonZ=\(core.lat),\(core.lon),8&cell=\(code)&cut=90", pinned: true)
         XCTAssertTrue(element("nativeMap.storm.details").waitForExistence(timeout: 30))
         let cutaway = element("nativeMap.storm.cutaway")
         for _ in 0 ..< 4 where !cutaway.exists { element("nativeMap.storm.details").swipeUp() }
@@ -1351,8 +1418,8 @@ final class NativeMapUITests: XCTestCase {
 
     /// The storm key: what the marks mean, each switched off the map, kept.
     func testStormKeySwitchesMarksOffAndKeepsIt() throws {
-        let storm = try XCTUnwrap(demoStorm(), "The demo lists storms")
-        launch(link: "?latLonZ=\(storm.lat),\(storm.lon),8", demo: true)
+        let storm = try XCTUnwrap(pinnedStorm(), "Staging lists the pinned window's storms")
+        launch(link: "?latLonZ=\(storm.lat),\(storm.lon),8", pinned: true)
         waitForSeries()
         let discs = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'nativeMap.storm.01'"))
         XCTAssertTrue(discs.firstMatch.waitForExistence(timeout: 30), "Storms on the map")
@@ -1477,8 +1544,8 @@ final class NativeMapUITests: XCTestCase {
     /// the arrows over the radar (core's `motion.spec.ts`); greyed in a past
     /// window, which has no motion of its own.
     func testRainMotionIsOffUntilTurnedOn() {
-        // Over the demo's rain, south of the Alps.
-        launch(link: "?latLonZ=44.3,8.8,6", demo: true)
+        // Live: a past window has no motion of its own.
+        launch(link: "?latLonZ=44.3,8.8,6")
         waitForSeries()
         openLayers()
         let motion = app.switches["nativeMap.layers.motion"].firstMatch
@@ -1739,7 +1806,7 @@ final class NativeMapUITests: XCTestCase {
     }
 
     func testLightningMapShowsItsHistogram() {
-        launch(link: "?latLonZ=44,3.5,6", demo: true)
+        launch(link: "?latLonZ=44,3.5,6")
         waitForSeries()
         openLayers()
         element("nativeMap.layers.map.lightning").tap()
@@ -1801,7 +1868,7 @@ final class NativeMapUITests: XCTestCase {
         XCTAssertTrue(element("nativeMap.flashBang.ring").waitForNonExistence(timeout: 5))
     }
 
-    /// On staging: flash to bang is an experimental feature, which the demo hides.
+    /// On staging: flash to bang is an experimental feature, which production hides.
     func testFlashToBangOnTheLightningMap() {
         app.launchEnvironment["MC_USER_LOCATION"] = "44.0,3.5"
         launch(link: "?latLonZ=44,3.5,8")
@@ -1822,7 +1889,7 @@ final class NativeMapUITests: XCTestCase {
     }
 
     func testLightningHistogramHidesAndATapBringsItBack() {
-        launch(link: "?latLonZ=44,3.5,6", demo: true)
+        launch(link: "?latLonZ=44,3.5,6")
         waitForSeries()
         openLayers()
         element("nativeMap.layers.map.lightning").tap()
@@ -1868,7 +1935,7 @@ final class NativeMapUITests: XCTestCase {
     }
 
     func testThreeDMapAndItsModes() {
-        launch(link: "?latLonZ=44,3.5,7", demo: true)
+        launch(link: "?latLonZ=44,3.5,7")
         waitForSeries()
         openLayers()
         element("nativeMap.layers.map.cells3d").tap()
@@ -1892,7 +1959,7 @@ final class NativeMapUITests: XCTestCase {
     /// glow is picked beside the scan's picker; the layer switcher's group
     /// says the same and picks it too. Kept across launches.
     func testThreeDStyleIsPickedOnTheMapAndKept() {
-        launch(link: "?latLonZ=44,3.5,7&layer=cells3d&pitch=50", demo: true)
+        launch(link: "?latLonZ=44,3.5,7&layer=cells3d&pitch=50")
         let style = element("nativeMap.3d.style")
         XCTAssertTrue(style.waitForExistence(timeout: 20))
         XCTAssertEqual(style.label, "Storm style: Cloud")
@@ -1917,8 +1984,6 @@ final class NativeMapUITests: XCTestCase {
         app.terminate()
         app.launchArguments.removeAll { $0 == "--ui-test-reset" }
         app.launch()
-        let proceed = app.alerts.buttons["Continue to Demo"].firstMatch
-        if proceed.waitForExistence(timeout: 15) { proceed.tap() }
         XCTAssertTrue(style.waitForExistence(timeout: 20))
         XCTAssertEqual(style.label, "Storm style: Glow")
         // The switcher's group picks it back.
@@ -1933,7 +1998,7 @@ final class NativeMapUITests: XCTestCase {
 
     /// A link's `style=` is for the visit; core's shells, off its map, are not taken.
     func testLinkedStyleHoldsForTheVisitOnly() {
-        launch(link: "?latLonZ=44,3.5,7&layer=cells3d&style=glow", demo: true)
+        launch(link: "?latLonZ=44,3.5,7&layer=cells3d&style=glow")
         let style = element("nativeMap.3d.style")
         XCTAssertTrue(style.waitForExistence(timeout: 20))
         XCTAssertEqual(style.label, "Storm style: Glow", "As linked")
@@ -1941,8 +2006,6 @@ final class NativeMapUITests: XCTestCase {
         app.launchArguments.removeAll { $0 == "--ui-test-reset" }
         app.launchEnvironment["MC_NATIVE_MAP_LINK"] = "?latLonZ=44,3.5,7&layer=cells3d&style=shells"
         app.launch()
-        let proceed = app.alerts.buttons["Continue to Demo"].firstMatch
-        if proceed.waitForExistence(timeout: 15) { proceed.tap() }
         XCTAssertTrue(style.waitForExistence(timeout: 20))
         XCTAssertEqual(style.label, "Storm style: Cloud", "The reader's own; the link's shells are not on the map")
     }
@@ -1951,7 +2014,7 @@ final class NativeMapUITests: XCTestCase {
     /// Settings with the others, and Apple's imagery under the radar and
     /// under the 3D map's storms.
     func testSatelliteBasemapUnderBothMaps() {
-        launch(link: "?latLonZ=44,3.5,7", demo: true)
+        launch(link: "?latLonZ=44,3.5,7")
         waitForSeries()
         app.buttons["map.settings"].tap()
         let row = app.staticTexts["Base Map Layer"]
@@ -1980,8 +2043,8 @@ final class NativeMapUITests: XCTestCase {
     }
 
     func testThreeDEveryModeItsSliderNorthAndDetails() throws {
-        let core = try XCTUnwrap(demoCores().first, "The demo lists storm cores")
-        launch(link: "?latLonZ=\(core.lat),\(core.lon),7&layer=cells3d", demo: true)
+        let core = try XCTUnwrap(pinnedCores().first, "Staging lists the pinned window's storm cores")
+        launch(link: "?latLonZ=\(core.lat),\(core.lon),7&layer=cells3d", pinned: true)
         XCTAssertTrue(element("nativeMap.3d").waitForExistence(timeout: 20))
         // Every way to look into the storms, in the tray's order; the ones
         // with a slider show it and move with it.
@@ -2026,7 +2089,7 @@ final class NativeMapUITests: XCTestCase {
     }
 
     func testEveryLayerSwitchTurnsOffAndOn() {
-        launch(link: "?latLonZ=44,3.5,7", demo: true)
+        launch(link: "?latLonZ=44,3.5,7")
         waitForSeries()
         openLayers()
         // The stations and the mesocyclones switch only from the map.
@@ -2052,7 +2115,7 @@ final class NativeMapUITests: XCTestCase {
     }
 
     func testRadarColorMapRepaintsBothMaps() {
-        launch(link: "?latLonZ=44,3.5,7&layer=cells3d", demo: true)
+        launch(link: "?latLonZ=44,3.5,7&layer=cells3d")
         XCTAssertTrue(element("nativeMap.3d").waitForExistence(timeout: 20))
         app.buttons["map.settings"].tap()
         let row = app.staticTexts["Radar Color Map"].firstMatch
@@ -2074,7 +2137,7 @@ final class NativeMapUITests: XCTestCase {
     }
 
     func testThreeDScanPickerAndGuide() {
-        launch(link: "?latLonZ=44,3.5,7&layer=cells3d", demo: true)
+        launch(link: "?latLonZ=44,3.5,7&layer=cells3d")
         XCTAssertTrue(element("nativeMap.3d").waitForExistence(timeout: 20))
         // The guide: what the marks mean, how to move.
         element("nativeMap.3d.guideButton").tap()
@@ -2130,7 +2193,7 @@ final class NativeMapUITests: XCTestCase {
         utc.timeZone = TimeZone(identifier: "UTC")
         utc.dateFormat = "yyyyMMdd'T'HHmm'Z'"
         let earlier = Date(timeIntervalSince1970: (Date().timeIntervalSince1970 / 300).rounded(.down) * 300 - 30 * 60)
-        launch(link: "?latLonZ=44,3.5,7&layer=cells3d&t=\(utc.string(from: earlier))", demo: true)
+        launch(link: "?latLonZ=44,3.5,7&layer=cells3d&t=\(utc.string(from: earlier))")
         XCTAssertTrue(element("nativeMap.3d").waitForExistence(timeout: 20))
         let picker = element("nativeMap.3d.scan")
         XCTAssertTrue(picker.waitForExistence(timeout: 30))
@@ -2150,8 +2213,8 @@ final class NativeMapUITests: XCTestCase {
     /// A tap on a storm in 3D opens its panel at once, as a click does in core.
     func testThreeDTapOnAStormOpensIt() throws {
         let details = element("nativeMap.storm.details")
-        let opened = try onDemoCore { core -> Bool? in
-            launch(link: "?latLonZ=\(core.lat),\(core.lon),9&layer=cells3d&pitch=0", demo: true)
+        let opened = try onPinnedCore { core -> Bool? in
+            launch(link: "?latLonZ=\(core.lat),\(core.lon),9&layer=cells3d&pitch=0", pinned: true)
             let canvas = element("nativeMap.3d.canvas")
             XCTAssertTrue(canvas.waitForExistence(timeout: 20))
             let labels = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'ar.storm.'"))
@@ -2172,9 +2235,9 @@ final class NativeMapUITests: XCTestCase {
     }
 
     func testThreeDMapPansAndTurnsUnderTheFinger() {
-        // Over open ground, north of the demo's storms (the tags have their
+        // Over open ground, north of southern France's storms (the tags have their
         // own test).
-        launch(link: "?latLonZ=47.5,-0.5,7&layer=cells3d&pitch=40&bearing=0", demo: true)
+        launch(link: "?latLonZ=47.5,-0.5,7&layer=cells3d&pitch=40&bearing=0")
         let canvas = element("nativeMap.3d.canvas")
         XCTAssertTrue(canvas.waitForExistence(timeout: 20))
         XCTAssertTrue(waitForValue(canvas) { $0.hasPrefix("40,0,") })
@@ -2217,8 +2280,8 @@ final class NativeMapUITests: XCTestCase {
             return tag
         }
         func tagInView() throws -> XCUIElement { try XCTUnwrap(tagNearTheMiddle(margin: 0.08), "A tag in view") }
-        _ = try XCTUnwrap(onDemoCore { core -> XCUIElement? in
-            launch(link: "?latLonZ=\(core.lat),\(core.lon),8&layer=cells3d&pitch=40&bearing=0", demo: true)
+        _ = try XCTUnwrap(onPinnedCore { core -> XCUIElement? in
+            launch(link: "?latLonZ=\(core.lat),\(core.lon),8&layer=cells3d&pitch=40&bearing=0", pinned: true)
             XCTAssertTrue(canvas.waitForExistence(timeout: 20))
             XCTAssertTrue(waitForValue(canvas) { $0.hasPrefix("40,0,") })
             XCTAssertTrue(labels.firstMatch.waitForExistence(timeout: 30), "Labelled storms")
@@ -2253,7 +2316,7 @@ final class NativeMapUITests: XCTestCase {
     /// Tilting takes two fingers moving together, which a test cannot do;
     /// the button beside the compass is its onscreen alternative.
     func testThreeDTiltButtonTiltsAndFlattens() {
-        launch(link: "?latLonZ=47.5,-0.5,7&layer=cells3d&pitch=0&bearing=30", demo: true)
+        launch(link: "?latLonZ=47.5,-0.5,7&layer=cells3d&pitch=0&bearing=30")
         let canvas = element("nativeMap.3d.canvas")
         XCTAssertTrue(canvas.waitForExistence(timeout: 20))
         XCTAssertTrue(waitForValue(canvas) { $0.hasPrefix("0,30,") })
@@ -2283,19 +2346,19 @@ final class NativeMapUITests: XCTestCase {
     }
 
     /// Not a check: the layer switcher's pictures (the `LayerPreview` images
-    /// in the asset catalogue), the demo's strongest storm on each map. On
+    /// in the asset catalogue), the pinned window's strongest storm on each map. On
     /// request, on the iPad: `TEST_RUNNER_CAPTURE_LAYER_PREVIEWS=1` (or a
     /// list of layers) `TEST_RUNNER_SHOT_DIR=…`.
     func testCaptureLayerPreviews() throws {
         guard let wanted = ProcessInfo.processInfo.environment["CAPTURE_LAYER_PREVIEWS"] else { throw XCTSkip("Captured on request") }
-        let core = try XCTUnwrap(demoCores().first, "The demo lists storm cores")
+        let core = try XCTUnwrap(pinnedCores().first, "Staging lists the pinned window's storm cores")
         let here = "\(core.lat),\(core.lon)"
-        // The demo replays a storm; the types of precipitation are live
+        // The pinned window's storms; the types of precipitation are live
         // only, over central Europe.
         let maps = [("radar", "?latLonZ=\(here),8", true), ("cells3d", "?latLonZ=\(here),8&pitch=55&bearing=-25", true),
                     ("precipTypes", "?latLonZ=54.9,11.2,7.5", false), ("lightning", "?latLonZ=\(here),8.5", true)]
-        for (layer, link, demo) in maps where wanted == "1" || wanted.split(separator: ",").contains(Substring(layer)) {
-            launch(link: link + "&layer=\(layer)", demo: demo)
+        for (layer, link, pinned) in maps where wanted == "1" || wanted.split(separator: ",").contains(Substring(layer)) {
+            launch(link: link + "&layer=\(layer)", pinned: pinned)
             RunLoop.current.run(until: Date().addingTimeInterval(15))
             screenshot("layer \(layer)")
             app.terminate()
@@ -2304,7 +2367,7 @@ final class NativeMapUITests: XCTestCase {
 
     /// The ground under the storms, close in and tilted, for a look at how sharp it is.
     func testThreeDGroundCloseIn() {
-        launch(link: "?latLonZ=43.6,3.9,9&layer=cells3d&pitch=60&bearing=20", demo: true)
+        launch(link: "?latLonZ=43.6,3.9,9&layer=cells3d&pitch=60&bearing=20")
         let canvas = element("nativeMap.3d.canvas")
         XCTAssertTrue(canvas.waitForExistence(timeout: 20))
         XCTAssertTrue(waitForValue(canvas) { $0.hasPrefix("60,20") })
@@ -2313,7 +2376,7 @@ final class NativeMapUITests: XCTestCase {
     }
 
     func testThreeDLinkOpensTheThreeDMap() {
-        launch(link: "?latLonZ=44,3.5,7&layer=cells3d&pitch=30&bearing=-135", demo: true)
+        launch(link: "?latLonZ=44,3.5,7&layer=cells3d&pitch=30&bearing=-135")
         XCTAssertTrue(element("nativeMap.3d").waitForExistence(timeout: 20))
         XCTAssertTrue(element("nativeMap.3d.north").exists)
         // Opened by a link, not a detour: nothing to go back to.
@@ -2536,7 +2599,7 @@ final class NativeMapUITests: XCTestCase {
     /// three quick ones throw it, over controls that keep working, and it
     /// clears itself away.
     func testLogoGoesBackToTheRadarAndThreeTapsThrowConfetti() {
-        launch(link: "?latLonZ=44,3.5,6", demo: true)
+        launch(link: "?latLonZ=44,3.5,6")
         waitForSeries()
         openLayers()
         element("nativeMap.layers.map.lightning").tap()
@@ -2798,6 +2861,16 @@ final class NativeMapUITests: XCTestCase {
         element("nativeMap.layers.close").tap()
         XCTAssertTrue(tray.waitForNonExistence(timeout: 5))
         XCTAssertFalse(element("nativeMap.site.deoft").exists)
+    }
+
+    /// Polls `condition` until it holds or `timeout` passes.
+    private func waitFor(timeout: TimeInterval, _ condition: () -> Bool) -> Bool {
+        let deadline = Date().addingTimeInterval(timeout)
+        while Date() < deadline {
+            if condition() { return true }
+            RunLoop.current.run(until: Date().addingTimeInterval(0.2))
+        }
+        return condition()
     }
 
     private func waitForLabel(_ element: XCUIElement, timeout: TimeInterval = 10, _ matches: (String) -> Bool) -> Bool {

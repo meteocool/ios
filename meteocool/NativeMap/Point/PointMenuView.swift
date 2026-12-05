@@ -3,7 +3,8 @@
 //  meteocool
 //
 //  What a hold on the radar map offers: the precipitation at that point,
-//  the forecast for it, or a link to it (core's `PointMenu.svelte`).
+//  the forecast for it, a cross-section from it, or a link to it (core's
+//  `PointMenu.svelte`).
 //
 
 import SwiftUI
@@ -23,15 +24,24 @@ final class PointMenuModel: ObservableObject {
     let onShare: () -> Void
     /// The AR view with a marker on the point; nil where AR is not offered.
     let onAR: (() -> Void)?
+    /// A cross-section from the point; nil where none is offered (a window
+    /// past the kept day, the United States).
+    let onSection: (() -> Void)?
+    /// Whether the point's own questions, its precipitation and forecast,
+    /// are asked: live only.
+    let pointRows: Bool
 
     init(placement: PointMenuLayout.Placement, shareAvailable: Bool, onRadar: @escaping () -> Void,
-         onForecast: @escaping () -> Void, onShare: @escaping () -> Void, onAR: (() -> Void)? = nil) {
+         onForecast: @escaping () -> Void, onShare: @escaping () -> Void, onAR: (() -> Void)? = nil,
+         onSection: (() -> Void)? = nil, pointRows: Bool = true) {
         self.placement = placement
         self.shareAvailable = shareAvailable
         self.onRadar = onRadar
         self.onForecast = onForecast
         self.onShare = onShare
         self.onAR = onAR
+        self.onSection = onSection
+        self.pointRows = pointRows
     }
 
     var title: String { place ?? CoreStrings.t("point_menu_title") }
@@ -42,6 +52,7 @@ final class PointMenuModel: ObservableObject {
 /// below; leaning, the dot and notch stay on the point.
 struct PointMenuView: View {
     @ObservedObject var menu: PointMenuModel
+    @ObservedObject private var whatsNew = WhatsNewStore.shared
     @State private var shown = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -134,8 +145,14 @@ struct PointMenuView: View {
                 .accessibilityIdentifier("nativeMap.point.siteReading")
             }
             VStack(spacing: 2) {
-                row("drop.fill", "point_menu_precipitation", "point_menu_precipitation_sub", id: "radar", action: menu.onRadar)
-                row("chart.xyaxis.line", "point_menu_forecast", "point_menu_forecast_sub", id: "forecast", action: menu.onForecast)
+                if menu.pointRows {
+                    row("drop.fill", "point_menu_precipitation", "point_menu_precipitation_sub", id: "radar", action: menu.onRadar)
+                    row("chart.xyaxis.line", "point_menu_forecast", "point_menu_forecast_sub", id: "forecast", action: menu.onForecast)
+                }
+                if let onSection = menu.onSection {
+                    row("ruler", title: CoreStrings.t("point_menu_section"), subtitle: CoreStrings.t("point_menu_section_sub"),
+                        id: "section", new: .section, action: onSection)
+                }
                 if menu.shareAvailable {
                     row("square.and.arrow.up", "point_menu_share", "point_menu_share_sub", id: "share", action: menu.onShare)
                 }
@@ -146,6 +163,8 @@ struct PointMenuView: View {
                 }
             }
         }
+        // Cut to its room where a point leaves it too little, and scrolled.
+        .cut(to: placement.cardHeight.map { CGFloat($0) - 12 })
         .padding(6)
         .frame(minWidth: PointMenuLayout.minWidth, maxWidth: PointMenuLayout.maxWidth, alignment: .leading)
         .fixedSize(horizontal: true, vertical: false)
@@ -161,8 +180,10 @@ struct PointMenuView: View {
         row(symbol, title: CoreStrings.t(label), subtitle: CoreStrings.t(sub), id: id, action: action)
     }
 
-    private func row(_ symbol: String, title: String, subtitle: String, id: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
+    private func row(_ symbol: String, title: String, subtitle: String, id: String, new: WhatsNew? = nil,
+                     action: @escaping () -> Void) -> some View {
+        let isNew = new.map { whatsNew.isNew($0) } ?? false
+        return Button(action: action) {
             HStack(spacing: 12) {
                 Image(systemName: symbol)
                     .scaledFont(15, weight: .semibold, relativeTo: .subheadline)
@@ -179,10 +200,15 @@ struct PointMenuView: View {
                         .foregroundStyle(PointStyle.text2)
                 }
                 .lineLimit(1)
+                if isNew {
+                    Spacer(minLength: 0)
+                    NewBadge()
+                }
             }
         }
         .buttonStyle(PointMenuRowStyle())
         .accessibilityLabel(title)
+        .accessibilityValue(isNew ? NewBadge.label : "")
         .accessibilityHint(subtitle)
         .accessibilityIdentifier("nativeMap.point.\(id)")
     }
@@ -303,5 +329,18 @@ final class PointMenuOverlay: UIView {
     override func accessibilityPerformEscape() -> Bool {
         onClose?()
         return true
+    }
+}
+
+private extension View {
+    /// Itself, or scrolled inside `height` where it is given one.
+    @ViewBuilder func cut(to height: CGFloat?) -> some View {
+        if let height {
+            ScrollView(.vertical) { self }
+                .scrollBounceBehavior(.basedOnSize)
+                .frame(maxHeight: height)
+        } else {
+            self
+        }
     }
 }

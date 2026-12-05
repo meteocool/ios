@@ -177,12 +177,13 @@
 "source_smhi" = "Radar Švedska · CC BY 4.0, izmijenjeno";
 "source_met_norway" = "Radar Norveška · Na temelju podataka MET Norwaya. NLOD 2.0 / CC BY 4.0, izmijenjeno";
 "source_noaa" = "Radar SAD, vlastiti prolazi svakog radara (NEXRAD Level III) · javno dobro; obradio meteocool, stoga to nisu izvorni podaci NOAA-e";
-"source_noaa_mrms" = "Radar SAD: kompozit, maksimum stupca, vrhovi odjeka, VIL i 3D volumeni · javno dobro; obradio meteocool, stoga to nisu izvorni podaci NOAA-e";
+"source_noaa_mrms" = "Radar SAD i južna Kanada: kompozit, maksimum stupca, vrhovi odjeka, VIL i 3D volumeni · javno dobro; obradio meteocool, stoga to nisu izvorni podaci NOAA-e";
+"source_environment_canada" = "Radar južna Kanada, u mozaiku MRMS · Canadian radar data was provided courtesy of Environment Canada";
 "source_blitzortung" = "Munje";
 "source_openmeteo" = "Usporedba modela · CC BY 4.0";
 "source_osm" = "Podaci podloge karte · ODbL";
 "source_protomaps" = "Pločice podloge karte";
-"source_eumetnet" = "Radar svih gore navedenih mreža osim njemačke i američke, dostavljeno putem ove usluge";
+"source_eumetnet" = "Radar svih gore navedenih mreža osim njemačke, američke i kanadske, dostavljeno putem ove usluge";
 "source_mapterhorn" = "Teren na 3D karti · otvoreni visinski podaci, uglavnom CC BY 4.0. Dodirni za sve izvore.";
 "source_freepik" = "Artwork designed by Freepik from Flaticon";
 "source_gorbachev" = "Ikone legende";
@@ -194,19 +195,13 @@
 "Py-ART Colour Maps" = "Py-ART palete boja";
 "Web Map Libraries" = "Biblioteke web karte";
 
-/* Mode (EnvironmentPickerViewController, MeteocoolEnvironment) and the demo notice */
+/* Mode (EnvironmentPickerViewController, MeteocoolEnvironment) */
 "Mode" = "Način rada";
 "mode_production" = "Standardni";
 "mode_production_detail" = "Trenutačno vrijeme. Preporučeno.";
 "Experimental Features" = "Eksperimentalne značajke";
 "mode_experimental_detail" = "Trenutačno vrijeme, sa značajkama koje su još u razvoju. Moguće je neočekivano ponašanje. 🐛";
-"mode_demo" = "Demo";
-"mode_demo_detail" = "Snimljena oluja, reproducirana kao da se događa sada. Nije trenutačno vrijeme.";
 "mode_footer" = "Primjenjuje se odmah: karta se ponovno učitava, a upozorenja na kišu dolaze iz odabranog načina rada.";
-"demo_notice_title" = "Ovo nije stvarna oluja";
-"demo_notice_message" = "Uključen je demo način: karta reproducira snimljenu oluju kao da se događa sada. Ništa od prikazanog nije trenutačno vrijeme.";
-"demo_notice_disable" = "Isključi demo način";
-"demo_notice_continue" = "Nastavi na demo";
 
 /* AR storm view */
 "map_ar" = "AR prikaz oluja";

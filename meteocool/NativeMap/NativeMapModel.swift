@@ -53,6 +53,14 @@ final class NativeMapModel: ObservableObject {
     @Published var trayHidden = false
     /// The model comparison is open (`modelCompareAt`).
     @Published var compareOpen = false
+    /// A cross-section is being drawn or shown (`sectionLine`, `sectionPlacing`).
+    @Published var sectionOpen = false
+    /// The point menu's "Cross-section": the line starts here (`startSectionAt`).
+    let sectionStart = PassthroughSubject<CLLocationCoordinate2D, Never>()
+    /// One sheet at a time (core's App.svelte): a storm's, a station's, the
+    /// model comparison's or the cross-section's owner says so as it opens,
+    /// and the others put theirs away.
+    let sheetOpened = PassthroughSubject<String, Never>()
     /// When the other maps' picture was made (`capLastUpdated`).
     @Published var lastUpdated: Date?
     /// A box of sky to open as a storm, from the 3D map (core's `cloud`).

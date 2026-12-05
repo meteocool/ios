@@ -212,13 +212,25 @@ struct NativeMapRadarCheck {
     static func products() {
         let columns: [RadarProduct] = [.echotop18, .echotop45, .echotop50, .vil]
         // The picker lists every product once: the lowest scans, the column maxima, then the echo tops upward and VIL.
-        precondition(RadarProduct.groups.map(\.group) == ["lowest", "column", "tops"])
-        precondition(RadarProduct.groups[2].products == columns)
+        let heights: [RadarProduct] = [.cappi2km, .cappi3km, .cappi5km, .cappi8km]
+        precondition(RadarProduct.groups.map(\.group) == ["lowest", "column", "tops", "heights"])
+        precondition(RadarProduct.groups[2].products == columns && RadarProduct.groups[3].products == heights)
         let listed = RadarProduct.groups.flatMap(\.products)
-        precondition(Set(listed).count == listed.count && listed.count == 8 && listed[0] == .hx)
+        precondition(Set(listed).count == listed.count && listed.count == 12 && listed[0] == .hx)
         // Every product of every network is drawn whole; HX and DMAX keep DWD's grid.
-        precondition(RadarProduct.allCases.filter(\.isWhole) == [.merged, .colmax] + columns)
-        for product in columns {
+        precondition(RadarProduct.allCases.filter(\.isWhole) == [.merged, .colmax] + columns + heights)
+        // Each height is its own product, named by its height in km; no other product has one.
+        precondition(RadarProduct.heights == [2, 3, 5, 8] && RadarProduct.heights.contains(RadarProduct.defaultHeight))
+        for km in RadarProduct.heights {
+            precondition(RadarProduct.at(height: km)?.rawValue == "cappi\(km)km" && RadarProduct.at(height: km)?.height == km)
+        }
+        precondition(RadarProduct.allCases.filter { $0.height != nil } == heights)
+        // The United States has no slice: its lowest scan would pass for one.
+        precondition(heights.allSatisfy { $0.unitedStatesProduct == nil && $0.allTimeseriesProducts == [$0.rawValue] })
+        // A link names a height as the product it is; 1 km, dropped, is the next height up.
+        precondition(RadarProduct(named: "cappi5km") == .cappi5km && RadarProduct(named: "cappi4km") == nil)
+        precondition(RadarProduct(setting: "cappi1km") == .cappi2km && RadarProduct(setting: "cappi4km") == .hx)
+        for product in columns + heights {
             precondition(RadarProduct(setting: product.rawValue) == product)
             // An echo top or VIL asks for its own past alone, not the column maximum's.
             precondition(product.timeseriesProducts == [product.rawValue])

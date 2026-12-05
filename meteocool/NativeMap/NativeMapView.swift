@@ -172,7 +172,7 @@ final class NativeMapView: UIView, MKMapViewDelegate, NativeMapContext, UIGestur
         }, hitsStorm: { [weak storms] point in storms?.hits(point) ?? false })
         // A tap on a mesocyclone opens the storm it turns in.
         let mesocyclones = MesocycloneMarks(openStorm: { [weak storms] at in storms?.openStorm(atMesocyclone: at) ?? false })
-        return [PrecipTypesMap(), LightningMap(), SnowOverlay(), LightningMarks(), mesocyclones, StationMarks(), sites, storms, CloudHints(),
+        return [SectionFeature(), PrecipTypesMap(), LightningMap(), SnowOverlay(), LightningMarks(), mesocyclones, StationMarks(), sites, storms, CloudHints(),
                 MotionArrows(), PointFeature(), FlashToBang(), RadarWash(), ThreeDMap()]
     }
 
@@ -1017,7 +1017,7 @@ final class NativeMapView: UIView, MKMapViewDelegate, NativeMapContext, UIGestur
         let station = parameters["station"].flatMap { NativeMapLink.validStation($0) && !selection ? $0 : nil }
         if station != nil { linkOverrides[.stations] = true }
         holdingLink = true
-        if let product = parameters["product"].flatMap(RadarProduct.init(rawValue:)) { model.product = product }
+        if let product = RadarProduct(named: parameters["product"]) { model.product = product }
         // A style the map has; core's shells, which it took back off its map, are not.
         if let style = parameters["style"].flatMap(CloudStyle.init(rawValue:)) { model.cloudStyle = style }
         holdingLink = false

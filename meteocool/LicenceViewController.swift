@@ -58,7 +58,11 @@ struct DataSource {
                    url: "https://www.weather.gov/disclaimer"),
         DataSource(name: "NOAA National Severe Storms Laboratory (NSSL) · MRMS", detailKey: "source_noaa_mrms",
                    url: "https://www.nssl.noaa.gov/projects/mrms/"),
-        // Every network above but Germany's and the United States' comes through it.
+        // MRMS takes in Canada's radars; NOAA's terms give the credit's
+        // wording, so its sentence stays in English everywhere.
+        DataSource(name: "Environment Canada", detailKey: "source_environment_canada",
+                   url: "https://www.canada.ca/en/environment-climate-change.html"),
+        // Every network above but Germany's, the United States' and Canada's comes through it.
         DataSource(name: "EUMETNET Open Radar Data", detailKey: "source_eumetnet",
                    url: "https://eumetnet.github.io/openradardata-documentation/"),
         DataSource(name: "© Blitzortung.org and its contributors", detailKey: "source_blitzortung",

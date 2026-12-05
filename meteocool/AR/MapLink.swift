@@ -55,11 +55,20 @@ enum MapLink {
         }
         guard let components = URLComponents(url: url, resolvingAgainstBaseURL: false),
               components.scheme == "https", components.port == nil,
-              let host = components.host, MeteocoolEnvironment.isWebHost(host),
-              components.path == "/" || components.path.isEmpty,
-              let query = components.percentEncodedQuery, !query.isEmpty else { return nil }
+              let host = components.host, MeteocoolEnvironment.isWebHost(host) else { return nil }
+        let query = components.percentEncodedQuery ?? ""
+        // The 3D map's own page (core's `lib/map3dPath.ts`): a link there
+        // that names no map is a link to the 3D one, the page alone too.
+        if map3dPaths.contains(components.path) {
+            let named = query.split(separator: "&").contains { $0.hasPrefix("layer=") }
+            return named ? "?" + query : "?layer=cells3d" + (query.isEmpty ? "" : "&" + query)
+        }
+        guard components.path == "/" || components.path.isEmpty, !query.isEmpty else { return nil }
         return "?" + query
     }
+
+    /// The 3D map's page by its file or its short names (core's `isMap3dPath`).
+    static let map3dPaths: Set<String> = ["/3d.html", "/3d", "/3d/"]
 
     /// The query of a flight's link (core's `lib/studio/flightLink.ts`), or
     /// nil for a URL that is not one: meteoair.html on one of the app's

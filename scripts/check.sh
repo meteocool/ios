@@ -30,6 +30,8 @@ xcrun swiftc Shared/LiveActivityAlert.swift Shared/AlertHistory.swift Shared/Rai
 xcrun swiftc meteocool/NativeMap/RadarFrames.swift meteocool/NativeMap/RadarWindow.swift meteocool/NativeMap/RadarPixels.swift meteocool/NativeMap/ColumnValues.swift meteocool/NativeMap/NativeMapLink.swift meteocool/NativeMap/CoreStrings.swift meteocool/NativeMap/VectorTile.swift meteocool/NativeMap/Chrome/TimelinePhysics.swift meteocool/NativeMap/Chrome/ConnectionRules.swift meteocool/AR/Colormaps.swift tests/NativeMapCheck.swift -o "$scratch/check-native-map"
 xcrun swiftc meteocool/NativeMap/Point/PointRules.swift meteocool/NativeMap/Point/ReverseGeocoder.swift meteocool/NativeMap/Point/ModelCompareRules.swift meteocool/NativeMap/Point/LightningRules.swift meteocool/NativeMap/Point/FlashToBangRules.swift meteocool/NativeMap/Point/PrecipTypesRules.swift meteocool/NativeMap/CoreStrings.swift tests/NativeMapPointCheck.swift -o "$scratch/check-native-map-point"
 "$scratch/check-native-map-point"
+xcrun swiftc meteocool/NativeMap/Point/SectionRules.swift tests/NativeMapSectionCheck.swift -o "$scratch/check-native-map-section"
+"$scratch/check-native-map-section"
 "$scratch/check-native-map"
 xcrun swiftc meteocool/NativeMap/RadarWindow.swift meteocool/NativeMap/RadarFrames.swift meteocool/NativeMap/RadarPixels.swift meteocool/NativeMap/ColumnValues.swift meteocool/AR/Colormaps.swift meteocool/NativeMap/NativeMapLink.swift meteocool/NativeMap/Chrome/TimelinePhysics.swift tests/ArchiveCheck.swift -o "$scratch/check-archive"
 "$scratch/check-archive"

@@ -4,7 +4,7 @@ import Foundation
 ///
 /// The web map and the native API must always use the same deployment:
 /// - Each core build is built against one backend's contract
-///   (`--mode staging` or `--mode demo` in meteocool/core).
+///   (`--mode next` in meteocool/core, or its default production mode).
 /// - A push registration posted to the wrong deployment never produces a notification.
 ///
 /// Both URLs are defined here. Call sites read `MeteocoolEnvironment.current`
@@ -20,9 +20,6 @@ enum MeteocoolEnvironment: String, CaseIterable {
     /// "Experimental Features" in Settings: the staging API and core's
     /// `--mode staging` build.
     case staging
-    /// "Demo" in Settings: the staging API and data replaying a recorded storm as if it were happening now, and core's
-    /// `--mode demo` build.
-    case demo
 
     /// Posted on the main thread after `select(_:)` changes `current`.
     /// The map pages reload and the push registration moves to the new API.
@@ -40,15 +37,16 @@ enum MeteocoolEnvironment: String, CaseIterable {
     /// The stored deployment, migrating the two switches that preceded Mode.
     ///
     /// Up to 2.x the deployment was two switches, "Experimental Features" and
-    /// "Demo Mode". Demo carries over, so the launch notice keeps reminding
-    /// the user. Experimental Features does not: everyone who had it on goes
-    /// back to production once, and picks it again under Mode if they want it.
+    /// "Demo Mode". Neither carries over: everyone who had one on goes back to
+    /// production once, and picks Experimental Features again under Mode if
+    /// they want it. Demo, a mode of its own until core retired it (core
+    /// `6e7bde62`), goes back to production too: its hosts are gone.
     /// No app dependencies here: the check scripts compile this file alone.
     static func stored(in defaults: UserDefaults?) -> MeteocoolEnvironment {
         if let value = defaults?.string(forKey: "environment"), let environment = MeteocoolEnvironment(rawValue: value) {
             return environment
         }
-        let environment: MeteocoolEnvironment = defaults?.bool(forKey: "demoMode") == true ? .demo : .app
+        let environment: MeteocoolEnvironment = .app
         defaults?.set(environment.rawValue, forKey: "environment")
         defaults?.removeObject(forKey: "demoMode")
         defaults?.removeObject(forKey: "experimentalFeatures")
@@ -67,7 +65,7 @@ enum MeteocoolEnvironment: String, CaseIterable {
 
     /// Whether this is "Experimental Features" under Mode, the one deployment
     /// that offers the features not ready for everyone: the storm log, the AR
-    /// storm view and flash to bang. Production and Demo hide them.
+    /// storm view and flash to bang. Production hides them.
     var hasExperimentalFeatures: Bool { self == .staging }
 
     /// Base URL for the unversioned mobile API (`post_location`,
@@ -81,8 +79,6 @@ enum MeteocoolEnvironment: String, CaseIterable {
             return URL(string: "https://app.meteocool.com/")!
         case .staging:
             return URL(string: "https://api-next.meteocool.com/")!
-        case .demo:
-            return URL(string: "https://api-demo.meteocool.com/")!
         }
     }
 
@@ -111,8 +107,6 @@ enum MeteocoolEnvironment: String, CaseIterable {
             return URL(string: "https://app.meteocool.com/")!
         case .staging:
             return URL(string: "https://data-staging.meteocool.com/")!
-        case .demo:
-            return URL(string: "https://data-demo.meteocool.com/")!
         }
     }
 
@@ -125,8 +119,6 @@ enum MeteocoolEnvironment: String, CaseIterable {
             return URL(string: "https://app.meteocool.com/")!
         case .staging:
             return URL(string: "https://assets-staging.meteocool.com/")!
-        case .demo:
-            return URL(string: "https://assets-demo.meteocool.com/")!
         }
     }
 
@@ -141,8 +133,6 @@ enum MeteocoolEnvironment: String, CaseIterable {
             return "https://app.meteocool.com"
         case .staging:
             return "https://next.meteocool.com"
-        case .demo:
-            return "https://demo.meteocool.com"
         }
     }
 
@@ -179,8 +169,11 @@ enum MeteocoolEnvironment: String, CaseIterable {
 
     /// Whether `host` serves one of the environments' web maps, so a link on
     /// it is a link to the map.
+    /// demo.meteocool.com is one still: core retired the demo, and its old
+    /// links open on the live weather.
     static func isWebHost(_ host: String) -> Bool {
-        allCases.contains { URL(string: $0.webHost)?.host == host.lowercased() }
+        let host = host.lowercased()
+        return host == "demo.meteocool.com" || allCases.contains { URL(string: $0.webHost)?.host == host }
     }
 
     private func page(query: [String: String] = [:]) -> URL {

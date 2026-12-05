@@ -53,7 +53,7 @@ enum WidgetReviewCheck {
         }
 #if !BETTERRAIN
         let selected = MeteocoolEnvironment.stored(in: WidgetStore.defaults)
-        let previous: MeteocoolEnvironment = selected == .demo ? .app : .demo
+        let previous: MeteocoolEnvironment = selected == .staging ? .app : .staging
         let switched = RainTimeline.entries(places: places, map: snapshot, environment: previous)
         if switched.contains(where: { $0.map != nil || $0.places.contains(where: { $0.forecast != nil }) }) {
             failures.append("A mode change while loading must discard both the old forecasts and the map")
@@ -65,13 +65,13 @@ enum WidgetReviewCheck {
         configuration.protocolClasses = [ReviewForecastProtocol.self]
         let session = URLSession(configuration: configuration)
         defer { session.invalidateAndCancel() }
-        let demo = await WidgetStore.forecast(at: location, threshold: 20, environment: .demo, cacheDirectory: cache, session: session)
+        let next = await WidgetStore.forecast(at: location, threshold: 20, environment: .staging, cacheDirectory: cache, session: session)
         let app = await WidgetStore.forecast(at: location, threshold: 20, environment: .app, cacheDirectory: cache, session: session)
-        if demo?.forecast.value(at: 0) != 30 || app?.forecast.value(at: 0) != 0 || ReviewForecastProtocol.state.urls.count != 2 {
-            failures.append("Same-place demo and app forecasts must have independent file-cache entries")
+        if next?.forecast.value(at: 0) != 30 || app?.forecast.value(at: 0) != 0 || ReviewForecastProtocol.state.urls.count != 2 {
+            failures.append("Same-place next and app forecasts must have independent file-cache entries")
         }
         let urls = ReviewForecastProtocol.state.urls
-        if urls.map(\.host) != [MeteocoolEnvironment.demo.apiBaseURL.host, MeteocoolEnvironment.app.apiBaseURL.host] {
+        if urls.map(\.host) != [MeteocoolEnvironment.staging.apiBaseURL.host, MeteocoolEnvironment.app.apiBaseURL.host] {
             failures.append("Forecast requests must use the environment captured by the loader")
         }
 #endif

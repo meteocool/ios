@@ -178,12 +178,13 @@
 "source_smhi" = "Radar Sverige · CC BY 4.0, bearbetad";
 "source_met_norway" = "Radar Norge · Baserat på data från MET Norway. NLOD 2.0 / CC BY 4.0, bearbetad";
 "source_noaa" = "Radar USA, varje radars egna svep (NEXRAD Level III) · allmän egendom; bearbetad av meteocool och därför inte NOAA:s originaldata";
-"source_noaa_mrms" = "Radar USA: komposit, kolumnmax, ekotoppar, VIL och 3D-volymer · allmän egendom; bearbetad av meteocool och därför inte NOAA:s originaldata";
+"source_noaa_mrms" = "Radar USA och södra Kanada: komposit, kolumnmax, ekotoppar, VIL och 3D-volymer · allmän egendom; bearbetad av meteocool och därför inte NOAA:s originaldata";
+"source_environment_canada" = "Radar södra Kanada, i MRMS-mosaiken · Canadian radar data was provided courtesy of Environment Canada";
 "source_blitzortung" = "Blixtar";
 "source_openmeteo" = "Modelljämförelse · CC BY 4.0";
 "source_osm" = "Kartdata för bakgrundskartan · ODbL";
 "source_protomaps" = "Kartplattor för bakgrundskartan";
-"source_eumetnet" = "Radar från alla nätverk ovan utom Tysklands och USA:s, levererad via EUMETNET";
+"source_eumetnet" = "Radar från alla nätverk ovan utom Tysklands, USA:s och Kanadas, levererad via EUMETNET";
 "source_mapterhorn" = "Terräng i 3D-kartan · öppna höjddata, mestadels CC BY 4.0. Tryck för att se alla källor.";
 "source_freepik" = "Artwork designed by Freepik from Flaticon";
 "source_gorbachev" = "Symboler i teckenförklaringen";
@@ -195,18 +196,12 @@
 "Py-ART Colour Maps" = "Färgskalor från Py-ART";
 "Web Map Libraries" = "Bibliotek för webbkartan";
 
-/* Mode (EnvironmentPickerViewController, MeteocoolEnvironment) and the demo notice */
+/* Mode (EnvironmentPickerViewController, MeteocoolEnvironment) */
 "Mode" = "Läge";
 "mode_production" = "Produktion";
 "mode_production_detail" = "Aktuellt väder. Rekommenderas.";
 "mode_experimental_detail" = "Aktuellt väder, med funktioner som fortfarande utvecklas. Kan bete sig oväntat. 🐛";
-"mode_demo" = "Demo";
-"mode_demo_detail" = "Ett inspelat oväder, uppspelat som om det pågick nu. Inte aktuellt väder.";
 "mode_footer" = "Gäller direkt: kartan laddas om och regnvarningarna kommer från det valda läget.";
-"demo_notice_title" = "Det här är inget riktigt oväder";
-"demo_notice_message" = "Demoläget är på: kartan spelar upp ett inspelat oväder som om det pågick nu. Inget av det som visas är aktuellt väder.";
-"demo_notice_disable" = "Stäng av demoläget";
-"demo_notice_continue" = "Fortsätt till demon";
 
 /* AR storm view */
 "map_ar" = "AR-vy för åskväder";

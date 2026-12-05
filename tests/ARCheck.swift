@@ -307,7 +307,7 @@ enum ARCheck {
             == "?layer=cells3d&cell=2026100612340000012345&shared=20261006T1234Z")
         precondition(opening("https://APP.meteocool.com/?latLonZ=48.1,11.5,9") == "?latLonZ=48.1,11.5,9")
         precondition(opening("https://next.meteocool.com/?layer=radar") == "?layer=radar")
-        precondition(opening("https://demo.meteocool.com?layer=radar") == "?layer=radar")
+        precondition(opening("https://demo.meteocool.com?layer=radar") == "?layer=radar", "The retired demo's links open on the live weather")
         precondition(opening("https://app.meteocool.com/?q=%3Cscript%3E") == "?q=%3Cscript%3E", "Stays percent-encoded")
         for link in ["https://app.meteocool.com/", "https://app.meteocool.com/?", "https://app.meteocool.com/ios.html?layer=radar",
                      "https://app.meteocool.com/post_location?x=1", "http://app.meteocool.com/?layer=radar",
@@ -315,6 +315,11 @@ enum ARCheck {
                      "https://app.meteocool.com.evil.example/?layer=radar", "https://evil.example/?layer=radar"] {
             precondition(opening(link) == nil, link)
         }
+        // The 3D map's own page (core's `lib/map3dPath.ts`): a link naming no map opens the 3D one.
+        precondition(opening("https://app.meteocool.com/3d.html") == "?layer=cells3d")
+        precondition(opening("https://app.meteocool.com/3d?latLonZ=48.1,11.5,9") == "?layer=cells3d&latLonZ=48.1,11.5,9")
+        precondition(opening("https://app.meteocool.com/3d/?layer=radar") == "?layer=radar")
+        precondition(opening("https://app.meteocool.com/3d.htm") == nil && opening("https://evil.example/3d.html") == nil)
         // Other apps' links into the map, on meteocool's own scheme.
         precondition(opening("meteocool://map?latLonZ=48.1374,11.5755,9.0") == "?latLonZ=48.1374,11.5755,9.0")
         for link in ["meteocool://", "meteocool://map", "meteocool://map?", "meteocool://other?latLonZ=1,2,3",
@@ -336,7 +341,7 @@ enum ARCheck {
         precondition(page.path == "/ios.html" && page.fragment == "meteoair", page.absoluteString)
         precondition(page.query?.hasPrefix("version=") == true && page.query?.hasSuffix("&fly=46.31,10.24&weather=demo") == true, page.absoluteString)
         precondition(MeteocoolEnvironment.app.flightURL(query: "").query?.contains("&") == false)
-        precondition(MeteocoolEnvironment.demo.flightPageURL(query: "fly=1,2").absoluteString == "https://demo.meteocool.com/meteoair.html?fly=1,2")
+        precondition(MeteocoolEnvironment.staging.flightPageURL(query: "fly=1,2").absoluteString == "https://next.meteocool.com/meteoair.html?fly=1,2")
         let script = MapLink.openScript(search: "?a=\"</script>")!
         precondition(script.contains(#"["?a=\"<\/script>"][0]"#) || script.contains(#"["?a=\"</script>"][0]"#), script)
     }

@@ -34,10 +34,6 @@ struct NativeMapEndpoints: Equatable, Sendable {
             return NativeMapEndpoints(api: URL(string: "https://api-next.meteocool.com/")!,
                                       data: URL(string: "https://data-staging.meteocool.com/")!,
                                       tiles: URL(string: "https://assets-staging.meteocool.com/")!)
-        case .demo:
-            return NativeMapEndpoints(api: URL(string: "https://api-demo.meteocool.com/")!,
-                                      data: URL(string: "https://data-demo.meteocool.com/")!,
-                                      tiles: URL(string: "https://assets-demo.meteocool.com/")!)
         }
     }
 
@@ -105,6 +101,15 @@ struct NativeMapEndpoints: Equatable, Sendable {
     func volumes(at: Int?) -> URL {
         let url = data.appendingPathComponent("cells/volumes")
         return at.map { query(url, ["at": RadarWindow.at($0)]) } ?? url
+    }
+
+    /// A cross-section of reflectivity along a line at a moment (core's
+    /// `lib/SectionManager.ts`, `sectionQuery`): `MCXS`, gzipped; 410 for a
+    /// moment whose sweeps are no longer kept.
+    func section(from: (lon: Double, lat: Double), to: (lon: Double, lat: Double), at: Date) -> URL {
+        var components = URLComponents(url: data.appendingPathComponent("sections"), resolvingAgainstBaseURL: false)!
+        components.queryItems = SectionRules.query(from: from, to: to, at: at).map { URLQueryItem(name: $0.0, value: $0.1) }
+        return components.url!
     }
 
     var coverage: URL { api.appendingPathComponent("v3/radar/coverage") }
