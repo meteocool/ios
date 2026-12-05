@@ -225,12 +225,14 @@ final class PointFeature: NativeMapFeature {
 
     /// Runs once the map is in a window: a link opens before it is, and a
     /// phone's drawer is a sheet that cannot be presented from off screen.
-    private func whenOnScreen(tries: Int = 60, _ action: @escaping () -> Void) {
+    private func whenOnScreen(tries: Int = 60, _ action: @escaping @MainActor () -> Void) {
         guard let map else { return }
         if map.view.window != nil {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3, execute: action)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { MainActor.assumeIsolated(action) }
         } else if tries > 0 {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { [weak self] in self?.whenOnScreen(tries: tries - 1, action) }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { [weak self] in
+                MainActor.assumeIsolated { self?.whenOnScreen(tries: tries - 1, action) }
+            }
         }
     }
 
