@@ -15,10 +15,10 @@
 
 /* Location Page Onboarding */
 "Location Access" = "Sijainnin käyttö";
-"onboarding_location_permission" = "Tarvitsemme lupasi, jotta voimme näyttää nykyisen sijaintisi kartalla.\n\nEmme koskaan jaa tai tallenna sijaintitietojasi.";
+"onboarding_location_permission" = "Tarvitsemme lupasi, jotta voimme näyttää nykyisen sijaintisi kartalla.\n\nEmme koskaan jaa sijaintitietojasi.";
 
 /* Notifications Page Onboarding */
-"onboarding_notification_text" = "Saat ilmoituksen vähän ennen kuin sijainnissasi alkaa sataa, myös silloin kun meteocool on suljettu.\n\nTätä varten laitteesi pyytää lisäksi lupaa käyttää sijaintia taustalla. Älä huoli, se ei kuluta akkua.";
+"onboarding_notification_text" = "Saat ilmoituksen vähän ennen kuin sijainnissasi alkaa sataa, myös silloin kun meteocool on suljettu.\n\nTätä varten laitteesi pyytää lisäksi lupaa käyttää sijaintia taustalla. Älä huoli, se ei kuluta akkua.\n\nmeteocool ei ole virallinen varoituspalvelu.";
 "tell_me_before_it_rains" = "Kerro ennen kuin sataa!";
 "onboarding_settings_footnote" = "Voit muuttaa tätä milloin tahansa Asetuksissa.";
 
@@ -54,7 +54,7 @@
 
 /*footer*/
 "footer_map_appearance_explanation" = "Kartan kierto kahdella sormella:\nKäännä karttaa kahdella sormella. Kun asetus on pois päältä, pohjoinen pysyy aina ylhäällä.\n\nAutomaattinen zoomaus käynnistettäessä:\nZoomaa sijaintiisi aina, kun appi avataan tai palaa etualalle. Vaatii sijainnin käyttöoikeuden.";
-"notifications_explanation" = "Halutessasi voimme varoittaa sinua sateesta, joka on tulossa nykyiseen sijaintiisi. Tätä varten appi lähettää sijaintisi taustalla palvelimillemme.";
+"notifications_explanation" = "Halutessasi voimme varoittaa sinua sateesta, joka on tulossa nykyiseen sijaintiisi. Tätä varten appi lähettää sijaintisi taustalla palvelimillemme.\n\nmeteocool ei ole virallinen varoituspalvelu. Ilmoitukset voivat myöhästyä tai jäädä tulematta. Vaarallisella säällä noudata kansallisen sääpalvelusi varoituksia.";
 
 /*dataPushNotification*/
 "Enable Notifications" = "Ota ilmoitukset käyttöön";
@@ -179,13 +179,13 @@
 "source_noaa" = "Tutka Yhdysvallat, kunkin tutkan omat pyyhkäisyt (NEXRAD Level III) · public domain; meteocoolin muokkaamia, joten ne eivät ole NOAA:n alkuperäisiä tietoja";
 "source_noaa_mrms" = "Tutka Yhdysvallat ja Etelä-Kanada: yhdistelmä, pylväsmaksimi, kaikujen huiput, VIL ja 3D-tilavuudet · public domain; meteocoolin muokkaamia, joten ne eivät ole NOAA:n alkuperäisiä tietoja";
 "source_environment_canada" = "Tutka Etelä-Kanada, osana MRMS-mosaiikkia · Canadian radar data was provided courtesy of Environment Canada";
-"source_blitzortung" = "Salamat";
+"source_blitzortung" = "Salamat · CC BY-SA 4.0, muokattu";
 "source_openmeteo" = "Mallivertailu · CC BY 4.0";
 "source_osm" = "Taustakartan tiedot · ODbL";
 "source_protomaps" = "Taustakartan tiilet";
 "source_eumetnet" = "Tutka kaikista yllä olevista verkoista paitsi Saksan, Yhdysvaltojen ja Kanadan, toimitettu sen kautta";
 "source_mapterhorn" = "Maasto 3D-kartalla · avoimet korkeustiedot, enimmäkseen CC BY 4.0. Napauta nähdäksesi kaikki lähteet.";
-"source_freepik" = "Artwork designed by Freepik from Flaticon";
+"source_freepik" = "Artwork designed by Freepik";
 "source_gorbachev" = "Selitteen kuvakkeet";
 
 /* Open-source licences (Licences.json, LicenceViewController) */

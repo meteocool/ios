@@ -15,10 +15,10 @@
 
 /* Location Page Onboarding */
 "Location Access" = "Juurdepääs asukohale";
-"onboarding_location_permission" = "Et näidata kaardil sinu praegust asukohta, vajame sinu luba.\n\nMe ei jaga ega salvesta kunagi sinu asukohaandmeid.";
+"onboarding_location_permission" = "Et näidata kaardil sinu praegust asukohta, vajame sinu luba.\n\nMe ei jaga kunagi sinu asukohaandmeid.";
 
 /* Notifications Page Onboarding */
-"onboarding_notification_text" = "Saad teavituse veidi enne, kui sinu asukohas vihma hakkab sadama, isegi kui meteocool on suletud.\n\nSelleks küsib sinu seade ka luba asukohale taustal juurde pääseda. Ära muretse, see ei tühjenda akut.";
+"onboarding_notification_text" = "Saad teavituse veidi enne, kui sinu asukohas vihma hakkab sadama, isegi kui meteocool on suletud.\n\nSelleks küsib sinu seade ka luba asukohale taustal juurde pääseda. Ära muretse, see ei tühjenda akut.\n\nmeteocool ei ole ametlik hoiatusteenus.";
 "tell_me_before_it_rains" = "Anna teada enne vihma!";
 "onboarding_settings_footnote" = "Seda saad igal ajal seadetes muuta.";
 
@@ -54,7 +54,7 @@
 
 /*footer*/
 "footer_map_appearance_explanation" = "Kaardi pööramine kahe sõrmega:\nPööra kaarti kahe sõrmega. Kui see on väljas, jääb põhi alati üles.\n\nAutomaatne suum käivitamisel:\nSuumib sinu asukohale alati, kui rakendus avaneb või uuesti esiplaanile tuleb. Vajab juurdepääsu asukohale.";
-"notifications_explanation" = "Soovi korral hoiatame sind sademete eest, mis sinu praeguse asukoha poole liiguvad. Selleks saadab rakendus taustal sinu asukoha meie serveritesse.";
+"notifications_explanation" = "Soovi korral hoiatame sind sademete eest, mis sinu praeguse asukoha poole liiguvad. Selleks saadab rakendus taustal sinu asukoha meie serveritesse.\n\nmeteocool ei ole ametlik hoiatusteenus. Teavitused võivad hilineda või tulemata jääda. Ohtliku ilma korral järgi oma riikliku ilmateenistuse hoiatusi.";
 
 /*dataPushNotification*/
 "Enable Notifications" = "Luba teavitused";
@@ -179,13 +179,13 @@
 "source_noaa" = "Radar Ameerika Ühendriigid, iga radari enda ringskaneeringud (NEXRAD Level III) · avalik omand; meteocooli töödeldud, seega mitte NOAA algandmed";
 "source_noaa_mrms" = "Radar Ameerika Ühendriigid ja Lõuna-Kanada: liitpilt, sambamaksimum, kajade ülapiirid, VIL ja 3D-mahud · avalik omand; meteocooli töödeldud, seega mitte NOAA algandmed";
 "source_environment_canada" = "Radar Lõuna-Kanada, MRMS-mosaiigis · Canadian radar data was provided courtesy of Environment Canada";
-"source_blitzortung" = "Välk";
+"source_blitzortung" = "Välk · CC BY-SA 4.0, muudetud";
 "source_openmeteo" = "Mudelite võrdlus · CC BY 4.0";
 "source_osm" = "Aluskaardi andmed · ODbL";
 "source_protomaps" = "Aluskaardi paanid";
 "source_eumetnet" = "Radar kõigist ülaltoodud võrkudest peale Saksamaa, Ameerika Ühendriikide ja Kanada oma, edastatud selle kaudu";
 "source_mapterhorn" = "Maastik 3D-kaardil · avatud kõrgusandmed, enamasti CC BY 4.0. Puuduta, et näha kõiki allikaid.";
-"source_freepik" = "Graafika: Freepik, Flaticon";
+"source_freepik" = "Graafika: Freepik";
 "source_gorbachev" = "Legendi ikoonid";
 
 /* Open-source licences (Licences.json, LicenceViewController) */

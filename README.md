@@ -64,8 +64,14 @@ Mauracher and Valentin Dornauer.
 
 All code is offered under the AGPL-3.0 license to encourage
 collaboration and open-source innovation in meteorology and earth
-sciences. Please be aware that we can only accept contributions if
-they are also licensed AGPL-3.0.
+sciences. Contributions are welcome under the project's
+[Contributor Licence Agreement](CLA.md); see
+[CONTRIBUTING.md](CONTRIBUTING.md).
+
+Third-party material in this repository (the artwork from Freepik and
+other sources, and the bundled open-source packages) is not covered by
+the AGPL and stays under its authors' own terms. The app lists it under
+Settings → Data Sources & Licences.
 
 ## Integration verification
 

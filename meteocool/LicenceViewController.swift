@@ -65,8 +65,8 @@ struct DataSource {
         // Every network above but Germany's, the United States' and Canada's comes through it.
         DataSource(name: "EUMETNET Open Radar Data", detailKey: "source_eumetnet",
                    url: "https://eumetnet.github.io/openradardata-documentation/"),
-        DataSource(name: "© Blitzortung.org and its contributors", detailKey: "source_blitzortung",
-                   url: "https://www.blitzortung.org/"),
+        DataSource(name: "© Blitzortung.org", detailKey: "source_blitzortung",
+                   url: "https://www.blitzortung.org/en/contact.php"),
         DataSource(name: "© Open-Meteo.com", detailKey: "source_openmeteo",
                    url: "https://open-meteo.com/en/licence"),
         DataSource(name: "© OpenStreetMap contributors", detailKey: "source_osm",
@@ -75,10 +75,10 @@ struct DataSource {
                    url: "https://protomaps.com"),
         DataSource(name: "© Mapterhorn", detailKey: "source_mapterhorn",
                    url: "https://mapterhorn.com/attribution"),
-        DataSource(name: "Freepik · Flaticon", detailKey: "source_freepik",
-                   url: "https://www.flaticon.com"),
-        DataSource(name: "Vitaly Gorbachev · Flaticon", detailKey: "source_gorbachev",
-                   url: "https://www.flaticon.com/authors/vitaly-gorbachev"),
+        DataSource(name: "Freepik", detailKey: "source_freepik",
+                   url: "https://www.freepik.com"),
+        DataSource(name: "Vitaly Gorbachev · Freepik", detailKey: "source_gorbachev",
+                   url: "https://www.freepik.com/author/vitaly-gorbachev"),
     ]
 }
 

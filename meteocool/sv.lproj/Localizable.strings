@@ -15,10 +15,10 @@
 
 /* Location Page Onboarding */
 "Location Access" = "Platsåtkomst";
-"onboarding_location_permission" = "För att kunna visa var du är på kartan behöver vi ditt tillstånd.\n\nVi kommer aldrig att dela eller spara dina platsdata.";
+"onboarding_location_permission" = "För att kunna visa var du är på kartan behöver vi ditt tillstånd.\n\nVi kommer aldrig att dela dina platsdata.";
 
 /* Notifications Page Onboarding */
-"onboarding_notification_text" = "Få en notis strax innan det börjar regna där du är, även när meteocool är stängd.\n\nDärför ber din enhet också om platsåtkomst i bakgrunden. Ingen fara, det tömmer inte batteriet.";
+"onboarding_notification_text" = "Få en notis strax innan det börjar regna där du är, även när meteocool är stängd.\n\nDärför ber din enhet också om platsåtkomst i bakgrunden. Ingen fara, det tömmer inte batteriet.\n\nmeteocool är ingen officiell varningstjänst.";
 "tell_me_before_it_rains" = "Varna mig innan det regnar!";
 "onboarding_settings_footnote" = "Du kan ändra detta när som helst i Inställningar.";
 
@@ -54,7 +54,7 @@
 
 /*footer*/
 "footer_map_appearance_explanation" = "Rotera kartan med två fingrar:\nVrid kartan med två fingrar. När det är avstängt är norr alltid uppåt.\n\nAutozoom vid start:\nZoomar till din plats varje gång appen öppnas eller kommer tillbaka till förgrunden. Kräver platsåtkomst.";
-"notifications_explanation" = "Om du vill kan vi varna dig för nederbörd som är på väg mot din nuvarande plats. Då skickar appen din plats till våra servrar i bakgrunden.";
+"notifications_explanation" = "Om du vill kan vi varna dig för nederbörd som är på väg mot din nuvarande plats. Då skickar appen din plats till våra servrar i bakgrunden.\n\nmeteocool är ingen officiell varningstjänst. Notiser kan komma för sent eller utebli. Följ din nationella vädertjänsts varningar vid farligt väder.";
 
 /*dataPushNotification*/
 "Enable Notifications" = "Slå på notiser";
@@ -180,13 +180,13 @@
 "source_noaa" = "Radar USA, varje radars egna svep (NEXRAD Level III) · allmän egendom; bearbetad av meteocool och därför inte NOAA:s originaldata";
 "source_noaa_mrms" = "Radar USA och södra Kanada: komposit, kolumnmax, ekotoppar, VIL och 3D-volymer · allmän egendom; bearbetad av meteocool och därför inte NOAA:s originaldata";
 "source_environment_canada" = "Radar södra Kanada, i MRMS-mosaiken · Canadian radar data was provided courtesy of Environment Canada";
-"source_blitzortung" = "Blixtar";
+"source_blitzortung" = "Blixtar · CC BY-SA 4.0, bearbetad";
 "source_openmeteo" = "Modelljämförelse · CC BY 4.0";
 "source_osm" = "Kartdata för bakgrundskartan · ODbL";
 "source_protomaps" = "Kartplattor för bakgrundskartan";
 "source_eumetnet" = "Radar från alla nätverk ovan utom Tysklands, USA:s och Kanadas, levererad via EUMETNET";
 "source_mapterhorn" = "Terräng i 3D-kartan · öppna höjddata, mestadels CC BY 4.0. Tryck för att se alla källor.";
-"source_freepik" = "Artwork designed by Freepik from Flaticon";
+"source_freepik" = "Artwork designed by Freepik";
 "source_gorbachev" = "Symboler i teckenförklaringen";
 
 /* Open-source licences (Licences.json, LicenceViewController) */

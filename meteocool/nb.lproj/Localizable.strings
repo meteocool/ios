@@ -15,10 +15,10 @@
 
 /* Location Page Onboarding */
 "Location Access" = "Tilgang til posisjon";
-"onboarding_location_permission" = "For å vise hvor du er på kartet, trenger vi tillatelse til å bruke posisjonen din.\n\nVi kommer aldri til å dele eller lagre posisjonsdataene dine.";
+"onboarding_location_permission" = "For å vise hvor du er på kartet, trenger vi tillatelse til å bruke posisjonen din.\n\nVi kommer aldri til å dele posisjonsdataene dine.";
 
 /* Notifications Page Onboarding */
-"onboarding_notification_text" = "Få et varsel like før det begynner å regne der du er, også når meteocool er lukket.\n\nDa vil enheten også be om tilgang til posisjonen din i bakgrunnen. Ikke bekymre deg, det tapper ikke batteriet.";
+"onboarding_notification_text" = "Få et varsel like før det begynner å regne der du er, også når meteocool er lukket.\n\nDa vil enheten også be om tilgang til posisjonen din i bakgrunnen. Ikke bekymre deg, det tapper ikke batteriet.\n\nmeteocool er ikke en offisiell varslingstjeneste.";
 "tell_me_before_it_rains" = "Si fra før det regner!";
 "onboarding_settings_footnote" = "Du kan endre dette når som helst i Innstillinger.";
 
@@ -54,7 +54,7 @@
 
 /*footer*/
 "footer_map_appearance_explanation" = "Drei kartet med to fingre:\nKartet kan dreies med to fingre. Når dette er av, ligger nord alltid opp.\n\nAutozoom ved start:\nZoomer inn på posisjonen din hver gang appen åpnes eller kommer tilbake i forgrunnen. Krever tilgang til posisjon.";
-"notifications_explanation" = "Hvis du vil, kan vi varsle deg om nedbør som er på vei mot der du er. Da sender appen posisjonen din til serverne våre i bakgrunnen.";
+"notifications_explanation" = "Hvis du vil, kan vi varsle deg om nedbør som er på vei mot der du er. Da sender appen posisjonen din til serverne våre i bakgrunnen.\n\nmeteocool er ikke en offisiell varslingstjeneste. Varsler kan komme for sent eller utebli. Følg farevarslene fra din nasjonale værtjeneste ved farlig vær.";
 
 /*dataPushNotification*/
 "Enable Notifications" = "Slå på varslinger";
@@ -179,13 +179,13 @@
 "source_noaa" = "Radar USA, hver radars egne sveip (NEXRAD Level III) · allemannseie; bearbeidet av meteocool og derfor ikke NOAAs originale data";
 "source_noaa_mrms" = "Radar USA og det sørlige Canada: kompositt, kolonnemaks, ekkotopper, VIL og 3D-volumer · allemannseie; bearbeidet av meteocool og derfor ikke NOAAs originale data";
 "source_environment_canada" = "Radar det sørlige Canada, i MRMS-mosaikken · Canadian radar data was provided courtesy of Environment Canada";
-"source_blitzortung" = "Lyn";
+"source_blitzortung" = "Lyn · CC BY-SA 4.0, bearbeidet";
 "source_openmeteo" = "Modellsammenligning · CC BY 4.0";
 "source_osm" = "Kartdata for bakgrunnskart · ODbL";
 "source_protomaps" = "Kartfliser for bakgrunnskart";
 "source_eumetnet" = "Radar fra alle nettverkene over unntatt Tysklands, USAs og Canadas, levert gjennom denne";
 "source_mapterhorn" = "Terreng i 3D-kartet · åpne høydedata, for det meste CC BY 4.0. Trykk for å se alle kildene.";
-"source_freepik" = "Grafikk laget av Freepik fra Flaticon";
+"source_freepik" = "Grafikk laget av Freepik";
 "source_gorbachev" = "Ikoner i tegnforklaringen";
 
 /* Open-source licences (Licences.json, LicenceViewController) */

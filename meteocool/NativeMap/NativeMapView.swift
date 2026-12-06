@@ -1133,7 +1133,7 @@ final class NativeMapView: UIView, MKMapViewDelegate, NativeMapContext, UIGestur
            let credit = RadarEngine.credit(network: network), !names.contains(credit) {
             names.append(credit)
         }
-        if isOn(.lightning) || model.capability == .lightning { names.append("© Blitzortung.org") }
+        if isOn(.lightning) || model.capability == .lightning { names.append("© Blitzortung.org (CC BY-SA 4.0)") }
         model.credits = names.joined(separator: ", ")
     }
 
