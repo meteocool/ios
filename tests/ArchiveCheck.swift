@@ -218,6 +218,11 @@ struct ArchiveCheck {
         precondition(RadarTimeline(series: series, clock: end, product: .colmax, window: window).drawn == .hx)
         // Nearest step stays inside.
         precondition(timeline.step(nearest: end + 3600) == end && timeline.step(nearest: start - 3600) == start)
+        // A window opens on the frame a link names, else on its end, and a
+        // frame outside it is not asked for (core's linkedFrame.test.ts).
+        precondition(timeline.opening(nil) == end && timeline.opening(start + 600) == start + 600)
+        precondition(timeline.opening(end + 3600) == end && timeline.opening(start - 3600) == end)
+        precondition(live.opening(nil) == nil, "Live has no window to open")
     }
 
     static func strikes() {

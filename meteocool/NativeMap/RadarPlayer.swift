@@ -97,20 +97,22 @@ final class RadarPlayer: ObservableObject {
         return !noForecast || index < now
     }
 
-    func setTimeline(_ next: RadarTimeline) {
+    /// `wanted`: the frame a link names, which a window newly opened opens on.
+    func setTimeline(_ next: RadarTimeline, wanted: Int? = nil) {
         let previous = step
         let wasWindow = timeline.window
         timeline = next
         loading = false
         if let window = next.window {
-            // A window opens on its first step, and keeps the step on screen
-            // when it is the same window again (a wake, a product).
+            // A window opens on the frame a link named, else on its end
+            // (`RadarTimeline.opening`), and keeps the step on screen when it
+            // is the same window again (a wake, a product).
             followsLive = false
             if wasWindow == window, let previous, let same = next.steps.firstIndex(of: previous) {
                 index = same
             } else {
                 pause()
-                index = 0
+                index = next.opening(wanted).flatMap { next.steps.firstIndex(of: $0) } ?? 0
             }
         } else if !playing, followsLive || previous == nil || wasWindow != nil, let now = nowIndex {
             index = now

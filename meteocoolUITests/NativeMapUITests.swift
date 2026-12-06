@@ -725,7 +725,7 @@ final class NativeMapUITests: XCTestCase {
         XCTAssertTrue(element("nativeMap.compare").waitForExistence(timeout: 10))
         // The models answer, or say they could not (Open-Meteo is a
         // service of its own, and slow or limited now and then).
-        let days = app.staticTexts["Next 7 Days"].firstMatch, failed = element("nativeMap.compare.error")
+        let days = app.staticTexts["Next 7 days"].firstMatch, failed = element("nativeMap.compare.error")
         let deadline = Date().addingTimeInterval(60)
         while Date() < deadline, !days.exists, !failed.exists { RunLoop.current.run(until: Date().addingTimeInterval(0.5)) }
         XCTAssertTrue(days.exists || failed.exists, "The models answered or said they could not")

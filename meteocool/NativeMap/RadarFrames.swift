@@ -563,6 +563,17 @@ struct RadarTimeline: Sendable {
         return ColumnEncoding(encoding: first.encoding)
     }
 
+    /// The step a window opens on when asked for `wanted`, a link's frame or
+    /// else the window's end (core's `requestOnWindow` and `frameInWindow`):
+    /// that step if it can be shown, else the nearest before it that can,
+    /// else the newest observation. A missed scan is no reason to open a
+    /// link somewhere else entirely.
+    func opening(_ wanted: Int?) -> Int? {
+        guard let window else { return nil }
+        let wanted = wanted.flatMap { window.contains($0) ? $0 : nil } ?? window.end
+        return steps.last { $0 <= wanted && isPlayable($0) } ?? now
+    }
+
     /// The step closest to `time`, among those that can be shown.
     func step(nearest time: Int) -> Int? {
         steps.filter(isPlayable).min { abs($0 - time) < abs($1 - time) }
