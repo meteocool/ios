@@ -25,6 +25,15 @@ final class meteocoolUITests: XCTestCase {
         tap("Not Now") // notifications are optional
     }
 
+    /// The location prompt again, whatever an earlier test answered. The
+    /// notifications' answer cannot be reset this way: `scripts/test.sh`
+    /// installs the app afresh for each run, and the tests that allow them
+    /// come after the ones that deny them.
+    private func askLocationAfresh() {
+        app.resetAuthorizationStatus(for: .location)
+        app.launch()
+    }
+
     /// A simulator that already answered the prompt shows none.
     private func denySystemPrompt(timeout: TimeInterval = 3) {
         let alert = SpringboardHelper.springboard.alerts.firstMatch
@@ -171,11 +180,19 @@ final class meteocoolUITests: XCTestCase {
                 // carry a small sheet past it.
                 for _ in 0..<12 {
                     if label.isHittable { break }
-                    let up = label.exists ? label.frame.midY > table.frame.midY : index >= previousIndex
-                    let from = table.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: up ? 0.7 : 0.3))
-                    from.press(forDuration: 0.05, thenDragTo: table.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: up ? 0.35 : 0.65)))
+                    // Towards it from the options on screen: an offscreen row's
+                    // frame is an estimate, at the largest sizes a stale one.
+                    let shown = options.indices.filter { table.staticTexts[options[$0]].isHittable }
+                    let up = shown.isEmpty ? index >= previousIndex : shown.allSatisfy { $0 < index }
+                    // Drags inside what is on screen: the table runs below it.
+                    let window = app.windows.firstMatch
+                    let screen = window.frame.intersection(table.frame)
+                    func point(_ y: CGFloat) -> XCUICoordinate {
+                        window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: (screen.minY + screen.height * y) / window.frame.height))
+                    }
+                    point(up ? 0.7 : 0.3).press(forDuration: 0.05, thenDragTo: point(up ? 0.35 : 0.65))
                 }
-                XCTAssertTrue(label.isHittable)
+                XCTAssertTrue(label.isHittable, options[index])
                 // Measures only the rows visible right before each selection.
                 // Tables create offscreen rows on demand, so offscreen frames are estimates.
                 let visible = options.compactMap { option -> (String, CGFloat, CGSize)? in
@@ -723,6 +740,7 @@ final class meteocoolUITests: XCTestCase {
     }
 
     func testDeniedPermissionsRemainUsable() {
+        askLocationAfresh()
         XCTAssertTrue(app.staticTexts["Welcome to meteocool"].waitForExistence(timeout: 10), "Run this test on a fresh installation")
         tap("Continue")
         tap("Continue") // location
@@ -747,6 +765,7 @@ final class meteocoolUITests: XCTestCase {
     }
 
     func testLocationRecoveryFromSystemSettings() {
+        askLocationAfresh()
         completeOnboardingWithoutPermissions()
         tap("map.location")
         tap("Change in Settings")

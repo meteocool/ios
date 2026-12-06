@@ -8,6 +8,11 @@ regenerate
 step "Resolving simulator"
 UDID="$(booted_simulator)"
 
+# A fresh install: the permission tests start from prompts never answered,
+# which only removing the app resets for notifications.
+prefix="$(cat Config/Base.xcconfig Local.xcconfig 2>/dev/null | grep '^BUNDLE_PREFIX' | tail -1 | sed 's/.*= *//' || true)"
+xcrun simctl uninstall "$UDID" "$prefix.meteocool" >/dev/null 2>&1 || true
+
 step "Testing $SCHEME"
 xcodebuild -project "$PROJECT" -scheme "$SCHEME" \
     -destination "id=$UDID" \
