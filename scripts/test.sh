@@ -38,10 +38,13 @@ fresh_install
 if [ $# -gt 0 ]; then
     run_tests "$@"
 else
-    run_tests "${GRANTS[@]/#/-skip-testing:}"
+    # Both passes run, whatever the first one's outcome.
+    first=0
+    run_tests "${GRANTS[@]/#/-skip-testing:}" || first=$?
     step "Testing $SCHEME: the tests that grant permissions, on a fresh install"
     fresh_install
     run_tests "${GRANTS[@]/#/-only-testing:}"
+    [ "$first" -eq 0 ] || fail "tests failed in the first pass"
 fi
 
 ok "tests passed"
