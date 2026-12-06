@@ -27,8 +27,8 @@ final class meteocoolUITests: XCTestCase {
 
     /// The location prompt again, whatever an earlier test answered. The
     /// notifications' answer cannot be reset this way: `scripts/test.sh`
-    /// installs the app afresh for each run, and the tests that allow them
-    /// come after the ones that deny them.
+    /// installs the app afresh for each run, and runs the tests that allow
+    /// them last, on an install of their own.
     private func askLocationAfresh() {
         app.resetAuthorizationStatus(for: .location)
         app.launch()
