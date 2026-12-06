@@ -589,7 +589,7 @@ final class NativeMapUITests: XCTestCase {
         waitForSeries()
         let strip = element("nativeMap.strip.feedStopped")
         XCTAssertTrue(strip.waitForExistence(timeout: 15), "Radar data not coming in")
-        XCTAssertTrue(strip.staticTexts["Radar Data Not Coming In"].exists)
+        XCTAssertTrue(strip.staticTexts["Radar data not coming in"].exists)
         screenshot("radar feed stopped")
         let middle = timeline.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.4))
         middle.press(forDuration: 0.05, thenDragTo: timeline.coordinate(withNormalizedOffset: CGVector(dx: 0.97, dy: 0.4)))
@@ -1580,7 +1580,7 @@ final class NativeMapUITests: XCTestCase {
         XCTAssertTrue(motion.waitForExistence(timeout: 5))
         for _ in 0 ..< 4 where !motion.isHittable { element("nativeMap.layers").swipeUp() }
         XCTAssertFalse(motion.isEnabled, "No motion in the past")
-        XCTAssertTrue(motion.label.contains("Not kept in the archive"), "Says why: \(motion.label)")
+        XCTAssertTrue(motion.label.contains("Not in the archive"), "Says why: \(motion.label)")
         // The rest answer for the step, the radars' marks among them.
         // Mesocyclones switch from the storm key alone, below.
         XCTAssertTrue(app.switches["nativeMap.layers.sites"].firstMatch.isEnabled, "The radars' marks have a past")
@@ -1596,7 +1596,7 @@ final class NativeMapUITests: XCTestCase {
         for _ in 0 ..< 5 where !(mesocyclones.exists && mesocyclones.isHittable) { element("nativeMap.stormKey").swipeUp() }
         XCTAssertTrue(mesocyclones.exists)
         XCTAssertFalse(mesocyclones.isEnabled, "No mesocyclones in the past")
-        XCTAssertTrue(app.staticTexts["Not kept in the archive. Back to live to see it."].exists, "Says why")
+        XCTAssertTrue(app.staticTexts["Not in the archive. Go back to live to see it."].exists, "Says why")
         XCTAssertTrue(stormKeySwitch("lightning").isEnabled, "Lightning has a past")
     }
 
@@ -2649,6 +2649,25 @@ final class NativeMapUITests: XCTestCase {
         element("nativeMap.layers.close").tap()
     }
 
+    /// The tray's menu of what to show (reflectivity, velocity, …).
+    private var quantityPicker: XCUIElement { element("nativeMap.site.quantity") }
+
+    /// Whether the tray's menu shows `name` as chosen.
+    private func showsQuantity(_ name: String) -> Bool {
+        (quantityPicker.value as? String) == name || quantityPicker.label.hasSuffix(name)
+    }
+
+    /// Picks `name` from the tray's menu of what to show.
+    private func chooseQuantity(_ name: String, file: StaticString = #filePath, line: UInt = #line) {
+        XCTAssertTrue(quantityPicker.waitForExistence(timeout: 10), "What to show", file: file, line: line)
+        quantityPicker.tap()
+        let option = app.buttons.matching(NSPredicate(format: "label == %@ AND identifier != %@", name, "nativeMap.site.quantity")).firstMatch
+        XCTAssertTrue(option.waitForExistence(timeout: 5), name, file: file, line: line)
+        option.tap()
+        // The menu gone first: iOS 18 drops a tap while it closes.
+        XCTAssertTrue(option.waitForNonExistence(timeout: 5), file: file, line: line)
+    }
+
     /// Opens a radar from its mark, and waits for its sweep to be drawn.
     @discardableResult
     private func openSite(_ code: String, name: String, file: StaticString = #filePath, line: UInt = #line) -> XCUIElement {
@@ -2689,8 +2708,7 @@ final class NativeMapUITests: XCTestCase {
         let tray = element("nativeMap.site")
         XCTAssertTrue(tray.waitForExistence(timeout: 20), "The linked radar")
         XCTAssertEqual(tray.label, "Offenthal radar")
-        XCTAssertTrue(tray.buttons["Velocity"].firstMatch.waitForExistence(timeout: 10))
-        XCTAssertTrue(tray.buttons["Velocity"].firstMatch.isSelected)
+        XCTAssertTrue(waitFor(timeout: 10) { self.showsQuantity("Velocity") }, "The linked sweep: \(self.quantityPicker.value ?? "")")
         let tilt = element("nativeMap.site.tilt")
         XCTAssertTrue(waitForValue(tilt) { $0.hasPrefix("1.5° ") }, "The linked tilt: \(tilt.value ?? "")")
         // The radar's reach in view: its mark on screen.
@@ -2767,10 +2785,8 @@ final class NativeMapUITests: XCTestCase {
         screenshot("site reflectivity")
 
         // Velocity is offered, the site publishing it, with its own legend.
-        let velocity = tray.buttons["Velocity"].firstMatch
-        XCTAssertTrue(velocity.waitForExistence(timeout: 5))
-        velocity.tap()
-        XCTAssertTrue(velocity.isSelected)
+        chooseQuantity("Velocity")
+        XCTAssertTrue(waitFor(timeout: 5) { self.showsQuantity("Velocity") }, "Velocity: \(self.quantityPicker.value ?? "")")
         XCTAssertTrue(element("nativeMap.site.legend").waitForExistence(timeout: 10))
         XCTAssertFalse(element("nativeMap.legend").exists)
         // DWD's velocity is not dealiased by the server: the tray says so.
@@ -2787,7 +2803,7 @@ final class NativeMapUITests: XCTestCase {
         // The menu gone first: iOS 18 drops a tap while it closes.
         XCTAssertTrue(tilts.firstMatch.waitForNonExistence(timeout: 5))
         // Storm-relative needs a storm to take the motion of.
-        tray.buttons["Storm-relative"].firstMatch.tap()
+        chooseQuantity("Storm-relative")
         XCTAssertTrue(waitForLabel(note) { $0.hasPrefix("Select a storm") })
         // Or set by hand: a speed on the stepper, a heading on the dial.
         let motion = element("nativeMap.site.motion")
