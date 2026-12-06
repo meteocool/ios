@@ -1283,7 +1283,9 @@ final class NativeMapUITests: XCTestCase {
         // its storms and its cores do not always meet in one scan.
         let core = try XCTUnwrap(pinnedCores().first, "Staging lists the pinned window's storm cores")
         let code = "2026102012009999999998"
-        app.launchEnvironment["MC_CELL_FIXTURE"] = Self.cellFixture(code: code, lat: core.lat, lon: core.lon, volume: core.path)
+        // Seen at the window's last frame, which the link opens on.
+        app.launchEnvironment["MC_CELL_FIXTURE"] = Self.cellFixture(code: code, lat: core.lat, lon: core.lon, volume: core.path,
+                                                                    at: ISO8601DateFormatter().date(from: Self.pinnedEnd)!)
         // Cut across, as the link says.
         launch(link: "?latLonZ=\(core.lat),\(core.lon),8&cell=\(code)&cut=90", pinned: true)
         XCTAssertTrue(element("nativeMap.storm.details").waitForExistence(timeout: 30))
@@ -1318,11 +1320,13 @@ final class NativeMapUITests: XCTestCase {
 
     /// A KONRAD3D cell measured in three layers, as `/cells/tracks/{code}`
     /// sends it, seen a minute ago.
-    private static func cellFixture(code: String, lat: Double = 48.14, lon: Double = 11.56, volume: String? = nil) -> String {
+    /// `at`: when the cell was last seen, a minute ago unless it is a past window's.
+    private static func cellFixture(code: String, lat: Double = 48.14, lon: Double = 11.56, volume: String? = nil,
+                                    at: Date = Date().addingTimeInterval(-60)) -> String {
         let iso = ISO8601DateFormatter()
-        let seen = iso.string(from: Date().addingTimeInterval(-60))
-        let born = iso.string(from: Date().addingTimeInterval(-40 * 60))
-        let before = iso.string(from: Date().addingTimeInterval(-11 * 60))
+        let seen = iso.string(from: at)
+        let born = iso.string(from: at.addingTimeInterval(-39 * 60))
+        let before = iso.string(from: at.addingTimeInterval(-10 * 60))
         let volumePart = volume.map { " \"volume\": {\"path\": \"\($0)\", \"coverage\": 0.9, \"sites\": [\"isn\"], \"tier\": 2}," } ?? ""
         return """
         {"type": "Feature", "properties": {"code": "\(code)", "first_seen": "\(born)", "last_seen": "\(seen)",
@@ -1969,7 +1973,9 @@ final class NativeMapUITests: XCTestCase {
         let glow = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Glow'")).firstMatch
         XCTAssertTrue(glow.waitForExistence(timeout: 5), "The menu names each style")
         XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Cloud'")).firstMatch.exists)
-        XCTAssertFalse(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Shells'")).firstMatch.exists, "Not on the map")
+        // Shells are Studio's style; the map's view mode of that name is another button.
+        XCTAssertFalse(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Shells' AND NOT (identifier BEGINSWITH 'nativeMap.3d.mode.')")).firstMatch.exists,
+                       "Not on the map")
         glow.tap()
         XCTAssertTrue(waitForValue(style, timeout: 5) { _ in style.label == "Storm style: Glow" }, style.label)
         sleep(4)
