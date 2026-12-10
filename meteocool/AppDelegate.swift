@@ -130,9 +130,12 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
             }
             return
         }
-        SharedNotificationManager.clearNotifications()
-        acknowledgeNotification(retry: true, from: "push") { success in
-            completionHandler(success ? .newData : .failed)
+        let deliveryID = userInfo["delivery_id"] as? String
+        Task {
+            await SharedNotificationManager.clearNotifications(matching: deliveryID)
+            acknowledgeNotification(retry: true, from: "push") { success in
+                completionHandler(success ? .newData : .failed)
+            }
         }
     }
 

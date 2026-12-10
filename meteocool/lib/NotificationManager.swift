@@ -231,6 +231,14 @@ import UserNotifications
         UNUserNotificationCenter.current().removeAllDeliveredNotifications()
     }
 
+    func clearNotifications(matching deliveryID: String?) async {
+        let center = UNUserNotificationCenter.current()
+        let delivered = await center.deliveredNotifications()
+        let ids = NotificationDelivery.identifiers(in: delivered.map(\.request), deliveryID: deliveryID)
+        center.removeDeliveredNotifications(withIdentifiers: ids)
+        if ids.count == delivered.count { try? await center.setBadgeCount(0) }
+    }
+
     func setToken(token: String) {
         pushToken = token
         defaults?.set(token, forKey: "pushToken")
