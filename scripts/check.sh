@@ -7,6 +7,8 @@ bash scripts/check-ar.sh
 node tests/geolocation-check.mjs
 scratch="$(mktemp -d)"
 trap 'rm -rf "$scratch"' EXIT
+xcrun swiftc Shared/NotificationDelivery.swift tests/NotificationDeliveryCheck.swift -o "$scratch/check-delivery"
+"$scratch/check-delivery"
 xcrun swiftc NotificationService/NotificationService.swift Shared/UserAgent.swift Shared/AlertHistory.swift Shared/AlertMute.swift tests/NotificationServiceCheck.swift -o "$scratch/check-notification"
 "$scratch/check-notification"
 xcrun swiftc meteocool/lib/MapShare.swift tests/MapShareCheck.swift -o "$scratch/check-share"
