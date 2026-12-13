@@ -15,10 +15,10 @@
 
 /* Location Page Onboarding */
 "Location Access" = "Locatietoegang";
-"onboarding_location_permission" = "Om je huidige locatie op de kaart te tonen, hebben we je toestemming nodig.\n\nWe delen of bewaren je locatiegegevens nooit.";
+"onboarding_location_permission" = "Om je huidige locatie op de kaart te tonen, hebben we je toestemming nodig.\n\nWe delen je locatiegegevens nooit.";
 
 /* Notifications Page Onboarding */
-"onboarding_notification_text" = "Krijg een melding kort voordat het gaat regenen waar je bent, ook als meteocool gesloten is.\n\nDaarvoor vraagt je apparaat ook om locatietoegang op de achtergrond. Geen zorgen, dat kost je batterij nauwelijks iets.";
+"onboarding_notification_text" = "Krijg een melding kort voordat het gaat regenen waar je bent, ook als meteocool gesloten is.\n\nDaarvoor vraagt je apparaat ook om locatietoegang op de achtergrond. Geen zorgen, dat kost je batterij nauwelijks iets.\n\nmeteocool is geen officiële waarschuwingsdienst.";
 "tell_me_before_it_rains" = "Waarschuw me voor regen!";
 "onboarding_settings_footnote" = "Je kunt dit altijd wijzigen in Instellingen.";
 
@@ -54,7 +54,7 @@
 
 /*footer*/
 "footer_map_appearance_explanation" = "Kaart draaien met twee vingers:\nDraai de kaart met twee vingers. Staat dit uit, dan blijft het noorden altijd boven.\n\nAutomatisch zoomen na start:\nZoomt in op je locatie zodra de app opent of weer op de voorgrond komt. Vereist locatietoegang.";
-"notifications_explanation" = "Als je wilt, waarschuwen we je voor neerslag die op je huidige locatie afkomt. Daarvoor stuurt de app je locatie op de achtergrond naar onze servers.";
+"notifications_explanation" = "Als je wilt, waarschuwen we je voor neerslag die op je huidige locatie afkomt. Daarvoor stuurt de app je locatie op de achtergrond naar onze servers.\n\nmeteocool is geen officiële waarschuwingsdienst. Meldingen kunnen te laat komen of uitblijven. Volg bij gevaarlijk weer de waarschuwingen van je nationale weerdienst.";
 
 /*dataPushNotification*/
 "Enable Notifications" = "Meldingen inschakelen";
@@ -179,13 +179,13 @@
 "source_noaa" = "Radar Verenigde Staten, de eigen sweeps van elke radar (NEXRAD Level III) · publiek domein; bewerkt door meteocool, dus niet de oorspronkelijke gegevens van NOAA";
 "source_noaa_mrms" = "Radar Verenigde Staten en Zuid-Canada: composiet, kolommaximum, echotops, VIL en 3D-volumes · publiek domein; bewerkt door meteocool, dus niet de oorspronkelijke gegevens van NOAA";
 "source_environment_canada" = "Radar Zuid-Canada, in het MRMS-mozaïek · Canadian radar data was provided courtesy of Environment Canada";
-"source_blitzortung" = "Bliksem";
+"source_blitzortung" = "Bliksem · CC BY-SA 4.0, bewerkt";
 "source_openmeteo" = "Modelvergelijking · CC BY 4.0";
 "source_osm" = "Basiskaartgegevens · ODbL";
 "source_protomaps" = "Basiskaarttegels";
 "source_eumetnet" = "Radar van elk netwerk hierboven behalve dat van Duitsland, de Verenigde Staten en Canada, via deze bron geleverd";
 "source_mapterhorn" = "Terrein in de 3D-kaart · open hoogtegegevens, meest CC BY 4.0. Tik voor alle bronnen.";
-"source_freepik" = "Artwork designed by Freepik from Flaticon";
+"source_freepik" = "Artwork designed by Freepik";
 "source_gorbachev" = "Legendapictogrammen";
 
 /* Open-source licences (Licences.json, LicenceViewController) */

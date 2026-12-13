@@ -1620,6 +1620,13 @@ extension ViewController: NativeMapHost {
         return true
     }
 
+    func presentOnTop(_ controller: UIViewController) -> Bool {
+        let top = presentedViewController ?? self
+        guard !top.isBeingDismissed, top.presentedViewController == nil else { return false }
+        top.present(controller, animated: true)
+        return true
+    }
+
     func mapCovered(_ covered: Bool, by owner: String) {
         setCovered(.expandedSheet, covered)
     }

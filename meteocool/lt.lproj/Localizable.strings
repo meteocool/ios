@@ -15,10 +15,10 @@
 
 /* Location Page Onboarding */
 "Location Access" = "Vietovės prieiga";
-"onboarding_location_permission" = "Kad galėtume parodyti tavo dabartinę vietą žemėlapyje, mums reikia tavo leidimo.\n\nNiekada nebendrinsime ir nesaugosime tavo vietovės duomenų.";
+"onboarding_location_permission" = "Kad galėtume parodyti tavo dabartinę vietą žemėlapyje, mums reikia tavo leidimo.\n\nNiekada nebendrinsime tavo vietovės duomenų.";
 
 /* Notifications Page Onboarding */
-"onboarding_notification_text" = "Gauk pranešimą prieš pat pradedant lyti ten, kur esi, net kai meteocool uždaryta.\n\nTam tavo įrenginys dar paprašys leidimo naudoti vietovę fone. Nesijaudink, baterijos tai neiškraus.";
+"onboarding_notification_text" = "Gauk pranešimą prieš pat pradedant lyti ten, kur esi, net kai meteocool uždaryta.\n\nTam tavo įrenginys dar paprašys leidimo naudoti vietovę fone. Nesijaudink, baterijos tai neiškraus.\n\nmeteocool nėra oficiali perspėjimų tarnyba.";
 "tell_me_before_it_rains" = "Pranešk prieš lietų!";
 "onboarding_settings_footnote" = "Tai bet kada gali pakeisti nustatymuose.";
 
@@ -54,7 +54,7 @@
 
 /*footer*/
 "footer_map_appearance_explanation" = "Žemėlapio sukimas dviem pirštais:\nSuk žemėlapį dviem pirštais. Kai išjungta, šiaurė visada lieka viršuje.\n\nAutomatinis priartinimas paleidus:\nPriartina prie tavo vietos kaskart, kai programėlė atidaroma ar vėl grįžta į pirmą planą. Reikia vietovės prieigos.";
-"notifications_explanation" = "Jei nori, galime įspėti tave apie kritulius, artėjančius prie tavo dabartinės vietos. Tam programėlė fone siunčia tavo vietą į mūsų serverius.";
+"notifications_explanation" = "Jei nori, galime įspėti tave apie kritulius, artėjančius prie tavo dabartinės vietos. Tam programėlė fone siunčia tavo vietą į mūsų serverius.\n\nmeteocool nėra oficiali perspėjimų tarnyba. Pranešimai gali vėluoti arba visai neateiti. Esant pavojingiems orams vadovaukis savo nacionalinės meteorologijos tarnybos perspėjimais.";
 
 /*dataPushNotification*/
 "Enable Notifications" = "Įjungti pranešimus";
@@ -179,13 +179,13 @@
 "source_noaa" = "JAV radaras, kiekvieno radaro skenavimai (NEXRAD Level III) · viešasis domenas; apdoroti meteocool, todėl tai nėra NOAA originalūs duomenys";
 "source_noaa_mrms" = "JAV ir pietų Kanados radaras: kompozitas, stulpelio maksimumas, aido viršūnės, VIL ir 3D tūriai · viešasis domenas; apdoroti meteocool, todėl tai nėra NOAA originalūs duomenys";
 "source_environment_canada" = "Pietų Kanados radarai, MRMS mozaikoje · Canadian radar data was provided courtesy of Environment Canada";
-"source_blitzortung" = "Žaibai";
+"source_blitzortung" = "Žaibai · CC BY-SA 4.0, su pakeitimais";
 "source_openmeteo" = "Modelių palyginimas · CC BY 4.0";
 "source_osm" = "Fono žemėlapio duomenys · ODbL";
 "source_protomaps" = "Fono žemėlapio plytelės";
 "source_eumetnet" = "Visų aukščiau išvardytų tinklų, išskyrus Vokietijos, JAV ir Kanados, radarai, gaunami per jį";
 "source_mapterhorn" = "Reljefas 3D žemėlapyje · atvirieji aukščių duomenys, daugiausia CC BY 4.0. Bakstelėk, kad pamatytum visus šaltinius.";
-"source_freepik" = "Artwork designed by Freepik from Flaticon";
+"source_freepik" = "Artwork designed by Freepik";
 "source_gorbachev" = "Legendos piktogramos";
 
 /* Open-source licences (Licences.json, LicenceViewController) */

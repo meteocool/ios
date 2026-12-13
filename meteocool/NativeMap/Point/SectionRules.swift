@@ -3,8 +3,9 @@
 //  meteocool
 //
 //  A vertical cross-section of reflectivity along a line the reader drew
-//  (core's `lib/section.ts`): its wire format, the query, which moments
-//  and windows have one, and the picture and axes the panel draws.
+//  (core's `lib/section.ts`): its wire format, the query, how long its
+//  line gets, which steps and windows have one, and the picture and axes the
+//  panel draws.
 //
 //  No app dependencies: scripts/check.sh compiles it with
 //  tests/NativeMapSectionCheck.swift (core's `section.test.ts`).
@@ -58,10 +59,21 @@ enum SectionRules {
     static let pastSeconds = 24 * 60 * 60
     /// The answer for a moment whose sweeps are no longer kept.
     static let gone = 410
+    /// The answers that say "not just now" (`BUSY`).
+    static let busy: Set<Int> = [429, 502, 503, 504]
     /// How long a handle must rest before the section is asked for again (`SETTLE_MS`).
     static let settleSeconds = 0.15
+    /// How long an end must rest before its place is looked up (`NAME_REST_MS`).
+    static let nameSeconds = 0.3
     /// How far east of a placed first end the warming line reaches, km (`WARM_KM`).
     static let warmKm = 1.5
+    /// The longest and the shortest line a section is drawn along, in metres
+    /// (`SECTION_MAX_M`, `SECTION_MIN_M`).
+    static let maxM = 400_000.0
+    static let minM = 1_000.0
+    /// How far short of the longest line the app stops (`SLACK_M`): more than
+    /// rounding the ends to five decimals and `distanceM` are out by together.
+    private static let slackM = 100.0
 
     enum DecodeError: Error, Equatable {
         case notASection
@@ -108,6 +120,66 @@ enum SectionRules {
         return formatter.string(from: date)
     }
 
+    /// Metres along the ground between two points, on WGS84 (Lambert's
+    /// formula, `distanceM`): within some metres over a section's lengths.
+    static func distanceM(_ a: (lon: Double, lat: Double), _ b: (lon: Double, lat: Double)) -> Double {
+        let flattening = 1 / 298.257223563
+        func reduced(_ lat: Double) -> Double { atan((1 - flattening) * tan(lat * .pi / 180)) }
+        func squared(_ x: Double) -> Double { x * x }
+        let beta1 = reduced(a.lat), beta2 = reduced(b.lat)
+        let half = squared(sin((beta2 - beta1) / 2)) + cos(beta1) * cos(beta2) * squared(sin((b.lon - a.lon) * .pi / 360))
+        let angle = 2 * asin(min(1, half.squareRoot()))
+        guard angle > 0 else { return 0 }
+        let mean = (beta1 + beta2) / 2, apart = (beta2 - beta1) / 2
+        let x = (angle - sin(angle)) * squared(sin(mean) * cos(apart) / cos(angle / 2))
+        let y = (angle + sin(angle)) * squared(cos(mean) * sin(apart) / sin(angle / 2))
+        return equatorM * (angle - flattening / 2 * (x + y))
+    }
+
+    private static let equatorM = 6_378_137.0
+
+    /// Whether a line from `from` may end at `to`: no longer than a section goes (`withinReach`).
+    static func withinReach(from: (lon: Double, lat: Double), to: (lon: Double, lat: Double)) -> Bool {
+        distanceM(from, to) <= maxM - slackM
+    }
+
+    /// Whether a section can be drawn along the line at all: neither too long nor too short (`sectionFits`).
+    static func fits(from: (lon: Double, lat: Double), to: (lon: Double, lat: Double)) -> Bool {
+        withinReach(from: from, to: to) && distanceM(from, to) >= minM
+    }
+
+    /// A latitude's height on the Mercator map, in radians, and back.
+    private static func mercator(_ lat: Double) -> Double { log(tan(.pi / 4 + lat * .pi / 360)) }
+    private static func latitude(_ y: Double) -> Double { (2 * atan(exp(y)) - .pi / 2) * 180 / .pi }
+
+    /// The furthest a line from `from` gets towards `to` (`reachTowards`):
+    /// `to` itself within reach, else the point on the straight line the map
+    /// draws between them where the longest section ends.
+    static func reachTowards(from: (lon: Double, lat: Double), to: (lon: Double, lat: Double)) -> (lon: Double, lat: Double) {
+        if withinReach(from: from, to: to) { return to }
+        let y0 = mercator(from.lat), y1 = mercator(to.lat)
+        func along(_ t: Double) -> (lon: Double, lat: Double) {
+            (from.lon + (to.lon - from.lon) * t, latitude(y0 + (y1 - y0) * t))
+        }
+        var inside = 0.0, outside = 1.0
+        for _ in 0 ..< 32 {
+            let middle = (inside + outside) / 2
+            if withinReach(from: from, to: along(middle)) { inside = middle } else { outside = middle }
+        }
+        return along(inside)
+    }
+
+    /// The ring a line from `from` can end within, closed (`reachRing`).
+    static func reachRing(_ from: (lon: Double, lat: Double), points: Int = 96) -> [(lon: Double, lat: Double)] {
+        let y0 = mercator(from.lat)
+        // Well past the limit on the map, whose scale grows with the latitude.
+        let far = 2 * maxM / equatorM / cos(from.lat * .pi / 180)
+        return (0 ... points).map { i in
+            let bearing = 2 * .pi * Double(i % points) / Double(points)
+            return reachTowards(from: from, to: (from.lon + far * sin(bearing) * 180 / .pi, latitude(y0 + far * cos(bearing))))
+        }
+    }
+
     /// Whether the radars' sweeps for `at` are still kept, `now` being now (`sectionKept`).
     static func kept(_ at: Date, now: Date) -> Bool {
         at.timeIntervalSince1970 >= now.timeIntervalSince1970 - Double(pastSeconds)
@@ -121,13 +193,33 @@ enum SectionRules {
         return Double(end) >= now.timeIntervalSince1970 - Double(pastSeconds)
     }
 
-    /// The moment a timeline step asks the section for (`momentFor`): the
-    /// step itself, or for a forecast step the newest observation, since a
-    /// section is of what the radars saw. Nil without a step.
-    static func moment(shown: Int?, newest: Int?) -> (at: Date, observed: Bool)? {
-        guard let shown, shown > 0 else { return nil }
-        let forecast = (newest ?? 0) > 0 && shown > newest!
-        return (Date(timeIntervalSince1970: TimeInterval(forecast ? newest! : shown)), !forecast)
+    /// How far back the panel's own player goes live, in seconds: as far as the map's (`REEL_SPAN_S`).
+    static let reelSeconds = 2 * 60 * 60
+    /// The grid the steps are on.
+    static let stepSeconds = 300
+
+    /// The steps the panel's player has, unix seconds, oldest first
+    /// (`sectionSteps`): live, the two hours up to the newest observation,
+    /// and in a past window its own steps, as far as their sweeps are kept.
+    /// Never a forecast step: a section is of what the radars saw.
+    static func steps(window: (start: Int, end: Int)?, newest: Int?, now: Date) -> [Int] {
+        guard let span = window ?? newest.flatMap({ $0 > 0 ? (start: $0 - reelSeconds, end: $0) : nil }) else { return [] }
+        return stride(from: span.start, through: span.end, by: stepSeconds)
+            .filter { kept(Date(timeIntervalSince1970: TimeInterval($0)), now: now) }
+    }
+
+    /// The step a new line's section opens at (`openingStep`): the map's, or
+    /// the nearest there is. Nil without steps.
+    static func openingStep(_ steps: [Int], shown: Int?) -> Int? {
+        guard let shown, shown > 0 else { return steps.last }
+        return steps.last { $0 <= shown } ?? steps.first
+    }
+
+    /// The distance axis' labels: every tick but those under A's or B's own,
+    /// the last with the unit, where the axis is read off.
+    static func axisLabels(_ ticks: [(km: Int, at: Double)]) -> [(text: String, at: Double)] {
+        let labelled = ticks.filter { $0.at > 0.06 && $0.at < 0.9 }
+        return labelled.enumerated().map { ($1.km.description + ($0 == labelled.count - 1 ? " km" : ""), $1.at) }
     }
 
     /// The ink the unseen cells are hatched in: light on a dark panel, dark on a light one.
@@ -198,13 +290,15 @@ enum SectionRules {
     /// The distance along the line in whole kilometres (`lengthKm`).
     static func lengthKm(_ header: SectionHeader) -> Int { Int((header.lengthM / 1000).rounded()) }
 
-    /// How old the newest and oldest sweeps are against the section's
-    /// moment, in whole minutes; nil without sweeps (`sweepAges`).
-    static func sweepAges(_ header: SectionHeader) -> (newest: Int, oldest: Int)? {
-        guard let scanned = header.scannedAt.flatMap(parse), let oldest = header.oldestScanAt.flatMap(parse),
-              let at = parse(header.at) else { return nil }
-        func minutes(_ date: Date) -> Int { max(0, Int((at.timeIntervalSince(date) / 60).rounded())) }
-        return (minutes(scanned), minutes(oldest))
+    /// One end of the line in the panel: "Kassel (A)", or the letter alone
+    /// where no place is known (core's `endLabel`).
+    static func endLabel(_ name: String?, _ letter: String) -> String {
+        name.map { "\($0) (\(letter))" } ?? letter
+    }
+
+    /// When the newest of its scans was made, unix seconds; nil without any.
+    static func latestScan(_ header: SectionHeader) -> Int? {
+        header.scannedAt.flatMap(parse).map { Int($0.timeIntervalSince1970) }
     }
 
     /// An ISO time with or without fractions.

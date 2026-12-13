@@ -5,8 +5,24 @@
 //  The cross-section, end to end (core's `lib/SectionManager.ts`,
 //  `layers/sectionLine.ts`, `SectionHint.svelte`): the line on the map, the
 //  handles that move it, the bar while its second end is awaited, and the
-//  section fetched for it at the timeline's step, shown in its panel
-//  (SectionPanel.swift).
+//  sections fetched for it, which its panel plays (SectionPanel.swift).
+//
+//  A section has a longest line, and the map never draws a longer one: the
+//  ring around the first end shows how far it reaches, a tap outside it
+//  places nothing and the bar says why, and a handle pulled further stops
+//  there.
+//
+//  A line opens at the step the map is on, and from there the panel keeps
+//  its own time (SectionReel.swift): its play button and scrubber move the
+//  section and not the map, and the map's player leaves the section where it
+//  is.
+//
+//  In the corner panel, beside the map rather than over it, the reader can
+//  tie the two together (`sectionSync`). Whichever is moved or played, the
+//  other goes along. Played from the panel the section leads: the map shows
+//  each step as the section does, so it stays in the past. Played from the
+//  map it runs as ever, and the section stays on its newest step while the
+//  map is in the forecast.
 //
 //  What it decides is in SectionRules.swift. The section is sampled on the
 //  server from every tilt of every radar reaching the line, as the cutaway's
@@ -28,21 +44,34 @@ final class SectionFeature: NativeMapFeature {
     private let to = SectionHandle(end: .to)
     private var hasLine = false
     private var lineOverlays: [SectionPolyline] = []
+    /// The ring a line can end within: around the first end while placing,
+    /// around the other end while a handle is pulled past it.
+    private var reachOverlays: [SectionPolyline] = []
+    private var reach: (centre: CLLocationCoordinate2D, refused: Bool)?
     private var handlesShown = Set<SectionHandle.End>()
     private let panel = SectionPanelModel()
     private let hint = SectionHintState()
     private var hintHost: UIView?
     private var drawer: MapDrawer?
     private var timer: DispatchWorkItem?
-    /// The query the last answer was for, so a step change over the same line still asks.
-    private var asked = ""
-    private var generation = 0
+    /// The lookups of what is at either end.
+    private var naming: [SectionHandle.End: Task<Void, Never>] = [:]
+    private lazy var reel = SectionReel<CrossSection>(
+        load: { [weak self] step, answer in self?.load(step, answer) },
+        publish: { [weak self] state in
+            self?.panel.show(state)
+            self?.lead(state)
+        })
+    /// Whether the panel is playing and the map goes along with it.
+    private var leading = false
+    private static let defaults = UserDefaults(suiteName: "group.org.frcy.app.meteocool")
+    private static let syncKey = "nativeMap.sectionSync"
     private var observers = Set<AnyCancellable>()
 
     func attach(to map: NativeMapContext) {
         self.map = map
         map.mapView.register(SectionHandleView.self, forAnnotationViewWithReuseIdentifier: SectionHandleView.reuse)
-        let drawer = MapDrawer(map: map, owner: "section")
+        let drawer = MapDrawer(map: map, owner: "section", half: 0.46)
         drawer.onClose = { [weak self] in self?.close() }
         self.drawer = drawer
         hint.cancel = { [weak self] in self?.close() }
@@ -50,11 +79,13 @@ final class SectionFeature: NativeMapFeature {
         let host = map.addToDock(SectionHintBar(state: hint))
         host.isHidden = true
         hintHost = host
-        panel.retry = { [weak self] in
-            self?.asked = ""
-            self?.schedule()
-        }
+        panel.retry = { [weak self] in self?.reel.retry() }
+        panel.playPause = { [weak self] in self?.playPause() }
+        panel.seek = { [weak self] step in self?.seek(step) }
+        panel.synced = Self.defaults?.bool(forKey: Self.syncKey) ?? false
+        panel.setSynced = { [weak self] in self?.setSynced($0) }
         panel.close = { [weak self] in self?.close() }
+        panel.about = { [weak self] code in self?.map?.model.site.about?(code) }
         map.model.sectionStart
             .sink { [weak self] coordinate in self?.start(at: coordinate) }
             .store(in: &observers)
@@ -66,11 +97,20 @@ final class SectionFeature: NativeMapFeature {
         map.model.sheetOpened
             .sink { [weak self] owner in if owner != "section" { self?.closeForAnother() } }
             .store(in: &observers)
+        // A newer observation: the panel's player has it too. Read once the player has.
+        map.player.$timeline
+            .sink { [weak self] _ in DispatchQueue.main.async { self?.newestDidChange() } }
+            .store(in: &observers)
+        // The map's player moved, started or stopped: read once it has.
+        map.player.$index.map { _ in }.merge(with: map.player.$playing.map { _ in })
+            .sink { [weak self] in DispatchQueue.main.async { self?.followMap() } }
+            .store(in: &observers)
         map.model.$isDark
             .sink { [weak self] dark in
                 self?.hint.dark = dark
                 self?.panel.dark = dark
                 self?.redrawLine()
+                self?.redrawReach()
             }
             .store(in: &observers)
         map.player.$palette
@@ -92,27 +132,39 @@ final class SectionFeature: NativeMapFeature {
     /// The point menu's choice: the line starts here, and the next tap ends it.
     private func start(at coordinate: CLLocationCoordinate2D) {
         guard let map else { return }
-        cancelFetch()
+        timer?.cancel()
+        reel.clear()
         removeLine()
         placing = coordinate
-        panel.reset()
         map.model.sectionOpen = true
         showHandle(from, at: coordinate)
+        showReach(around: coordinate, refused: false)
+        hint.tooFar = false
         hintHost?.isHidden = false
         UIAccessibility.post(notification: .layoutChanged, argument: hintHost)
         // The radars around the first end read now, so the line's near half
         // is warm by the time its other end is placed: a short section there,
         // whose answer nobody looks at.
-        if let moment = moment(), SectionRules.kept(moment.at, now: Date()) {
+        if let step = SectionRules.openingStep(steps(), shown: map.player.step) {
             let east = SectionRules.eastOf((coordinate.longitude, coordinate.latitude), km: SectionRules.warmKm)
-            map.fetch(map.endpoints.section(from: (coordinate.longitude, coordinate.latitude), to: east, at: moment.at)) { _, _ in }
+            map.fetch(map.endpoints.section(from: (coordinate.longitude, coordinate.latitude), to: east,
+                                            at: Date(timeIntervalSince1970: TimeInterval(step)))) { _, _ in }
         }
     }
 
-    /// A tap while placing: the other end.
+    /// A tap while placing: the other end. One too far from the first places
+    /// nothing: the bar says so, and waits for another.
     private func end(at coordinate: CLLocationCoordinate2D) {
         guard let first = placing, let map else { return }
+        guard SectionRules.withinReach(from: first.lonLat, to: coordinate.lonLat) else {
+            hint.tooFar = true
+            showReach(around: first, refused: true)
+            UINotificationFeedbackGenerator().notificationOccurred(.warning)
+            UIAccessibility.post(notification: .announcement, argument: hint.title + ". " + hint.detail)
+            return
+        }
         placing = nil
+        hideReach()
         hintHost?.isHidden = true
         UISelectionFeedbackGenerator().selectionChanged()
         // One sheet at a time: the section drawn puts the others away.
@@ -123,6 +175,8 @@ final class SectionFeature: NativeMapFeature {
         hasLine = true
         showHandle(to, at: coordinate)
         redrawLine()
+        name(from)
+        name(to)
         schedule()
         // After the other sheets have gone: one presented at a time.
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { [weak self] in self?.showPanel() }
@@ -153,10 +207,36 @@ final class SectionFeature: NativeMapFeature {
         return true
     }
 
-    /// A handle moved under the finger: the line follows, and the section is
-    /// asked for once it rests.
-    fileprivate func handleMoved() {
+    /// A handle pulled to `coordinate`: it goes there, or as far that way as
+    /// a section goes, with the ring shown while it is held at it. The line
+    /// follows, and the section is asked for once it rests.
+    private func pull(_ handle: SectionHandle, to coordinate: CLLocationCoordinate2D) {
+        let other = handle.end == .from ? to.coordinate : from.coordinate
+        if hasLine {
+            let reached = SectionRules.reachTowards(from: other.lonLat, to: coordinate.lonLat)
+            handle.coordinate = CLLocationCoordinate2D(latitude: reached.lat, longitude: reached.lon)
+            name(handle)
+            if SectionRules.withinReach(from: other.lonLat, to: coordinate.lonLat) {
+                hideReach()
+            } else if reach == nil {
+                showReach(around: other, refused: true)
+                UISelectionFeedbackGenerator().selectionChanged()
+            }
+        } else {
+            // The first end alone, the second still awaited: its ring goes with it.
+            handle.coordinate = coordinate
+            placing = coordinate
+            hint.tooFar = false
+            showReach(around: coordinate, refused: false)
+        }
         redrawLine()
+        reel.pause()
+        schedule()
+    }
+
+    /// The handle let go.
+    private func rest() {
+        if hasLine { hideReach() }
         schedule()
     }
 
@@ -175,7 +255,7 @@ final class SectionFeature: NativeMapFeature {
         let covering: CGRect = drawer.wide
             ? CGRect(x: view.bounds.maxX - ChromeTheme.controlColumn - StormSheet.panelWidth, y: 0,
                      width: StormSheet.panelWidth + ChromeTheme.controlColumn, height: view.bounds.height)
-            : CGRect(x: 0, y: view.bounds.height * 0.6, width: view.bounds.width, height: view.bounds.height * 0.4)
+            : CGRect(x: 0, y: view.bounds.height * (1 - drawer.half), width: view.bounds.width, height: view.bounds.height * drawer.half)
         let covered = [from.coordinate, to.coordinate].contains { end in
             covering.insetBy(dx: -margin, dy: -margin).contains(mapView.convert(end, toPointTo: view))
         }
@@ -198,12 +278,12 @@ final class SectionFeature: NativeMapFeature {
 
     /// The panel's close, the hint's cancel, a swipe down.
     func close() {
-        cancelFetch()
+        timer?.cancel()
         placing = nil
         hintHost?.isHidden = true
         removeLine()
         drawer?.close()
-        panel.reset()
+        reel.clear()
         map?.model.sectionOpen = false
     }
 
@@ -218,19 +298,110 @@ final class SectionFeature: NativeMapFeature {
 
     func windowDidChange(_ window: RadarWindow?) {
         // A window with no kept sweeps has no section on any step.
-        if !SectionRules.windowHasSections(end: window?.end, now: Date()) { closeForAnother() } else { schedule() }
+        if !SectionRules.windowHasSections(end: window?.end, now: Date()) {
+            closeForAnother()
+        } else if hasLine {
+            // Other steps, from where the map opens.
+            reel.clear()
+            schedule()
+        }
     }
 
     func stop() {
         timer?.cancel()
         timer = nil
+        reel.pause()
     }
 
-    func stepDidChange(_ step: RadarStep) {
-        schedule()
+    // MARK: - The two players
+
+    /// Whether the map's player and the panel's go together: asked for, and
+    /// the panel beside the map rather than over it.
+    private var tied: Bool { panel.synced && drawer?.wide == true }
+
+    /// The panel's play button: while the map plays and the section goes
+    /// along, it stops the map.
+    private func playPause() {
+        guard let player = map?.player else { return }
+        if tied, !leading, player.playing { return player.goAlong(to: nil, playing: false) }
+        if !panel.reel.playing { leading = tied }
+        reel.toggle()
+    }
+
+    /// The panel's scrubber.
+    private func seek(_ step: Int) {
+        leading = false
+        reel.seek(step)
+        if tied { map?.player.goAlong(to: step, playing: false) }
+    }
+
+    /// The panel's switch. Tied together, the section goes along with a map
+    /// that plays, else the map comes to the section; apart again, both
+    /// stand still if the two were playing as one.
+    private func setSynced(_ on: Bool) {
+        panel.synced = on
+        Self.defaults?.set(on, forKey: Self.syncKey)
+        guard let player = map?.player, reel.step > 0 else { return }
+        if !tied {
+            if leading { reel.pause() } else if reel.riding { reel.follow(reel.step, running: false) }
+        } else if panel.reel.playing {
+            leading = true
+            player.goAlong(to: reel.step, playing: true)
+        } else if player.playing {
+            followMap()
+        } else {
+            player.goAlong(to: reel.step, playing: false)
+        }
+    }
+
+    /// The reel moved: the map with it, while the panel is what plays.
+    private func lead(_ state: ReelState<CrossSection>) {
+        guard leading else { return }
+        leading = state.playing
+        map?.player.goAlong(to: state.step > 0 ? state.step : nil, playing: state.playing)
+    }
+
+    private func followMap() {
+        guard reel.step > 0, let player = map?.player else { return }
+        guard tied else {
+            // No longer beside the map: the window was made narrow.
+            if reel.riding { reel.follow(reel.step, running: false) }
+            return
+        }
+        if leading {
+            // Its own steps coming back; stopped over there, it stops here.
+            if player.playing { return }
+            leading = false
+        }
+        guard let step = player.step else { return }
+        reel.follow(step, running: player.playing)
     }
 
     // MARK: - The line and its handles
+
+    /// Looks up what is at an end, for the panel, once it has rested: no
+    /// name while it is pulled, at sea or offline.
+    private func name(_ handle: SectionHandle) {
+        let end = handle.end, at = handle.coordinate
+        naming[end]?.cancel()
+        setName(nil, at: end)
+        naming[end] = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(SectionRules.nameSeconds))
+            guard !Task.isCancelled else { return }
+            let name = await ReverseGeocoder.shared.name(latitude: at.latitude, longitude: at.longitude, language: CoreStrings.language,
+                                                         channel: "section-\(handle.letter)")
+            guard !Task.isCancelled else { return }
+            self?.setName(name, at: end)
+        }
+    }
+
+    private func setName(_ name: String?, at end: SectionHandle.End) {
+        switch end {
+        case .from where panel.fromName != name: panel.fromName = name
+        case .to where panel.toName != name: panel.toName = name
+        default: break
+        }
+    }
 
     private func showHandle(_ handle: SectionHandle, at coordinate: CLLocationCoordinate2D) {
         handle.coordinate = coordinate
@@ -241,6 +412,11 @@ final class SectionFeature: NativeMapFeature {
 
     private func removeLine() {
         hasLine = false
+        naming.values.forEach { $0.cancel() }
+        naming = [:]
+        setName(nil, at: .from)
+        setName(nil, at: .to)
+        hideReach()
         guard let mapView = map?.mapView else { return }
         mapView.removeOverlays(lineOverlays)
         lineOverlays = []
@@ -264,6 +440,35 @@ final class SectionFeature: NativeMapFeature {
         mapView.removeOverlays(old)
     }
 
+    private func showReach(around centre: CLLocationCoordinate2D, refused: Bool) {
+        reach = (centre, refused)
+        redrawReach()
+    }
+
+    private func hideReach() {
+        guard reach != nil else { return }
+        reach = nil
+        redrawReach()
+    }
+
+    private func redrawReach() {
+        guard let mapView = map?.mapView else { return }
+        let old = reachOverlays
+        reachOverlays = []
+        if let reach {
+            let ring = SectionRules.reachRing(reach.centre.lonLat).map { CLLocationCoordinate2D(latitude: $0.lat, longitude: $0.lon) }
+            reachOverlays = [true, false].map { casing in
+                let line = SectionPolyline(coordinates: ring, count: ring.count)
+                line.casing = casing
+                line.reach = true
+                line.refused = reach.refused
+                return line
+            }
+            mapView.addOverlays(reachOverlays, level: .aboveLabels)
+        }
+        mapView.removeOverlays(old)
+    }
+
     func renderer(for overlay: MKOverlay) -> MKOverlayRenderer? {
         guard let line = overlay as? SectionPolyline else { return nil }
         let renderer = MKPolylineRenderer(polyline: line)
@@ -271,7 +476,12 @@ final class SectionFeature: NativeMapFeature {
         renderer.lineCap = .round
         if line.casing {
             renderer.strokeColor = dark ? UIColor(red: 17 / 255, green: 20 / 255, blue: 26 / 255, alpha: 0.85) : UIColor.white.withAlphaComponent(0.9)
-            renderer.lineWidth = 6
+            renderer.lineWidth = line.reach ? 4.5 : 6
+        } else if line.reach {
+            renderer.strokeColor = line.refused ? .systemRed : .systemBlue
+            renderer.lineWidth = line.refused ? 2.5 : 1.5
+            renderer.lineCap = .butt
+            renderer.lineDashPattern = [7, 6]
         } else {
             renderer.strokeColor = .systemBlue
             renderer.lineWidth = 2.5
@@ -282,16 +492,22 @@ final class SectionFeature: NativeMapFeature {
     func view(for annotation: MKAnnotation, in mapView: MKMapView) -> MKAnnotationView? {
         guard let handle = annotation as? SectionHandle else { return nil }
         let view = mapView.dequeueReusableAnnotationView(withIdentifier: SectionHandleView.reuse, for: handle) as? SectionHandleView
-        view?.configure(handle, dark: map?.model.isDark == true, moved: { [weak self] in self?.handleMoved() })
+        view?.configure(handle, dark: map?.model.isDark == true,
+                        pulled: { [weak self] in self?.pull(handle, to: $0) }, rested: { [weak self] in self?.rest() })
         return view
     }
 
     // MARK: - Fetching
 
-    /// The moment the timeline's step asks the section for (`momentFor`).
-    private func moment() -> (at: Date, observed: Bool)? {
-        guard let map else { return nil }
-        return SectionRules.moment(shown: map.player.step, newest: map.model.window == nil ? map.player.timeline.now : nil)
+    /// The steps the panel's player has now (`sectionSteps`).
+    private func steps() -> [Int] {
+        guard let map else { return [] }
+        return SectionRules.steps(window: map.model.window.map { ($0.start, $0.end) }, newest: map.player.timeline.now, now: Date())
+    }
+
+    private func newestDidChange() {
+        guard hasLine, let map, map.model.window == nil else { return }
+        if reel.step > 0 { reel.extend(steps()) } else { schedule() }
     }
 
     private func schedule() {
@@ -302,39 +518,38 @@ final class SectionFeature: NativeMapFeature {
         DispatchQueue.main.asyncAfter(deadline: .now() + SectionRules.settleSeconds, execute: work)
     }
 
-    private func cancelFetch() {
-        timer?.cancel()
-        timer = nil
-        generation += 1
-        asked = ""
-    }
-
+    /// The line as it now lies, at the step the panel was on, or the map's for a new one.
     private func fetch() {
-        guard hasLine, let map, let moment = moment() else { return }
-        let url = map.endpoints.section(from: (from.coordinate.longitude, from.coordinate.latitude),
-                                        to: (to.coordinate.longitude, to.coordinate.latitude), at: moment.at)
-        guard url.absoluteString != asked else { return }
-        asked = url.absoluteString
-        generation += 1
-        let generation = generation
-        panel.observed = moment.observed
-        guard SectionRules.kept(moment.at, now: Date()) else {
-            panel.show(nil, gone: true)
+        guard hasLine, let map else { return }
+        guard SectionRules.fits(from: from.coordinate.lonLat, to: to.coordinate.lonLat) else {
+            reel.clear()
+            panel.refuse(.unfit)
             return
         }
-        panel.loading = true
-        panel.failed = false
-        panel.gone = false
-        map.fetch(url) { [weak self] data, status in
-            guard let self, self.generation == generation else { return }
+        let steps = steps()
+        guard let opening = SectionRules.openingStep(steps, shown: reel.step > 0 ? reel.step : map.player.step) else {
+            // A window whose last kept step has aged out meanwhile.
+            if map.model.window != nil {
+                reel.clear()
+                panel.refuse(.gone)
+            }
+            return
+        }
+        reel.show(steps, at: opening)
+    }
+
+    private func load(_ step: Int, _ answer: @escaping @MainActor (ReelAnswer<CrossSection>) -> Void) {
+        guard let map else { return }
+        map.fetch(map.endpoints.section(from: from.coordinate.lonLat, to: to.coordinate.lonLat,
+                                        at: Date(timeIntervalSince1970: TimeInterval(step)))) { data, status in
             if status == SectionRules.gone {
-                self.panel.show(nil, gone: true)
+                answer(.gone)
             } else if let data, let section = try? SectionRules.decode(data) {
-                self.panel.show(section, gone: false)
+                answer(.frame(section))
+            } else if let status, SectionRules.busy.contains(status) {
+                answer(.busy)
             } else {
-                self.asked = ""
-                self.panel.loading = false
-                self.panel.failed = true
+                answer(.failed)
             }
         }
     }
@@ -353,9 +568,17 @@ final class SectionHandle: NSObject, MKAnnotation {
     var letter: String { end == .from ? "A" : "B" }
 }
 
-/// The line, or its casing under it.
+/// The line or the ring it can end within, or the casing under either.
 final class SectionPolyline: MKPolyline {
     var casing = false
+    var reach = false
+    /// A ring a point outside was asked for.
+    var refused = false
+}
+
+private extension CLLocationCoordinate2D {
+    /// As SectionRules takes a point.
+    var lonLat: (lon: Double, lat: Double) { (longitude, latitude) }
 }
 
 /// A handle a finger can take hold of: a disc labelled A or B that follows
@@ -363,7 +586,8 @@ final class SectionPolyline: MKPolyline {
 final class SectionHandleView: MKAnnotationView, UIGestureRecognizerDelegate {
     static let reuse = "sectionHandle"
     private let disc = UILabel()
-    private var moved: (() -> Void)?
+    private var pulled: ((CLLocationCoordinate2D) -> Void)?
+    private var rested: (() -> Void)?
     private lazy var pan: UIPanGestureRecognizer = {
         let pan = UIPanGestureRecognizer(target: self, action: #selector(dragged(_:)))
         pan.delegate = self
@@ -394,9 +618,10 @@ final class SectionHandleView: MKAnnotationView, UIGestureRecognizerDelegate {
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError() }
 
-    func configure(_ handle: SectionHandle, dark: Bool, moved: @escaping () -> Void) {
+    func configure(_ handle: SectionHandle, dark: Bool, pulled: @escaping (CLLocationCoordinate2D) -> Void, rested: @escaping () -> Void) {
         annotation = handle
-        self.moved = moved
+        self.pulled = pulled
+        self.rested = rested
         disc.text = handle.letter
         disc.layer.borderColor = (dark ? UIColor(red: 17 / 255, green: 20 / 255, blue: 26 / 255, alpha: 0.85) : UIColor.white.withAlphaComponent(0.9)).cgColor
         accessibilityLabel = CoreStrings.t("section.title") + ", " + handle.letter
@@ -404,17 +629,16 @@ final class SectionHandleView: MKAnnotationView, UIGestureRecognizerDelegate {
     }
 
     @objc private func dragged(_ recognizer: UIPanGestureRecognizer) {
-        guard let handle = annotation as? SectionHandle, let mapView = superview?.superview as? MKMapView ?? enclosingMap() else { return }
+        guard let mapView = superview?.superview as? MKMapView ?? enclosingMap() else { return }
         switch recognizer.state {
         case .began:
             UISelectionFeedbackGenerator().selectionChanged()
             mapView.isScrollEnabled = false
         case .changed:
-            handle.coordinate = mapView.convert(recognizer.location(in: mapView), toCoordinateFrom: mapView)
-            moved?()
+            pulled?(mapView.convert(recognizer.location(in: mapView), toCoordinateFrom: mapView))
         default:
             mapView.isScrollEnabled = true
-            moved?()
+            rested?()
         }
     }
 
@@ -431,11 +655,18 @@ final class SectionHandleView: MKAnnotationView, UIGestureRecognizerDelegate {
 }
 
 /// The bar while the second end is awaited (core's `SectionHint.svelte`):
-/// what the next tap does, and the way out of it.
+/// what the next tap does, why the last one placed nothing, and the way out.
 @MainActor
 final class SectionHintState: ObservableObject {
     @Published var dark = false
+    /// The last tap was further from the first end than a section goes.
+    @Published var tooFar = false
     var cancel: () -> Void = {}
+
+    var title: String { CoreStrings.t(tooFar ? "section.placing.too_far" : "section.placing.title") }
+    var detail: String {
+        tooFar ? CoreStrings.t("section.placing.too_far_sub", ["max": Int(SectionRules.maxM / 1000)]) : CoreStrings.t("section.placing.sub")
+    }
 }
 
 struct SectionHintBar: View {
@@ -452,13 +683,13 @@ struct SectionHintBar: View {
                         .scaledFont(11, weight: .semibold, relativeTo: .caption2)
                         .foregroundStyle(.white)
                         .frame(width: 22, height: 22)
-                        .background(Color(uiColor: .systemBlue), in: Circle())
+                        .background(Color(uiColor: state.tooFar ? .systemRed : .systemBlue), in: Circle())
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 1) {
-                        Text(CoreStrings.t("section.placing.title"))
+                        Text(state.title)
                             .scaledFont(13, weight: .bold, relativeTo: .footnote)
                             .foregroundStyle(theme.text)
-                        Text(CoreStrings.t("section.placing.sub"))
+                        Text(state.detail)
                             .scaledFont(12, relativeTo: .caption)
                             .foregroundStyle(theme.text2)
                     }

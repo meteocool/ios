@@ -591,6 +591,10 @@ struct NativeMapStormsCheck {
             let seed = S.withCell(nil, cell("C1") { $0.firstSeen = at(-20) })
             precondition(S.existedBy(seed, minute(-10)) && !S.existedBy(seed, minute(-25)))
             precondition(!S.existedBy(S.withVolume(nil, volume("v")), minute(0)))
+            // A linked storm not yet in the list is kept; once known, it is judged.
+            precondition(S.keptAt(S.byId(A), minute(-90)) && !S.existedBy(S.byId(A), minute(-90)))
+            precondition(!S.keptAt(open, minute(-90)) && S.keptAt(open, minute(-30)))
+            precondition(!S.keptAt(S.withVolume(nil, volume("v")), minute(0)))
         }
     }
 

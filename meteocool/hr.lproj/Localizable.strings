@@ -15,10 +15,10 @@
 
 /* Location Page Onboarding */
 "Location Access" = "Pristup lokaciji";
-"onboarding_location_permission" = "Da bismo prikazali tvoju trenutačnu lokaciju na karti, trebamo tvoje dopuštenje.\n\nTvoje podatke o lokaciji nikada nećemo dijeliti ni pohranjivati.";
+"onboarding_location_permission" = "Da bismo prikazali tvoju trenutačnu lokaciju na karti, trebamo tvoje dopuštenje.\n\nTvoje podatke o lokaciji nikada nećemo dijeliti.";
 
 /* Notifications Page Onboarding */
-"onboarding_notification_text" = "Primi obavijest malo prije nego što počne kišiti ondje gdje jesi, čak i kad je meteocool zatvoren.\n\nZa to će tvoj uređaj zatražiti i pristup lokaciji u pozadini. Bez brige, to ti neće isprazniti bateriju.";
+"onboarding_notification_text" = "Primi obavijest malo prije nego što počne kišiti ondje gdje jesi, čak i kad je meteocool zatvoren.\n\nZa to će tvoj uređaj zatražiti i pristup lokaciji u pozadini. Bez brige, to ti neće isprazniti bateriju.\n\nmeteocool nije službena služba za upozorenja.";
 "tell_me_before_it_rains" = "Javi mi prije kiše!";
 "onboarding_settings_footnote" = "To uvijek možeš promijeniti u Postavkama.";
 
@@ -54,7 +54,7 @@
 
 /*footer*/
 "footer_map_appearance_explanation" = "Okretanje karte s dva prsta:\nOkreći kartu s dva prsta. Kad je isključeno, sjever je uvijek gore.\n\nAutomatsko zumiranje pri pokretanju:\nZumira na tvoju lokaciju svaki put kad se aplikacija otvori ili vrati u prvi plan. Potreban je pristup lokaciji.";
-"notifications_explanation" = "Ako želiš, možemo te upozoriti na oborinu koja se približava tvojoj trenutačnoj lokaciji. Za to aplikacija u pozadini šalje tvoju lokaciju našim poslužiteljima.";
+"notifications_explanation" = "Ako želiš, možemo te upozoriti na oborinu koja se približava tvojoj trenutačnoj lokaciji. Za to aplikacija u pozadini šalje tvoju lokaciju našim poslužiteljima.\n\nmeteocool nije službena služba za upozorenja. Obavijesti mogu kasniti ili izostati. Kod opasnog vremena prati upozorenja svoje nacionalne meteorološke službe.";
 
 /*dataPushNotification*/
 "Enable Notifications" = "Uključi obavijesti";
@@ -179,13 +179,13 @@
 "source_noaa" = "Radar SAD, vlastiti prolazi svakog radara (NEXRAD Level III) · javno dobro; obradio meteocool, stoga to nisu izvorni podaci NOAA-e";
 "source_noaa_mrms" = "Radar SAD i južna Kanada: kompozit, maksimum stupca, vrhovi odjeka, VIL i 3D volumeni · javno dobro; obradio meteocool, stoga to nisu izvorni podaci NOAA-e";
 "source_environment_canada" = "Radar južna Kanada, u mozaiku MRMS · Canadian radar data was provided courtesy of Environment Canada";
-"source_blitzortung" = "Munje";
+"source_blitzortung" = "Munje · CC BY-SA 4.0, izmijenjeno";
 "source_openmeteo" = "Usporedba modela · CC BY 4.0";
 "source_osm" = "Podaci podloge karte · ODbL";
 "source_protomaps" = "Pločice podloge karte";
 "source_eumetnet" = "Radar svih gore navedenih mreža osim njemačke, američke i kanadske, dostavljeno putem ove usluge";
 "source_mapterhorn" = "Teren na 3D karti · otvoreni visinski podaci, uglavnom CC BY 4.0. Dodirni za sve izvore.";
-"source_freepik" = "Artwork designed by Freepik from Flaticon";
+"source_freepik" = "Artwork designed by Freepik";
 "source_gorbachev" = "Ikone legende";
 
 /* Open-source licences (Licences.json, LicenceViewController) */

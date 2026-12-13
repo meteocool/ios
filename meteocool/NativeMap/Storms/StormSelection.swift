@@ -222,6 +222,14 @@ enum StormSelect {
 
     /// Whether the selection had appeared by `atMs`: the storm born, or a
     /// seed's cell first seen. A box of sky alone: false.
+    /// Whether the selection stays open on a past frame: it had appeared by
+    /// then (`existedBy`), or it is a storm a link named whose summary has not
+    /// come yet. A link into a past window names a storm the window shows, and
+    /// its frame can land before the window's list does: not known is not gone.
+    static func keptAt(_ selection: StormSelection, _ atMs: Double) -> Bool {
+        existedBy(selection, atMs) || (selection.id != nil && selection.summary == nil && selection.cell == nil)
+    }
+
     static func existedBy(_ selection: StormSelection, _ atMs: Double) -> Bool {
         guard let since = selection.summary?.properties.bornAt ?? selection.cell?.firstSeen else { return false }
         return StormTime.ms(since) <= atMs

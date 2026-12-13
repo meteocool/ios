@@ -383,7 +383,7 @@ final class RadarEngine {
         guard let series, seriesWindow == window else { return }
         let timeline = RadarTimeline(series: series, clock: Int(Date().timeIntervalSince1970),
                                      network: seriesNetwork, product: product, window: window)
-        player.setTimeline(timeline)
+        player.setTimeline(timeline, wanted: pendingTime)
         updatePreloaded()
         if let time = pendingTime {
             pendingTime = nil

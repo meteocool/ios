@@ -247,7 +247,7 @@ final class StormStore: ObservableObject {
         if let selection {
             switch next {
             case .now: break
-            case .at(let ms) where StormSelect.existedBy(selection, ms): break
+            case .at(let ms) where StormSelect.keptAt(selection, ms): break
             default: self.selection = nil
             }
         }

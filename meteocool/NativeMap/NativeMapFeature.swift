@@ -150,6 +150,9 @@ protocol NativeMapHost: AnyObject {
     /// already up.
     @discardableResult
     func presentOverMap(_ controller: UIViewController) -> Bool
+    /// Presents over the map, or over the map's own sheet when one is up.
+    @discardableResult
+    func presentOnTop(_ controller: UIViewController) -> Bool
     /// Hides the app's own controls while something of the map's covers them.
     func mapCovered(_ covered: Bool, by owner: String)
     /// Opens the AR view at a storm, where it is offered.

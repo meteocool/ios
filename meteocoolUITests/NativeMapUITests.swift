@@ -481,7 +481,7 @@ final class NativeMapUITests: XCTestCase {
         for product in ["echotop18", "echotop45", "echotop50", "vil"] {
             XCTAssertTrue(element("nativeMap.product.\(product)").exists, product)
         }
-        XCTAssertTrue(app.staticTexts["Echo Tops & VIL"].exists)
+        XCTAssertTrue(app.staticTexts["Echo tops and VIL"].exists)
         app.buttons["Close"].firstMatch.tap()
         XCTAssertTrue(element("nativeMap.productMenu").waitForNonExistence(timeout: 5))
 
@@ -589,7 +589,7 @@ final class NativeMapUITests: XCTestCase {
         waitForSeries()
         let strip = element("nativeMap.strip.feedStopped")
         XCTAssertTrue(strip.waitForExistence(timeout: 15), "Radar data not coming in")
-        XCTAssertTrue(strip.staticTexts["Radar Data Not Coming In"].exists)
+        XCTAssertTrue(strip.staticTexts["Radar data not coming in"].exists)
         screenshot("radar feed stopped")
         let middle = timeline.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.4))
         middle.press(forDuration: 0.05, thenDragTo: timeline.coordinate(withNormalizedOffset: CGVector(dx: 0.97, dy: 0.4)))
@@ -674,6 +674,100 @@ final class NativeMapUITests: XCTestCase {
         }
     }
 
+    /// A cross-section has a longest line: a second point past the ring is
+    /// refused and says why, and a handle pulled past it stops there.
+    func testCrossSectionStopsAtItsLongestLine() {
+        launch(link: "?latLonZ=50.2,8.8,5")
+        waitForSeries()
+        hold(0.5, 0.4)
+        let row = element("nativeMap.point.section")
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        row.tap()
+        let hint = element("nativeMap.section.hint")
+        XCTAssertTrue(hint.waitForExistence(timeout: 5))
+        screenshot("cross-section: the ring B can go within")
+        // Well past the ring wherever the hold went to miss the live marks,
+        // and off the middle, where the back-to-now pill keeps its place.
+        map.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.66)).tap()
+        let refusal = NSPredicate(format: "label CONTAINS 'Too far from A'")
+        XCTAssertTrue(app.staticTexts.matching(refusal).firstMatch.waitForExistence(timeout: 5))
+        XCTAssertFalse(element("nativeMap.section.panel").exists, "Nothing was placed")
+        XCTAssertFalse(element("nativeMap.section.B").exists)
+        screenshot("cross-section: too far from A")
+        // Still placing: a tap within reach ends the line.
+        map.coordinate(withNormalizedOffset: CGVector(dx: 0.6, dy: 0.36)).tap()
+        XCTAssertTrue(element("nativeMap.section.panel").waitForExistence(timeout: 5))
+        let place = element("nativeMap.section.place")
+        XCTAssertTrue(place.waitForExistence(timeout: 30), "The section arrived")
+        // B pulled off towards the top: the line grows to the limit and no further.
+        element("nativeMap.section.B").coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            .press(forDuration: 0.1, thenDragTo: map.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.02)))
+        let full = NSPredicate(format: "label CONTAINS '400 km'")
+        expectation(for: full, evaluatedWith: place)
+        waitForExpectations(timeout: 30)
+        screenshot("cross-section: held at its longest")
+    }
+
+    /// The panel says which places the line runs between, and a radar it names
+    /// opens its own page, with the panel still there under it.
+    private func checkNamesAndRadars() {
+        let named = NSPredicate(format: "label CONTAINS '(A) to ' AND label CONTAINS '(B), '")
+        expectation(for: named, evaluatedWith: element("nativeMap.section.place"))
+        waitForExpectations(timeout: 15)
+        screenshot("cross-section")
+        // The first one: the links' own frames are wrong past the first line's
+        // start, so a tap on a later one would miss it.
+        let radars = element("nativeMap.section.radars").label
+        XCTAssertTrue(radars.hasPrefix("Radars: "))
+        let first = radars.dropFirst("Radars: ".count).components(separatedBy: ", ")[0]
+        app.links[first].tap()
+        let page = element("nativeMap.radarInfo")
+        XCTAssertTrue(page.waitForExistence(timeout: 5))
+        screenshot("cross-section: one of its radars")
+        element("nativeMap.radarInfo.close").tap()
+        XCTAssertTrue(page.waitForNonExistence(timeout: 5))
+        XCTAssertTrue(element("nativeMap.section.panel").exists)
+        XCTAssertTrue(element("nativeMap.section.play").isHittable)
+    }
+
+    /// Beside the map (an iPad) a switch ties the panel's player to the
+    /// map's; over it (a phone) there is none.
+    private func checkSync(play: XCUIElement, scrubber: XCUIElement) {
+        let sync = app.switches["nativeMap.section.sync"]
+        guard UIDevice.current.userInterfaceIdiom == .pad else { return XCTAssertFalse(sync.exists) }
+        let mapPlay = element("nativeMap.play"), idle = mapPlay.label
+        XCTAssertTrue(sync.exists)
+        if sync.value as? String == "0" { sync.switches.firstMatch.tap() }
+        XCTAssertEqual(sync.value as? String, "1")
+        // Played from the panel, the map plays too, and never past now.
+        play.tap()
+        XCTAssertEqual(play.label, "Pause")
+        let timeline = element("nativeMap.timeline")
+        var seen = Set<String>()
+        for _ in 0 ..< 16 {
+            if let at = timeline.value as? String { seen.insert(at) }
+            usleep(400_000)
+        }
+        XCTAssertGreaterThanOrEqual(seen.count, 3, "The map went along: \(seen)")
+        XCTAssertFalse(seen.contains { $0.contains("+") }, "Never into the forecast: \(seen)")
+        screenshot("cross-section: playing with the map")
+        // Stopped on the map, the section stops.
+        mapPlay.tap()
+        let stopped = NSPredicate(format: "label == 'Play the cross-section'")
+        expectation(for: stopped, evaluatedWith: play)
+        waitForExpectations(timeout: 5)
+        // Played from the map, the section goes along.
+        mapPlay.tap()
+        let going = NSPredicate(format: "label == 'Pause'")
+        expectation(for: going, evaluatedWith: play)
+        waitForExpectations(timeout: 5)
+        play.tap()
+        expectation(for: stopped, evaluatedWith: play)
+        waitForExpectations(timeout: 5)
+        XCTAssertEqual(mapPlay.label, idle)
+        sync.switches.firstMatch.tap()
+    }
+
     func testHoldDrawsACrossSection() {
         launch(link: "?latLonZ=48.14,11.58,8")
         waitForSeries()
@@ -691,7 +785,27 @@ final class NativeMapUITests: XCTestCase {
         XCTAssertTrue(element("nativeMap.section.B").exists)
         XCTAssertFalse(element("nativeMap.section.hint").exists)
         XCTAssertTrue(element("nativeMap.section.place").waitForExistence(timeout: 30), "The section arrived")
-        screenshot("cross-section")
+        checkNamesAndRadars()
+        // The panel plays by itself, its button clear of the sheet's edge on a phone too.
+        let play = element("nativeMap.section.play"), scrubber = element("nativeMap.section.scrubber")
+        XCTAssertTrue(play.isHittable)
+        XCTAssertEqual(play.label, "Play the cross-section")
+        let newest = scrubber.value as? String
+        play.tap()
+        XCTAssertEqual(play.label, "Pause")
+        var seen = Set<String>()
+        for _ in 0 ..< 60 where seen.count < 4 {
+            if let clock = scrubber.value as? String, clock != newest { seen.insert(clock) }
+            usleep(500_000)
+        }
+        XCTAssertGreaterThanOrEqual(seen.count, 4, "It moved on from step to step: \(seen)")
+        screenshot("cross-section: playing in its panel")
+        play.tap()
+        XCTAssertEqual(play.label, "Play the cross-section")
+        checkSync(play: play, scrubber: scrubber)
+        // Scrubbed to its start: that step's own section.
+        scrubber.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5))
+            .press(forDuration: 0.1, thenDragTo: scrubber.coordinate(withNormalizedOffset: CGVector(dx: 0.0, dy: 0.5)))
         element("nativeMap.section.close").tap()
         XCTAssertTrue(element("nativeMap.section.panel").waitForNonExistence(timeout: 5))
         XCTAssertFalse(element("nativeMap.section.A").exists, "The line goes with the panel")
@@ -725,7 +839,7 @@ final class NativeMapUITests: XCTestCase {
         XCTAssertTrue(element("nativeMap.compare").waitForExistence(timeout: 10))
         // The models answer, or say they could not (Open-Meteo is a
         // service of its own, and slow or limited now and then).
-        let days = app.staticTexts["Next 7 Days"].firstMatch, failed = element("nativeMap.compare.error")
+        let days = app.staticTexts["Next 7 days"].firstMatch, failed = element("nativeMap.compare.error")
         let deadline = Date().addingTimeInterval(60)
         while Date() < deadline, !days.exists, !failed.exists { RunLoop.current.run(until: Date().addingTimeInterval(0.5)) }
         XCTAssertTrue(days.exists || failed.exists, "The models answered or said they could not")
@@ -1283,7 +1397,9 @@ final class NativeMapUITests: XCTestCase {
         // its storms and its cores do not always meet in one scan.
         let core = try XCTUnwrap(pinnedCores().first, "Staging lists the pinned window's storm cores")
         let code = "2026102012009999999998"
-        app.launchEnvironment["MC_CELL_FIXTURE"] = Self.cellFixture(code: code, lat: core.lat, lon: core.lon, volume: core.path)
+        // Seen at the window's last frame, which the link opens on.
+        app.launchEnvironment["MC_CELL_FIXTURE"] = Self.cellFixture(code: code, lat: core.lat, lon: core.lon, volume: core.path,
+                                                                    at: ISO8601DateFormatter().date(from: Self.pinnedEnd)!)
         // Cut across, as the link says.
         launch(link: "?latLonZ=\(core.lat),\(core.lon),8&cell=\(code)&cut=90", pinned: true)
         XCTAssertTrue(element("nativeMap.storm.details").waitForExistence(timeout: 30))
@@ -1318,11 +1434,13 @@ final class NativeMapUITests: XCTestCase {
 
     /// A KONRAD3D cell measured in three layers, as `/cells/tracks/{code}`
     /// sends it, seen a minute ago.
-    private static func cellFixture(code: String, lat: Double = 48.14, lon: Double = 11.56, volume: String? = nil) -> String {
+    /// `at`: when the cell was last seen, a minute ago unless it is a past window's.
+    private static func cellFixture(code: String, lat: Double = 48.14, lon: Double = 11.56, volume: String? = nil,
+                                    at: Date = Date().addingTimeInterval(-60)) -> String {
         let iso = ISO8601DateFormatter()
-        let seen = iso.string(from: Date().addingTimeInterval(-60))
-        let born = iso.string(from: Date().addingTimeInterval(-40 * 60))
-        let before = iso.string(from: Date().addingTimeInterval(-11 * 60))
+        let seen = iso.string(from: at)
+        let born = iso.string(from: at.addingTimeInterval(-39 * 60))
+        let before = iso.string(from: at.addingTimeInterval(-10 * 60))
         let volumePart = volume.map { " \"volume\": {\"path\": \"\($0)\", \"coverage\": 0.9, \"sites\": [\"isn\"], \"tier\": 2}," } ?? ""
         return """
         {"type": "Feature", "properties": {"code": "\(code)", "first_seen": "\(born)", "last_seen": "\(seen)",
@@ -1580,7 +1698,7 @@ final class NativeMapUITests: XCTestCase {
         XCTAssertTrue(motion.waitForExistence(timeout: 5))
         for _ in 0 ..< 4 where !motion.isHittable { element("nativeMap.layers").swipeUp() }
         XCTAssertFalse(motion.isEnabled, "No motion in the past")
-        XCTAssertTrue(motion.label.contains("Not kept in the archive"), "Says why: \(motion.label)")
+        XCTAssertTrue(motion.label.contains("Not in the archive"), "Says why: \(motion.label)")
         // The rest answer for the step, the radars' marks among them.
         // Mesocyclones switch from the storm key alone, below.
         XCTAssertTrue(app.switches["nativeMap.layers.sites"].firstMatch.isEnabled, "The radars' marks have a past")
@@ -1596,7 +1714,7 @@ final class NativeMapUITests: XCTestCase {
         for _ in 0 ..< 5 where !(mesocyclones.exists && mesocyclones.isHittable) { element("nativeMap.stormKey").swipeUp() }
         XCTAssertTrue(mesocyclones.exists)
         XCTAssertFalse(mesocyclones.isEnabled, "No mesocyclones in the past")
-        XCTAssertTrue(app.staticTexts["Not kept in the archive. Back to live to see it."].exists, "Says why")
+        XCTAssertTrue(app.staticTexts["Not in the archive. Go back to live to see it."].exists, "Says why")
         XCTAssertTrue(stormKeySwitch("lightning").isEnabled, "Lightning has a past")
     }
 
@@ -1969,7 +2087,9 @@ final class NativeMapUITests: XCTestCase {
         let glow = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Glow'")).firstMatch
         XCTAssertTrue(glow.waitForExistence(timeout: 5), "The menu names each style")
         XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Cloud'")).firstMatch.exists)
-        XCTAssertFalse(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Shells'")).firstMatch.exists, "Not on the map")
+        // Shells are Studio's style; the map's view mode of that name is another button.
+        XCTAssertFalse(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Shells' AND NOT (identifier BEGINSWITH 'nativeMap.3d.mode.')")).firstMatch.exists,
+                       "Not on the map")
         glow.tap()
         XCTAssertTrue(waitForValue(style, timeout: 5) { _ in style.label == "Storm style: Glow" }, style.label)
         sleep(4)
@@ -2095,7 +2215,9 @@ final class NativeMapUITests: XCTestCase {
         // The stations and the mesocyclones switch only from the map.
         XCTAssertFalse(app.switches["nativeMap.layers.stations"].exists)
         XCTAssertFalse(app.switches["nativeMap.layers.mesocyclones"].exists)
-        for layer in ["lightning", "storms", "fromStart", "cells3d", "terrain3d"] {
+        // Nor the lightning, which the storm key switches.
+        XCTAssertFalse(app.switches["nativeMap.layers.lightning"].exists)
+        for layer in ["storms", "sites", "motion", "fromStart", "cells3d", "terrain3d"] {
             let toggle = app.switches["nativeMap.layers.\(layer)"].firstMatch
             for _ in 0 ..< 4 where !toggle.isHittable { element("nativeMap.layers").swipeUp() }
             XCTAssertTrue(toggle.waitForExistence(timeout: 5), layer)
@@ -2649,6 +2771,25 @@ final class NativeMapUITests: XCTestCase {
         element("nativeMap.layers.close").tap()
     }
 
+    /// The tray's menu of what to show (reflectivity, velocity, …).
+    private var quantityPicker: XCUIElement { element("nativeMap.site.quantity") }
+
+    /// Whether the tray's menu shows `name` as chosen.
+    private func showsQuantity(_ name: String) -> Bool {
+        (quantityPicker.value as? String) == name || quantityPicker.label.hasSuffix(name)
+    }
+
+    /// Picks `name` from the tray's menu of what to show.
+    private func chooseQuantity(_ name: String, file: StaticString = #filePath, line: UInt = #line) {
+        XCTAssertTrue(quantityPicker.waitForExistence(timeout: 10), "What to show", file: file, line: line)
+        quantityPicker.tap()
+        let option = app.buttons.matching(NSPredicate(format: "label == %@ AND identifier != %@", name, "nativeMap.site.quantity")).firstMatch
+        XCTAssertTrue(option.waitForExistence(timeout: 5), name, file: file, line: line)
+        option.tap()
+        // The menu gone first: iOS 18 drops a tap while it closes.
+        XCTAssertTrue(option.waitForNonExistence(timeout: 5), file: file, line: line)
+    }
+
     /// Opens a radar from its mark, and waits for its sweep to be drawn.
     @discardableResult
     private func openSite(_ code: String, name: String, file: StaticString = #filePath, line: UInt = #line) -> XCUIElement {
@@ -2689,8 +2830,7 @@ final class NativeMapUITests: XCTestCase {
         let tray = element("nativeMap.site")
         XCTAssertTrue(tray.waitForExistence(timeout: 20), "The linked radar")
         XCTAssertEqual(tray.label, "Offenthal radar")
-        XCTAssertTrue(tray.buttons["Velocity"].firstMatch.waitForExistence(timeout: 10))
-        XCTAssertTrue(tray.buttons["Velocity"].firstMatch.isSelected)
+        XCTAssertTrue(waitFor(timeout: 10) { self.showsQuantity("Velocity") }, "The linked sweep: \(self.quantityPicker.value ?? "")")
         let tilt = element("nativeMap.site.tilt")
         XCTAssertTrue(waitForValue(tilt) { $0.hasPrefix("1.5° ") }, "The linked tilt: \(tilt.value ?? "")")
         // The radar's reach in view: its mark on screen.
@@ -2767,10 +2907,8 @@ final class NativeMapUITests: XCTestCase {
         screenshot("site reflectivity")
 
         // Velocity is offered, the site publishing it, with its own legend.
-        let velocity = tray.buttons["Velocity"].firstMatch
-        XCTAssertTrue(velocity.waitForExistence(timeout: 5))
-        velocity.tap()
-        XCTAssertTrue(velocity.isSelected)
+        chooseQuantity("Velocity")
+        XCTAssertTrue(waitFor(timeout: 5) { self.showsQuantity("Velocity") }, "Velocity: \(self.quantityPicker.value ?? "")")
         XCTAssertTrue(element("nativeMap.site.legend").waitForExistence(timeout: 10))
         XCTAssertFalse(element("nativeMap.legend").exists)
         // DWD's velocity is not dealiased by the server: the tray says so.
@@ -2787,7 +2925,7 @@ final class NativeMapUITests: XCTestCase {
         // The menu gone first: iOS 18 drops a tap while it closes.
         XCTAssertTrue(tilts.firstMatch.waitForNonExistence(timeout: 5))
         // Storm-relative needs a storm to take the motion of.
-        tray.buttons["Storm-relative"].firstMatch.tap()
+        chooseQuantity("Storm-relative")
         XCTAssertTrue(waitForLabel(note) { $0.hasPrefix("Select a storm") })
         // Or set by hand: a speed on the stepper, a heading on the dial.
         let motion = element("nativeMap.site.motion")
