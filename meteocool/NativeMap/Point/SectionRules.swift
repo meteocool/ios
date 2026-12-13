@@ -4,7 +4,8 @@
 //
 //  A vertical cross-section of reflectivity along a line the reader drew
 //  (core's `lib/section.ts`): its wire format, the query, how long its
-//  line gets, which moments and windows have one, and the picture and axes the panel draws.
+//  line gets, which steps and windows have one, and the picture and axes the
+//  panel draws.
 //
 //  No app dependencies: scripts/check.sh compiles it with
 //  tests/NativeMapSectionCheck.swift (core's `section.test.ts`).
@@ -188,13 +189,33 @@ enum SectionRules {
         return Double(end) >= now.timeIntervalSince1970 - Double(pastSeconds)
     }
 
-    /// The moment a timeline step asks the section for (`momentFor`): the
-    /// step itself, or for a forecast step the newest observation, since a
-    /// section is of what the radars saw. Nil without a step.
-    static func moment(shown: Int?, newest: Int?) -> (at: Date, observed: Bool)? {
-        guard let shown, shown > 0 else { return nil }
-        let forecast = (newest ?? 0) > 0 && shown > newest!
-        return (Date(timeIntervalSince1970: TimeInterval(forecast ? newest! : shown)), !forecast)
+    /// How far back the panel's own player goes live, in seconds: as far as the map's (`REEL_SPAN_S`).
+    static let reelSeconds = 2 * 60 * 60
+    /// The grid the steps are on.
+    static let stepSeconds = 300
+
+    /// The steps the panel's player has, unix seconds, oldest first
+    /// (`sectionSteps`): live, the two hours up to the newest observation,
+    /// and in a past window its own steps, as far as their sweeps are kept.
+    /// Never a forecast step: a section is of what the radars saw.
+    static func steps(window: (start: Int, end: Int)?, newest: Int?, now: Date) -> [Int] {
+        guard let span = window ?? newest.flatMap({ $0 > 0 ? (start: $0 - reelSeconds, end: $0) : nil }) else { return [] }
+        return stride(from: span.start, through: span.end, by: stepSeconds)
+            .filter { kept(Date(timeIntervalSince1970: TimeInterval($0)), now: now) }
+    }
+
+    /// The step a new line's section opens at (`openingStep`): the map's, or
+    /// the nearest there is. Nil without steps.
+    static func openingStep(_ steps: [Int], shown: Int?) -> Int? {
+        guard let shown, shown > 0 else { return steps.last }
+        return steps.last { $0 <= shown } ?? steps.first
+    }
+
+    /// The distance axis' labels: every tick but those under A's or B's own,
+    /// the last with the unit, where the axis is read off.
+    static func axisLabels(_ ticks: [(km: Int, at: Double)]) -> [(text: String, at: Double)] {
+        let labelled = ticks.filter { $0.at > 0.06 && $0.at < 0.9 }
+        return labelled.enumerated().map { ($1.km.description + ($0 == labelled.count - 1 ? " km" : ""), $1.at) }
     }
 
     /// The ink the unseen cells are hatched in: light on a dark panel, dark on a light one.

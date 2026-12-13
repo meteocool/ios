@@ -5,13 +5,17 @@
 //  The cross-section, end to end (core's `lib/SectionManager.ts`,
 //  `layers/sectionLine.ts`, `SectionHint.svelte`): the line on the map, the
 //  handles that move it, the bar while its second end is awaited, and the
-//  section fetched for it at the timeline's step, shown in its panel
-//  (SectionPanel.swift).
+//  sections fetched for it, which its panel plays (SectionPanel.swift).
 //
 //  A section has a longest line, and the map never draws a longer one: the
 //  ring around the first end shows how far it reaches, a tap outside it
 //  places nothing and the bar says why, and a handle pulled further stops
 //  there.
+//
+//  A line opens at the step the map is on, and from there the panel keeps
+//  its own time (SectionReel.swift): its play button and scrubber move the
+//  section and not the map, and the map's player leaves the section where it
+//  is.
 //
 //  What it decides is in SectionRules.swift. The section is sampled on the
 //  server from every tilt of every radar reaching the line, as the cutaway's
@@ -43,9 +47,9 @@ final class SectionFeature: NativeMapFeature {
     private var hintHost: UIView?
     private var drawer: MapDrawer?
     private var timer: DispatchWorkItem?
-    /// The query the last answer was for, so a step change over the same line still asks.
-    private var asked = ""
-    private var generation = 0
+    private lazy var reel = SectionReel<CrossSection>(
+        load: { [weak self] step, answer in self?.load(step, answer) },
+        publish: { [weak self] state in self?.panel.show(state) })
     private var observers = Set<AnyCancellable>()
 
     func attach(to map: NativeMapContext) {
@@ -59,10 +63,9 @@ final class SectionFeature: NativeMapFeature {
         let host = map.addToDock(SectionHintBar(state: hint))
         host.isHidden = true
         hintHost = host
-        panel.retry = { [weak self] in
-            self?.asked = ""
-            self?.schedule()
-        }
+        panel.retry = { [weak self] in self?.reel.retry() }
+        panel.playPause = { [weak self] in self?.reel.toggle() }
+        panel.seek = { [weak self] step in self?.reel.seek(step) }
         panel.close = { [weak self] in self?.close() }
         map.model.sectionStart
             .sink { [weak self] coordinate in self?.start(at: coordinate) }
@@ -74,6 +77,10 @@ final class SectionFeature: NativeMapFeature {
             .store(in: &observers)
         map.model.sheetOpened
             .sink { [weak self] owner in if owner != "section" { self?.closeForAnother() } }
+            .store(in: &observers)
+        // A newer observation: the panel's player has it too. Read once the player has.
+        map.player.$timeline
+            .sink { [weak self] _ in DispatchQueue.main.async { self?.newestDidChange() } }
             .store(in: &observers)
         map.model.$isDark
             .sink { [weak self] dark in
@@ -102,10 +109,10 @@ final class SectionFeature: NativeMapFeature {
     /// The point menu's choice: the line starts here, and the next tap ends it.
     private func start(at coordinate: CLLocationCoordinate2D) {
         guard let map else { return }
-        cancelFetch()
+        timer?.cancel()
+        reel.clear()
         removeLine()
         placing = coordinate
-        panel.reset()
         map.model.sectionOpen = true
         showHandle(from, at: coordinate)
         showReach(around: coordinate, refused: false)
@@ -115,9 +122,10 @@ final class SectionFeature: NativeMapFeature {
         // The radars around the first end read now, so the line's near half
         // is warm by the time its other end is placed: a short section there,
         // whose answer nobody looks at.
-        if let moment = moment(), SectionRules.kept(moment.at, now: Date()) {
+        if let step = SectionRules.openingStep(steps(), shown: map.player.step) {
             let east = SectionRules.eastOf((coordinate.longitude, coordinate.latitude), km: SectionRules.warmKm)
-            map.fetch(map.endpoints.section(from: (coordinate.longitude, coordinate.latitude), to: east, at: moment.at)) { _, _ in }
+            map.fetch(map.endpoints.section(from: (coordinate.longitude, coordinate.latitude), to: east,
+                                            at: Date(timeIntervalSince1970: TimeInterval(step)))) { _, _ in }
         }
     }
 
@@ -196,6 +204,7 @@ final class SectionFeature: NativeMapFeature {
             showReach(around: coordinate, refused: false)
         }
         redrawLine()
+        reel.pause()
         schedule()
     }
 
@@ -243,12 +252,12 @@ final class SectionFeature: NativeMapFeature {
 
     /// The panel's close, the hint's cancel, a swipe down.
     func close() {
-        cancelFetch()
+        timer?.cancel()
         placing = nil
         hintHost?.isHidden = true
         removeLine()
         drawer?.close()
-        panel.reset()
+        reel.clear()
         map?.model.sectionOpen = false
     }
 
@@ -263,16 +272,19 @@ final class SectionFeature: NativeMapFeature {
 
     func windowDidChange(_ window: RadarWindow?) {
         // A window with no kept sweeps has no section on any step.
-        if !SectionRules.windowHasSections(end: window?.end, now: Date()) { closeForAnother() } else { schedule() }
+        if !SectionRules.windowHasSections(end: window?.end, now: Date()) {
+            closeForAnother()
+        } else if hasLine {
+            // Other steps, from where the map opens.
+            reel.clear()
+            schedule()
+        }
     }
 
     func stop() {
         timer?.cancel()
         timer = nil
-    }
-
-    func stepDidChange(_ step: RadarStep) {
-        schedule()
+        reel.pause()
     }
 
     // MARK: - The line and its handles
@@ -369,10 +381,15 @@ final class SectionFeature: NativeMapFeature {
 
     // MARK: - Fetching
 
-    /// The moment the timeline's step asks the section for (`momentFor`).
-    private func moment() -> (at: Date, observed: Bool)? {
-        guard let map else { return nil }
-        return SectionRules.moment(shown: map.player.step, newest: map.model.window == nil ? map.player.timeline.now : nil)
+    /// The steps the panel's player has now (`sectionSteps`).
+    private func steps() -> [Int] {
+        guard let map else { return [] }
+        return SectionRules.steps(window: map.model.window.map { ($0.start, $0.end) }, newest: map.player.timeline.now, now: Date())
+    }
+
+    private func newestDidChange() {
+        guard hasLine, let map, map.model.window == nil else { return }
+        if reel.step > 0 { reel.extend(steps()) } else { schedule() }
     }
 
     private func schedule() {
@@ -383,40 +400,36 @@ final class SectionFeature: NativeMapFeature {
         DispatchQueue.main.asyncAfter(deadline: .now() + SectionRules.settleSeconds, execute: work)
     }
 
-    private func cancelFetch() {
-        timer?.cancel()
-        timer = nil
-        generation += 1
-        asked = ""
+    /// The line as it now lies, at the step the panel was on, or the map's for a new one.
+    private func fetch() {
+        guard hasLine, let map else { return }
+        guard SectionRules.fits(from: from.coordinate.lonLat, to: to.coordinate.lonLat) else {
+            reel.clear()
+            panel.refuse(.unfit)
+            return
+        }
+        let steps = steps()
+        guard let opening = SectionRules.openingStep(steps, shown: reel.step > 0 ? reel.step : map.player.step) else {
+            // A window whose last kept step has aged out meanwhile.
+            if map.model.window != nil {
+                reel.clear()
+                panel.refuse(.gone)
+            }
+            return
+        }
+        reel.show(steps, at: opening)
     }
 
-    private func fetch() {
-        guard hasLine, let map, let moment = moment() else { return }
-        let url = map.endpoints.section(from: (from.coordinate.longitude, from.coordinate.latitude),
-                                        to: (to.coordinate.longitude, to.coordinate.latitude), at: moment.at)
-        guard url.absoluteString != asked else { return }
-        asked = url.absoluteString
-        generation += 1
-        let generation = generation
-        panel.observed = moment.observed
-        guard SectionRules.fits(from: from.coordinate.lonLat, to: to.coordinate.lonLat) else {
-            panel.show(nil, unfit: true)
-            return
-        }
-        guard SectionRules.kept(moment.at, now: Date()) else {
-            panel.show(nil, gone: true)
-            return
-        }
-        panel.wait()
-        map.fetch(url) { [weak self] data, status in
-            guard let self, self.generation == generation else { return }
+    private func load(_ step: Int, _ answer: @escaping @MainActor (ReelAnswer<CrossSection>) -> Void) {
+        guard let map else { return }
+        map.fetch(map.endpoints.section(from: from.coordinate.lonLat, to: to.coordinate.lonLat,
+                                        at: Date(timeIntervalSince1970: TimeInterval(step)))) { data, status in
             if status == SectionRules.gone {
-                self.panel.show(nil, gone: true)
+                answer(.gone)
             } else if let data, let section = try? SectionRules.decode(data) {
-                self.panel.show(section)
+                answer(.frame(section))
             } else {
-                self.asked = ""
-                self.panel.show(nil, failed: true)
+                answer(.failed)
             }
         }
     }

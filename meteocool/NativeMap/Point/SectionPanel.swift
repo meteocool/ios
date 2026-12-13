@@ -4,71 +4,67 @@
 //
 //  The cross-section the reader drew (core's `SectionPanel.svelte`):
 //  reflectivity against height along the line, from every radar in reach,
-//  for the timeline's step. A half sheet on a phone, the corner panel on a
-//  wider screen (MapDrawer), as the model comparison's.
+//  and a player of its own: the last two hours of it, whatever the map
+//  behind shows. A half sheet on a phone, the corner panel on a wider screen
+//  (MapDrawer), as the model comparison's.
 //
 
 import SwiftUI
 import UIKit
 
-/// What the panel shows (core's `sectionView`): the section fetched for the
-/// line and the step, whether it is on its way, and why there is none.
+/// What the panel shows (core's `sectionView`): the line's reel, at its own
+/// step in time, or why the line has none.
 @MainActor
 final class SectionPanelModel: ObservableObject {
-    @Published private(set) var section: CrossSection?
-    @Published var loading = false
-    @Published private(set) var failed = false
-    /// False on a forecast step, whose section is of the newest observation.
-    @Published var observed = true
-    /// A past window's step older than the radars' sweeps are kept.
-    @Published private(set) var gone = false
-    /// A line no section is drawn along: its length is what is wrong.
-    @Published private(set) var unfit = false
+    /// Why there is nothing to play at all.
+    enum Refusal {
+        /// A past window older than the radars' sweeps are kept.
+        case gone
+        /// A line no section is drawn along: its length is what is wrong.
+        case unfit
+    }
+
+    @Published private(set) var reel = ReelState<CrossSection>()
+    @Published private(set) var refusal: Refusal?
     @Published var dark = false
     @Published var palette = "classic"
     var retry: () -> Void = {}
     var close: () -> Void = {}
+    var playPause: () -> Void = {}
+    /// The scrubber moved to a step, unix seconds.
+    var seek: (Int) -> Void = { _ in }
 
-    /// A section, or why there is none. Never the picture before it then:
-    /// that was another line's, or another step's.
-    func show(_ section: CrossSection?, gone: Bool = false, unfit: Bool = false, failed: Bool = false) {
-        self.section = section
-        self.gone = gone
-        self.unfit = unfit
-        self.failed = failed
-        loading = false
+    var section: CrossSection? { reel.frame }
+
+    func show(_ state: ReelState<CrossSection>) {
+        refusal = nil
+        reel = state
     }
 
-    /// Another section is on its way; the one on screen stays until it is here.
-    func wait() {
-        loading = true
-        failed = false
-        gone = false
-        unfit = false
-    }
-
-    func reset() {
-        section = nil
-        loading = false
-        failed = false
-        observed = true
-        gone = false
-        unfit = false
+    func refuse(_ why: Refusal) {
+        refusal = why
     }
 }
 
 struct SectionPanel: View {
     @ObservedObject var model: SectionPanelModel
     let wide: Bool
+    /// The tallest the caption has been: its lines come and go with the
+    /// radars in each step, and the corner panel would jump as it plays.
+    @State private var captionHeight: CGFloat = 0
 
-    /// The plot's height; its width follows the panel.
-    private static let plotHeight: CGFloat = 200
+    /// The plot's height; its width follows the panel. Lower in the half
+    /// sheet, so the player under it is on screen without pulling it up.
+    private var plotHeight: CGFloat { wide ? 200 : 170 }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             header
             plot
+            if model.reel.steps.count > 1 { player }
             caption
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { captionHeight = max(captionHeight, $0) }
+                .frame(minHeight: wide ? captionHeight : nil, alignment: .top)
         }
         .padding(.horizontal, 16)
         .padding(.top, wide ? 14 : 18)
@@ -109,16 +105,54 @@ struct SectionPanel: View {
     private var plot: some View {
         ZStack {
             SectionPlot(section: model.section, image: image, dark: model.dark)
-                .frame(height: Self.plotHeight)
+                .frame(height: plotHeight)
                 .accessibilityElement()
                 .accessibilityLabel(CoreStrings.t("section.aria"))
                 .accessibilityValue(model.section.map { CoreStrings.t("section.place", ["km": SectionRules.lengthKm($0.header)]) } ?? "")
                 .accessibilityIdentifier("nativeMap.section.plot")
-            if model.loading {
-                ProgressView()
-                    .padding(10)
-                    .background(model.section == nil ? AnyShapeStyle(.clear) : AnyShapeStyle(.ultraThinMaterial), in: Circle())
+            // Not for a step that comes at once, or it blinks as it plays.
+            ProgressView()
+                .padding(10)
+                .background(model.section == nil ? AnyShapeStyle(.clear) : AnyShapeStyle(.ultraThinMaterial), in: Circle())
+                .opacity(model.reel.waiting ? 1 : 0)
+                .animation(model.reel.waiting ? .easeIn(duration: 0.15).delay(0.35) : nil, value: model.reel.waiting)
+                .accessibilityHidden(!model.reel.waiting)
+        }
+    }
+
+    /// The panel's own play button and scrubber, a step a notch.
+    private var player: some View {
+        let steps = model.reel.steps, playing = model.reel.playing
+        let index = steps.firstIndex(of: model.reel.step) ?? 0
+        let clock = StatusPill.clock(model.reel.step)
+        return HStack(spacing: 12) {
+            Button(action: model.playPause) {
+                Image(systemName: playing ? "pause.fill" : "play.fill")
+                    .scaledFont(15, weight: .semibold, relativeTo: .subheadline)
+                    .offset(x: playing ? 0 : 2)
+                    .foregroundStyle(.white)
+                    .frame(width: ChromeTheme.control, height: ChromeTheme.control)
+                    .background(Color.accentColor, in: Circle())
+                    .hitTarget()
             }
+            .buttonStyle(PressScale())
+            .accessibilityLabel(CoreStrings.t(playing ? "section.pause" : "section.play"))
+            .accessibilityIdentifier("nativeMap.section.play")
+            Slider(value: Binding(get: { Double(index) }, set: { value in
+                let to = min(max(Int(value.rounded()), 0), steps.count - 1)
+                if steps[to] != model.reel.step { model.seek(steps[to]) }
+            }), in: 0 ... Double(steps.count - 1))
+                .accessibilityLabel(CoreStrings.t("section.time"))
+                .accessibilityValue(clock)
+                .accessibilityAdjustableAction { direction in
+                    let to = index + (direction == .increment ? 1 : -1)
+                    if steps.indices.contains(to) { model.seek(steps[to]) }
+                }
+                .accessibilityIdentifier("nativeMap.section.scrubber")
+            Text(clock)
+                .scaledFont(13, weight: .semibold, relativeTo: .footnote, digits: true)
+                .accessibilityHidden(true)
+                .fixedSize()
         }
     }
 
@@ -137,14 +171,14 @@ struct SectionPanel: View {
 
     @ViewBuilder private var caption: some View {
         VStack(alignment: .leading, spacing: 4) {
-            if model.gone {
+            if model.refusal == .gone || model.reel.trouble == .gone {
                 // Nothing went wrong, so nothing to retry.
                 Text(CoreStrings.t("section.gone")).foregroundStyle(.primary)
-            } else if model.unfit {
+            } else if model.refusal == .unfit {
                 // Asking again would not help: the line has to change.
                 Text(CoreStrings.t("section.unfit", ["min": Int(SectionRules.minM / 1000), "max": Int(SectionRules.maxM / 1000)]))
                     .foregroundStyle(.primary)
-            } else if model.failed {
+            } else if model.reel.trouble == .failed {
                 HStack {
                     Text(CoreStrings.t("section.failed")).foregroundStyle(.primary)
                     Button(CoreStrings.t("retry"), action: model.retry)
@@ -163,10 +197,6 @@ struct SectionPanel: View {
                                                           ["newest": $0.newest, "oldest": $0.oldest]) } ?? ""))
                         .accessibilityIdentifier("nativeMap.section.caption")
                 }
-                if !model.observed {
-                    Text(CoreStrings.t("section.forecast_step"))
-                }
-                Text(CoreStrings.t("section.unseen"))
             } else {
                 Text(CoreStrings.t("section.loading"))
             }
@@ -216,17 +246,17 @@ private struct SectionPlot: View {
             }
             // Distance: round kilometres, A at the left and B at the right.
             let length = section?.header.lengthM ?? 0
-            for tick in SectionRules.axisTicks(lengthM: length, everyKm: SectionRules.tickSpacingKm(lengthM: length)) {
+            let ticks = SectionRules.axisTicks(lengthM: length, everyKm: SectionRules.tickSpacingKm(lengthM: length))
+            for tick in ticks {
                 let x = plot.minX + tick.at * plot.width
                 var mark = Path()
                 mark.move(to: CGPoint(x: x, y: plot.maxY))
                 mark.addLine(to: CGPoint(x: x, y: plot.maxY + 3))
                 context.stroke(mark, with: .color(faint), lineWidth: 1)
-                // Not under A's or B's own label.
-                if tick.at > 0.06, tick.at < 0.93 {
-                    context.draw(Text("\(tick.km)").font(.system(size: 10, weight: .medium)).foregroundStyle(ink),
-                                 at: CGPoint(x: x, y: plot.maxY + 5), anchor: .top)
-                }
+            }
+            for label in SectionRules.axisLabels(ticks) {
+                context.draw(Text(label.text).font(.system(size: 10, weight: .medium)).foregroundStyle(ink),
+                             at: CGPoint(x: plot.minX + label.at * plot.width, y: plot.maxY + 5), anchor: .top)
             }
             context.draw(Text("A").font(.system(size: 11, weight: .bold)).foregroundStyle(ink),
                          at: CGPoint(x: plot.minX + 1, y: plot.maxY + 5), anchor: .topLeading)

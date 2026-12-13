@@ -724,6 +724,25 @@ final class NativeMapUITests: XCTestCase {
         XCTAssertFalse(element("nativeMap.section.hint").exists)
         XCTAssertTrue(element("nativeMap.section.place").waitForExistence(timeout: 30), "The section arrived")
         screenshot("cross-section")
+        // The panel plays by itself, its button clear of the sheet's edge on a phone too.
+        let play = element("nativeMap.section.play"), scrubber = element("nativeMap.section.scrubber")
+        XCTAssertTrue(play.isHittable)
+        XCTAssertEqual(play.label, "Play the cross-section")
+        let newest = scrubber.value as? String
+        play.tap()
+        XCTAssertEqual(play.label, "Pause")
+        var seen = Set<String>()
+        for _ in 0 ..< 60 where seen.count < 4 {
+            if let clock = scrubber.value as? String, clock != newest { seen.insert(clock) }
+            usleep(500_000)
+        }
+        XCTAssertGreaterThanOrEqual(seen.count, 4, "It moved on from step to step: \(seen)")
+        screenshot("cross-section: playing in its panel")
+        play.tap()
+        XCTAssertEqual(play.label, "Play the cross-section")
+        // Scrubbed to its start: that step's own section.
+        scrubber.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5))
+            .press(forDuration: 0.1, thenDragTo: scrubber.coordinate(withNormalizedOffset: CGVector(dx: 0.0, dy: 0.5)))
         element("nativeMap.section.close").tap()
         XCTAssertTrue(element("nativeMap.section.panel").waitForNonExistence(timeout: 5))
         XCTAssertFalse(element("nativeMap.section.A").exists, "The line goes with the panel")
