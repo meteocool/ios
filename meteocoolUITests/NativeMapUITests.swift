@@ -674,6 +674,38 @@ final class NativeMapUITests: XCTestCase {
         }
     }
 
+    /// A cross-section has a longest line: a second point past the ring is
+    /// refused and says why, and a handle pulled past it stops there.
+    func testCrossSectionStopsAtItsLongestLine() {
+        launch(link: "?latLonZ=50.2,8.8,5")
+        waitForSeries()
+        hold(0.5, 0.4)
+        let row = element("nativeMap.point.section")
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        row.tap()
+        let hint = element("nativeMap.section.hint")
+        XCTAssertTrue(hint.waitForExistence(timeout: 5))
+        screenshot("cross-section: the ring B can go within")
+        map.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.19)).tap()
+        let refusal = NSPredicate(format: "label CONTAINS 'Too far from A'")
+        XCTAssertTrue(app.staticTexts.matching(refusal).firstMatch.waitForExistence(timeout: 5))
+        XCTAssertFalse(element("nativeMap.section.panel").exists, "Nothing was placed")
+        XCTAssertFalse(element("nativeMap.section.B").exists)
+        screenshot("cross-section: too far from A")
+        // Still placing: a tap within reach ends the line.
+        map.coordinate(withNormalizedOffset: CGVector(dx: 0.6, dy: 0.36)).tap()
+        XCTAssertTrue(element("nativeMap.section.panel").waitForExistence(timeout: 5))
+        let place = element("nativeMap.section.place")
+        XCTAssertTrue(place.waitForExistence(timeout: 30), "The section arrived")
+        // B pulled off towards the top: the line grows to the limit and no further.
+        element("nativeMap.section.B").coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            .press(forDuration: 0.1, thenDragTo: map.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.02)))
+        let full = NSPredicate(format: "label CONTAINS '400 km'")
+        expectation(for: full, evaluatedWith: place)
+        waitForExpectations(timeout: 30)
+        screenshot("cross-section: held at its longest")
+    }
+
     func testHoldDrawsACrossSection() {
         launch(link: "?latLonZ=48.14,11.58,8")
         waitForSeries()

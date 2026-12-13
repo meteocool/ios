@@ -732,7 +732,10 @@
 "section.placing.cancel" = "Avbryt tvärsnittet";
 "section.placing.sub" = "A är satt; nästa tryck sätter B";
 "section.placing.title" = "Tryck där tvärsnittet ska sluta";
+"section.placing.too_far" = "För långt från A";
+"section.placing.too_far_sub" = "Ett tvärsnitt kan vara högst {max} km långt";
 "section.title" = "Tvärsnitt";
+"section.unfit" = "Ett tvärsnitt är mellan {min} och {max} km långt: flytta A eller B.";
 "section.unseen" = "Skrafferat: ingen stråle nådde dit, konen över en radar eller bortom dess räckvidd.";
 "settings.about" = "Om meteocool";
 "settings.base_layer" = "Bakgrundskarta";

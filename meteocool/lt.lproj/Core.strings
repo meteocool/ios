@@ -732,7 +732,10 @@
 "section.placing.cancel" = "Atšaukti pjūvį";
 "section.placing.sub" = "A padėtas; kitas bakstelėjimas padės B";
 "section.placing.title" = "Bakstelėkite, kur pjūvis turi baigtis";
+"section.placing.too_far" = "Per toli nuo A";
+"section.placing.too_far_sub" = "Pjūvis gali būti ne ilgesnis kaip {max} km";
 "section.title" = "Vertikalus pjūvis";
+"section.unfit" = "Pjūvio ilgis – nuo {min} iki {max} km: perkelkite A arba B.";
 "section.unseen" = "Brūkšniuota: nė vienas spindulys čia nepasiekė, kūgis virš radaro arba už jo ribų.";
 "settings.about" = "Apie meteocool";
 "settings.base_layer" = "Fono žemėlapis";

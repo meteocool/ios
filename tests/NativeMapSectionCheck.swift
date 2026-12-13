@@ -94,6 +94,41 @@ struct NativeMapSectionCheck {
         precondition(SectionRules.windowHasSections(end: hours(3), now: now))
         precondition(SectionRules.windowHasSections(end: hours(23), now: now))
         precondition(!SectionRules.windowHasSections(end: hours(48), now: now))
+
+        // A distance is the ellipsoid's, not the sphere's: against PROJ's geodesic on WGS84.
+        typealias Point = (lon: Double, lat: Double)
+        let munich: Point = (11.58, 48.14), hamburg: Point = (9.99, 53.55)
+        let geodesics: [(Point, Point, Double)] = [
+            (munich, (11.08, 49.45), 150_239), (munich, (16.5, 48.14), 366_100), (munich, (11.58, 51.7), 395_970),
+            ((25, 69), (33, 67.5), 370_471), ((-80, 26), (-77, 28.5), 406_178),
+        ]
+        for (a, b, metres) in geodesics {
+            precondition(abs(SectionRules.distanceM(a, b) - metres) < 20, "\(a) to \(b): \(SectionRules.distanceM(a, b))")
+        }
+        precondition(SectionRules.distanceM(munich, munich) == 0)
+
+        // A line ends where it is asked to within reach, and at the limit on the way there past it.
+        precondition(SectionRules.reachTowards(from: munich, to: (11.08, 49.45)) == (11.08, 49.45))
+        precondition(!SectionRules.withinReach(from: munich, to: hamburg))
+        let held = SectionRules.reachTowards(from: munich, to: hamburg)
+        func atLimit(_ length: Double) -> Bool { length <= SectionRules.maxM && length > SectionRules.maxM - 200 }
+        precondition(atLimit(SectionRules.distanceM(munich, held)))
+        func y(_ lat: Double) -> Double { log(tan(.pi / 4 + lat * .pi / 360)) }
+        let along = (held.lon - munich.lon) / (hamburg.lon - munich.lon)
+        precondition(abs((y(held.lat) - y(munich.lat)) / (y(hamburg.lat) - y(munich.lat)) - along) < 1e-9)
+
+        // The ring is the limit all the way round, and closed.
+        for centre in [munich, (25, 69), (-80, 26)] as [Point] {
+            let ring = SectionRules.reachRing(centre)
+            precondition(ring.first! == ring.last!)
+            precondition(ring.allSatisfy { atLimit(SectionRules.distanceM(centre, $0)) })
+        }
+
+        // A line too short or too long has no section.
+        precondition(!SectionRules.fits(from: munich, to: (11.581, 48.14)))
+        precondition(SectionRules.fits(from: munich, to: (11.6, 48.14)))
+        precondition(!SectionRules.fits(from: munich, to: hamburg))
+        precondition(SectionRules.fits(from: munich, to: held))
         print("NativeMapSectionCheck: ok")
     }
 }

@@ -17,21 +17,34 @@ import UIKit
 final class SectionPanelModel: ObservableObject {
     @Published private(set) var section: CrossSection?
     @Published var loading = false
-    @Published var failed = false
+    @Published private(set) var failed = false
     /// False on a forecast step, whose section is of the newest observation.
     @Published var observed = true
     /// A past window's step older than the radars' sweeps are kept.
-    @Published var gone = false
+    @Published private(set) var gone = false
+    /// A line no section is drawn along: its length is what is wrong.
+    @Published private(set) var unfit = false
     @Published var dark = false
     @Published var palette = "classic"
     var retry: () -> Void = {}
     var close: () -> Void = {}
 
-    func show(_ section: CrossSection?, gone: Bool) {
+    /// A section, or why there is none. Never the picture before it then:
+    /// that was another line's, or another step's.
+    func show(_ section: CrossSection?, gone: Bool = false, unfit: Bool = false, failed: Bool = false) {
         self.section = section
         self.gone = gone
+        self.unfit = unfit
+        self.failed = failed
         loading = false
+    }
+
+    /// Another section is on its way; the one on screen stays until it is here.
+    func wait() {
+        loading = true
         failed = false
+        gone = false
+        unfit = false
     }
 
     func reset() {
@@ -40,6 +53,7 @@ final class SectionPanelModel: ObservableObject {
         failed = false
         observed = true
         gone = false
+        unfit = false
     }
 }
 
@@ -126,6 +140,10 @@ struct SectionPanel: View {
             if model.gone {
                 // Nothing went wrong, so nothing to retry.
                 Text(CoreStrings.t("section.gone")).foregroundStyle(.primary)
+            } else if model.unfit {
+                // Asking again would not help: the line has to change.
+                Text(CoreStrings.t("section.unfit", ["min": Int(SectionRules.minM / 1000), "max": Int(SectionRules.maxM / 1000)]))
+                    .foregroundStyle(.primary)
             } else if model.failed {
                 HStack {
                     Text(CoreStrings.t("section.failed")).foregroundStyle(.primary)

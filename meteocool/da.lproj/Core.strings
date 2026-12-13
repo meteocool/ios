@@ -732,7 +732,10 @@
 "section.placing.cancel" = "Annuller tværsnittet";
 "section.placing.sub" = "A er sat; næste tryk sætter B";
 "section.placing.title" = "Tryk hvor tværsnittet skal slutte";
+"section.placing.too_far" = "For langt fra A";
+"section.placing.too_far_sub" = "Et tværsnit kan højst være {max} km langt";
 "section.title" = "Tværsnit";
+"section.unfit" = "Et tværsnit er mellem {min} og {max} km langt: flyt A eller B.";
 "section.unseen" = "Skraveret: ingen stråle nåede det, keglen over en radar eller uden for dens rækkevidde.";
 "settings.about" = "Om meteocool";
 "settings.base_layer" = "Baggrundskort";

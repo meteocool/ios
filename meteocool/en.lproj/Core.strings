@@ -732,7 +732,10 @@
 "section.placing.cancel" = "Cancel the cross-section";
 "section.placing.sub" = "A is placed; the next tap sets B";
 "section.placing.title" = "Tap where the cross-section should end";
+"section.placing.too_far" = "Too far from A";
+"section.placing.too_far_sub" = "A cross-section can be up to {max} km long";
 "section.title" = "Cross-section";
+"section.unfit" = "A cross-section is between {min} and {max} km long: move A or B.";
 "section.unseen" = "Hatched: no beam reached it, the cone of silence over a radar or beyond its range.";
 "settings.about" = "About meteocool";
 "settings.base_layer" = "Base map";

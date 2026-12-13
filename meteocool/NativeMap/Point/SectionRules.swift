@@ -3,8 +3,8 @@
 //  meteocool
 //
 //  A vertical cross-section of reflectivity along a line the reader drew
-//  (core's `lib/section.ts`): its wire format, the query, which moments
-//  and windows have one, and the picture and axes the panel draws.
+//  (core's `lib/section.ts`): its wire format, the query, how long its
+//  line gets, which moments and windows have one, and the picture and axes the panel draws.
 //
 //  No app dependencies: scripts/check.sh compiles it with
 //  tests/NativeMapSectionCheck.swift (core's `section.test.ts`).
@@ -62,6 +62,13 @@ enum SectionRules {
     static let settleSeconds = 0.15
     /// How far east of a placed first end the warming line reaches, km (`WARM_KM`).
     static let warmKm = 1.5
+    /// The longest and the shortest line a section is drawn along, in metres
+    /// (`SECTION_MAX_M`, `SECTION_MIN_M`).
+    static let maxM = 400_000.0
+    static let minM = 1_000.0
+    /// How far short of the longest line the app stops (`SLACK_M`): more than
+    /// rounding the ends to five decimals and `distanceM` are out by together.
+    private static let slackM = 100.0
 
     enum DecodeError: Error, Equatable {
         case notASection
@@ -106,6 +113,66 @@ enum SectionRules {
         formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
         formatter.timeZone = TimeZone(identifier: "UTC")
         return formatter.string(from: date)
+    }
+
+    /// Metres along the ground between two points, on WGS84 (Lambert's
+    /// formula, `distanceM`): within some metres over a section's lengths.
+    static func distanceM(_ a: (lon: Double, lat: Double), _ b: (lon: Double, lat: Double)) -> Double {
+        let flattening = 1 / 298.257223563
+        func reduced(_ lat: Double) -> Double { atan((1 - flattening) * tan(lat * .pi / 180)) }
+        func squared(_ x: Double) -> Double { x * x }
+        let beta1 = reduced(a.lat), beta2 = reduced(b.lat)
+        let half = squared(sin((beta2 - beta1) / 2)) + cos(beta1) * cos(beta2) * squared(sin((b.lon - a.lon) * .pi / 360))
+        let angle = 2 * asin(min(1, half.squareRoot()))
+        guard angle > 0 else { return 0 }
+        let mean = (beta1 + beta2) / 2, apart = (beta2 - beta1) / 2
+        let x = (angle - sin(angle)) * squared(sin(mean) * cos(apart) / cos(angle / 2))
+        let y = (angle + sin(angle)) * squared(cos(mean) * sin(apart) / sin(angle / 2))
+        return equatorM * (angle - flattening / 2 * (x + y))
+    }
+
+    private static let equatorM = 6_378_137.0
+
+    /// Whether a line from `from` may end at `to`: no longer than a section goes (`withinReach`).
+    static func withinReach(from: (lon: Double, lat: Double), to: (lon: Double, lat: Double)) -> Bool {
+        distanceM(from, to) <= maxM - slackM
+    }
+
+    /// Whether a section can be drawn along the line at all: neither too long nor too short (`sectionFits`).
+    static func fits(from: (lon: Double, lat: Double), to: (lon: Double, lat: Double)) -> Bool {
+        withinReach(from: from, to: to) && distanceM(from, to) >= minM
+    }
+
+    /// A latitude's height on the Mercator map, in radians, and back.
+    private static func mercator(_ lat: Double) -> Double { log(tan(.pi / 4 + lat * .pi / 360)) }
+    private static func latitude(_ y: Double) -> Double { (2 * atan(exp(y)) - .pi / 2) * 180 / .pi }
+
+    /// The furthest a line from `from` gets towards `to` (`reachTowards`):
+    /// `to` itself within reach, else the point on the straight line the map
+    /// draws between them where the longest section ends.
+    static func reachTowards(from: (lon: Double, lat: Double), to: (lon: Double, lat: Double)) -> (lon: Double, lat: Double) {
+        if withinReach(from: from, to: to) { return to }
+        let y0 = mercator(from.lat), y1 = mercator(to.lat)
+        func along(_ t: Double) -> (lon: Double, lat: Double) {
+            (from.lon + (to.lon - from.lon) * t, latitude(y0 + (y1 - y0) * t))
+        }
+        var inside = 0.0, outside = 1.0
+        for _ in 0 ..< 32 {
+            let middle = (inside + outside) / 2
+            if withinReach(from: from, to: along(middle)) { inside = middle } else { outside = middle }
+        }
+        return along(inside)
+    }
+
+    /// The ring a line from `from` can end within, closed (`reachRing`).
+    static func reachRing(_ from: (lon: Double, lat: Double), points: Int = 96) -> [(lon: Double, lat: Double)] {
+        let y0 = mercator(from.lat)
+        // Well past the limit on the map, whose scale grows with the latitude.
+        let far = 2 * maxM / equatorM / cos(from.lat * .pi / 180)
+        return (0 ... points).map { i in
+            let bearing = 2 * .pi * Double(i % points) / Double(points)
+            return reachTowards(from: from, to: (from.lon + far * sin(bearing) * 180 / .pi, latitude(y0 + far * cos(bearing))))
+        }
     }
 
     /// Whether the radars' sweeps for `at` are still kept, `now` being now (`sectionKept`).

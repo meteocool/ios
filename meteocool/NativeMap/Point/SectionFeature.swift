@@ -8,6 +8,11 @@
 //  section fetched for it at the timeline's step, shown in its panel
 //  (SectionPanel.swift).
 //
+//  A section has a longest line, and the map never draws a longer one: the
+//  ring around the first end shows how far it reaches, a tap outside it
+//  places nothing and the bar says why, and a handle pulled further stops
+//  there.
+//
 //  What it decides is in SectionRules.swift. The section is sampled on the
 //  server from every tilt of every radar reaching the line, as the cutaway's
 //  boxes are; a line moved or a step scrubbed is another request, the one
@@ -28,6 +33,10 @@ final class SectionFeature: NativeMapFeature {
     private let to = SectionHandle(end: .to)
     private var hasLine = false
     private var lineOverlays: [SectionPolyline] = []
+    /// The ring a line can end within: around the first end while placing,
+    /// around the other end while a handle is pulled past it.
+    private var reachOverlays: [SectionPolyline] = []
+    private var reach: (centre: CLLocationCoordinate2D, refused: Bool)?
     private var handlesShown = Set<SectionHandle.End>()
     private let panel = SectionPanelModel()
     private let hint = SectionHintState()
@@ -71,6 +80,7 @@ final class SectionFeature: NativeMapFeature {
                 self?.hint.dark = dark
                 self?.panel.dark = dark
                 self?.redrawLine()
+                self?.redrawReach()
             }
             .store(in: &observers)
         map.player.$palette
@@ -98,6 +108,8 @@ final class SectionFeature: NativeMapFeature {
         panel.reset()
         map.model.sectionOpen = true
         showHandle(from, at: coordinate)
+        showReach(around: coordinate, refused: false)
+        hint.tooFar = false
         hintHost?.isHidden = false
         UIAccessibility.post(notification: .layoutChanged, argument: hintHost)
         // The radars around the first end read now, so the line's near half
@@ -109,10 +121,19 @@ final class SectionFeature: NativeMapFeature {
         }
     }
 
-    /// A tap while placing: the other end.
+    /// A tap while placing: the other end. One too far from the first places
+    /// nothing: the bar says so, and waits for another.
     private func end(at coordinate: CLLocationCoordinate2D) {
         guard let first = placing, let map else { return }
+        guard SectionRules.withinReach(from: first.lonLat, to: coordinate.lonLat) else {
+            hint.tooFar = true
+            showReach(around: first, refused: true)
+            UINotificationFeedbackGenerator().notificationOccurred(.warning)
+            UIAccessibility.post(notification: .announcement, argument: hint.title + ". " + hint.detail)
+            return
+        }
         placing = nil
+        hideReach()
         hintHost?.isHidden = true
         UISelectionFeedbackGenerator().selectionChanged()
         // One sheet at a time: the section drawn puts the others away.
@@ -153,10 +174,34 @@ final class SectionFeature: NativeMapFeature {
         return true
     }
 
-    /// A handle moved under the finger: the line follows, and the section is
-    /// asked for once it rests.
-    fileprivate func handleMoved() {
+    /// A handle pulled to `coordinate`: it goes there, or as far that way as
+    /// a section goes, with the ring shown while it is held at it. The line
+    /// follows, and the section is asked for once it rests.
+    private func pull(_ handle: SectionHandle, to coordinate: CLLocationCoordinate2D) {
+        let other = handle.end == .from ? to.coordinate : from.coordinate
+        if hasLine {
+            let reached = SectionRules.reachTowards(from: other.lonLat, to: coordinate.lonLat)
+            handle.coordinate = CLLocationCoordinate2D(latitude: reached.lat, longitude: reached.lon)
+            if SectionRules.withinReach(from: other.lonLat, to: coordinate.lonLat) {
+                hideReach()
+            } else if reach == nil {
+                showReach(around: other, refused: true)
+                UISelectionFeedbackGenerator().selectionChanged()
+            }
+        } else {
+            // The first end alone, the second still awaited: its ring goes with it.
+            handle.coordinate = coordinate
+            placing = coordinate
+            hint.tooFar = false
+            showReach(around: coordinate, refused: false)
+        }
         redrawLine()
+        schedule()
+    }
+
+    /// The handle let go.
+    private func rest() {
+        if hasLine { hideReach() }
         schedule()
     }
 
@@ -241,6 +286,7 @@ final class SectionFeature: NativeMapFeature {
 
     private func removeLine() {
         hasLine = false
+        hideReach()
         guard let mapView = map?.mapView else { return }
         mapView.removeOverlays(lineOverlays)
         lineOverlays = []
@@ -264,6 +310,35 @@ final class SectionFeature: NativeMapFeature {
         mapView.removeOverlays(old)
     }
 
+    private func showReach(around centre: CLLocationCoordinate2D, refused: Bool) {
+        reach = (centre, refused)
+        redrawReach()
+    }
+
+    private func hideReach() {
+        guard reach != nil else { return }
+        reach = nil
+        redrawReach()
+    }
+
+    private func redrawReach() {
+        guard let mapView = map?.mapView else { return }
+        let old = reachOverlays
+        reachOverlays = []
+        if let reach {
+            let ring = SectionRules.reachRing(reach.centre.lonLat).map { CLLocationCoordinate2D(latitude: $0.lat, longitude: $0.lon) }
+            reachOverlays = [true, false].map { casing in
+                let line = SectionPolyline(coordinates: ring, count: ring.count)
+                line.casing = casing
+                line.reach = true
+                line.refused = reach.refused
+                return line
+            }
+            mapView.addOverlays(reachOverlays, level: .aboveLabels)
+        }
+        mapView.removeOverlays(old)
+    }
+
     func renderer(for overlay: MKOverlay) -> MKOverlayRenderer? {
         guard let line = overlay as? SectionPolyline else { return nil }
         let renderer = MKPolylineRenderer(polyline: line)
@@ -271,7 +346,12 @@ final class SectionFeature: NativeMapFeature {
         renderer.lineCap = .round
         if line.casing {
             renderer.strokeColor = dark ? UIColor(red: 17 / 255, green: 20 / 255, blue: 26 / 255, alpha: 0.85) : UIColor.white.withAlphaComponent(0.9)
-            renderer.lineWidth = 6
+            renderer.lineWidth = line.reach ? 4.5 : 6
+        } else if line.reach {
+            renderer.strokeColor = line.refused ? .systemRed : .systemBlue
+            renderer.lineWidth = line.refused ? 2.5 : 1.5
+            renderer.lineCap = .butt
+            renderer.lineDashPattern = [7, 6]
         } else {
             renderer.strokeColor = .systemBlue
             renderer.lineWidth = 2.5
@@ -282,7 +362,8 @@ final class SectionFeature: NativeMapFeature {
     func view(for annotation: MKAnnotation, in mapView: MKMapView) -> MKAnnotationView? {
         guard let handle = annotation as? SectionHandle else { return nil }
         let view = mapView.dequeueReusableAnnotationView(withIdentifier: SectionHandleView.reuse, for: handle) as? SectionHandleView
-        view?.configure(handle, dark: map?.model.isDark == true, moved: { [weak self] in self?.handleMoved() })
+        view?.configure(handle, dark: map?.model.isDark == true,
+                        pulled: { [weak self] in self?.pull(handle, to: $0) }, rested: { [weak self] in self?.rest() })
         return view
     }
 
@@ -318,23 +399,24 @@ final class SectionFeature: NativeMapFeature {
         generation += 1
         let generation = generation
         panel.observed = moment.observed
+        guard SectionRules.fits(from: from.coordinate.lonLat, to: to.coordinate.lonLat) else {
+            panel.show(nil, unfit: true)
+            return
+        }
         guard SectionRules.kept(moment.at, now: Date()) else {
             panel.show(nil, gone: true)
             return
         }
-        panel.loading = true
-        panel.failed = false
-        panel.gone = false
+        panel.wait()
         map.fetch(url) { [weak self] data, status in
             guard let self, self.generation == generation else { return }
             if status == SectionRules.gone {
                 self.panel.show(nil, gone: true)
             } else if let data, let section = try? SectionRules.decode(data) {
-                self.panel.show(section, gone: false)
+                self.panel.show(section)
             } else {
                 self.asked = ""
-                self.panel.loading = false
-                self.panel.failed = true
+                self.panel.show(nil, failed: true)
             }
         }
     }
@@ -353,9 +435,17 @@ final class SectionHandle: NSObject, MKAnnotation {
     var letter: String { end == .from ? "A" : "B" }
 }
 
-/// The line, or its casing under it.
+/// The line or the ring it can end within, or the casing under either.
 final class SectionPolyline: MKPolyline {
     var casing = false
+    var reach = false
+    /// A ring a point outside was asked for.
+    var refused = false
+}
+
+private extension CLLocationCoordinate2D {
+    /// As SectionRules takes a point.
+    var lonLat: (lon: Double, lat: Double) { (longitude, latitude) }
 }
 
 /// A handle a finger can take hold of: a disc labelled A or B that follows
@@ -363,7 +453,8 @@ final class SectionPolyline: MKPolyline {
 final class SectionHandleView: MKAnnotationView, UIGestureRecognizerDelegate {
     static let reuse = "sectionHandle"
     private let disc = UILabel()
-    private var moved: (() -> Void)?
+    private var pulled: ((CLLocationCoordinate2D) -> Void)?
+    private var rested: (() -> Void)?
     private lazy var pan: UIPanGestureRecognizer = {
         let pan = UIPanGestureRecognizer(target: self, action: #selector(dragged(_:)))
         pan.delegate = self
@@ -394,9 +485,10 @@ final class SectionHandleView: MKAnnotationView, UIGestureRecognizerDelegate {
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError() }
 
-    func configure(_ handle: SectionHandle, dark: Bool, moved: @escaping () -> Void) {
+    func configure(_ handle: SectionHandle, dark: Bool, pulled: @escaping (CLLocationCoordinate2D) -> Void, rested: @escaping () -> Void) {
         annotation = handle
-        self.moved = moved
+        self.pulled = pulled
+        self.rested = rested
         disc.text = handle.letter
         disc.layer.borderColor = (dark ? UIColor(red: 17 / 255, green: 20 / 255, blue: 26 / 255, alpha: 0.85) : UIColor.white.withAlphaComponent(0.9)).cgColor
         accessibilityLabel = CoreStrings.t("section.title") + ", " + handle.letter
@@ -404,17 +496,16 @@ final class SectionHandleView: MKAnnotationView, UIGestureRecognizerDelegate {
     }
 
     @objc private func dragged(_ recognizer: UIPanGestureRecognizer) {
-        guard let handle = annotation as? SectionHandle, let mapView = superview?.superview as? MKMapView ?? enclosingMap() else { return }
+        guard let mapView = superview?.superview as? MKMapView ?? enclosingMap() else { return }
         switch recognizer.state {
         case .began:
             UISelectionFeedbackGenerator().selectionChanged()
             mapView.isScrollEnabled = false
         case .changed:
-            handle.coordinate = mapView.convert(recognizer.location(in: mapView), toCoordinateFrom: mapView)
-            moved?()
+            pulled?(mapView.convert(recognizer.location(in: mapView), toCoordinateFrom: mapView))
         default:
             mapView.isScrollEnabled = true
-            moved?()
+            rested?()
         }
     }
 
@@ -431,11 +522,18 @@ final class SectionHandleView: MKAnnotationView, UIGestureRecognizerDelegate {
 }
 
 /// The bar while the second end is awaited (core's `SectionHint.svelte`):
-/// what the next tap does, and the way out of it.
+/// what the next tap does, why the last one placed nothing, and the way out.
 @MainActor
 final class SectionHintState: ObservableObject {
     @Published var dark = false
+    /// The last tap was further from the first end than a section goes.
+    @Published var tooFar = false
     var cancel: () -> Void = {}
+
+    var title: String { CoreStrings.t(tooFar ? "section.placing.too_far" : "section.placing.title") }
+    var detail: String {
+        tooFar ? CoreStrings.t("section.placing.too_far_sub", ["max": Int(SectionRules.maxM / 1000)]) : CoreStrings.t("section.placing.sub")
+    }
 }
 
 struct SectionHintBar: View {
@@ -452,13 +550,13 @@ struct SectionHintBar: View {
                         .scaledFont(11, weight: .semibold, relativeTo: .caption2)
                         .foregroundStyle(.white)
                         .frame(width: 22, height: 22)
-                        .background(Color(uiColor: .systemBlue), in: Circle())
+                        .background(Color(uiColor: state.tooFar ? .systemRed : .systemBlue), in: Circle())
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 1) {
-                        Text(CoreStrings.t("section.placing.title"))
+                        Text(state.title)
                             .scaledFont(13, weight: .bold, relativeTo: .footnote)
                             .foregroundStyle(theme.text)
-                        Text(CoreStrings.t("section.placing.sub"))
+                        Text(state.detail)
                             .scaledFont(12, relativeTo: .caption)
                             .foregroundStyle(theme.text2)
                     }

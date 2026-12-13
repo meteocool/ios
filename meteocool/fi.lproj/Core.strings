@@ -732,7 +732,10 @@
 "section.placing.cancel" = "Peruuta poikkileikkaus";
 "section.placing.sub" = "A on asetettu; seuraava napautus asettaa B:n";
 "section.placing.title" = "Napauta, mihin poikkileikkauksen pitää päättyä";
+"section.placing.too_far" = "Liian kaukana A:sta";
+"section.placing.too_far_sub" = "Poikkileikkaus voi olla enintään {max} km pitkä";
 "section.title" = "Poikkileikkaus";
+"section.unfit" = "Poikkileikkaus on {min}–{max} km pitkä: siirrä A:ta tai B:tä.";
 "section.unseen" = "Viivoitettu: yksikään keila ei yltänyt, tutkan yläpuolinen kartio tai sen kantaman ulkopuoli.";
 "settings.about" = "Tietoja meteocoolista";
 "settings.base_layer" = "Taustakartta";
