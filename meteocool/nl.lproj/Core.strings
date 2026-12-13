@@ -735,6 +735,7 @@
 "section.placing.too_far" = "Te ver van A";
 "section.placing.too_far_sub" = "Een doorsnede kan hoogstens {max} km lang zijn";
 "section.play" = "Doorsnede afspelen";
+"section.sync" = "Synchroniseren met de kaart";
 "section.time" = "Tijdstip van de doorsnede";
 "section.title" = "Dwarsdoorsnede";
 "section.unfit" = "Een doorsnede is tussen {min} en {max} km lang: verplaats A of B.";

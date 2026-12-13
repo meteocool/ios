@@ -72,6 +72,8 @@ final class RadarPlayer: ObservableObject {
     private var waitingSince: Date?
     private var loopFrom: Int?
     private var wasPlaying = false
+    /// The cross-section's player has the map play along: its steps, not the loop's (`goAlong`).
+    private var led = false
     private var leftAt: Date?
 
     var step: Int? { timeline.steps.indices.contains(index) ? timeline.steps[index] : nil }
@@ -166,6 +168,8 @@ final class RadarPlayer: ObservableObject {
     /// A finger landed on the strip: playback holds until it lifts.
     func grab() {
         grabbed = true
+        // The section's play stops for good: let go, this would be the map's own, forecast and all.
+        if led { pause() }
         wasPlaying = playing
         if playing { stopTimer() }
     }
@@ -193,8 +197,25 @@ final class RadarPlayer: ObservableObject {
         startTimer(after: 0)
     }
 
+    /// The cross-section's player moved, and the map goes with it
+    /// (`SectionFeature`): to its step, and while it plays, along with it and
+    /// so never into the forecast, which has no sections. A nil step leaves
+    /// the map where it is.
+    func goAlong(to step: Int?, playing: Bool) {
+        if !playing, self.playing { pause() }
+        if playing, !led {
+            pause()
+            led = true
+            followsLive = false
+            self.playing = true
+        }
+        guard let step, step != self.step, let at = timeline.steps.firstIndex(of: step), at <= lastIndex else { return }
+        show(at)
+    }
+
     func pause() {
         stopTimer()
+        led = false
         waitingSince = nil
         playing = false
         followsLive = isLive
@@ -266,8 +287,8 @@ final class RadarPlayer: ObservableObject {
         let gridNow = steps.contains(timeline.gridNow) ? timeline.gridNow : (timeline.now ?? steps[0])
         let state = PlaybackRules.LoopState(
             shown: steps[index], latestObservation: steps[nowIndex ?? lastIndex], now: min(gridNow, steps[lastIndex]),
-            lastStep: steps[lastIndex], start: steps[0], loopFrom: steps[loopFrom.flatMap { steps.indices.contains($0) ? $0 : nil } ?? index], fromStart: fromStart,
-            noForecast: noForecast, only: mine?.isEmpty == false ? mine : nil)
+            lastStep: steps[lastIndex], start: steps[0], loopFrom: steps[loopFrom.flatMap { steps.indices.contains($0) ? $0 : nil } ?? index], fromStart: fromStart || led,
+            noForecast: noForecast || led, only: !led && mine?.isEmpty == false ? mine : nil)
         return steps.firstIndex(of: PlaybackRules.nextFrame(state)) ?? 0
     }
 

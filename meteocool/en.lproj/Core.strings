@@ -735,6 +735,7 @@
 "section.placing.too_far" = "Too far from A";
 "section.placing.too_far_sub" = "A cross-section can be up to {max} km long";
 "section.play" = "Play the cross-section";
+"section.sync" = "Sync with the map";
 "section.time" = "Time of the cross-section";
 "section.title" = "Cross-section";
 "section.unfit" = "A cross-section is between {min} and {max} km long: move A or B.";

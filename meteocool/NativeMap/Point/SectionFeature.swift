@@ -17,6 +17,13 @@
 //  section and not the map, and the map's player leaves the section where it
 //  is.
 //
+//  In the corner panel, beside the map rather than over it, the reader can
+//  tie the two together (`sectionSync`). Whichever is moved or played, the
+//  other goes along. Played from the panel the section leads: the map shows
+//  each step as the section does, so it stays in the past. Played from the
+//  map it runs as ever, and the section stays on its newest step while the
+//  map is in the forecast.
+//
 //  What it decides is in SectionRules.swift. The section is sampled on the
 //  server from every tilt of every radar reaching the line, as the cutaway's
 //  boxes are; a line moved or a step scrubbed is another request, the one
@@ -49,7 +56,14 @@ final class SectionFeature: NativeMapFeature {
     private var timer: DispatchWorkItem?
     private lazy var reel = SectionReel<CrossSection>(
         load: { [weak self] step, answer in self?.load(step, answer) },
-        publish: { [weak self] state in self?.panel.show(state) })
+        publish: { [weak self] state in
+            self?.panel.show(state)
+            self?.lead(state)
+        })
+    /// Whether the panel is playing and the map goes along with it.
+    private var leading = false
+    private static let defaults = UserDefaults(suiteName: "group.org.frcy.app.meteocool")
+    private static let syncKey = "nativeMap.sectionSync"
     private var observers = Set<AnyCancellable>()
 
     func attach(to map: NativeMapContext) {
@@ -64,8 +78,10 @@ final class SectionFeature: NativeMapFeature {
         host.isHidden = true
         hintHost = host
         panel.retry = { [weak self] in self?.reel.retry() }
-        panel.playPause = { [weak self] in self?.reel.toggle() }
-        panel.seek = { [weak self] step in self?.reel.seek(step) }
+        panel.playPause = { [weak self] in self?.playPause() }
+        panel.seek = { [weak self] step in self?.seek(step) }
+        panel.synced = Self.defaults?.bool(forKey: Self.syncKey) ?? false
+        panel.setSynced = { [weak self] in self?.setSynced($0) }
         panel.close = { [weak self] in self?.close() }
         map.model.sectionStart
             .sink { [weak self] coordinate in self?.start(at: coordinate) }
@@ -81,6 +97,10 @@ final class SectionFeature: NativeMapFeature {
         // A newer observation: the panel's player has it too. Read once the player has.
         map.player.$timeline
             .sink { [weak self] _ in DispatchQueue.main.async { self?.newestDidChange() } }
+            .store(in: &observers)
+        // The map's player moved, started or stopped: read once it has.
+        map.player.$index.map { _ in }.merge(with: map.player.$playing.map { _ in })
+            .sink { [weak self] in DispatchQueue.main.async { self?.followMap() } }
             .store(in: &observers)
         map.model.$isDark
             .sink { [weak self] dark in
@@ -287,6 +307,70 @@ final class SectionFeature: NativeMapFeature {
         reel.pause()
     }
 
+    // MARK: - The two players
+
+    /// Whether the map's player and the panel's go together: asked for, and
+    /// the panel beside the map rather than over it.
+    private var tied: Bool { panel.synced && drawer?.wide == true }
+
+    /// The panel's play button: while the map plays and the section goes
+    /// along, it stops the map.
+    private func playPause() {
+        guard let player = map?.player else { return }
+        if tied, !leading, player.playing { return player.goAlong(to: nil, playing: false) }
+        if !panel.reel.playing { leading = tied }
+        reel.toggle()
+    }
+
+    /// The panel's scrubber.
+    private func seek(_ step: Int) {
+        leading = false
+        reel.seek(step)
+        if tied { map?.player.goAlong(to: step, playing: false) }
+    }
+
+    /// The panel's switch. Tied together, the section goes along with a map
+    /// that plays, else the map comes to the section; apart again, both
+    /// stand still if the two were playing as one.
+    private func setSynced(_ on: Bool) {
+        panel.synced = on
+        Self.defaults?.set(on, forKey: Self.syncKey)
+        guard let player = map?.player, reel.step > 0 else { return }
+        if !tied {
+            if leading { reel.pause() } else if reel.riding { reel.follow(reel.step, running: false) }
+        } else if panel.reel.playing {
+            leading = true
+            player.goAlong(to: reel.step, playing: true)
+        } else if player.playing {
+            followMap()
+        } else {
+            player.goAlong(to: reel.step, playing: false)
+        }
+    }
+
+    /// The reel moved: the map with it, while the panel is what plays.
+    private func lead(_ state: ReelState<CrossSection>) {
+        guard leading else { return }
+        leading = state.playing
+        map?.player.goAlong(to: state.step > 0 ? state.step : nil, playing: state.playing)
+    }
+
+    private func followMap() {
+        guard reel.step > 0, let player = map?.player else { return }
+        guard tied else {
+            // No longer beside the map: the window was made narrow.
+            if reel.riding { reel.follow(reel.step, running: false) }
+            return
+        }
+        if leading {
+            // Its own steps coming back; stopped over there, it stops here.
+            if player.playing { return }
+            leading = false
+        }
+        guard let step = player.step else { return }
+        reel.follow(step, running: player.playing)
+    }
+
     // MARK: - The line and its handles
 
     private func showHandle(_ handle: SectionHandle, at coordinate: CLLocationCoordinate2D) {
@@ -428,6 +512,8 @@ final class SectionFeature: NativeMapFeature {
                 answer(.gone)
             } else if let data, let section = try? SectionRules.decode(data) {
                 answer(.frame(section))
+            } else if let status, SectionRules.busy.contains(status) {
+                answer(.busy)
             } else {
                 answer(.failed)
             }

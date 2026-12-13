@@ -247,6 +247,24 @@ enum ReelCheck {
         bench.reel.pause()
         precondition(!bench.said.contains { $0.step == 2 } && bench.said.contains { $0.frame == "#3" })
 
+        // An answer of not just now is waited out, and playing goes on.
+        bench = Bench { step, tries in step == 1 && tries < 6 ? .busy : nil }
+        bench.reel.show(steps, at: 5)
+        bench.reel.play()
+        await until("asked again") { bench.asked.filter { $0 == 1 }.count == 3 }
+        precondition(bench.last.playing && bench.last.waiting && bench.last.trouble == nil)
+        await until("went on") { bench.said.contains { $0.step == 1 && $0.frame == "#1" } }
+        precondition(bench.last.playing)
+        bench.reel.clear()
+
+        // Two steps in a row that fail stop it, and say so.
+        bench = Bench { step, _ in step == 5 ? nil : .failed }
+        bench.reel.show(steps, at: 5)
+        await until("arrived") { bench.last.frame == "#5" }
+        bench.reel.play()
+        await until("stopped") { !bench.last.playing }
+        precondition(bench.last.trouble == .failed && Set(bench.asked).count == 3, "the others are not asked for")
+
         // A step with no picture says why, and shows none from before.
         bench = Bench { step, _ in step == 2 ? .gone : step == 3 ? .failed : nil }
         bench.reel.show(steps, at: 1)
@@ -278,6 +296,23 @@ enum ReelCheck {
         bench.reel.play()
         await until("stopped") { !bench.last.playing }
         await until("kept its own") { bench.last.frame == "#1" }
+
+        // Going along with another player, it is at that one's step and asks ahead while that one runs.
+        bench = Bench()
+        bench.reel.show(steps, at: 5)
+        await until("arrived") { bench.last.frame == "#5" }
+        bench.reel.follow(2, running: true)
+        precondition(bench.last.step == 2 && bench.last.playing)
+        await until("all here") { bench.last.loaded.count == 5 }
+        precondition(bench.asked.sorted() == steps)
+        // Past its newest step, as in a forecast, it stays there.
+        bench.reel.follow(9, running: true)
+        precondition(bench.last.step == 5 && bench.last.frame == "#5")
+        bench.reel.follow(1, running: true)
+        try? await Task.sleep(for: .milliseconds(30))
+        precondition(bench.last.step == 1 && bench.last.frame == "#1", "it moves only when told")
+        bench.reel.follow(1, running: false)
+        precondition(!bench.last.playing)
 
         // At the newest step it goes along with the next one; anywhere else it stays.
         bench = Bench()

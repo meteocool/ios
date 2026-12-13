@@ -735,6 +735,7 @@
 "section.placing.too_far" = "A-st liiga kaugel";
 "section.placing.too_far_sub" = "Ristlõige võib olla kuni {max} km pikk";
 "section.play" = "Esita ristlõige";
+"section.sync" = "Sünkrooni kaardiga";
 "section.time" = "Ristlõike aeg";
 "section.title" = "Ristlõige";
 "section.unfit" = "Ristlõige on {min}–{max} km pikk: nihuta A-d või B-d.";

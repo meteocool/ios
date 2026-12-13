@@ -735,6 +735,7 @@
 "section.placing.too_far" = "Liian kaukana A:sta";
 "section.placing.too_far_sub" = "Poikkileikkaus voi olla enintään {max} km pitkä";
 "section.play" = "Toista poikkileikkaus";
+"section.sync" = "Synkronoi kartan kanssa";
 "section.time" = "Poikkileikkauksen ajankohta";
 "section.title" = "Poikkileikkaus";
 "section.unfit" = "Poikkileikkaus on {min}–{max} km pitkä: siirrä A:ta tai B:tä.";

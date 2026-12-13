@@ -735,6 +735,7 @@
 "section.placing.too_far" = "Zu weit von A entfernt";
 "section.placing.too_far_sub" = "Ein Querschnitt kann höchstens {max} km lang sein";
 "section.play" = "Querschnitt abspielen";
+"section.sync" = "Mit der Karte synchronisieren";
 "section.time" = "Zeitpunkt des Querschnitts";
 "section.title" = "Querschnitt";
 "section.unfit" = "Ein Querschnitt ist zwischen {min} und {max} km lang: Verschiebe A oder B.";

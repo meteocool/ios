@@ -706,6 +706,44 @@ final class NativeMapUITests: XCTestCase {
         screenshot("cross-section: held at its longest")
     }
 
+    /// Beside the map (an iPad) a switch ties the panel's player to the
+    /// map's; over it (a phone) there is none.
+    private func checkSync(play: XCUIElement, scrubber: XCUIElement) {
+        let sync = app.switches["nativeMap.section.sync"]
+        guard UIDevice.current.userInterfaceIdiom == .pad else { return XCTAssertFalse(sync.exists) }
+        let mapPlay = element("nativeMap.play"), idle = mapPlay.label
+        XCTAssertTrue(sync.exists)
+        if sync.value as? String == "0" { sync.switches.firstMatch.tap() }
+        XCTAssertEqual(sync.value as? String, "1")
+        // Played from the panel, the map plays too, and never past now.
+        play.tap()
+        XCTAssertEqual(play.label, "Pause")
+        let timeline = element("nativeMap.timeline")
+        var seen = Set<String>()
+        for _ in 0 ..< 16 {
+            if let at = timeline.value as? String { seen.insert(at) }
+            usleep(400_000)
+        }
+        XCTAssertGreaterThanOrEqual(seen.count, 3, "The map went along: \(seen)")
+        XCTAssertFalse(seen.contains { $0.contains("+") }, "Never into the forecast: \(seen)")
+        screenshot("cross-section: playing with the map")
+        // Stopped on the map, the section stops.
+        mapPlay.tap()
+        let stopped = NSPredicate(format: "label == 'Play the cross-section'")
+        expectation(for: stopped, evaluatedWith: play)
+        waitForExpectations(timeout: 5)
+        // Played from the map, the section goes along.
+        mapPlay.tap()
+        let going = NSPredicate(format: "label == 'Pause'")
+        expectation(for: going, evaluatedWith: play)
+        waitForExpectations(timeout: 5)
+        play.tap()
+        expectation(for: stopped, evaluatedWith: play)
+        waitForExpectations(timeout: 5)
+        XCTAssertEqual(mapPlay.label, idle)
+        sync.switches.firstMatch.tap()
+    }
+
     func testHoldDrawsACrossSection() {
         launch(link: "?latLonZ=48.14,11.58,8")
         waitForSeries()
@@ -740,6 +778,7 @@ final class NativeMapUITests: XCTestCase {
         screenshot("cross-section: playing in its panel")
         play.tap()
         XCTAssertEqual(play.label, "Play the cross-section")
+        checkSync(play: play, scrubber: scrubber)
         // Scrubbed to its start: that step's own section.
         scrubber.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5))
             .press(forDuration: 0.1, thenDragTo: scrubber.coordinate(withNormalizedOffset: CGVector(dx: 0.0, dy: 0.5)))

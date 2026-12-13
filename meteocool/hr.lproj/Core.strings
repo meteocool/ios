@@ -735,6 +735,7 @@
 "section.placing.too_far" = "Predaleko od A";
 "section.placing.too_far_sub" = "Presjek može biti dug najviše {max} km";
 "section.play" = "Reproduciraj presjek";
+"section.sync" = "Sinkroniziraj s kartom";
 "section.time" = "Vrijeme presjeka";
 "section.title" = "Vertikalni presjek";
 "section.unfit" = "Presjek je dug od {min} do {max} km: pomaknite A ili B.";

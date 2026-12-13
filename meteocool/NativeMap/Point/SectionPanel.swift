@@ -5,7 +5,7 @@
 //  The cross-section the reader drew (core's `SectionPanel.svelte`):
 //  reflectivity against height along the line, from every radar in reach,
 //  and a player of its own: the last two hours of it, whatever the map
-//  behind shows. A half sheet on a phone, the corner panel on a wider screen
+//  behind shows; in the corner panel a switch ties it to the map's. A half sheet on a phone, the corner panel on a wider screen
 //  (MapDrawer), as the model comparison's.
 //
 
@@ -28,6 +28,9 @@ final class SectionPanelModel: ObservableObject {
     @Published private(set) var refusal: Refusal?
     @Published var dark = false
     @Published var palette = "classic"
+    /// Whether this player and the map's go together (core's `sectionSync`).
+    @Published var synced = false
+    var setSynced: (Bool) -> Void = { _ in }
     var retry: () -> Void = {}
     var close: () -> Void = {}
     var playPause: () -> Void = {}
@@ -61,7 +64,11 @@ struct SectionPanel: View {
         VStack(alignment: .leading, spacing: 8) {
             header
             plot
-            if model.reel.steps.count > 1 { player }
+            if model.reel.steps.count > 1 {
+                player
+                // Over the map on a phone: nothing to see moving behind it.
+                if wide { sync }
+            }
             caption
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { captionHeight = max(captionHeight, $0) }
                 .frame(minHeight: wide ? captionHeight : nil, alignment: .top)
@@ -154,6 +161,12 @@ struct SectionPanel: View {
                 .accessibilityHidden(true)
                 .fixedSize()
         }
+    }
+
+    private var sync: some View {
+        Toggle(CoreStrings.t("section.sync"), isOn: Binding(get: { model.synced }, set: { model.setSynced($0) }))
+            .scaledFont(13, weight: .medium, relativeTo: .footnote)
+            .accessibilityIdentifier("nativeMap.section.sync")
     }
 
     /// The cells as a picture, one pixel a cell, in the reader's palette.

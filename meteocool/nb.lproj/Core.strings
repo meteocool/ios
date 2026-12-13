@@ -735,6 +735,7 @@
 "section.placing.too_far" = "For langt fra A";
 "section.placing.too_far_sub" = "Et tverrsnitt kan være høyst {max} km langt";
 "section.play" = "Spill av tverrsnittet";
+"section.sync" = "Synkroniser med kartet";
 "section.time" = "Tidspunkt for tverrsnittet";
 "section.title" = "Tverrsnitt";
 "section.unfit" = "Et tverrsnitt er mellom {min} og {max} km langt: flytt A eller B.";

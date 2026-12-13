@@ -59,6 +59,8 @@ enum SectionRules {
     static let pastSeconds = 24 * 60 * 60
     /// The answer for a moment whose sweeps are no longer kept.
     static let gone = 410
+    /// The answers that say "not just now" (`BUSY`).
+    static let busy: Set<Int> = [429, 502, 503, 504]
     /// How long a handle must rest before the section is asked for again (`SETTLE_MS`).
     static let settleSeconds = 0.15
     /// How far east of a placed first end the warming line reaches, km (`WARM_KM`).

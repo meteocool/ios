@@ -8,7 +8,9 @@
 //  The map's player shows the rain from above and goes on into the
 //  forecast; a section is only of what the radars saw, and its sheet covers
 //  the map's player. So the panel has its own steps, its own play button and
-//  its own place in time, and neither player moves the other.
+//  its own place in time, and neither player moves the other, unless the
+//  reader ties the two together: then the reel goes along with the map
+//  (`follow`).
 //
 //  A step is one request, and one nobody asked for before takes a second or
 //  more. Standing still only the step on screen is asked for. Playing, they
@@ -17,7 +19,11 @@
 //  between. Each stays on screen for as long as the gap to the next one is,
 //  so the rain moves at one pace while the gaps fill. What has come is kept
 //  for as long as the line stays where it is, and the second time round
-//  plays from memory. A step that could not be had is passed over.
+//  plays from memory.
+//
+//  A step that could not be had is passed over, and two in a row stop it: it
+//  is not the steps then. An answer of "not just now" is neither: it is
+//  asked for again, less and less often, for over a minute.
 //
 //  No app dependencies: scripts/check.sh compiles it with
 //  tests/NativeMapSectionCheck.swift (core's `sectionReel.test.ts`).
@@ -49,6 +55,8 @@ enum ReelAnswer<Frame> {
     case frame(Frame)
     /// No longer kept: nothing to try again for.
     case gone
+    /// Not just now: worth a longer wait than any other failure.
+    case busy
     case failed
 }
 
@@ -57,7 +65,7 @@ struct ReelTiming {
     var frame = 0.45
     /// How long the last one does before the reel starts over.
     var last = 1.2
-    /// How long before a step that failed is tried once more.
+    /// How long before a step that failed is tried again; doubled each time, up to four times it.
     var retry = 2.0
     /// How long the scrubber rests on a step before it is asked for: a scrub passes many.
     var settle = 0.15
@@ -71,6 +79,9 @@ final class SectionReel<Frame> {
     /// one being waited for is asked for alone, so it comes soonest.
     private static var atOnce: Int { 2 }
     private static var mostTries: Int { 2 }
+    private static var mostBusyTries: Int { 10 }
+    /// How many steps in a row may fail before it stops (`FAILURES`).
+    private static var mostFailures: Int { 2 }
     /// How coarse the reel starts, in steps of what it ends at, halved each time round.
     private static var passes: [Int] { [4, 2, 1] }
     /// The most it plays: a past window of a day is played at half hours, and scrubbed at every step.
@@ -91,6 +102,10 @@ final class SectionReel<Frame> {
     private var timer: Task<Void, Never>?
     /// Whether the step on screen has had its time, and the next is all that is missing.
     private var due = false
+    /// The steps that failed since the last that came.
+    private var failures = 0
+    /// Going along with another player that is playing.
+    private(set) var riding = false
 
     private let load: Load
     private let publish: (ReelState<Frame>) -> Void
@@ -142,6 +157,24 @@ final class SectionReel<Frame> {
         tell()
     }
 
+    /// Goes where another player is: to its step, or the nearest there is.
+    /// While that one is `running` the rest is asked for ahead of it, as when
+    /// playing; a step it passes before its picture is here keeps the one
+    /// before it.
+    func follow(_ other: Int, running: Bool) {
+        guard let step = steps.last(where: { $0 <= other }) ?? steps.first else { return }
+        guard step != self.step || running != riding || playing else { return }
+        guard running else { return seek(step) }
+        if !riding {
+            pardon()
+            halt()
+            riding = true
+        }
+        if step != self.step { move(to: step) }
+        fill()
+        tell()
+    }
+
     func play() {
         guard !playing, steps.count > 1 else { return }
         // Pressed again after a run that lost some: they are worth another try.
@@ -182,7 +215,9 @@ final class SectionReel<Frame> {
 
     private func halt() {
         playing = false
+        riding = false
         due = false
+        failures = 0
         timer?.cancel()
         timer = nil
     }
@@ -255,8 +290,11 @@ final class SectionReel<Frame> {
     /// Ask for what is missing: the step on screen, and while playing the others, coarse to fine.
     private func fill() {
         guard !steps.isEmpty else { return }
-        if !playing { drop() }
-        let wanted = [step] + (playing ? Self.passes.flatMap { ahead(finest * $0) } : [])
+        let moving = playing || riding
+        if !moving { drop() }
+        // Another's play is not this one's to stop: it goes on, and nothing more is asked for.
+        if riding, failures >= Self.mostFailures { return }
+        let wanted = [step] + (moving ? Self.passes.flatMap { ahead(finest * $0) } : [])
         for step in wanted {
             guard coming.count < (due ? 1 : Self.atOnce) else { return }
             if held[step] == nil, lost[step] == nil, coming[step] == nil { ask(step) }
@@ -273,10 +311,15 @@ final class SectionReel<Frame> {
     private func attempt(_ step: Int, request: Int, tries: Int) {
         load(step) { [weak self] answer in
             guard let self, self.coming[step] == request else { return }
-            if case .failed = answer, tries < Self.mostTries {
+            let most = switch answer {
+            case .frame, .gone: 1
+            case .busy: Self.mostBusyTries
+            case .failed: Self.mostTries
+            }
+            if tries < most {
                 Task { [weak self] in
                     guard let self else { return }
-                    try? await Task.sleep(for: .seconds(self.timing.retry))
+                    try? await Task.sleep(for: .seconds(self.timing.retry * min(pow(2, Double(tries - 1)), 4)))
                     if self.coming[step] == request { self.attempt(step, request: request, tries: tries + 1) }
                 }
                 return
@@ -290,11 +333,20 @@ final class SectionReel<Frame> {
         switch answer {
         case .frame(let picture):
             held[step] = picture
+            failures = 0
             if step == self.step { frame = picture }
-        case .gone, .failed:
-            if case .gone = answer { lost[step] = .gone } else { lost[step] = .failed }
+        case .gone:
+            lost[step] = .gone
             // Not the picture before it: that was another line's, or another step's.
             if step == self.step { frame = nil }
+        case .busy, .failed:
+            lost[step] = .failed
+            if step == self.step { frame = nil }
+            failures += 1
+            if playing, failures >= Self.mostFailures {
+                halt()
+                move(to: step)
+            }
         }
         if playing, due {
             advance()
@@ -306,7 +358,7 @@ final class SectionReel<Frame> {
 
     private func tell() {
         let trouble = lost[step]
-        publish(ReelState(steps: steps, step: step, playing: playing, loaded: Set(held.keys), frame: frame,
+        publish(ReelState(steps: steps, step: step, playing: playing || riding, loaded: Set(held.keys), frame: frame,
                           waiting: !steps.isEmpty && trouble == nil && (due || held[step] == nil), trouble: trouble))
     }
 }

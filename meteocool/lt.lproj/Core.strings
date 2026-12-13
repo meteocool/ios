@@ -735,6 +735,7 @@
 "section.placing.too_far" = "Per toli nuo A";
 "section.placing.too_far_sub" = "Pjūvis gali būti ne ilgesnis kaip {max} km";
 "section.play" = "Leisti pjūvį";
+"section.sync" = "Sinchronizuoti su žemėlapiu";
 "section.time" = "Pjūvio laikas";
 "section.title" = "Vertikalus pjūvis";
 "section.unfit" = "Pjūvio ilgis – nuo {min} iki {max} km: perkelkite A arba B.";

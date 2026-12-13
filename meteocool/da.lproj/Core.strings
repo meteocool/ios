@@ -735,6 +735,7 @@
 "section.placing.too_far" = "For langt fra A";
 "section.placing.too_far_sub" = "Et tværsnit kan højst være {max} km langt";
 "section.play" = "Afspil tværsnittet";
+"section.sync" = "Synkroniser med kortet";
 "section.time" = "Tværsnittets tidspunkt";
 "section.title" = "Tværsnit";
 "section.unfit" = "Et tværsnit er mellem {min} og {max} km langt: flyt A eller B.";
