@@ -719,12 +719,11 @@
 "rain" = "Vihm";
 "rain_and_thunderstorms" = "Vihm ja äike";
 "retry" = "Proovi uuesti";
-"section.age" = "Skaneeringud {newest}–{oldest} min vanad.";
-"section.age_one" = "Skaneeringud {newest} min vanad.";
 "section.aria" = "Peegelduvus kõrguse järgi piki joont";
 "section.caption" = "Radaritest {radars}.";
 "section.failed" = "Ristlõiget ei õnnestunud laadida.";
 "section.gone" = "Läbilõiked ulatuvad ühe päeva taha: radarite sweepe selle hetke kohta enam ei hoita.";
+"section.latest_scan" = "Viimane skaneering {time}.";
 "section.loading" = "Radarite skaneeringuid diskreeditakse piki joont…";
 "section.no_radar" = "Ükski radar selle jooneni ei ulatu.";
 "section.pause" = "Paus";

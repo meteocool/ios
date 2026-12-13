@@ -719,12 +719,11 @@
 "rain" = "Sade";
 "rain_and_thunderstorms" = "Sade ja ukkonen";
 "retry" = "Yritä uudelleen";
-"section.age" = "Pyyhkäisyt {newest}–{oldest} min vanhoja.";
-"section.age_one" = "Pyyhkäisyt {newest} min vanhoja.";
 "section.aria" = "Heijastavuus korkeuden mukaan viivaa pitkin";
 "section.caption" = "Tutkista {radars}.";
 "section.failed" = "Poikkileikkausta ei voitu ladata.";
 "section.gone" = "Poikkileikkaukset ulottuvat päivän taaksepäin: tutkien pyyhkäisyjä tältä hetkeltä ei enää säilytetä.";
+"section.latest_scan" = "Viimeisin pyyhkäisy {time}.";
 "section.loading" = "Tutkien pyyhkäisyjä näytteistetään viivaa pitkin…";
 "section.no_radar" = "Yksikään tutka ei ulotu tälle viivalle.";
 "section.pause" = "Tauko";

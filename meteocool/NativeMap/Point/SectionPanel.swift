@@ -145,6 +145,11 @@ struct SectionPanel: View {
             .buttonStyle(PressScale())
             .accessibilityLabel(CoreStrings.t(playing ? "section.pause" : "section.play"))
             .accessibilityIdentifier("nativeMap.section.play")
+            Text(StatusPill.clock(steps[0]))
+                .scaledFont(13, weight: .medium, relativeTo: .footnote, digits: true)
+                .foregroundStyle(.secondary)
+                .accessibilityHidden(true)
+                .fixedSize()
             Slider(value: Binding(get: { Double(index) }, set: { value in
                 let to = min(max(Int(value.rounded()), 0), steps.count - 1)
                 if steps[to] != model.reel.step { model.seek(steps[to]) }
@@ -204,10 +209,9 @@ struct SectionPanel: View {
                 if names.isEmpty {
                     Text(CoreStrings.t("section.no_radar"))
                 } else {
-                    let ages = SectionRules.sweepAges(section.header)
                     Text(CoreStrings.t("section.caption", ["radars": names.joined(separator: ", "), "count": names.count])
-                         + (ages.map { " " + CoreStrings.t($0.newest == $0.oldest ? "section.age_one" : "section.age",
-                                                          ["newest": $0.newest, "oldest": $0.oldest]) } ?? ""))
+                         + (SectionRules.latestScan(section.header)
+                             .map { " " + CoreStrings.t("section.latest_scan", ["time": StatusPill.clock($0)]) } ?? ""))
                         .accessibilityIdentifier("nativeMap.section.caption")
                 }
             } else {

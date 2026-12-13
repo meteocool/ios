@@ -719,12 +719,11 @@
 "rain" = "Rain";
 "rain_and_thunderstorms" = "Rain and thunderstorms";
 "retry" = "Retry";
-"section.age" = "Sweeps {newest} to {oldest} min old.";
-"section.age_one" = "Sweeps {newest} min old.";
 "section.aria" = "Reflectivity against height along the line";
 "section.caption" = "From {radars}.";
 "section.failed" = "The section could not be loaded.";
 "section.gone" = "Cross-sections reach back a day: the radars' sweeps for this step are no longer kept.";
+"section.latest_scan" = "Latest scan {time}.";
 "section.loading" = "Sampling the radars' sweeps along the line…";
 "section.no_radar" = "No radar reaches this line.";
 "section.pause" = "Pause";

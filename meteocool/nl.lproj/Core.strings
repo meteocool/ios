@@ -719,12 +719,11 @@
 "rain" = "Regen";
 "rain_and_thunderstorms" = "Regen & onweer";
 "retry" = "Opnieuw proberen";
-"section.age" = "Sweeps {newest} tot {oldest} min oud.";
-"section.age_one" = "Sweeps {newest} min oud.";
 "section.aria" = "Reflectiviteit tegen hoogte langs de lijn";
 "section.caption" = "Van {radars}.";
 "section.failed" = "De doorsnede kon niet worden geladen.";
 "section.gone" = "Doorsneden reiken een dag terug: de sweeps van de radars voor dit moment worden niet meer bewaard.";
+"section.latest_scan" = "Laatste scan {time}.";
 "section.loading" = "De sweeps van de radars langs de lijn worden bemonsterd…";
 "section.no_radar" = "Geen radar reikt tot deze lijn.";
 "section.pause" = "Pauze";

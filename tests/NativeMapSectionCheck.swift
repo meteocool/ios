@@ -71,10 +71,9 @@ struct NativeMapSectionCheck {
 
         // The caption's numbers come off the header.
         precondition(SectionRules.lengthKm(section.header) == 74)
-        let ages = SectionRules.sweepAges(section.header)!
-        precondition(ages.newest == 2 && ages.oldest == 10)
+        precondition(SectionRules.latestScan(section.header) == Int(SectionRules.parse(section.header.scannedAt!)!.timeIntervalSince1970))
         let unscanned = try! SectionRules.decode(encode(["scanned_at": NSNull()], cells))
-        precondition(SectionRules.sweepAges(unscanned.header) == nil)
+        precondition(SectionRules.latestScan(unscanned.header) == nil)
 
         // A past step is asked for while its sweeps are kept, and not after.
         let now = SectionRules.parse("2026-11-19T12:00:00Z")!

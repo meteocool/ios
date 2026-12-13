@@ -719,12 +719,11 @@
 "rain" = "Kiša";
 "rain_and_thunderstorms" = "Kiša i grmljavina";
 "retry" = "Pokušaj ponovno";
-"section.age" = "Skenovi stari {newest} do {oldest} min.";
-"section.age_one" = "Skenovi stari {newest} min.";
 "section.aria" = "Refleksivnost prema visini duž linije";
 "section.caption" = "S {radars}.";
 "section.failed" = "Presjek se nije mogao učitati.";
 "section.gone" = "Presjeci sežu jedan dan unatrag: sweepovi radara za ovaj trenutak više se ne čuvaju.";
+"section.latest_scan" = "Posljednji sken {time}.";
 "section.loading" = "Uzorkovanje radarskih skenova duž linije…";
 "section.no_radar" = "Nijedan radar ne doseže ovu liniju.";
 "section.pause" = "Pauza";

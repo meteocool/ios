@@ -288,13 +288,9 @@ enum SectionRules {
     /// The distance along the line in whole kilometres (`lengthKm`).
     static func lengthKm(_ header: SectionHeader) -> Int { Int((header.lengthM / 1000).rounded()) }
 
-    /// How old the newest and oldest sweeps are against the section's
-    /// moment, in whole minutes; nil without sweeps (`sweepAges`).
-    static func sweepAges(_ header: SectionHeader) -> (newest: Int, oldest: Int)? {
-        guard let scanned = header.scannedAt.flatMap(parse), let oldest = header.oldestScanAt.flatMap(parse),
-              let at = parse(header.at) else { return nil }
-        func minutes(_ date: Date) -> Int { max(0, Int((at.timeIntervalSince(date) / 60).rounded())) }
-        return (minutes(scanned), minutes(oldest))
+    /// When the newest of its scans was made, unix seconds; nil without any.
+    static func latestScan(_ header: SectionHeader) -> Int? {
+        header.scannedAt.flatMap(parse).map { Int($0.timeIntervalSince1970) }
     }
 
     /// An ISO time with or without fractions.

@@ -719,12 +719,11 @@
 "rain" = "Regn";
 "rain_and_thunderstorms" = "Regn og tordenvejr";
 "retry" = "Prøv igen";
-"section.age" = "Scanninger {newest} til {oldest} min gamle.";
-"section.age_one" = "Scanninger {newest} min gamle.";
 "section.aria" = "Reflektivitet mod højde langs linjen";
 "section.caption" = "Fra {radars}.";
 "section.failed" = "Tværsnittet kunne ikke indlæses.";
 "section.gone" = "Tværsnit rækker en dag tilbage: radarernes sweeps for dette tidspunkt gemmes ikke længere.";
+"section.latest_scan" = "Seneste scanning {time}.";
 "section.loading" = "Radarernes scanninger langs linjen aftastes…";
 "section.no_radar" = "Ingen radar når denne linje.";
 "section.pause" = "Pause";
