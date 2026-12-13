@@ -686,7 +686,9 @@ final class NativeMapUITests: XCTestCase {
         let hint = element("nativeMap.section.hint")
         XCTAssertTrue(hint.waitForExistence(timeout: 5))
         screenshot("cross-section: the ring B can go within")
-        map.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.19)).tap()
+        // Well past the ring wherever the hold went to miss the live marks,
+        // and off the middle, where the back-to-now pill keeps its place.
+        map.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.66)).tap()
         let refusal = NSPredicate(format: "label CONTAINS 'Too far from A'")
         XCTAssertTrue(app.staticTexts.matching(refusal).firstMatch.waitForExistence(timeout: 5))
         XCTAssertFalse(element("nativeMap.section.panel").exists, "Nothing was placed")
@@ -704,6 +706,28 @@ final class NativeMapUITests: XCTestCase {
         expectation(for: full, evaluatedWith: place)
         waitForExpectations(timeout: 30)
         screenshot("cross-section: held at its longest")
+    }
+
+    /// The panel says which places the line runs between, and a radar it names
+    /// opens its own page, with the panel still there under it.
+    private func checkNamesAndRadars() {
+        let named = NSPredicate(format: "label CONTAINS '(A) to ' AND label CONTAINS '(B), '")
+        expectation(for: named, evaluatedWith: element("nativeMap.section.place"))
+        waitForExpectations(timeout: 15)
+        screenshot("cross-section")
+        // The first one: the links' own frames are wrong past the first line's
+        // start, so a tap on a later one would miss it.
+        let radars = element("nativeMap.section.radars").label
+        XCTAssertTrue(radars.hasPrefix("Radars: "))
+        let first = radars.dropFirst("Radars: ".count).components(separatedBy: ", ")[0]
+        app.links[first].tap()
+        let page = element("nativeMap.radarInfo")
+        XCTAssertTrue(page.waitForExistence(timeout: 5))
+        screenshot("cross-section: one of its radars")
+        element("nativeMap.radarInfo.close").tap()
+        XCTAssertTrue(page.waitForNonExistence(timeout: 5))
+        XCTAssertTrue(element("nativeMap.section.panel").exists)
+        XCTAssertTrue(element("nativeMap.section.play").isHittable)
     }
 
     /// Beside the map (an iPad) a switch ties the panel's player to the
@@ -761,7 +785,7 @@ final class NativeMapUITests: XCTestCase {
         XCTAssertTrue(element("nativeMap.section.B").exists)
         XCTAssertFalse(element("nativeMap.section.hint").exists)
         XCTAssertTrue(element("nativeMap.section.place").waitForExistence(timeout: 30), "The section arrived")
-        screenshot("cross-section")
+        checkNamesAndRadars()
         // The panel plays by itself, its button clear of the sheet's edge on a phone too.
         let play = element("nativeMap.section.play"), scrubber = element("nativeMap.section.scrubber")
         XCTAssertTrue(play.isHittable)

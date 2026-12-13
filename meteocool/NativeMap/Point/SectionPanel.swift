@@ -30,14 +30,27 @@ final class SectionPanelModel: ObservableObject {
     @Published var palette = "classic"
     /// Whether this player and the map's go together (core's `sectionSync`).
     @Published var synced = false
+    /// What is at either end, once looked up; on the map they are only A and B.
+    @Published var fromName: String?
+    @Published var toName: String?
     var setSynced: (Bool) -> Void = { _ in }
     var retry: () -> Void = {}
     var close: () -> Void = {}
+    /// A radar the caption names was tapped: its own page.
+    var about: (String) -> Void = { _ in }
     var playPause: () -> Void = {}
     /// The scrubber moved to a step, unix seconds.
     var seek: (Int) -> Void = { _ in }
 
     var section: CrossSection? { reel.frame }
+
+    /// Where the line runs and how long it is; nil until a section is here.
+    var place: String? {
+        section.map {
+            CoreStrings.t("section.place", ["from": SectionRules.endLabel(fromName, "A"), "to": SectionRules.endLabel(toName, "B"),
+                                            "km": SectionRules.lengthKm($0.header)])
+        }
+    }
 
     func show(_ state: ReelState<CrossSection>) {
         refusal = nil
@@ -61,6 +74,16 @@ struct SectionPanel: View {
     private var plotHeight: CGFloat { wide ? 200 : 170 }
 
     var body: some View {
+        if wide {
+            content
+        } else {
+            // The half sheet has no room for a long list of radars: from the
+            // top, so the title stays and the list is what runs off.
+            ScrollView { content }.scrollBounceBehavior(.basedOnSize)
+        }
+    }
+
+    private var content: some View {
         VStack(alignment: .leading, spacing: 8) {
             header
             plot
@@ -87,8 +110,8 @@ struct SectionPanel: View {
                 Text(CoreStrings.t("section.title"))
                     .font(.headline)
                     .accessibilityAddTraits(.isHeader)
-                if let section = model.section {
-                    Text(CoreStrings.t("section.place", ["km": SectionRules.lengthKm(section.header)]))
+                if let place = model.place {
+                    Text(place)
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                         .accessibilityIdentifier("nativeMap.section.place")
@@ -115,7 +138,7 @@ struct SectionPanel: View {
                 .frame(height: plotHeight)
                 .accessibilityElement()
                 .accessibilityLabel(CoreStrings.t("section.aria"))
-                .accessibilityValue(model.section.map { CoreStrings.t("section.place", ["km": SectionRules.lengthKm($0.header)]) } ?? "")
+                .accessibilityValue(model.place ?? "")
                 .accessibilityIdentifier("nativeMap.section.plot")
             // Not for a step that comes at once, or it blinks as it plays.
             ProgressView()
@@ -187,6 +210,20 @@ struct SectionPanel: View {
                        provider: provider, decode: nil, shouldInterpolate: true, intent: .defaultIntent)
     }
 
+    /// "Radars: Essen, Hannover", each name a link to that radar's own page,
+    /// so the list wraps as a sentence does.
+    private func radars(_ codes: [String]) -> AttributedString {
+        var text = AttributedString(CoreStrings.t("section.radars") + " ")
+        for (index, code) in codes.enumerated() {
+            if index > 0 { text += AttributedString(", ") }
+            let site = RadarSites.site(code)
+            var name = AttributedString(site?.name ?? code.uppercased())
+            if site != nil { name.link = URL(string: "radar:///\(code)") }
+            text += name
+        }
+        return text
+    }
+
     @ViewBuilder private var caption: some View {
         VStack(alignment: .leading, spacing: 4) {
             if model.refusal == .gone || model.reel.trouble == .gone {
@@ -205,14 +242,19 @@ struct SectionPanel: View {
                         .accessibilityIdentifier("nativeMap.section.retry")
                 }
             } else if let section = model.section {
-                let names = section.header.sites.map { RadarSites.site($0)?.name ?? $0.uppercased() }
-                if names.isEmpty {
+                if section.header.sites.isEmpty {
                     Text(CoreStrings.t("section.no_radar"))
                 } else {
-                    Text(CoreStrings.t("section.caption", ["radars": names.joined(separator: ", "), "count": names.count])
-                         + (SectionRules.latestScan(section.header)
-                             .map { " " + CoreStrings.t("section.latest_scan", ["time": StatusPill.clock($0)]) } ?? ""))
-                        .accessibilityIdentifier("nativeMap.section.caption")
+                    Text(radars(section.header.sites))
+                        .environment(\.openURL, OpenURLAction { url in
+                            model.about(url.lastPathComponent)
+                            return .handled
+                        })
+                        .accessibilityIdentifier("nativeMap.section.radars")
+                    if let scanned = SectionRules.latestScan(section.header) {
+                        Text(CoreStrings.t("section.latest_scan", ["time": StatusPill.clock(scanned)]))
+                            .accessibilityIdentifier("nativeMap.section.scan")
+                    }
                 }
             } else {
                 Text(CoreStrings.t("section.loading"))

@@ -54,6 +54,8 @@ final class SectionFeature: NativeMapFeature {
     private var hintHost: UIView?
     private var drawer: MapDrawer?
     private var timer: DispatchWorkItem?
+    /// The lookups of what is at either end.
+    private var naming: [SectionHandle.End: Task<Void, Never>] = [:]
     private lazy var reel = SectionReel<CrossSection>(
         load: { [weak self] step, answer in self?.load(step, answer) },
         publish: { [weak self] state in
@@ -69,7 +71,7 @@ final class SectionFeature: NativeMapFeature {
     func attach(to map: NativeMapContext) {
         self.map = map
         map.mapView.register(SectionHandleView.self, forAnnotationViewWithReuseIdentifier: SectionHandleView.reuse)
-        let drawer = MapDrawer(map: map, owner: "section")
+        let drawer = MapDrawer(map: map, owner: "section", half: 0.46)
         drawer.onClose = { [weak self] in self?.close() }
         self.drawer = drawer
         hint.cancel = { [weak self] in self?.close() }
@@ -83,6 +85,7 @@ final class SectionFeature: NativeMapFeature {
         panel.synced = Self.defaults?.bool(forKey: Self.syncKey) ?? false
         panel.setSynced = { [weak self] in self?.setSynced($0) }
         panel.close = { [weak self] in self?.close() }
+        panel.about = { [weak self] code in self?.map?.model.site.about?(code) }
         map.model.sectionStart
             .sink { [weak self] coordinate in self?.start(at: coordinate) }
             .store(in: &observers)
@@ -172,6 +175,8 @@ final class SectionFeature: NativeMapFeature {
         hasLine = true
         showHandle(to, at: coordinate)
         redrawLine()
+        name(from)
+        name(to)
         schedule()
         // After the other sheets have gone: one presented at a time.
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { [weak self] in self?.showPanel() }
@@ -210,6 +215,7 @@ final class SectionFeature: NativeMapFeature {
         if hasLine {
             let reached = SectionRules.reachTowards(from: other.lonLat, to: coordinate.lonLat)
             handle.coordinate = CLLocationCoordinate2D(latitude: reached.lat, longitude: reached.lon)
+            name(handle)
             if SectionRules.withinReach(from: other.lonLat, to: coordinate.lonLat) {
                 hideReach()
             } else if reach == nil {
@@ -249,7 +255,7 @@ final class SectionFeature: NativeMapFeature {
         let covering: CGRect = drawer.wide
             ? CGRect(x: view.bounds.maxX - ChromeTheme.controlColumn - StormSheet.panelWidth, y: 0,
                      width: StormSheet.panelWidth + ChromeTheme.controlColumn, height: view.bounds.height)
-            : CGRect(x: 0, y: view.bounds.height * 0.6, width: view.bounds.width, height: view.bounds.height * 0.4)
+            : CGRect(x: 0, y: view.bounds.height * (1 - drawer.half), width: view.bounds.width, height: view.bounds.height * drawer.half)
         let covered = [from.coordinate, to.coordinate].contains { end in
             covering.insetBy(dx: -margin, dy: -margin).contains(mapView.convert(end, toPointTo: view))
         }
@@ -373,6 +379,30 @@ final class SectionFeature: NativeMapFeature {
 
     // MARK: - The line and its handles
 
+    /// Looks up what is at an end, for the panel, once it has rested: no
+    /// name while it is pulled, at sea or offline.
+    private func name(_ handle: SectionHandle) {
+        let end = handle.end, at = handle.coordinate
+        naming[end]?.cancel()
+        setName(nil, at: end)
+        naming[end] = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(SectionRules.nameSeconds))
+            guard !Task.isCancelled else { return }
+            let name = await ReverseGeocoder.shared.name(latitude: at.latitude, longitude: at.longitude, language: CoreStrings.language,
+                                                         channel: "section-\(handle.letter)")
+            guard !Task.isCancelled else { return }
+            self?.setName(name, at: end)
+        }
+    }
+
+    private func setName(_ name: String?, at end: SectionHandle.End) {
+        switch end {
+        case .from where panel.fromName != name: panel.fromName = name
+        case .to where panel.toName != name: panel.toName = name
+        default: break
+        }
+    }
+
     private func showHandle(_ handle: SectionHandle, at coordinate: CLLocationCoordinate2D) {
         handle.coordinate = coordinate
         guard let mapView = map?.mapView, !handlesShown.contains(handle.end) else { return }
@@ -382,6 +412,10 @@ final class SectionFeature: NativeMapFeature {
 
     private func removeLine() {
         hasLine = false
+        naming.values.forEach { $0.cancel() }
+        naming = [:]
+        setName(nil, at: .from)
+        setName(nil, at: .to)
         hideReach()
         guard let mapView = map?.mapView else { return }
         mapView.removeOverlays(lineOverlays)

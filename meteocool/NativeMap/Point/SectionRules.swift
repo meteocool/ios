@@ -63,6 +63,8 @@ enum SectionRules {
     static let busy: Set<Int> = [429, 502, 503, 504]
     /// How long a handle must rest before the section is asked for again (`SETTLE_MS`).
     static let settleSeconds = 0.15
+    /// How long an end must rest before its place is looked up (`NAME_REST_MS`).
+    static let nameSeconds = 0.3
     /// How far east of a placed first end the warming line reaches, km (`WARM_KM`).
     static let warmKm = 1.5
     /// The longest and the shortest line a section is drawn along, in metres
@@ -287,6 +289,12 @@ enum SectionRules {
 
     /// The distance along the line in whole kilometres (`lengthKm`).
     static func lengthKm(_ header: SectionHeader) -> Int { Int((header.lengthM / 1000).rounded()) }
+
+    /// One end of the line in the panel: "Kassel (A)", or the letter alone
+    /// where no place is known (core's `endLabel`).
+    static func endLabel(_ name: String?, _ letter: String) -> String {
+        name.map { "\($0) (\(letter))" } ?? letter
+    }
 
     /// When the newest of its scans was made, unix seconds; nil without any.
     static func latestScan(_ header: SectionHeader) -> Int? {

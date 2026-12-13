@@ -10,13 +10,15 @@ import SwiftUI
 import UIKit
 
 /// Shows one SwiftUI panel over the map: on a phone a sheet that leaves the
-/// map usable, at 40 % or nearly all of the screen; on an iPad a panel in
+/// map usable, at 40 % (or `half`) or nearly all of the screen; on an iPad a panel in
 /// the top corner. The map's tray goes while a phone's sheet is up.
 @MainActor
 final class MapDrawer: NSObject, UISheetPresentationControllerDelegate {
     private weak var map: NativeMapContext?
     /// The name this drawer covers the app's controls under.
     private let owner: String
+    /// How much of the screen a phone's sheet first takes.
+    let half: CGFloat
     /// The reader put it away (a swipe down, or the close disc).
     var onClose: (() -> Void)?
     private var sheet: UIHostingController<AnyView>?
@@ -26,9 +28,10 @@ final class MapDrawer: NSObject, UISheetPresentationControllerDelegate {
     static let half = UISheetPresentationController.Detent.Identifier("drawerHalf")
     static let full = UISheetPresentationController.Detent.Identifier("drawerFull")
 
-    init(map: NativeMapContext, owner: String) {
+    init(map: NativeMapContext, owner: String, half: CGFloat = 0.40) {
         self.map = map
         self.owner = owner
+        self.half = half
     }
 
     var isOpen: Bool { sheet != nil || panel != nil }
@@ -84,7 +87,7 @@ final class MapDrawer: NSObject, UISheetPresentationControllerDelegate {
         controller.view.accessibilityIdentifier = "nativeMap.drawer.\(owner)"
         if let presentation = controller.sheetPresentationController {
             presentation.detents = [
-                .custom(identifier: Self.half) { context in context.maximumDetentValue * 0.40 },
+                .custom(identifier: Self.half) { [half] context in context.maximumDetentValue * half },
                 .custom(identifier: Self.full) { [weak map] context in
                     let height = map?.view.bounds.height ?? context.maximumDetentValue
                     let top = map?.view.safeAreaInsets.top ?? 0

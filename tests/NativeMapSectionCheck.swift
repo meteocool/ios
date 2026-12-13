@@ -71,6 +71,8 @@ struct NativeMapSectionCheck {
 
         // The caption's numbers come off the header.
         precondition(SectionRules.lengthKm(section.header) == 74)
+        // An end is named by its place and letter, or by the letter alone.
+        precondition(SectionRules.endLabel("Kassel", "A") == "Kassel (A)" && SectionRules.endLabel(nil, "B") == "B")
         precondition(SectionRules.latestScan(section.header) == Int(SectionRules.parse(section.header.scannedAt!)!.timeIntervalSince1970))
         let unscanned = try! SectionRules.decode(encode(["scanned_at": NSNull()], cells))
         precondition(SectionRules.latestScan(unscanned.header) == nil)

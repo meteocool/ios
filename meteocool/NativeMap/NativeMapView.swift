@@ -506,21 +506,34 @@ final class NativeMapView: UIView, MKMapViewDelegate, NativeMapContext, UIGestur
         }
     }
 
-    /// The open radar's own page (core's `RadarInfo`), from the tray's "i".
+    /// A radar's own page (core's `RadarInfo`), from the open radar's "i" or
+    /// a radar the cross-section names: over its sheet on a phone, which is
+    /// still there once this one is put away.
     func openRadarInfo(_ code: String) {
         let info = RadarInfoBundle.load(code, locale: CoreStrings.language)
+        let sheet = SheetRef()
         let page = UIHostingController(rootView: RadarInfoPage(code: code, info: info, photoOrigin: MeteocoolEnvironment.current.mapURL,
-                                                               close: { [weak self] in self?.dismissSheet() },
-                                                               explain: { [weak self] in self?.openExplainer() }))
-        presentSheet(page, detents: [.medium(), .large()])
+                                                               close: { sheet.dismiss() },
+                                                               explain: { [weak self] in sheet.dismiss { self?.openExplainer() } }))
+        sheet.controller = page
+        presentSheet(page, detents: [.medium(), .large()], onTop: true)
     }
 
     private func openExplainer() {
-        dismissSheet { [weak self] in
-            guard let self else { return }
-            let explainer = UIHostingController(rootView: RadarExplainer(palette: self.player.palette,
-                                                                         close: { [weak self] in self?.dismissSheet() }))
-            self.presentSheet(explainer, detents: [.large()])
+        let sheet = SheetRef()
+        let explainer = UIHostingController(rootView: RadarExplainer(palette: player.palette, close: { sheet.dismiss() }))
+        sheet.controller = explainer
+        presentSheet(explainer, detents: [.large()], onTop: true)
+    }
+
+    /// A sheet its own content puts away, leaving whatever is under it.
+    @MainActor
+    private final class SheetRef {
+        weak var controller: UIViewController?
+
+        func dismiss(then: (() -> Void)? = nil) {
+            guard let presenter = controller?.presentingViewController else { then?(); return }
+            presenter.dismiss(animated: true, completion: then)
         }
     }
 
@@ -531,14 +544,15 @@ final class NativeMapView: UIView, MKMapViewDelegate, NativeMapContext, UIGestur
         presentSheet(sheet, detents: [.medium(), .large()])
     }
 
-    /// A sheet over the map, the app's buttons hidden while it is up.
-    func presentSheet(_ controller: UIViewController, detents: [UISheetPresentationController.Detent]) {
+    /// A sheet over the map, the app's buttons hidden while it is up;
+    /// `onTop`, over the map's own sheet too.
+    func presentSheet(_ controller: UIViewController, detents: [UISheetPresentationController.Detent], onTop: Bool = false) {
         controller.modalPresentationStyle = .pageSheet
         if let sheet = controller.sheetPresentationController {
             sheet.detents = detents
             sheet.prefersGrabberVisible = true
         }
-        host?.presentOverMap(controller)
+        if onTop { host?.presentOnTop(controller) } else { host?.presentOverMap(controller) }
     }
 
     private func dismissSheet(then: (() -> Void)? = nil) {
