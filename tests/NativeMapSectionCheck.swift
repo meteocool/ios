@@ -290,6 +290,25 @@ enum ReelCheck {
         try? await Task.sleep(for: .milliseconds(30))
         precondition(bench.asked == [1, 2], "\(bench.asked)")
 
+        // Once played, it loads the rest paused or scrubbed, one at a time.
+        bench = Bench(auto: false)
+        bench.reel.show(steps, at: 5)
+        bench.waiting[5]!()
+        precondition(bench.asked == [5], "nothing more before it is played")
+        bench.reel.play()
+        bench.waiting[1]!()
+        await until("two at once") { bench.asked.count == 4 }
+        bench.reel.pause()
+        bench.waiting[bench.asked[2]]!()
+        await until("one more") { bench.last.loaded.count == 3 }
+        precondition(bench.asked.count == 4, "no other beside the one on its way")
+        bench.reel.seek(1)
+        bench.waiting[bench.asked[3]]!()
+        await until("the last") { bench.asked.count == 5 }
+        bench.waiting[bench.asked[4]]!()
+        await until("all here, paused") { bench.last.loaded.count == 5 }
+        precondition(bench.asked.sorted() == steps && bench.last.step == 1 && !bench.last.playing)
+
         // With nothing left to play it stops.
         bench = Bench { step, _ in step == 1 ? nil : .gone }
         bench.reel.show(steps, at: 1)

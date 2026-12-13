@@ -13,13 +13,14 @@
 //  (`follow`).
 //
 //  A step is one request, and one nobody asked for before takes a second or
-//  more. Standing still only the step on screen is asked for. Playing, they
-//  come coarse to fine, a few at a time: every fourth step first, so there
+//  more. Until it is first played only the step on screen is asked for. Then
+//  they come coarse to fine, a few at a time: every fourth step first, so there
 //  is motion within seconds rather than after all of them, then the ones
 //  between. Each stays on screen for as long as the gap to the next one is,
 //  so the rain moves at one pace while the gaps fill. What has come is kept
 //  for as long as the line stays where it is, and the second time round
-//  plays from memory.
+//  plays from memory. Paused or scrubbed it goes on loading, one at a time,
+//  until all are here.
 //
 //  A step that could not be had is passed over, and two in a row stop it: it
 //  is not the steps then. An answer of "not just now" is neither: it is
@@ -106,6 +107,8 @@ final class SectionReel<Frame> {
     private var failures = 0
     /// Going along with another player that is playing.
     private(set) var riding = false
+    /// Played since the line was drawn: the rest is worth having, playing or not.
+    private var started = false
 
     private let load: Load
     private let publish: (ReelState<Frame>) -> Void
@@ -152,7 +155,8 @@ final class SectionReel<Frame> {
     func seek(_ step: Int) {
         halt()
         if step != self.step { move(to: step) }
-        drop()
+        // What is on its way makes room for this one, if this one is missing.
+        if !started || held[step] == nil { drop() }
         after(timing.settle) { $0.fill() }
         tell()
     }
@@ -169,6 +173,7 @@ final class SectionReel<Frame> {
             pardon()
             halt()
             riding = true
+            started = true
         }
         if step != self.step { move(to: step) }
         fill()
@@ -181,6 +186,7 @@ final class SectionReel<Frame> {
         pardon()
         halt()
         playing = true
+        started = true
         advance()
     }
 
@@ -198,6 +204,7 @@ final class SectionReel<Frame> {
     /// The panel's retry.
     func retry() {
         pardon()
+        failures = 0
         fill()
         tell()
     }
@@ -208,6 +215,7 @@ final class SectionReel<Frame> {
 
     private func forget() {
         halt()
+        started = false
         coming = [:]
         held = [:]
         lost = [:]
@@ -287,16 +295,16 @@ final class SectionReel<Frame> {
         coming = coming.filter { $0.key == step }
     }
 
-    /// Ask for what is missing: the step on screen, and while playing the others, coarse to fine.
+    /// Ask for what is missing: the step on screen, and once played the others, coarse to fine.
     private func fill() {
         guard !steps.isEmpty else { return }
         let moving = playing || riding
-        if !moving { drop() }
-        // Another's play is not this one's to stop: it goes on, and nothing more is asked for.
-        if riding, failures >= Self.mostFailures { return }
-        let wanted = [step] + (moving ? Self.passes.flatMap { ahead(finest * $0) } : [])
+        if !started { drop() }
+        // Not playing, it has nothing to stop when they fail: it only asks for no more.
+        let rest = started && (playing || failures < Self.mostFailures)
+        let wanted = [step] + (rest ? Self.passes.flatMap { ahead(finest * $0) } : [])
         for step in wanted {
-            guard coming.count < (due ? 1 : Self.atOnce) else { return }
+            guard coming.count < (moving && !due ? Self.atOnce : 1) else { return }
             if held[step] == nil, lost[step] == nil, coming[step] == nil { ask(step) }
         }
     }
@@ -345,6 +353,7 @@ final class SectionReel<Frame> {
             failures += 1
             if playing, failures >= Self.mostFailures {
                 halt()
+                started = false
                 move(to: step)
             }
         }
