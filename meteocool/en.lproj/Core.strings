@@ -2,6 +2,7 @@
 
 "about" = "About";
 "acquired" = "Acquired";
+"back" = "Back";
 "catching_up" = "Catching up";
 "cell_place_near" = "{distance} km {direction} of {place}";
 "cell_place_over" = "Over {place}";
@@ -30,6 +31,7 @@
 "chrome.archive.refused" = "That time isn't in the archive, so the map is back to live.";
 "chrome.archive.retry" = "Try again";
 "chrome.archive.start" = "Start";
+"chrome.archive.storm_days" = "All storm days";
 "chrome.archive.summary" = "{from} to {to}, {steps} frames";
 "chrome.archive.title" = "Archive";
 "chrome.degraded.api_errors" = "backend errors";
@@ -176,6 +178,7 @@
 "chrome.diagnostics.zoom" = "zoom";
 "chrome.layer_switcher" = "Map layers";
 "chrome.locate_me" = "Locate me";
+"chrome.new" = "New";
 "chrome.playback.back_to_latest" = "Back to now";
 "chrome.playback.cells" = "Storm cells";
 "chrome.playback.lightning" = "Live lightning";
@@ -382,6 +385,7 @@
 "guide_3d.click_storm" = "Cut a storm open";
 "guide_3d.clouds" = "Storm clouds";
 "guide_3d.clouds_body" = "Radar echo in 3D, coloured by strength. The peel leaves out the faint outside of each, towards its core.";
+"guide_3d.clouds_wind_body" = "Radar echo in 3D, coloured by the wind along the nearest radar's beam: green toward it, red away, grey where it measured none. Each peels down to its core and grows back.";
 "guide_3d.compass" = "Compass";
 "guide_3d.compass_does" = "North up, looking straight down";
 "guide_3d.controls" = "Controls";
@@ -406,11 +410,16 @@
 "guide_3d.peel" = "Peel";
 "guide_3d.peel_aria" = "Peel the storms down to their cores";
 "guide_3d.pill" = "Legend";
+"guide_3d.quantity.reflectivity" = "dBZ";
+"guide_3d.quantity.srv" = "SRV";
+"guide_3d.quantity.velocity" = "V";
+"guide_3d.quantity_group" = "What the storms are coloured by";
 "guide_3d.right_drag" = "Right-drag";
 "guide_3d.scale_aria" = "Reflectivity from {min} to {max} dBZ";
 "guide_3d.scroll" = "Scroll";
 "guide_3d.title" = "3D map";
 "guide_3d.turn" = "Turn and tilt";
+"guide_3d.wind_scale_aria" = "Radial velocity from {max} m/s toward the radar to {max} m/s away";
 "guide_3d.zoom" = "Zoom";
 "hail" = "Hail";
 "heavy_rain" = "Heavy rain";
@@ -484,7 +493,6 @@
 "meet.waiting_text" = "Radars are shy. {name} is still scanning the horizon for the right words.";
 "meet.waiting_title" = "{name} needs to send the first message";
 "n/a" = "n/a";
-"notice.no_webgl" = "Can't show the rain radar: this browser has no WebGL. On iPhone or iPad, Lockdown Mode turns WebGL off.";
 "notice_info" = "Notice";
 "notice_warning" = "Warning";
 "now" = "Now";
@@ -719,6 +727,16 @@
 "rain" = "Rain";
 "rain_and_thunderstorms" = "Rain and thunderstorms";
 "retry" = "Retry";
+"section.about.colours" = "Colours";
+"section.about.colours_text" = "The same as on the map: the stronger the echo, the heavier the rain, snow or hail at that height. Paler colours mean the radars saw it only in part.";
+"section.about.intro" = "A slice through the air along your line. Distance from A to B runs along the bottom, height above sea level up the side.";
+"section.about.limits" = "Limits";
+"section.about.limits_text" = "You can play the past two hours, but there's no forecast. A line can be up to {max} km long. Cross-sections go back one day and aren't available in the US.";
+"section.about.radars" = "Radars";
+"section.about.radars_text" = "The picture combines every radar that reaches the line. A radar scans the sky one angle after another, so parts of it can be up to about ten minutes older than the latest scan.";
+"section.about.title" = "About cross-sections";
+"section.about.unseen" = "Hatched areas";
+"section.about.unseen_text" = "No radar beam passes there, so there could be rain that no radar sees. That's mostly close to the ground far from a radar, and high up right above one.";
 "section.aria" = "Reflectivity against height along the line";
 "section.failed" = "The section could not be loaded.";
 "section.gone" = "Cross-sections reach back a day: the radars' sweeps for this step are no longer kept.";
@@ -726,7 +744,7 @@
 "section.loading" = "Sampling the radars' sweeps along the line…";
 "section.no_radar" = "No radar reaches this line.";
 "section.pause" = "Pause";
-"section.place" = "{from} to {to}, {km} km";
+"section.place" = "{from} to {to}, {km} km";
 "section.placing.cancel" = "Cancel the cross-section";
 "section.placing.sub" = "A is placed; the next tap sets B";
 "section.placing.title" = "Tap where the cross-section should end";
@@ -925,16 +943,20 @@
 "stations.observed" = "Measured {time}";
 "stations.parameter.gust_direction" = "Gust direction";
 "stations.parameter.gusts" = "Gusts";
+"stations.parameter.gusts_1h" = "Gusts, 1 h";
 "stations.parameter.humidity" = "Humidity";
 "stations.parameter.precipitation" = "Precipitation, 10 min";
+"stations.parameter.precipitation_1h" = "Precipitation, 1 h";
 "stations.parameter.pressure" = "Pressure at sea level";
 "stations.parameter.temperature" = "Temperature";
 "stations.parameter.wind" = "Wind";
 "stations.parameter.wind_direction" = "Wind direction";
 "stations.pill" = "Stations";
 "stations.sheet.latest" = "Latest values";
+"stations.sheet.measured" = "measured {time}";
 "stations.sheet.place" = "{state} · {height} m · measured {time}";
 "stations.sheet.source" = "Data: Deutscher Wetterdienst (CC BY 4.0)";
+"stations.sheet.sourceEumetnet" = "Data: EUMETNET (CC BY 4.0)";
 "stations.toast.station_gone" = "That station has not reported lately.";
 "stations.toggle" = "Show the weather stations";
 "status.all_arriving" = "Everything on this map is arriving.";
@@ -956,6 +978,11 @@
 "status.kind.stations" = "Weather stations";
 "status.kind.storms" = "Storm cells";
 "status.late" = "Late on this map";
+"status.networks.delay" = "Delay";
+"status.networks.hint" = "Delay: how long after its scan a network's newest picture reached the map.";
+"status.networks.minutes" = "{minutes} min";
+"status.networks.scan" = "Newest scan";
+"status.networks.title" = "Radar networks";
 "status.radar_behind" = "The radar on this map is out of date. We're fetching newer data.";
 "status.state_delayed" = "Late, newest from {time}";
 "status.state_down" = "Nothing new since {time}";
@@ -1126,6 +1153,13 @@
 "storm.volume.open_radar" = "Open the {radar} radar";
 "storm.volume.radars" = "Radars";
 "storm.volume.unavailable" = "Volume unavailable";
+"storm.volume.velocity.from" = "velocity from {radar}";
+"storm.volume.velocity.group" = "What the storm is coloured by";
+"storm.volume.velocity.legend" = "Green toward the radar, red away";
+"storm.volume.velocity.none" = "No radar's velocity reaches this storm";
+"storm.volume.velocity.not_unfolded" = "not unfolded";
+"storm.volume.velocity.nyquist" = "Nyquist {value} m/s";
+"storm.volume.velocity.relative" = "relative to {speed} km/h {direction}";
 "storm_cells_3d" = "3D storm cells";
 "studio.basemap" = "Basemap";
 "studio.camera" = "Camera";
@@ -1259,6 +1293,7 @@
 "studio.flight.keys.close" = "Close help";
 "studio.flight.keys.cut_push" = "Cut open: push the cut out / deeper · peeled: peel less / more";
 "studio.flight.keys.cut_turn" = "Cut open: turn the cut";
+"studio.flight.keys.disclaimer" = "meteoair is a game: not for flight planning or real navigation.";
 "studio.flight.keys.flaps" = "Flaps in / out one step";
 "studio.flight.keys.fullscreen" = "Full screen";
 "studio.flight.keys.gear" = "Landing gear down / up";
@@ -1346,7 +1381,10 @@
 "studio.flight.minimap.range" = "Radar map, {nm} NM to its edge";
 "studio.flight.minimap.range_title" = "{nm} NM to the edge of the map · click for another range";
 "studio.flight.minimap.title" = "Map around the aircraft";
-"studio.flight.model_credit" = "Aircraft: “Airbus A320 Lufthansa With cockpit interior” by izcyk, CC BY 4.0";
+"studio.flight.model_changes" = "changes";
+"studio.flight.model_credit" = "Aircraft: “Airbus A320 Lufthansa With cockpit interior” by izcyk, CC BY 4.0, modified";
+"studio.flight.model_licence" = "licence";
+"studio.flight.model_source" = "model";
 "studio.flight.muted" = "Music off";
 "studio.flight.muted_title" = "Music off · press M to turn it on";
 "studio.flight.next_ask.go" = "Next storm";
@@ -1399,6 +1437,7 @@
 "studio.flight.page.try_under_text" = "Slip below the cloud base, where the rain comes down.";
 "studio.flight.page.two_fingers" = "Use two fingers to move the map";
 "studio.flight.page.unavailable" = "meteoair needs meteocool's 3D map, and this page does not have it.";
+"studio.flight.pause_away" = "Pause when I switch to another tab or app";
 "studio.flight.paused" = "Paused · press P to resume";
 "studio.flight.plan.again" = "Restarting an earlier flight, with its start, heading, level and speed. Its track on the map begins again.";
 "studio.flight.plan.again_fresh" = "Plan a new flight";
@@ -1460,6 +1499,8 @@
 "studio.flight.settings.musicVolume" = "Music volume";
 "studio.flight.settings.radarBeams" = "Radar beams";
 "studio.flight.settings.radarBeams_hint" = "While you look into a storm, a beam from each radar that saw it, brighter the lower that radar saw into it.";
+"studio.flight.settings.satelliteClouds" = "Satellite clouds";
+"studio.flight.settings.satelliteClouds_hint" = "Cloud the radar cannot see, as a weather satellite measured it: a white layer up to its tops, a few minutes behind the sky. Experimental.";
 "studio.flight.settings.soundVolume" = "Aircraft sound volume";
 "studio.flight.settings.title" = "Settings";
 "studio.flight.share.moment" = "Share this moment";

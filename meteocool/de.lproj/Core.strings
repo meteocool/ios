@@ -2,6 +2,7 @@
 
 "about" = "Über";
 "acquired" = "Aufgenommen";
+"back" = "Zurück";
 "catching_up" = "Lädt nach";
 "cell_place_near" = "{distance} km {direction} von {place}";
 "cell_place_over" = "Über {place}";
@@ -30,6 +31,7 @@
 "chrome.archive.refused" = "Dieses Zeitfenster ist nicht im Archiv. Zurück zu live.";
 "chrome.archive.retry" = "Erneut versuchen";
 "chrome.archive.start" = "Beginn";
+"chrome.archive.storm_days" = "Alle Gewittertage";
 "chrome.archive.summary" = "{from} bis {to}, {steps} Bilder";
 "chrome.archive.title" = "Archiv";
 "chrome.degraded.api_errors" = "Backend-Fehler";
@@ -176,6 +178,7 @@
 "chrome.diagnostics.zoom" = "Zoom";
 "chrome.layer_switcher" = "Kartenebenen";
 "chrome.locate_me" = "Standort anzeigen";
+"chrome.new" = "Neu";
 "chrome.playback.back_to_latest" = "Zurück zu Aktuell";
 "chrome.playback.cells" = "Gewitterzellen";
 "chrome.playback.lightning" = "Live-Blitze";
@@ -382,6 +385,7 @@
 "guide_3d.click_storm" = "Gewitter aufschneiden";
 "guide_3d.clouds" = "Gewitterwolken";
 "guide_3d.clouds_body" = "Radarecho in 3D, nach Stärke eingefärbt. Das Schälen lässt bei jeder das schwache Äußere weg, bis hin zum Kern.";
+"guide_3d.clouds_wind_body" = "Radarecho in 3D, nach dem Wind entlang des Strahls des nächsten Radars eingefärbt: grün zum Radar hin, rot vom Radar weg, grau wo es keinen gemessen hat. Jede schält sich bis auf den Kern ab und wächst wieder.";
 "guide_3d.compass" = "Kompass";
 "guide_3d.compass_does" = "Norden oben, Blick senkrecht von oben";
 "guide_3d.controls" = "Bedienung";
@@ -406,11 +410,16 @@
 "guide_3d.peel" = "Schälen";
 "guide_3d.peel_aria" = "Gewitter bis auf ihren Kern abschälen";
 "guide_3d.pill" = "Legende";
+"guide_3d.quantity.reflectivity" = "dBZ";
+"guide_3d.quantity.srv" = "SRV";
+"guide_3d.quantity.velocity" = "V";
+"guide_3d.quantity_group" = "Wonach die Gewitter eingefärbt sind";
 "guide_3d.right_drag" = "Rechts ziehen";
 "guide_3d.scale_aria" = "Reflektivität von {min} bis {max} dBZ";
 "guide_3d.scroll" = "Scrollen";
 "guide_3d.title" = "3D-Karte";
 "guide_3d.turn" = "Drehen und neigen";
+"guide_3d.wind_scale_aria" = "Radialgeschwindigkeit von {max} m/s zum Radar hin bis {max} m/s vom Radar weg";
 "guide_3d.zoom" = "Zoomen";
 "hail" = "Hagel";
 "heavy_rain" = "Starkregen";
@@ -484,7 +493,6 @@
 "meet.waiting_text" = "Radare sind schüchtern. {name} sucht noch den Horizont nach den richtigen Worten ab.";
 "meet.waiting_title" = "{name} muss die erste Nachricht schreiben";
 "n/a" = "Unbekannt";
-"notice.no_webgl" = "Das Regenradar kann nicht angezeigt werden: Dieser Browser bietet kein WebGL. Auf iPhone und iPad schaltet der Blockierungsmodus es ab.";
 "notice_info" = "Hinweis";
 "notice_warning" = "Warnung";
 "now" = "Jetzt";
@@ -719,6 +727,16 @@
 "rain" = "Regen";
 "rain_and_thunderstorms" = "Regen & Gewitter";
 "retry" = "Erneut versuchen";
+"section.about.colours" = "Farben";
+"section.about.colours_text" = "Wie auf der Karte: Je stärker das Echo, desto kräftiger Regen, Schnee oder Hagel in dieser Höhe. Blassere Farben heißen, dass die Radare dort nur einen Teil gesehen haben.";
+"section.about.intro" = "Ein Schnitt durch die Luft entlang deiner Linie. Unten steht die Entfernung von A nach B, an der Seite die Höhe über dem Meeresspiegel.";
+"section.about.limits" = "Grenzen";
+"section.about.limits_text" = "Du kannst die letzten zwei Stunden abspielen, eine Vorhersage gibt es nicht. Eine Linie kann bis zu {max} km lang sein. Querschnitte reichen einen Tag zurück und sind in den USA nicht verfügbar.";
+"section.about.radars" = "Radare";
+"section.about.radars_text" = "Das Bild verbindet alle Radare, die die Linie erreichen. Ein Radar tastet den Himmel Winkel für Winkel ab, deshalb können Teile bis zu etwa zehn Minuten älter sein als der letzte Scan.";
+"section.about.title" = "Über Querschnitte";
+"section.about.unseen" = "Schraffierte Bereiche";
+"section.about.unseen_text" = "Dort kommt kein Radarstrahl hin, es könnte also Regen geben, den kein Radar sieht. Das ist meist in Bodennähe weit weg von einem Radar so und in großer Höhe direkt darüber.";
 "section.aria" = "Reflektivität gegen Höhe entlang der Linie";
 "section.failed" = "Der Querschnitt konnte nicht geladen werden.";
 "section.gone" = "Querschnitte reichen einen Tag zurück: Die Sweeps der Radare für diesen Zeitpunkt sind nicht mehr vorhanden.";
@@ -726,7 +744,7 @@
 "section.loading" = "Die Sweeps der Radare entlang der Linie werden abgetastet…";
 "section.no_radar" = "Kein Radar reicht bis zu dieser Linie.";
 "section.pause" = "Pause";
-"section.place" = "{from} bis {to}, {km} km";
+"section.place" = "{from} bis {to}, {km} km";
 "section.placing.cancel" = "Querschnitt abbrechen";
 "section.placing.sub" = "A ist gesetzt; der nächste Tipp setzt B";
 "section.placing.title" = "Tippe, wo der Querschnitt enden soll";
@@ -925,16 +943,20 @@
 "stations.observed" = "Gemessen {time}";
 "stations.parameter.gust_direction" = "Böenrichtung";
 "stations.parameter.gusts" = "Böen";
+"stations.parameter.gusts_1h" = "Böen, 1 h";
 "stations.parameter.humidity" = "Luftfeuchte";
 "stations.parameter.precipitation" = "Niederschlag, 10 min";
+"stations.parameter.precipitation_1h" = "Niederschlag, 1 h";
 "stations.parameter.pressure" = "Luftdruck auf Meereshöhe";
 "stations.parameter.temperature" = "Temperatur";
 "stations.parameter.wind" = "Wind";
 "stations.parameter.wind_direction" = "Windrichtung";
 "stations.pill" = "Stationen";
 "stations.sheet.latest" = "Neueste Werte";
+"stations.sheet.measured" = "gemessen {time}";
 "stations.sheet.place" = "{state} · {height} m · gemessen {time}";
 "stations.sheet.source" = "Daten: Deutscher Wetterdienst (CC BY 4.0)";
+"stations.sheet.sourceEumetnet" = "Daten: EUMETNET (CC BY 4.0)";
 "stations.toast.station_gone" = "Diese Station hat zuletzt nichts gemeldet.";
 "stations.toggle" = "Wetterstationen zeigen";
 "status.all_arriving" = "Alles auf dieser Karte kommt an.";
@@ -956,6 +978,11 @@
 "status.kind.stations" = "Wetterstationen";
 "status.kind.storms" = "Gewitterzellen";
 "status.late" = "Verspätet auf dieser Karte";
+"status.networks.delay" = "Verzögerung";
+"status.networks.hint" = "Verzögerung: wie lange nach seinem Scan das neueste Bild eines Netzes auf der Karte war.";
+"status.networks.minutes" = "{minutes} Min.";
+"status.networks.scan" = "Neuester Scan";
+"status.networks.title" = "Radarnetze";
 "status.radar_behind" = "Das Radar auf dieser Karte ist veraltet. Neuere Daten werden geladen.";
 "status.state_delayed" = "Verspätet, neuestes von {time}";
 "status.state_down" = "Nichts Neues seit {time}";
@@ -1126,6 +1153,13 @@
 "storm.volume.open_radar" = "Radar {radar} öffnen";
 "storm.volume.radars" = "Radare";
 "storm.volume.unavailable" = "Volumen nicht verfügbar";
+"storm.volume.velocity.from" = "Geschwindigkeit von {radar}";
+"storm.volume.velocity.group" = "Wonach das Gewitter eingefärbt ist";
+"storm.volume.velocity.legend" = "Grün zum Radar hin, rot vom Radar weg";
+"storm.volume.velocity.none" = "Kein Radar misst die Geschwindigkeit in diesem Gewitter";
+"storm.volume.velocity.not_unfolded" = "nicht entfaltet";
+"storm.volume.velocity.nyquist" = "Nyquist {value} m/s";
+"storm.volume.velocity.relative" = "relativ zu {speed} km/h {direction}";
 "storm_cells_3d" = "Gewitterzellen 3D";
 "studio.basemap" = "Basemap";
 "studio.camera" = "Camera";
@@ -1259,6 +1293,7 @@
 "studio.flight.keys.close" = "Close help";
 "studio.flight.keys.cut_push" = "Cut open: push the cut out / deeper · peeled: peel less / more";
 "studio.flight.keys.cut_turn" = "Cut open: turn the cut";
+"studio.flight.keys.disclaimer" = "meteoair is a game: not for flight planning or real navigation.";
 "studio.flight.keys.flaps" = "Flaps in / out one step";
 "studio.flight.keys.fullscreen" = "Full screen";
 "studio.flight.keys.gear" = "Landing gear down / up";
@@ -1346,7 +1381,10 @@
 "studio.flight.minimap.range" = "Radar map, {nm} NM to its edge";
 "studio.flight.minimap.range_title" = "{nm} NM to the edge of the map · click for another range";
 "studio.flight.minimap.title" = "Map around the aircraft";
-"studio.flight.model_credit" = "Aircraft: “Airbus A320 Lufthansa With cockpit interior” by izcyk, CC BY 4.0";
+"studio.flight.model_changes" = "changes";
+"studio.flight.model_credit" = "Aircraft: “Airbus A320 Lufthansa With cockpit interior” by izcyk, CC BY 4.0, modified";
+"studio.flight.model_licence" = "licence";
+"studio.flight.model_source" = "model";
 "studio.flight.muted" = "Music off";
 "studio.flight.muted_title" = "Music off · press M to turn it on";
 "studio.flight.next_ask.go" = "Next storm";
@@ -1399,6 +1437,7 @@
 "studio.flight.page.try_under_text" = "Slip below the cloud base, where the rain comes down.";
 "studio.flight.page.two_fingers" = "Use two fingers to move the map";
 "studio.flight.page.unavailable" = "meteoair needs meteocool's 3D map, and this page does not have it.";
+"studio.flight.pause_away" = "Pause when I switch to another tab or app";
 "studio.flight.paused" = "Paused · press P to resume";
 "studio.flight.plan.again" = "Restarting an earlier flight, with its start, heading, level and speed. Its track on the map begins again.";
 "studio.flight.plan.again_fresh" = "Plan a new flight";
@@ -1460,6 +1499,8 @@
 "studio.flight.settings.musicVolume" = "Music volume";
 "studio.flight.settings.radarBeams" = "Radar beams";
 "studio.flight.settings.radarBeams_hint" = "While you look into a storm, a beam from each radar that saw it, brighter the lower that radar saw into it.";
+"studio.flight.settings.satelliteClouds" = "Satellite clouds";
+"studio.flight.settings.satelliteClouds_hint" = "Cloud the radar cannot see, as a weather satellite measured it: a white layer up to its tops, a few minutes behind the sky. Experimental.";
 "studio.flight.settings.soundVolume" = "Aircraft sound volume";
 "studio.flight.settings.title" = "Settings";
 "studio.flight.share.moment" = "Share this moment";

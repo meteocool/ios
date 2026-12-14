@@ -116,9 +116,15 @@ struct NativeMapLink: Equatable {
         return known.isEmpty ? "none" : known.joined(separator: ",")
     }
 
-    /// A weather station's id, DWD's `02290`: a plain word, safe in a path.
+    /// A weather station's id, DWD's `02290` or a WIGOS one,
+    /// `0-20000-0-11053`: plain words, three hyphens between them at most,
+    /// safe in a path.
     static func validStation(_ text: String) -> Bool {
-        (1 ... 16).contains(text.count) && text.unicodeScalars.allSatisfy { $0.isASCII && CharacterSet.alphanumerics.contains($0) }
+        guard (1 ... 40).contains(text.count) else { return false }
+        let words = text.split(separator: "-", omittingEmptySubsequences: false)
+        return words.count <= 4 && words.allSatisfy { word in
+            !word.isEmpty && word.unicodeScalars.allSatisfy { $0.isASCII && CharacterSet.alphanumerics.contains($0) }
+        }
     }
 
     /// Every parameter of a link's search, first value of each.

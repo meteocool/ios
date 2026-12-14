@@ -2,6 +2,7 @@
 
 "about" = "Om";
 "acquired" = "Uppmätt";
+"back" = "Tillbaka";
 "catching_up" = "Hämtar ikapp";
 "cell_place_near" = "{distance} km {direction} om {place}";
 "cell_place_over" = "Över {place}";
@@ -30,6 +31,7 @@
 "chrome.archive.refused" = "Det tidsfönstret finns inte i arkivet. Tillbaka till live.";
 "chrome.archive.retry" = "Försök igen";
 "chrome.archive.start" = "Start";
+"chrome.archive.storm_days" = "Alla åskdagar";
 "chrome.archive.summary" = "{from} till {to}, {steps} bilder";
 "chrome.archive.title" = "Arkiv";
 "chrome.degraded.api_errors" = "backendfel";
@@ -176,6 +178,7 @@
 "chrome.diagnostics.zoom" = "zoom";
 "chrome.layer_switcher" = "Kartlager";
 "chrome.locate_me" = "Visa min plats";
+"chrome.new" = "Ny";
 "chrome.playback.back_to_latest" = "Tillbaka till nu";
 "chrome.playback.cells" = "Åskceller";
 "chrome.playback.lightning" = "Blixtar i realtid";
@@ -382,6 +385,7 @@
 "guide_3d.click_storm" = "Skär upp ett åskväder";
 "guide_3d.clouds" = "Åskmoln";
 "guide_3d.clouds_body" = "Radareko i 3D, färgat efter styrka. Skalningen tar bort det svaga yttre av varje moln, in mot kärnan.";
+"guide_3d.clouds_wind_body" = "Radar echo in 3D, coloured by the wind along the nearest radar's beam: green toward it, red away, grey where it measured none. Each peels down to its core and grows back.";
 "guide_3d.compass" = "Kompass";
 "guide_3d.compass_does" = "Norr uppåt, sett rakt uppifrån";
 "guide_3d.controls" = "Reglage";
@@ -406,11 +410,16 @@
 "guide_3d.peel" = "Skala av";
 "guide_3d.peel_aria" = "Skala av åskvädren ner till kärnan";
 "guide_3d.pill" = "Teckenförklaring";
+"guide_3d.quantity.reflectivity" = "dBZ";
+"guide_3d.quantity.srv" = "SRV";
+"guide_3d.quantity.velocity" = "V";
+"guide_3d.quantity_group" = "What the storms are coloured by";
 "guide_3d.right_drag" = "Högerdra";
 "guide_3d.scale_aria" = "Reflektivitet från {min} till {max} dBZ";
 "guide_3d.scroll" = "Scrolla";
 "guide_3d.title" = "3D-karta";
 "guide_3d.turn" = "Vrid och luta";
+"guide_3d.wind_scale_aria" = "Radial velocity from {max} m/s toward the radar to {max} m/s away";
 "guide_3d.zoom" = "Zooma";
 "hail" = "Hagel";
 "heavy_rain" = "Kraftigt regn";
@@ -484,7 +493,6 @@
 "meet.waiting_text" = "Radarer är blyga. {name} spanar fortfarande mot horisonten efter de rätta orden.";
 "meet.waiting_title" = "{name} måste skicka första meddelandet";
 "n/a" = "saknas";
-"notice.no_webgl" = "Regnradarn kan inte visas: den här webbläsaren har inte stöd för WebGL. På iPhone och iPad stänger Låst läge av det.";
 "notice_info" = "Meddelande";
 "notice_warning" = "Varning";
 "now" = "Nu";
@@ -719,6 +727,16 @@
 "rain" = "Regn";
 "rain_and_thunderstorms" = "Regn & åska";
 "retry" = "Försök igen";
+"section.about.colours" = "Färger";
+"section.about.colours_text" = "Samma som på kartan: ju starkare eko, desto kraftigare regn, snö eller hagel på den höjden. Blekare färger betyder att radarerna bara såg en del av det.";
+"section.about.intro" = "Ett snitt genom luften längs din linje. Avståndet från A till B visas nedtill, höjden över havet på sidan.";
+"section.about.limits" = "Begränsningar";
+"section.about.limits_text" = "Du kan spela upp de senaste två timmarna, men det finns ingen prognos. En linje kan vara upp till {max} km lång. Tvärsnitt går en dag tillbaka och är inte tillgängliga i USA.";
+"section.about.radars" = "Radarer";
+"section.about.radars_text" = "Bilden kombinerar alla radarer som når linjen. En radar sveper över himlen en vinkel i taget, så delar av bilden kan vara upp till ungefär tio minuter äldre än det senaste svepet.";
+"section.about.title" = "Om tvärsnitt";
+"section.about.unseen" = "Streckade områden";
+"section.about.unseen_text" = "Dit når ingen radarstråle, så det kan finnas regn som ingen radar ser. Det gäller mest nära marken långt från en radar och högt upp rakt ovanför en.";
 "section.aria" = "Reflektivitet mot höjd längs linjen";
 "section.failed" = "Tvärsnittet kunde inte läsas in.";
 "section.gone" = "Tvärsnitt går en dag tillbaka: radarernas svep för den här tidpunkten sparas inte längre.";
@@ -726,7 +744,7 @@
 "section.loading" = "Radarnas svep längs linjen samplas…";
 "section.no_radar" = "Ingen radar når denna linje.";
 "section.pause" = "Pausa";
-"section.place" = "{from} till {to}, {km} km";
+"section.place" = "{from} till {to}, {km} km";
 "section.placing.cancel" = "Avbryt tvärsnittet";
 "section.placing.sub" = "A är satt; nästa tryck sätter B";
 "section.placing.title" = "Tryck där tvärsnittet ska sluta";
@@ -925,16 +943,20 @@
 "stations.observed" = "Uppmätt {time}";
 "stations.parameter.gust_direction" = "Byarnas riktning";
 "stations.parameter.gusts" = "Byar";
+"stations.parameter.gusts_1h" = "Byar, 1 h";
 "stations.parameter.humidity" = "Luftfuktighet";
 "stations.parameter.precipitation" = "Nederbörd, 10 min";
+"stations.parameter.precipitation_1h" = "Nederbörd, 1 h";
 "stations.parameter.pressure" = "Lufttryck vid havsytan";
 "stations.parameter.temperature" = "Temperatur";
 "stations.parameter.wind" = "Vind";
 "stations.parameter.wind_direction" = "Vindriktning";
 "stations.pill" = "Stationer";
 "stations.sheet.latest" = "Senaste värden";
+"stations.sheet.measured" = "uppmätt {time}";
 "stations.sheet.place" = "{state} · {height} m · uppmätt {time}";
 "stations.sheet.source" = "Data: Deutscher Wetterdienst (CC BY 4.0)";
+"stations.sheet.sourceEumetnet" = "Data: EUMETNET (CC BY 4.0)";
 "stations.toast.station_gone" = "Den stationen har inte rapporterat på sistone.";
 "stations.toggle" = "Visa väderstationer";
 "status.all_arriving" = "Allt på den här kartan kommer in.";
@@ -956,6 +978,11 @@
 "status.kind.stations" = "Väderstationer";
 "status.kind.storms" = "Åskceller";
 "status.late" = "Försenat på den här kartan";
+"status.networks.delay" = "Fördröjning";
+"status.networks.hint" = "Fördröjning: hur länge efter skanningen ett nätverks senaste bild kom upp på kartan.";
+"status.networks.minutes" = "{minutes} min";
+"status.networks.scan" = "Senaste skanning";
+"status.networks.title" = "Radarnätverk";
 "status.radar_behind" = "Radarn på den här kartan är inaktuell. Nyare data hämtas.";
 "status.state_delayed" = "Försenat, senaste från {time}";
 "status.state_down" = "Inget nytt sedan {time}";
@@ -1126,6 +1153,13 @@
 "storm.volume.open_radar" = "Öppna radarn {radar}";
 "storm.volume.radars" = "Radarer";
 "storm.volume.unavailable" = "Volymen är inte tillgänglig";
+"storm.volume.velocity.from" = "velocity from {radar}";
+"storm.volume.velocity.group" = "What the storm is coloured by";
+"storm.volume.velocity.legend" = "Green toward the radar, red away";
+"storm.volume.velocity.none" = "No radar's velocity reaches this storm";
+"storm.volume.velocity.not_unfolded" = "not unfolded";
+"storm.volume.velocity.nyquist" = "Nyquist {value} m/s";
+"storm.volume.velocity.relative" = "relative to {speed} km/h {direction}";
 "storm_cells_3d" = "Åskceller 3D";
 "studio.basemap" = "Basemap";
 "studio.camera" = "Camera";
@@ -1259,6 +1293,7 @@
 "studio.flight.keys.close" = "Close help";
 "studio.flight.keys.cut_push" = "Cut open: push the cut out / deeper · peeled: peel less / more";
 "studio.flight.keys.cut_turn" = "Cut open: turn the cut";
+"studio.flight.keys.disclaimer" = "meteoair is a game: not for flight planning or real navigation.";
 "studio.flight.keys.flaps" = "Flaps in / out one step";
 "studio.flight.keys.fullscreen" = "Full screen";
 "studio.flight.keys.gear" = "Landing gear down / up";
@@ -1346,7 +1381,10 @@
 "studio.flight.minimap.range" = "Radar map, {nm} NM to its edge";
 "studio.flight.minimap.range_title" = "{nm} NM to the edge of the map · click for another range";
 "studio.flight.minimap.title" = "Map around the aircraft";
-"studio.flight.model_credit" = "Aircraft: “Airbus A320 Lufthansa With cockpit interior” by izcyk, CC BY 4.0";
+"studio.flight.model_changes" = "changes";
+"studio.flight.model_credit" = "Aircraft: “Airbus A320 Lufthansa With cockpit interior” by izcyk, CC BY 4.0, modified";
+"studio.flight.model_licence" = "licence";
+"studio.flight.model_source" = "model";
 "studio.flight.muted" = "Music off";
 "studio.flight.muted_title" = "Music off · press M to turn it on";
 "studio.flight.next_ask.go" = "Next storm";
@@ -1399,6 +1437,7 @@
 "studio.flight.page.try_under_text" = "Slip below the cloud base, where the rain comes down.";
 "studio.flight.page.two_fingers" = "Use two fingers to move the map";
 "studio.flight.page.unavailable" = "meteoair needs meteocool's 3D map, and this page does not have it.";
+"studio.flight.pause_away" = "Pause when I switch to another tab or app";
 "studio.flight.paused" = "Paused · press P to resume";
 "studio.flight.plan.again" = "Restarting an earlier flight, with its start, heading, level and speed. Its track on the map begins again.";
 "studio.flight.plan.again_fresh" = "Plan a new flight";
@@ -1460,6 +1499,8 @@
 "studio.flight.settings.musicVolume" = "Music volume";
 "studio.flight.settings.radarBeams" = "Radar beams";
 "studio.flight.settings.radarBeams_hint" = "While you look into a storm, a beam from each radar that saw it, brighter the lower that radar saw into it.";
+"studio.flight.settings.satelliteClouds" = "Satellite clouds";
+"studio.flight.settings.satelliteClouds_hint" = "Cloud the radar cannot see, as a weather satellite measured it: a white layer up to its tops, a few minutes behind the sky. Experimental.";
 "studio.flight.settings.soundVolume" = "Aircraft sound volume";
 "studio.flight.settings.title" = "Settings";
 "studio.flight.share.moment" = "Share this moment";

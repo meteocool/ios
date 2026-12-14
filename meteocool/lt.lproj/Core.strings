@@ -2,6 +2,7 @@
 
 "about" = "Apie";
 "acquired" = "Išmatuota";
+"back" = "Atgal";
 "catching_up" = "Pasivejama";
 "cell_place_near" = "{distance} km į {direction} nuo vietovės {place}";
 "cell_place_over" = "Virš vietovės {place}";
@@ -30,6 +31,7 @@
 "chrome.archive.refused" = "Šio laikotarpio archyve nėra. Grįžtama į tiesioginį.";
 "chrome.archive.retry" = "Bandyti dar kartą";
 "chrome.archive.start" = "Pradžia";
+"chrome.archive.storm_days" = "Visos perkūnijos dienos";
 "chrome.archive.summary" = "{from}–{to}, kadrų: {steps}";
 "chrome.archive.title" = "Archyvas";
 "chrome.degraded.api_errors" = "serverio klaidos";
@@ -176,6 +178,7 @@
 "chrome.diagnostics.zoom" = "mastelis";
 "chrome.layer_switcher" = "Žemėlapio sluoksniai";
 "chrome.locate_me" = "Rasti mane";
+"chrome.new" = "Nauja";
 "chrome.playback.back_to_latest" = "Grįžti į dabartį";
 "chrome.playback.cells" = "Audrų celės";
 "chrome.playback.lightning" = "Žaibai realiu laiku";
@@ -382,6 +385,7 @@
 "guide_3d.click_storm" = "Perpjauti audrą";
 "guide_3d.clouds" = "Audros debesys";
 "guide_3d.clouds_body" = "Radaro aidas 3D, nuspalvintas pagal stiprį. Lukštenimas pašalina silpną kiekvieno debesies išorę, iki branduolio.";
+"guide_3d.clouds_wind_body" = "Radar echo in 3D, coloured by the wind along the nearest radar's beam: green toward it, red away, grey where it measured none. Each peels down to its core and grows back.";
 "guide_3d.compass" = "Kompasas";
 "guide_3d.compass_does" = "Šiaurė viršuje, žiūrint tiesiai žemyn";
 "guide_3d.controls" = "Valdymas";
@@ -406,11 +410,16 @@
 "guide_3d.peel" = "Lukštenti";
 "guide_3d.peel_aria" = "Nulukštenk audras iki jų branduolių";
 "guide_3d.pill" = "Legenda";
+"guide_3d.quantity.reflectivity" = "dBZ";
+"guide_3d.quantity.srv" = "SRV";
+"guide_3d.quantity.velocity" = "V";
+"guide_3d.quantity_group" = "What the storms are coloured by";
 "guide_3d.right_drag" = "Vilkimas dešiniuoju";
 "guide_3d.scale_aria" = "Atspindingumas nuo {min} iki {max} dBZ";
 "guide_3d.scroll" = "Slinkimas";
 "guide_3d.title" = "3D žemėlapis";
 "guide_3d.turn" = "Pasukti ir pakreipti";
+"guide_3d.wind_scale_aria" = "Radial velocity from {max} m/s toward the radar to {max} m/s away";
 "guide_3d.zoom" = "Mastelis";
 "hail" = "Kruša";
 "heavy_rain" = "Smarkus lietus";
@@ -484,7 +493,6 @@
 "meet.waiting_text" = "Radarai drovūs. {name} vis dar ieško tinkamų žodžių horizonte.";
 "meet.waiting_title" = "Pirmąją žinutę turi parašyti {name}";
 "n/a" = "n.d.";
-"notice.no_webgl" = "Lietaus radaro parodyti nepavyksta: ši naršyklė nepalaiko WebGL. iPhone ar iPad įrenginyje jį išjungia užrakinimo režimas (Lockdown Mode).";
 "notice_info" = "Pranešimas";
 "notice_warning" = "Įspėjimas";
 "now" = "Dabar";
@@ -719,6 +727,16 @@
 "rain" = "Lietus";
 "rain_and_thunderstorms" = "Lietus ir perkūnija";
 "retry" = "Bandyti dar kartą";
+"section.about.colours" = "Spalvos";
+"section.about.colours_text" = "Tokios pat kaip žemėlapyje: kuo stipresnis aidas, tuo smarkesnis lietus, sniegas ar kruša tame aukštyje. Blyškesnės spalvos reiškia, kad radarai matė tik dalį.";
+"section.about.intro" = "Oro pjūvis išilgai jūsų linijos. Apačioje – atstumas nuo A iki B, šone – aukštis virš jūros lygio.";
+"section.about.limits" = "Apribojimai";
+"section.about.limits_text" = "Galite atkurti pastarąsias dvi valandas, bet prognozės nėra. Linija gali būti iki {max} km ilgio. Vertikalūs pjūviai siekia vieną dieną atgal ir JAV neteikiami.";
+"section.about.radars" = "Radarai";
+"section.about.radars_text" = "Vaizdas sujungia visus liniją pasiekiančius radarus. Radaras skenuoja dangų kampas po kampo, todėl kai kurios dalys gali būti iki maždaug dešimties minučių senesnės už naujausią skenavimą.";
+"section.about.title" = "Apie vertikalius pjūvius";
+"section.about.unseen" = "Užbrūkšniuotos sritys";
+"section.about.unseen_text" = "Ten nepasiekia joks radaro spindulys, todėl gali lyti, nors joks radaras to nemato. Dažniausiai taip būna arti žemės toli nuo radaro ir aukštai tiesiai virš jo.";
 "section.aria" = "Atspindys pagal aukštį išilgai linijos";
 "section.failed" = "Pjūvio nepavyko įkelti.";
 "section.gone" = "Pjūviai siekia vieną dieną atgal: radarų skenavimai šiam momentui nebesaugomi.";
@@ -726,7 +744,7 @@
 "section.loading" = "Imami radarų skenavimai išilgai linijos…";
 "section.no_radar" = "Nė vienas radaras nesiekia šios linijos.";
 "section.pause" = "Pauzė";
-"section.place" = "{from} – {to}, {km} km";
+"section.place" = "{from} – {to}, {km} km";
 "section.placing.cancel" = "Atšaukti pjūvį";
 "section.placing.sub" = "A padėtas; kitas bakstelėjimas padės B";
 "section.placing.title" = "Bakstelėkite, kur pjūvis turi baigtis";
@@ -925,16 +943,20 @@
 "stations.observed" = "Išmatuota {time}";
 "stations.parameter.gust_direction" = "Gūsių kryptis";
 "stations.parameter.gusts" = "Gūsiai";
+"stations.parameter.gusts_1h" = "Gūsiai, 1 h";
 "stations.parameter.humidity" = "Drėgmė";
 "stations.parameter.precipitation" = "Krituliai, 10 min";
+"stations.parameter.precipitation_1h" = "Krituliai, 1 h";
 "stations.parameter.pressure" = "Slėgis jūros lygyje";
 "stations.parameter.temperature" = "Temperatūra";
 "stations.parameter.wind" = "Vėjas";
 "stations.parameter.wind_direction" = "Vėjo kryptis";
 "stations.pill" = "Stotys";
 "stations.sheet.latest" = "Naujausios reikšmės";
+"stations.sheet.measured" = "išmatuota {time}";
 "stations.sheet.place" = "{state} · {height} m · išmatuota {time}";
 "stations.sheet.source" = "Duomenys: Deutscher Wetterdienst (CC BY 4.0)";
+"stations.sheet.sourceEumetnet" = "Duomenys: EUMETNET (CC BY 4.0)";
 "stations.toast.station_gone" = "Ši stotis pastaruoju metu duomenų neperdavė.";
 "stations.toggle" = "Rodyti meteorologijos stotis";
 "status.all_arriving" = "Visi šio žemėlapio duomenys gaunami.";
@@ -956,6 +978,11 @@
 "status.kind.stations" = "Meteorologijos stotys";
 "status.kind.storms" = "Audros celės";
 "status.late" = "Vėluoja šiame žemėlapyje";
+"status.networks.delay" = "Vėlavimas";
+"status.networks.hint" = "Vėlavimas: kiek laiko po skenavimo naujausias tinklo vaizdas pasiekė žemėlapį.";
+"status.networks.minutes" = "{minutes} min.";
+"status.networks.scan" = "Naujausias skenavimas";
+"status.networks.title" = "Radarų tinklai";
 "status.radar_behind" = "Šio žemėlapio radaro vaizdas pasenęs. Kraunami naujesni duomenys.";
 "status.state_delayed" = "Vėluoja, naujausi iš {time}";
 "status.state_down" = "Nieko naujo nuo {time}";
@@ -1126,6 +1153,13 @@
 "storm.volume.open_radar" = "Atidaryti radarą {radar}";
 "storm.volume.radars" = "Radarai";
 "storm.volume.unavailable" = "Tūris nepasiekiamas";
+"storm.volume.velocity.from" = "velocity from {radar}";
+"storm.volume.velocity.group" = "What the storm is coloured by";
+"storm.volume.velocity.legend" = "Green toward the radar, red away";
+"storm.volume.velocity.none" = "No radar's velocity reaches this storm";
+"storm.volume.velocity.not_unfolded" = "not unfolded";
+"storm.volume.velocity.nyquist" = "Nyquist {value} m/s";
+"storm.volume.velocity.relative" = "relative to {speed} km/h {direction}";
 "storm_cells_3d" = "Audrų celės 3D";
 "studio.basemap" = "Basemap";
 "studio.camera" = "Camera";
@@ -1259,6 +1293,7 @@
 "studio.flight.keys.close" = "Close help";
 "studio.flight.keys.cut_push" = "Cut open: push the cut out / deeper · peeled: peel less / more";
 "studio.flight.keys.cut_turn" = "Cut open: turn the cut";
+"studio.flight.keys.disclaimer" = "meteoair is a game: not for flight planning or real navigation.";
 "studio.flight.keys.flaps" = "Flaps in / out one step";
 "studio.flight.keys.fullscreen" = "Full screen";
 "studio.flight.keys.gear" = "Landing gear down / up";
@@ -1346,7 +1381,10 @@
 "studio.flight.minimap.range" = "Radar map, {nm} NM to its edge";
 "studio.flight.minimap.range_title" = "{nm} NM to the edge of the map · click for another range";
 "studio.flight.minimap.title" = "Map around the aircraft";
-"studio.flight.model_credit" = "Aircraft: “Airbus A320 Lufthansa With cockpit interior” by izcyk, CC BY 4.0";
+"studio.flight.model_changes" = "changes";
+"studio.flight.model_credit" = "Aircraft: “Airbus A320 Lufthansa With cockpit interior” by izcyk, CC BY 4.0, modified";
+"studio.flight.model_licence" = "licence";
+"studio.flight.model_source" = "model";
 "studio.flight.muted" = "Music off";
 "studio.flight.muted_title" = "Music off · press M to turn it on";
 "studio.flight.next_ask.go" = "Next storm";
@@ -1399,6 +1437,7 @@
 "studio.flight.page.try_under_text" = "Slip below the cloud base, where the rain comes down.";
 "studio.flight.page.two_fingers" = "Use two fingers to move the map";
 "studio.flight.page.unavailable" = "meteoair needs meteocool's 3D map, and this page does not have it.";
+"studio.flight.pause_away" = "Pause when I switch to another tab or app";
 "studio.flight.paused" = "Paused · press P to resume";
 "studio.flight.plan.again" = "Restarting an earlier flight, with its start, heading, level and speed. Its track on the map begins again.";
 "studio.flight.plan.again_fresh" = "Plan a new flight";
@@ -1460,6 +1499,8 @@
 "studio.flight.settings.musicVolume" = "Music volume";
 "studio.flight.settings.radarBeams" = "Radar beams";
 "studio.flight.settings.radarBeams_hint" = "While you look into a storm, a beam from each radar that saw it, brighter the lower that radar saw into it.";
+"studio.flight.settings.satelliteClouds" = "Satellite clouds";
+"studio.flight.settings.satelliteClouds_hint" = "Cloud the radar cannot see, as a weather satellite measured it: a white layer up to its tops, a few minutes behind the sky. Experimental.";
 "studio.flight.settings.soundVolume" = "Aircraft sound volume";
 "studio.flight.settings.title" = "Settings";
 "studio.flight.share.moment" = "Share this moment";

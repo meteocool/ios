@@ -2,7 +2,7 @@
 //  StationRules.swift
 //  meteocool
 //
-//  What DWD's weather stations over the radar map decide, apart from drawing
+//  What the weather stations over the radar map decide, apart from drawing
 //  them (core's `lib/stations.ts`, `lib/windBarb.ts`, `lib/stationHistory.ts`):
 //  which parameter a choice asks for, which time to ask about, what a value
 //  reads as, which stations are left when they crowd, a wind barb's shape,
@@ -14,14 +14,19 @@
 import Foundation
 
 /// One station as `/stations/observations` answers it: where it is, who it
-/// is, and the numbers it reported.
+/// is, and the numbers it reported. Not every network gives its stations a
+/// state or a height.
 struct ObservedStation: Equatable, Sendable {
     let id: String
     let lat: Double
     let lon: Double
     let name: String
-    let state: String
-    let elevationM: Double
+    var state: String?
+    /// ISO 3166-1 alpha-2.
+    var country: String?
+    var elevationM: Double?
+    /// Who publishes its values.
+    var source: String?
     let observedAt: String
     /// Every number it reported, by the service's own name (`temperature_c`, …).
     let values: [String: Double]
@@ -49,8 +54,10 @@ struct ObservedStation: Equatable, Sendable {
                 if let number = ObservedStation.number(value) { values[key] = number }
             }
             values["elevation_m"] = nil
+            func text(_ key: String) -> String? { (properties[key] as? String).flatMap { $0.isEmpty ? nil : $0 } }
             return ObservedStation(id: station, lat: coordinates[1], lon: coordinates[0], name: properties["name"] as? String ?? station,
-                                   state: properties["state"] as? String ?? "", elevationM: properties["elevation_m"] as? Double ?? 0,
+                                   state: text("state"), country: text("country"),
+                                   elevationM: properties["elevation_m"].flatMap(ObservedStation.number), source: text("source"),
                                    observedAt: observedAt, values: values)
         }
     }
@@ -71,13 +78,16 @@ enum StationRules {
     /// How long the timeline rests on a frame before the stations for it are asked for.
     static let scrubDebounce: TimeInterval = 0.4
 
-    /// What a choice asks for, and nothing else.
+    /// What a choice asks for, and nothing else. A station that reports by
+    /// the hour has its gusts and its rain over the hour, and no direction
+    /// for a gust: those are asked for too, and stand in where a station has
+    /// no ten minutes' (`wind`, `rain`).
     static func parameters(_ choice: StationChoice) -> [String] {
         switch choice {
         case .wind: return ["wind_speed_m_s", "wind_direction_deg"]
-        case .gusts: return ["gust_m_s", "gust_direction_deg"]
+        case .gusts: return ["gust_m_s", "gust_direction_deg", "gust_1h_m_s", "wind_direction_deg"]
         case .temperature: return ["temperature_c"]
-        case .precipitation: return ["precipitation_mm"]
+        case .precipitation: return ["precipitation_mm", "precipitation_1h_mm"]
         case .humidity: return ["humidity_pct"]
         case .pressure: return ["pressure_msl_hpa"]
         }
@@ -105,17 +115,53 @@ enum StationRules {
     }
 
     /// A station's wind for a barb, in knots and the direction it comes
-    /// from, or nil when it reported none.
+    /// from, or nil when it reported none. A gust is the ten minutes' where
+    /// the station has one, else the hour's; and where no direction came
+    /// with it, it is drawn from where the wind blows, which is where its
+    /// gusts come from near enough.
     static func wind(_ choice: StationChoice, _ station: ObservedStation) -> (knots: Double, fromDeg: Double)? {
-        let speed = station.values[choice == .gusts ? "gust_m_s" : "wind_speed_m_s"]
-        let from = station.values[choice == .gusts ? "gust_direction_deg" : "wind_direction_deg"]
+        let values = station.values
+        let speed = choice == .gusts ? values["gust_m_s"] ?? values["gust_1h_m_s"] : values["wind_speed_m_s"]
+        let from = choice == .gusts ? values["gust_direction_deg"] ?? values["wind_direction_deg"] : values["wind_direction_deg"]
         guard let speed, let from else { return nil }
         return (WindBarb.toKnots(speed), from)
     }
 
+    /// The rain a station measured and over how long: the ten minutes' where
+    /// it has one, else the hour's, as a station that reports by the hour
+    /// does. Nil when it reported none.
+    static func rain(_ station: ObservedStation) -> (millimetres: Double, minutes: Double)? {
+        if let ten = station.values["precipitation_mm"] { return (ten, 10) }
+        if let hour = station.values["precipitation_1h_mm"] { return (hour, 60) }
+        return nil
+    }
+
+    /// Where a station is and how high, as far as it says: its state, else
+    /// its country as the reader's language names it, and its height in
+    /// whole metres.
+    static func place(_ station: ObservedStation, language: String = "en") -> (where: String?, height: Int?) {
+        let height = station.elevationM.flatMap { $0.isFinite ? Int($0.rounded()) : nil }
+        let state = station.state.flatMap { $0.isEmpty ? nil : $0 }
+        return (state ?? countryName(station.country, language: language), height)
+    }
+
+    /// A country's name in a language, its code where the language has none, nil without one.
+    static func countryName(_ code: String?, language: String) -> String? {
+        guard let code, !code.isEmpty else { return nil }
+        return Locale(identifier: language).localizedString(forRegionCode: code.uppercased()) ?? code
+    }
+
+    /// The text that credits a station's values: Germany's weather service
+    /// for its own, Europe's services together for the rest.
+    static func credit(_ station: ObservedStation) -> String {
+        station.source == "esoh" ? "stations.sheet.sourceEumetnet" : "stations.sheet.source"
+    }
+
     /// The number a station shows for a choice drawn as one, or nil.
     static func value(_ choice: StationChoice, _ station: ObservedStation) -> Double? {
-        isWind(choice) ? nil : station.values[parameters(choice)[0]]
+        if isWind(choice) { return nil }
+        if choice == .precipitation { return rain(station)?.millimetres }
+        return station.values[parameters(choice)[0]]
     }
 
     /// A number with `digits` decimals as the reader's language writes it,
@@ -147,11 +193,12 @@ enum StationRules {
         return 0xFCA5A5
     }
 
-    /// The reflectivity ten minutes' rain would show, so a gauge is coloured
-    /// in the radar's palette (Marshall-Palmer); nil for none and a trace.
-    static func precipitationDbz(_ millimetres: Double) -> Double? {
+    /// The reflectivity a gauge's rain would show, so it is coloured in the
+    /// radar's palette: the rate in mm/h over the `minutes` it fell in,
+    /// through Marshall-Palmer; nil for none and a trace.
+    static func precipitationDbz(_ millimetres: Double, minutes: Double = 10) -> Double? {
         guard millimetres >= 0.05 else { return nil }
-        let rate = millimetres * 6
+        let rate = millimetres * 60 / minutes
         return 10 * log10(200 * pow(rate, 1.6))
     }
 
@@ -236,7 +283,7 @@ enum WindBarb {
 
 // MARK: - History
 
-/// One ten-minute row of a station's history.
+/// One row of a station's history: ten minutes', or an hour's.
 struct ObservationRow: Equatable, Sendable {
     let t: Double
     let values: [String: Double]
@@ -265,10 +312,27 @@ enum StationHistory {
         var hours: Double { self == .day ? 24 : self == .threeDays ? 72 : 168 }
     }
 
-    /// A row further from the one before than this has a gap before it.
-    static let maxGapMs = 40 * 60_000.0
+    static let tenMinutes = 600_000.0
+    static let hour = 3_600_000.0
 
     struct Point: Equatable { let t: Double; let v: Double? }
+
+    /// How often a series is measured: the middle one of the steps between
+    /// its readings, ten minutes at least and an hour at most. A station
+    /// reports every ten minutes or by the hour, and one may report its
+    /// gusts the one way and its temperature the other.
+    static func cadence(_ points: [Point]) -> Double {
+        let times = points.compactMap { $0.v == nil ? nil : $0.t }
+        let steps = zip(times.dropFirst(), times).map { $0 - $1 }.sorted()
+        guard !steps.isEmpty else { return tenMinutes }
+        return min(max(steps[steps.count / 2], tenMinutes), hour)
+    }
+
+    /// A reading further from the one before than this has a gap before it:
+    /// three missed readings at the series' own pace, so one late file is no
+    /// gap, and a station that reports by the hour has a line and not a row
+    /// of dots.
+    static func maxGap(_ points: [Point]) -> Double { 4 * cadence(points) }
 
     enum Style: String { case main, context, bars, dots }
 
@@ -276,6 +340,19 @@ enum StationHistory {
         let key: String
         let style: Style
         let points: [Point]
+        /// The furthest apart two readings may be and still be joined (`maxGap`).
+        let maxGapMs: Double
+        /// For bars: how long each amount fell in, which is how wide its bar is. Ten minutes unless said.
+        var spanMs: Double?
+
+        /// A series as the panels hold it, joined at its own pace.
+        init(key: String, style: Style, points: [Point], spanMs: Double? = nil) {
+            self.key = key
+            self.style = style
+            self.points = points
+            maxGapMs = StationHistory.maxGap(points)
+            self.spanMs = spanMs
+        }
     }
 
     struct Stat: Equatable {
@@ -315,6 +392,20 @@ enum StationHistory {
     private static func mean(_ values: [Double]) -> Double { values.reduce(0, +) / Double(values.count) }
     private static func stat(_ key: String, _ value: Double?) -> [Stat] { value.map { [Stat(key: key, value: $0)] } ?? [] }
 
+    /// Whether a quantity is read from its hour's values rather than its ten
+    /// minutes': where the station reports it by the hour, or only so. A
+    /// gust or an amount of ten minutes read once an hour would leave out
+    /// the other fifty.
+    private static func hourly(_ ten: [Point], _ hour: [Point]) -> Bool {
+        !values(hour).isEmpty && (values(ten).isEmpty || cadence(ten) > 2 * tenMinutes)
+    }
+
+    /// An hour's values at the hours only: read every ten minutes they
+    /// overlap, and their sum is six times the rain.
+    private static func onTheHour(_ points: [Point]) -> [Point] {
+        points.map { $0.t.truncatingRemainder(dividingBy: hour) == 0 ? $0 : Point(t: $0.t, v: nil) }
+    }
+
     /// The panels a station's rows fill, in the order they are stacked.
     static func panels(_ rows: [ObservationRow]) -> [Panel] {
         guard !rows.isEmpty else { return [] }
@@ -329,14 +420,19 @@ enum StationHistory {
             ], stats: stat("max", (maxes.isEmpty ? temperatures : maxes).max()) + stat("min", (mins.isEmpty ? temperatures : mins).min())
                 + stat("mean", mean(temperatures))))
         }
-        let rain = points(rows, "precipitation_mm")
+        let rainTen = points(rows, "precipitation_mm"), rainHour = onTheHour(points(rows, "precipitation_1h_mm"))
+        let rainByHour = hourly(rainTen, rainHour)
+        let rain = rainByHour ? rainHour : rainTen
         if !values(rain).isEmpty {
-            panels.append(Panel(key: "precipitation", unit: "mm", digits: 1, series: [Series(key: "precipitation", style: .bars, points: rain)],
-                                stats: stat("total", values(rain).reduce(0, +)), floor: 0.5))
+            // An hour holds six times what ten minutes do before it is a flood.
+            panels.append(Panel(key: "precipitation", unit: "mm", digits: 1,
+                                series: [Series(key: "precipitation", style: .bars, points: rain, spanMs: rainByHour ? hour : tenMinutes)],
+                                stats: stat("total", values(rain).reduce(0, +)), floor: rainByHour ? 3 : 0.5))
         }
         let sunshine = points(rows, "sunshine_minutes")
         if !values(sunshine).isEmpty {
-            panels.append(Panel(key: "sunshine", unit: "min", digits: 0, series: [Series(key: "sunshine", style: .bars, points: sunshine)],
+            panels.append(Panel(key: "sunshine", unit: "min", digits: 0,
+                                series: [Series(key: "sunshine", style: .bars, points: sunshine, spanMs: tenMinutes)],
                                 stats: stat("total", values(sunshine).reduce(0, +) / 60), fixed: (0, 10, [0, 5, 10])))
         }
         let humidity = points(rows, "humidity_pct")
@@ -352,7 +448,9 @@ enum StationHistory {
                                 stats: stat("max", pressures.max()) + stat("min", pressures.min())
                                     + stat("change", pressures.count > 1 ? pressures[pressures.count - 1] - pressures[0] : nil)))
         }
-        let wind = points(rows, "wind_speed_m_s"), gusts = points(rows, "gust_m_s")
+        let wind = points(rows, "wind_speed_m_s")
+        let gustsTen = points(rows, "gust_m_s"), gustsHour = points(rows, "gust_1h_m_s")
+        let gusts = hourly(gustsTen, gustsHour) ? gustsHour : gustsTen
         if !values(wind).isEmpty || !values(gusts).isEmpty {
             panels.append(Panel(key: "wind", unit: "m/s", digits: 1, series: [
                 Series(key: "gusts", style: .context, points: gusts),
@@ -367,15 +465,16 @@ enum StationHistory {
         return panels
     }
 
-    /// A series split where rows are missing, so no line crosses values
-    /// nobody measured.
-    static func runs(_ points: [Point]) -> [[Point]] {
+    /// A series' readings split where they are further apart than its own
+    /// gap, so no line crosses values nobody measured. Only the readings: a
+    /// series measured by the hour in rows ten minutes apart is joined
+    /// across the rows it has nothing in.
+    static func runs(_ series: Series) -> [[Point]] {
         var runs: [[Point]] = []
         var current: [Point] = []
         var last: Double?
-        for point in points {
-            guard point.v != nil else { if !current.isEmpty { runs.append(current); current = [] }; last = nil; continue }
-            if let last, point.t - last > maxGapMs, !current.isEmpty { runs.append(current); current = [] }
+        for point in series.points where point.v != nil {
+            if let last, point.t - last > series.maxGapMs, !current.isEmpty { runs.append(current); current = [] }
             current.append(point)
             last = point.t
         }
