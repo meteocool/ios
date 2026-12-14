@@ -91,7 +91,7 @@ final class StationMarkView: MKAnnotationView {
             var colour: UIColor?
             if !stale, choice == .temperature { colour = Self.rgb(StationRules.temperatureColour(value)) }
             if choice == .precipitation {
-                if let dbz = StationRules.precipitationDbz(value) {
+                if let dbz = StationRules.precipitationDbz(value, minutes: StationRules.rain(station)?.minutes ?? 10) {
                     if !stale, let rgb = RadarPalette.colour(dbz: dbz, palette: palette) {
                         colour = UIColor(red: rgb.red, green: rgb.green, blue: rgb.blue, alpha: 1)
                     }
@@ -477,7 +477,8 @@ final class StationMarks: NativeMapFeature {
             let drawn = StationRules.isWind(choice) ? StationRules.wind(choice, station) != nil : StationRules.value(choice, station) != nil
             guard drawn else { return nil }
             let point = MKMapPoint(mark.coordinate)
-            let rank = choice == .precipitation ? (StationRules.value(choice, station) ?? 0) : 0
+            // By how hard it rained, so an hour's amount does not outrank ten minutes' of a heavier shower.
+            let rank = choice == .precipitation ? StationRules.rain(station).map { $0.millimetres / $0.minutes } ?? 0 : 0
             return StationRules.Placed(id: station.id, x: point.x / perPoint, y: point.y / perPoint, rank: rank)
         }
         let kept = StationRules.thinToGrid(placed, cell: StationRules.thinningCell(zoom))

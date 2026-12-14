@@ -3,7 +3,8 @@
 //  meteocool
 //
 //  A weather station tapped on the map (core's `StationDetails.svelte` and
-//  `StationHistory.svelte`): its name, state, height and when it measured;
+//  `StationHistory.svelte`): its name, where it is, its height where it
+//  says one, and when it measured;
 //  its newest values as the row of facts a place card carries; and what it
 //  measured over the last day, three or seven, as small multiples over one
 //  clock, laid out as Health and Weather lay out theirs.
@@ -36,9 +37,11 @@ struct StationSheet: View {
         ("wind_speed_m_s", "stations.parameter.wind", speed),
         ("wind_direction_deg", "stations.parameter.wind_direction", heading),
         ("gust_m_s", "stations.parameter.gusts", speed),
+        ("gust_1h_m_s", "stations.parameter.gusts_1h", speed),
         ("gust_direction_deg", "stations.parameter.gust_direction", heading),
         ("temperature_c", "stations.parameter.temperature", { Reading(value: StationRules.formatValue(.temperature, $0, language: CoreStrings.language) + " °C") }),
         ("precipitation_mm", "stations.parameter.precipitation", { Reading(value: StationRules.formatValue(.precipitation, $0, language: CoreStrings.language) + " mm") }),
+        ("precipitation_1h_mm", "stations.parameter.precipitation_1h", { Reading(value: StationRules.formatValue(.precipitation, $0, language: CoreStrings.language) + " mm") }),
         ("humidity_pct", "stations.parameter.humidity", { Reading(value: StationRules.formatValue(.humidity, $0, language: CoreStrings.language) + " %") }),
         ("pressure_msl_hpa", "stations.parameter.pressure", { Reading(value: StationRules.formatValue(.pressure, $0, language: CoreStrings.language) + " hPa") }),
     ]
@@ -54,17 +57,31 @@ struct StationSheet: View {
         Reading(value: CoreStrings.t("storm.compass.\(StationHistory.compassPoint(value))"), also: "\(Int(value.rounded()))°")
     }
 
+    /// Whether a fact the station has is left out: the wind's direction,
+    /// asked for with the gusts only to give a gust without a direction one,
+    /// says nothing beside a gust that has its own.
+    private func hidden(_ key: String) -> Bool {
+        key == "wind_direction_deg" && station.values["wind_speed_m_s"] == nil && station.values["gust_direction_deg"] != nil
+    }
+
+    /// Where it is, then its height and when it measured: only what the
+    /// station says of itself.
     private var place: String {
         let time = StationHistory.seconds(station.observedAt).map {
             Date(timeIntervalSince1970: $0).formatted(.dateTime.hour(.twoDigits(amPM: .omitted)).minute())
         } ?? ""
-        return CoreStrings.t("stations.sheet.place", ["state": station.state, "height": Int(station.elevationM.rounded()), "time": time])
+        let place = StationRules.place(station, language: CoreStrings.language)
+        if let state = place.where, let height = place.height {
+            return CoreStrings.t("stations.sheet.place", ["state": state, "height": height, "time": time])
+        }
+        return [place.where, place.height.map { "\($0) m" }, CoreStrings.t("stations.sheet.measured", ["time": time])]
+            .compactMap { $0 }.joined(separator: " · ")
     }
 
     var body: some View {
         NavigationStack {
             List {
-                let facts = Self.latest.filter { station.values[$0.key] != nil }
+                let facts = Self.latest.filter { station.values[$0.key] != nil && !hidden($0.key) }
                 if !facts.isEmpty {
                     Section {
                         factsRow(facts)
@@ -84,7 +101,7 @@ struct StationSheet: View {
                 } header: {
                     Text(CoreStrings.t("stations.history.title"))
                 } footer: {
-                    Text(CoreStrings.t("stations.sheet.source"))
+                    Text(CoreStrings.t(StationRules.credit(station)))
                 }
             }
             .navigationTitle(station.name)
@@ -280,13 +297,15 @@ private struct StationPanelView: View {
     }
 
     /// One mark to plot: when, how much, how it is drawn, and which run of
-    /// a line it belongs to.
+    /// a line it belongs to; for an amount that fell over longer than ten
+    /// minutes, when that began.
     private struct Plot: Identifiable {
         let id: Int
         let date: Date
         let value: Double
         let style: StationHistory.Style
         let run: String
+        var from: Date?
     }
 
     private var plots: [Plot] {
@@ -294,15 +313,18 @@ private struct StationPanelView: View {
         for series in panel.series {
             switch series.style {
             case .bars:
+                // An hour's amount is a bar the hour wide; ten minutes' the thin bar it was.
+                let span = series.spanMs.flatMap { $0 > StationHistory.tenMinutes ? $0 : nil }
                 for point in series.points where (point.v ?? 0) > 0 {
-                    plots.append(Plot(id: plots.count, date: Date(timeIntervalSince1970: point.t / 1000), value: point.v!, style: .bars, run: series.key))
+                    plots.append(Plot(id: plots.count, date: Date(timeIntervalSince1970: point.t / 1000), value: point.v!, style: .bars, run: series.key,
+                                      from: span.map { Date(timeIntervalSince1970: (point.t - $0) / 1000) }))
                 }
             case .dots:
                 for point in series.points where point.v != nil {
                     plots.append(Plot(id: plots.count, date: Date(timeIntervalSince1970: point.t / 1000), value: point.v!, style: .dots, run: series.key))
                 }
             case .main, .context:
-                for (index, run) in StationHistory.runs(series.points).enumerated() {
+                for (index, run) in StationHistory.runs(series).enumerated() {
                     for point in run {
                         plots.append(Plot(id: plots.count, date: Date(timeIntervalSince1970: point.t / 1000), value: point.v ?? 0,
                                           style: series.style, run: "\(series.key)-\(index)"))
@@ -317,8 +339,13 @@ private struct StationPanelView: View {
     private func mark(_ plot: Plot) -> some ChartContent {
         switch plot.style {
         case .bars:
-            BarMark(x: .value("time", plot.date), y: .value("value", plot.value), width: .fixed(2))
-                .foregroundStyle(ink)
+            if let from = plot.from {
+                RectangleMark(xStart: .value("time", from), xEnd: .value("time", plot.date), yStart: .value("value", 0), yEnd: .value("value", plot.value))
+                    .foregroundStyle(ink.opacity(0.85))
+            } else {
+                BarMark(x: .value("time", plot.date), y: .value("value", plot.value), width: .fixed(2))
+                    .foregroundStyle(ink)
+            }
         case .dots:
             PointMark(x: .value("time", plot.date), y: .value("value", plot.value))
                 .symbolSize(6)

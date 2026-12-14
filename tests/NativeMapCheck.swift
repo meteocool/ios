@@ -197,6 +197,10 @@ struct NativeMapCheck {
         precondition(NativeMapLink.hiddenValue([]) == "none" && NativeMapLink.hiddenValue(["volume", "dwd"]) == "dwd,volume")
         // A station's id.
         precondition(NativeMapLink.validStation("02290") && !NativeMapLink.validStation("../x") && !NativeMapLink.validStation(""))
+        // A WIGOS id, as Europe's stations have: words with hyphens between, three at most.
+        precondition(NativeMapLink.validStation("0-20000-0-11053") && NativeMapLink.validStation("0-528-0-06260"))
+        precondition(!NativeMapLink.validStation("0-20000-0-11053-1") && !NativeMapLink.validStation("-11053") && !NativeMapLink.validStation("0--1"))
+        precondition(!NativeMapLink.validStation("11053-") && !NativeMapLink.validStation(String(repeating: "a", count: 41)))
         // A storm core's volume (`cloud`): core's `deepLink.test.ts`, every naming both ways, nothing else.
         let oldest = "meteoradar/volumes/20260924T194500/R39853139.mcvx"
         precondition(NativeMapLink.cloudLink(oldest) == "20260924T194500/R39853139")

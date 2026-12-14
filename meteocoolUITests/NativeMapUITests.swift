@@ -1829,6 +1829,32 @@ final class NativeMapUITests: XCTestCase {
         XCTAssertFalse(sheet.exists)
     }
 
+    /// A station of Europe's, which says neither its state nor its height
+    /// and has a WIGOS id: its link opens its sheet, placed by its country
+    /// and when it measured, with no height made up.
+    func testAStationOfEuropesIsPlacedByItsCountry() throws {
+        guard let url = URL(string: "https://data-staging.meteocool.com/stations/observations?max_age_minutes=90&parameter=temperature_c"),
+              let data = try? Data(contentsOf: url),
+              let answer = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let abroad = (answer["features"] as? [[String: Any]])?.first(where: { feature in
+                  let properties = feature["properties"] as? [String: Any]
+                  return properties?["source"] as? String == "esoh" && properties?["state"] == nil && properties?["country"] is String
+              }),
+              let properties = abroad["properties"] as? [String: Any],
+              let id = properties["station"] as? String, let name = properties["name"] as? String,
+              let coordinates = (abroad["geometry"] as? [String: Any])?["coordinates"] as? [Double], coordinates.count >= 2
+        else { throw XCTSkip("No station of Europe's reporting") }
+        launch(link: "?latLonZ=\(coordinates[1]),\(coordinates[0]),6&station=\(id)&stationParameter=temperature")
+        let sheet = element("nativeMap.station.sheet")
+        XCTAssertTrue(sheet.waitForExistence(timeout: 40), "The station's sheet")
+        XCTAssertTrue(app.navigationBars[name].firstMatch.waitForExistence(timeout: 5) || app.staticTexts[name].firstMatch.exists, name)
+        let place = sheet.staticTexts.matching(NSPredicate(format: "label CONTAINS 'measured '")).firstMatch
+        XCTAssertTrue(place.waitForExistence(timeout: 5), "Where it is and when it measured")
+        XCTAssertFalse(place.label.hasPrefix(" "), place.label)
+        if properties["elevation_m"] == nil { XCTAssertFalse(place.label.contains(" m · "), place.label) }
+        screenshot("station of Europe's")
+    }
+
     /// DWD's weather stations: on from their pill, a parameter chosen over
     /// the player, a station's sheet with its history, and off again.
     func testWeatherStationsShowTheirValuesAndAStationsHistory() {

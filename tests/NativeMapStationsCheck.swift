@@ -51,8 +51,10 @@ struct NativeMapStationsCheck {
         let newest = 1_790_000_000
         test("each choice asks for its own parameters, wind first and the default") {
             precondition(R.parameters(.wind) == ["wind_speed_m_s", "wind_direction_deg"])
-            precondition(R.parameters(.gusts) == ["gust_m_s", "gust_direction_deg"])
-            precondition(R.parameters(.temperature) == ["temperature_c"] && R.parameters(.precipitation) == ["precipitation_mm"])
+            // With what stands in for them at a station that reports by the hour.
+            precondition(R.parameters(.gusts) == ["gust_m_s", "gust_direction_deg", "gust_1h_m_s", "wind_direction_deg"])
+            precondition(R.parameters(.temperature) == ["temperature_c"])
+            precondition(R.parameters(.precipitation) == ["precipitation_mm", "precipitation_1h_mm"])
             precondition(R.parameters(.humidity) == ["humidity_pct"] && R.parameters(.pressure) == ["pressure_msl_hpa"])
             precondition(StationChoice.allCases.map(\.rawValue) == ["wind", "gusts", "temperature", "precipitation", "humidity", "pressure"])
             precondition(R.defaultChoice == .wind)
@@ -95,6 +97,59 @@ struct NativeMapStationsCheck {
             precondition(R.precipitationDbz(0) == nil && R.precipitationDbz(0.04) == nil)
             precondition(close(R.precipitationDbz(0.1)!, 19.46, 0.05) && R.precipitationDbz(2)! > R.precipitationDbz(0.5)!)
         }
+        test("a station's place is its state and its height in whole metres") {
+            var bavarian = station([:])
+            bavarian.state = "Bayern"
+            bavarian.elevationM = 976.6
+            precondition(R.place(bavarian, language: "en") == ("Bayern", 977))
+        }
+        test("a station with no state is placed by its country, as the reader's language names it") {
+            // As a network that gives neither a state nor a height answers: the fields are not there at all.
+            func abroad(_ country: String?) -> ObservedStation {
+                ObservedStation(id: "1", lat: 60, lon: 10, name: "Somewhere", country: country, observedAt: "2026-10-27T00:10:00Z", values: [:])
+            }
+            precondition(R.place(abroad("NO"), language: "en") == ("Norway", nil))
+            precondition(R.place(abroad("NO"), language: "de") == ("Norwegen", nil))
+            precondition(R.place(abroad("no"), language: "en") == ("Norway", nil))
+            // One that says nothing of where it is has no place, and never a height that is not a number.
+            precondition(R.place(abroad(nil), language: "en") == (nil, nil))
+            var nowhere = abroad("")
+            nowhere.state = ""
+            nowhere.elevationM = .nan
+            precondition(R.place(nowhere, language: "en") == (nil, nil))
+        }
+        test("a station's values are credited to who publishes them") {
+            var one = station([:])
+            precondition(R.credit(one) == "stations.sheet.source")
+            one.source = "dwd"
+            precondition(R.credit(one) == "stations.sheet.source")
+            one.source = "esoh"
+            precondition(R.credit(one) == "stations.sheet.sourceEumetnet")
+        }
+        test("a station that reports by the hour has its hour's gust for a barb, from where its wind blows") {
+            let byTheHour = station(["gust_1h_m_s": 12, "wind_direction_deg": 250])
+            let gust = R.wind(.gusts, byTheHour)!
+            precondition(close(gust.knots, 23.326, 1e-3) && gust.fromDeg == 250)
+            // The ten minutes' gust and its own direction where it has them.
+            let both = R.wind(.gusts, station(["gust_m_s": 8, "gust_1h_m_s": 12, "gust_direction_deg": 230, "wind_direction_deg": 250]))!
+            precondition(close(both.knots, 15.551, 1e-3) && both.fromDeg == 230)
+            // An hour's gust with no direction at all has no barb, and it is never the wind's barb.
+            precondition(R.wind(.gusts, station(["gust_1h_m_s": 12])) == nil && R.wind(.wind, byTheHour) == nil)
+        }
+        test("a station's rain is its ten minutes', else its hour's, and says which") {
+            precondition(R.rain(station(["precipitation_mm": 0.3, "precipitation_1h_mm": 1.8]))! == (0.3, 10))
+            precondition(R.rain(station(["precipitation_1h_mm": 1.8]))! == (1.8, 60))
+            precondition(R.rain(station(["precipitation_1h_mm": 0]))! == (0, 60))
+            precondition(R.rain(station(["temperature_c": 4])) == nil)
+            precondition(R.value(.precipitation, station(["precipitation_1h_mm": 1.8])) == 1.8)
+            precondition(R.value(.precipitation, station(["precipitation_mm": 0.3, "precipitation_1h_mm": 1.8])) == 0.3)
+            precondition(R.value(.precipitation, station([:])) == nil)
+        }
+        test("an hour's rain is coloured at its own rate, a sixth of the same amount's in ten minutes") {
+            // 0.6 mm in an hour is the 0.6 mm/h that 0.1 mm in ten minutes is.
+            precondition(close(R.precipitationDbz(0.6, minutes: 60)!, R.precipitationDbz(0.1)!))
+            precondition(R.precipitationDbz(2, minutes: 60)! < R.precipitationDbz(2)! && R.precipitationDbz(0.04, minutes: 60) == nil)
+        }
         test("from zoom 8 in every station is shown; further out thinned, the nearest the middle or the higher ranked kept") {
             precondition(R.thinningCell(8) == 0 && R.thinningCell(11) == 0 && R.thinningCell(6) > 0 && R.thinningCell(7.9) > 0)
             let kept = R.thinToGrid([R.Placed(id: "corner", x: 2, y: 2, rank: 0), R.Placed(id: "middle", x: 21, y: 23, rank: 0),
@@ -113,6 +168,19 @@ struct NativeMapStationsCheck {
             precondition(stations.count == 1 && stations[0].name == "Alsfeld" && stations[0].elevationM == 305)
             precondition(stations[0].values["wind_direction_deg"] == 0 && stations[0].values["precipitation_mm"] == 0)
             precondition(stations[0].values["elevation_m"] == nil)
+            precondition(stations[0].state == "Hessen" && stations[0].country == nil && stations[0].source == nil)
+        }
+        test("a station of Europe's decodes with no state and no height, by its country and who publishes it") {
+            let json = """
+            {"type":"FeatureCollection","features":[{"type":"Feature","id":"0-20000-0-11035","geometry":{"type":"Point","coordinates":[16.3564,48.2486]},
+             "properties":{"temperature_c":3.1,"gust_1h_m_s":7.2,"precipitation_1h_mm":0,"station":"0-20000-0-11035","name":"WIEN/HOHE WARTE",
+             "country":"AT","source":"esoh","interval_minutes":60,"observed_at":"2026-12-14T07:00:00Z"}}]}
+            """
+            let stations = ObservedStation.decode(Data(json.utf8))!
+            precondition(stations.count == 1 && stations[0].id == "0-20000-0-11035")
+            precondition(stations[0].state == nil && stations[0].elevationM == nil && stations[0].country == "AT" && stations[0].source == "esoh")
+            precondition(R.place(stations[0], language: "en") == ("Austria", nil))
+            precondition(stations[0].values["gust_1h_m_s"] == 7.2 && stations[0].values["precipitation_1h_mm"] == 0)
         }
     }
 
@@ -194,8 +262,69 @@ struct NativeMapStationsCheck {
             let now = t0 + 36 * 3_600_000
             precondition(StationHistory.windowStart(.day, now: now) == now - 24 * 3_600_000)
             precondition(StationHistory.windowStart(.week, now: now) == now - 168 * 3_600_000)
-            let points = [StationHistory.Point(t: 0, v: 1), StationHistory.Point(t: 600_000, v: 2), StationHistory.Point(t: 6_000_000, v: 3)]
-            precondition(StationHistory.runs(points).map(\.count) == [2, 1])
+            let points = [0.0, 600_000, 1_200_000, 6_000_000].map { StationHistory.Point(t: $0, v: 1) }
+            precondition(StationHistory.runs(.init(key: "x", style: .main, points: points)).map(\.count) == [3, 1])
+        }
+        let minute = 60_000.0
+        func series(_ rows: [ObservationRow], _ key: String, _ which: String) -> StationHistory.Series {
+            StationHistory.panels(rows).first { $0.key == key }!.series.first { $0.key == which }!
+        }
+        test("a series is joined at its own pace: ten minutes' across forty, an hour's across four") {
+            let tenMinutes = [10.0, 20, 30, 40].map { row($0, ["temperature_c": 5]) }
+            precondition(series(tenMinutes, "temperature", "temperature").maxGapMs == 40 * minute)
+            let byTheHour = [60.0, 120, 180, 240].map { row($0, ["temperature_c": 5]) }
+            let hourly = series(byTheHour, "temperature", "temperature")
+            precondition(hourly.maxGapMs == 240 * minute)
+            // Drawn, an hourly station's readings are one line, and a ten-minute station's quiet hour is still a gap.
+            precondition(StationHistory.runs(hourly).count == 1)
+            let quiet = [10.0, 20, 30, 90, 100].map { row($0, ["temperature_c": 5]) }
+            precondition(StationHistory.runs(series(quiet, "temperature", "temperature")).map(\.count) == [3, 2])
+        }
+        test("a pace is the middle step between readings, never under ten minutes nor over an hour") {
+            func at(_ minutes: [Double], _ v: Double? = 1) -> [StationHistory.Point] { minutes.map { .init(t: $0 * minute, v: v) } }
+            precondition(StationHistory.cadence(at([0, 10, 20, 80, 90])) == 10 * minute)
+            precondition(StationHistory.cadence(at([0, 60, 120, 300])) == 60 * minute)
+            precondition(StationHistory.cadence(at([0, 180, 360])) == 60 * minute)
+            precondition(StationHistory.cadence(at([0, 1, 2])) == 10 * minute)
+            // One reading, or none, is ten minutes'.
+            precondition(StationHistory.cadence(at([0])) == 10 * minute && StationHistory.maxGap(at([0, 10, 20], nil)) == 40 * minute)
+            // Rows it has nothing in do not count: an hourly temperature in ten-minute rows is hourly, and one line.
+            let mixed = stride(from: 0.0, through: 120, by: 10).map { StationHistory.Point(t: $0 * minute, v: $0.truncatingRemainder(dividingBy: 60) == 0 ? 4 : nil) }
+            precondition(StationHistory.cadence(mixed) == 60 * minute)
+            precondition(StationHistory.runs(.init(key: "x", style: .main, points: mixed)).map(\.count) == [3])
+        }
+        test("a station that reports by the hour has its hour's rain, in bars an hour wide, and its sum") {
+            let amounts = [0.4, 1.1, 0]
+            let rows = [60.0, 120, 180].enumerated().map { row($1, ["temperature_c": 5, "precipitation_1h_mm": amounts[$0]]) }
+            let rain = series(rows, "precipitation", "precipitation")
+            precondition(rain.spanMs == 60 * minute && rain.points.map(\.v) == [0.4, 1.1, 0])
+            precondition(close(stat(rows, "precipitation", "total")!, 1.5))
+            precondition(StationHistory.panels(rows).first { $0.key == "precipitation" }!.floor == 3)
+            // Ten minutes' amounts read once an hour are a sixth of the rain: the hour's are taken over them.
+            let both = [60.0, 120, 180].enumerated().map { row($1, ["precipitation_mm": 0.1, "precipitation_1h_mm": amounts[$0]]) }
+            precondition(close(stat(both, "precipitation", "total")!, 1.5))
+        }
+        test("a ten-minute station keeps its ten minutes' rain, though it has the hour's too") {
+            let rows = [10.0, 20, 30, 40, 50, 60].map { row($0, ["precipitation_mm": 0.2, "precipitation_1h_mm": 1.2]) }
+            precondition(series(rows, "precipitation", "precipitation").spanMs == 10 * minute)
+            precondition(close(stat(rows, "precipitation", "total")!, 1.2))
+            precondition(StationHistory.panels(rows).first { $0.key == "precipitation" }!.floor == 0.5)
+        }
+        test("an hour's rain reported every ten minutes is counted at the hours only") {
+            let rows = stride(from: 10.0, through: 120, by: 10).map { row($0, ["precipitation_1h_mm": 0.6]) }
+            precondition(close(stat(rows, "precipitation", "total")!, 1.2))
+            precondition(series(rows, "precipitation", "precipitation").points.filter { $0.v != nil }.count == 2)
+        }
+        test("the gusts over an hourly station's wind are its hour's, and the peak gust theirs") {
+            let ten = [6.0, 7, 6], hour = [9.0, 14, 8]
+            let rows = [60.0, 120, 180].enumerated().map { row($1, ["wind_speed_m_s": 4, "gust_m_s": ten[$0], "gust_1h_m_s": hour[$0]]) }
+            precondition(series(rows, "wind", "gusts").points.map(\.v) == [9, 14, 8] && stat(rows, "wind", "gust") == 14)
+            // A ten-minute station keeps its ten minutes' gusts.
+            let tenMinutes = [10.0, 20, 30].enumerated().map { row($1, ["wind_speed_m_s": 4, "gust_m_s": ten[$0], "gust_1h_m_s": 14]) }
+            precondition(series(tenMinutes, "wind", "gusts").points.map(\.v) == [6, 7, 6])
+            // With the hour's alone, those.
+            let only = [10.0, 20].map { row($0, ["gust_1h_m_s": 11]) }
+            precondition(StationHistory.panels(only).map(\.key) == ["wind"] && stat(only, "wind", "gust") == 11)
         }
         test("a week's rows are asked for from inside the seven days the service holds") {
             let now = t0 + 200 * 3_600_000
