@@ -2,6 +2,7 @@
 
 "about" = "Teave";
 "acquired" = "Mõõdetud";
+"back" = "Tagasi";
 "catching_up" = "Jõuan järele";
 "cell_place_near" = "{place}, {distance} km {direction}";
 "cell_place_over" = "{place}, otse kohal";
@@ -30,6 +31,7 @@
 "chrome.archive.refused" = "Seda ajavahemikku arhiivis pole. Tagasi otsepilti.";
 "chrome.archive.retry" = "Proovi uuesti";
 "chrome.archive.start" = "Algus";
+"chrome.archive.storm_days" = "Kõik äikesepäevad";
 "chrome.archive.summary" = "{from} kuni {to}, {steps} kaadrit";
 "chrome.archive.title" = "Arhiiv";
 "chrome.degraded.api_errors" = "taustaserveri vead";
@@ -176,6 +178,7 @@
 "chrome.diagnostics.zoom" = "suum";
 "chrome.layer_switcher" = "Kaardikihid";
 "chrome.locate_me" = "Leia mind";
+"chrome.new" = "Uus";
 "chrome.playback.back_to_latest" = "Tagasi praegusesse";
 "chrome.playback.cells" = "Äikeserakud";
 "chrome.playback.lightning" = "Välk reaalajas";
@@ -382,6 +385,7 @@
 "guide_3d.click_storm" = "Lõika äikesepilv lahti";
 "guide_3d.clouds" = "Äikesepilved";
 "guide_3d.clouds_body" = "Radarikaja 3D-s, värvitud tugevuse järgi. Koorimine jätab igast pilvest välja nõrga väliskihi, tuuma suunas.";
+"guide_3d.clouds_wind_body" = "Radar echo in 3D, coloured by the wind along the nearest radar's beam: green toward it, red away, grey where it measured none. Each peels down to its core and grows back.";
 "guide_3d.compass" = "Kompass";
 "guide_3d.compass_does" = "Põhi üles, vaade otse ülalt";
 "guide_3d.controls" = "Juhtimine";
@@ -406,11 +410,16 @@
 "guide_3d.peel" = "Koori";
 "guide_3d.peel_aria" = "Koori äikesepilved tuumani";
 "guide_3d.pill" = "Legend";
+"guide_3d.quantity.reflectivity" = "dBZ";
+"guide_3d.quantity.srv" = "SRV";
+"guide_3d.quantity.velocity" = "V";
+"guide_3d.quantity_group" = "What the storms are coloured by";
 "guide_3d.right_drag" = "Lohista parema nupuga";
 "guide_3d.scale_aria" = "Peegelduvus {min} kuni {max} dBZ";
 "guide_3d.scroll" = "Keri";
 "guide_3d.title" = "3D-kaart";
 "guide_3d.turn" = "Pööra ja kalluta";
+"guide_3d.wind_scale_aria" = "Radial velocity from {max} m/s toward the radar to {max} m/s away";
 "guide_3d.zoom" = "Suumi";
 "hail" = "Rahe";
 "heavy_rain" = "Tugev vihm";
@@ -484,7 +493,6 @@
 "meet.waiting_text" = "Radarid on häbelikud. {name} otsib silmapiirilt veel õigeid sõnu.";
 "meet.waiting_title" = "{name} peab esimese sõnumi saatma";
 "n/a" = "puudub";
-"notice.no_webgl" = "Vihmaradarit ei saa kuvada: see brauser ei toeta WebGL-i. iPhone'is või iPadis lülitab Lockdown Mode selle välja.";
 "notice_info" = "Teade";
 "notice_warning" = "Hoiatus";
 "now" = "Praegu";
@@ -719,6 +727,16 @@
 "rain" = "Vihm";
 "rain_and_thunderstorms" = "Vihm ja äike";
 "retry" = "Proovi uuesti";
+"section.about.colours" = "Värvid";
+"section.about.colours_text" = "Samad mis kaardil: mida tugevam kaja, seda tugevam vihm, lumi või rahe sellel kõrgusel. Kahvatumad värvid tähendavad, et radarid nägid seda ainult osaliselt.";
+"section.about.intro" = "Läbilõige õhust sinu joone kohal. All on kaugus A-st B-ni, küljel kõrgus merepinnast.";
+"section.about.limits" = "Piirangud";
+"section.about.limits_text" = "Saad esitada viimased kaks tundi, kuid prognoosi ei ole. Joon võib olla kuni {max} km pikk. Ristlõiked ulatuvad ühe päeva taha ega ole USA-s saadaval.";
+"section.about.radars" = "Radarid";
+"section.about.radars_text" = "Pilt ühendab kõik radarid, mis jooneni ulatuvad. Radar skaneerib taevast nurk nurga järel, seega võivad osad pildist olla kuni umbes kümme minutit vanemad kui viimane skaneering.";
+"section.about.title" = "Ristlõigetest";
+"section.about.unseen" = "Viirutatud alad";
+"section.about.unseen_text" = "Sinna ei ulatu ükski radarikiir, seega võib seal olla vihma, mida ükski radar ei näe. Enamasti on see maapinna lähedal radarist kaugel ja kõrgel otse radari kohal.";
 "section.aria" = "Peegelduvus kõrguse järgi piki joont";
 "section.failed" = "Ristlõiget ei õnnestunud laadida.";
 "section.gone" = "Läbilõiked ulatuvad ühe päeva taha: radarite sweepe selle hetke kohta enam ei hoita.";
@@ -726,7 +744,7 @@
 "section.loading" = "Radarite skaneeringuid diskreeditakse piki joont…";
 "section.no_radar" = "Ükski radar selle jooneni ei ulatu.";
 "section.pause" = "Paus";
-"section.place" = "{from} – {to}, {km} km";
+"section.place" = "{from} – {to}, {km} km";
 "section.placing.cancel" = "Loobu ristlõikest";
 "section.placing.sub" = "A on paigas; järgmine puudutus paneb B";
 "section.placing.title" = "Puuduta, kus ristlõige peab lõppema";
@@ -925,16 +943,20 @@
 "stations.observed" = "Mõõdetud {time}";
 "stations.parameter.gust_direction" = "Puhangute suund";
 "stations.parameter.gusts" = "Puhangud";
+"stations.parameter.gusts_1h" = "Puhangud, 1 h";
 "stations.parameter.humidity" = "Niiskus";
 "stations.parameter.precipitation" = "Sademed, 10 min";
+"stations.parameter.precipitation_1h" = "Sademed, 1 h";
 "stations.parameter.pressure" = "Õhurõhk merepinnal";
 "stations.parameter.temperature" = "Temperatuur";
 "stations.parameter.wind" = "Tuul";
 "stations.parameter.wind_direction" = "Tuule suund";
 "stations.pill" = "Jaamad";
 "stations.sheet.latest" = "Viimased väärtused";
+"stations.sheet.measured" = "mõõdetud {time}";
 "stations.sheet.place" = "{state} · {height} m · mõõdetud {time}";
 "stations.sheet.source" = "Andmed: Deutscher Wetterdienst (CC BY 4.0)";
+"stations.sheet.sourceEumetnet" = "Andmed: EUMETNET (CC BY 4.0)";
 "stations.toast.station_gone" = "See jaam pole viimasel ajal andmeid saatnud.";
 "stations.toggle" = "Näita ilmajaamu";
 "status.all_arriving" = "Kõik sellel kaardil saabub.";
@@ -956,6 +978,11 @@
 "status.kind.stations" = "Ilmajaamad";
 "status.kind.storms" = "Äikeserakud";
 "status.late" = "Hilinenud sellel kaardil";
+"status.networks.delay" = "Viivitus";
+"status.networks.hint" = "Viivitus: kui kaua pärast skaneerimist jõudis võrgu uusim pilt kaardile.";
+"status.networks.minutes" = "{minutes} min";
+"status.networks.scan" = "Uusim skaneering";
+"status.networks.title" = "Radarivõrgud";
 "status.radar_behind" = "Selle kaardi radar on aegunud. Uuemaid andmeid laaditakse.";
 "status.state_delayed" = "Hilinenud, uusim kell {time}";
 "status.state_down" = "Midagi uut pole alates {time}";
@@ -1126,6 +1153,13 @@
 "storm.volume.open_radar" = "Ava radar {radar}";
 "storm.volume.radars" = "Radarid";
 "storm.volume.unavailable" = "Radarimaht pole saadaval";
+"storm.volume.velocity.from" = "velocity from {radar}";
+"storm.volume.velocity.group" = "What the storm is coloured by";
+"storm.volume.velocity.legend" = "Green toward the radar, red away";
+"storm.volume.velocity.none" = "No radar's velocity reaches this storm";
+"storm.volume.velocity.not_unfolded" = "not unfolded";
+"storm.volume.velocity.nyquist" = "Nyquist {value} m/s";
+"storm.volume.velocity.relative" = "relative to {speed} km/h {direction}";
 "storm_cells_3d" = "Äikeserakud 3D";
 "studio.basemap" = "Basemap";
 "studio.camera" = "Camera";
@@ -1259,6 +1293,7 @@
 "studio.flight.keys.close" = "Close help";
 "studio.flight.keys.cut_push" = "Cut open: push the cut out / deeper · peeled: peel less / more";
 "studio.flight.keys.cut_turn" = "Cut open: turn the cut";
+"studio.flight.keys.disclaimer" = "meteoair is a game: not for flight planning or real navigation.";
 "studio.flight.keys.flaps" = "Flaps in / out one step";
 "studio.flight.keys.fullscreen" = "Full screen";
 "studio.flight.keys.gear" = "Landing gear down / up";
@@ -1346,7 +1381,10 @@
 "studio.flight.minimap.range" = "Radar map, {nm} NM to its edge";
 "studio.flight.minimap.range_title" = "{nm} NM to the edge of the map · click for another range";
 "studio.flight.minimap.title" = "Map around the aircraft";
-"studio.flight.model_credit" = "Aircraft: “Airbus A320 Lufthansa With cockpit interior” by izcyk, CC BY 4.0";
+"studio.flight.model_changes" = "changes";
+"studio.flight.model_credit" = "Aircraft: “Airbus A320 Lufthansa With cockpit interior” by izcyk, CC BY 4.0, modified";
+"studio.flight.model_licence" = "licence";
+"studio.flight.model_source" = "model";
 "studio.flight.muted" = "Music off";
 "studio.flight.muted_title" = "Music off · press M to turn it on";
 "studio.flight.next_ask.go" = "Next storm";
@@ -1399,6 +1437,7 @@
 "studio.flight.page.try_under_text" = "Slip below the cloud base, where the rain comes down.";
 "studio.flight.page.two_fingers" = "Use two fingers to move the map";
 "studio.flight.page.unavailable" = "meteoair needs meteocool's 3D map, and this page does not have it.";
+"studio.flight.pause_away" = "Pause when I switch to another tab or app";
 "studio.flight.paused" = "Paused · press P to resume";
 "studio.flight.plan.again" = "Restarting an earlier flight, with its start, heading, level and speed. Its track on the map begins again.";
 "studio.flight.plan.again_fresh" = "Plan a new flight";
@@ -1460,6 +1499,8 @@
 "studio.flight.settings.musicVolume" = "Music volume";
 "studio.flight.settings.radarBeams" = "Radar beams";
 "studio.flight.settings.radarBeams_hint" = "While you look into a storm, a beam from each radar that saw it, brighter the lower that radar saw into it.";
+"studio.flight.settings.satelliteClouds" = "Satellite clouds";
+"studio.flight.settings.satelliteClouds_hint" = "Cloud the radar cannot see, as a weather satellite measured it: a white layer up to its tops, a few minutes behind the sky. Experimental.";
 "studio.flight.settings.soundVolume" = "Aircraft sound volume";
 "studio.flight.settings.title" = "Settings";
 "studio.flight.share.moment" = "Share this moment";

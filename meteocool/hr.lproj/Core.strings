@@ -2,6 +2,7 @@
 
 "about" = "O aplikaciji";
 "acquired" = "Snimljeno";
+"back" = "Natrag";
 "catching_up" = "Sustižem";
 "cell_place_near" = "{distance} km {direction} od mjesta {place}";
 "cell_place_over" = "Iznad mjesta {place}";
@@ -30,6 +31,7 @@
 "chrome.archive.refused" = "To razdoblje nije u arhivi. Natrag uživo.";
 "chrome.archive.retry" = "Pokušaj ponovno";
 "chrome.archive.start" = "Početak";
+"chrome.archive.storm_days" = "Svi olujni dani";
 "chrome.archive.summary" = "{from} do {to}, {steps} slika";
 "chrome.archive.title" = "Arhiva";
 "chrome.degraded.api_errors" = "pogreške poslužitelja";
@@ -176,6 +178,7 @@
 "chrome.diagnostics.zoom" = "zum";
 "chrome.layer_switcher" = "Slojevi karte";
 "chrome.locate_me" = "Pronađi me";
+"chrome.new" = "Novo";
 "chrome.playback.back_to_latest" = "Natrag na sada";
 "chrome.playback.cells" = "Olujne ćelije";
 "chrome.playback.lightning" = "Munje uživo";
@@ -382,6 +385,7 @@
 "guide_3d.click_storm" = "Rasijeci oluju";
 "guide_3d.clouds" = "Olujni oblaci";
 "guide_3d.clouds_body" = "Radarski odjek u 3D-u, obojen prema jačini. Ljuštenje uklanja slabi vanjski dio svakoga, prema jezgri.";
+"guide_3d.clouds_wind_body" = "Radar echo in 3D, coloured by the wind along the nearest radar's beam: green toward it, red away, grey where it measured none. Each peels down to its core and grows back.";
 "guide_3d.compass" = "Kompas";
 "guide_3d.compass_does" = "Sjever gore, pogled ravno odozgo";
 "guide_3d.controls" = "Upravljanje";
@@ -406,11 +410,16 @@
 "guide_3d.peel" = "Oljušti";
 "guide_3d.peel_aria" = "Oljušti oluje do njihovih jezgri";
 "guide_3d.pill" = "Legenda";
+"guide_3d.quantity.reflectivity" = "dBZ";
+"guide_3d.quantity.srv" = "SRV";
+"guide_3d.quantity.velocity" = "V";
+"guide_3d.quantity_group" = "What the storms are coloured by";
 "guide_3d.right_drag" = "Povlačenje desnom tipkom";
 "guide_3d.scale_aria" = "Reflektivnost od {min} do {max} dBZ";
 "guide_3d.scroll" = "Kotačić";
 "guide_3d.title" = "3D karta";
 "guide_3d.turn" = "Okretanje i naginjanje";
+"guide_3d.wind_scale_aria" = "Radial velocity from {max} m/s toward the radar to {max} m/s away";
 "guide_3d.zoom" = "Zumiranje";
 "hail" = "Tuča";
 "heavy_rain" = "Jaka kiša";
@@ -484,7 +493,6 @@
 "meet.waiting_text" = "Radari su sramežljivi. {name} još pretražuje obzor u potrazi za pravim riječima.";
 "meet.waiting_title" = "{name} mora poslati prvu poruku";
 "n/a" = "n/d";
-"notice.no_webgl" = "Radar kiše ne može se prikazati: ovaj preglednik ne nudi WebGL. Na iPhoneu ili iPadu isključuje ga način rada Zaključavanje.";
 "notice_info" = "Obavijest";
 "notice_warning" = "Upozorenje";
 "now" = "Sada";
@@ -719,6 +727,16 @@
 "rain" = "Kiša";
 "rain_and_thunderstorms" = "Kiša i grmljavina";
 "retry" = "Pokušaj ponovno";
+"section.about.colours" = "Boje";
+"section.about.colours_text" = "Iste kao na karti: što je odjek jači, to je jača kiša, snijeg ili tuča na toj visini. Bljeđe boje znače da su radari vidjeli samo dio.";
+"section.about.intro" = "Presjek zraka duž vaše linije. Na dnu je udaljenost od A do B, sa strane visina iznad razine mora.";
+"section.about.limits" = "Ograničenja";
+"section.about.limits_text" = "Možete reproducirati posljednja dva sata, ali prognoze nema. Linija može biti duga do {max} km. Presjeci sežu jedan dan unatrag i nisu dostupni u SAD-u.";
+"section.about.radars" = "Radari";
+"section.about.radars_text" = "Slika spaja sve radare koji dosežu liniju. Radar skenira nebo kut po kut, pa dijelovi mogu biti i do desetak minuta stariji od posljednjeg skena.";
+"section.about.title" = "O presjecima";
+"section.about.unseen" = "Šrafirana područja";
+"section.about.unseen_text" = "Onamo ne dopire nijedna radarska zraka, pa može padati kiša koju nijedan radar ne vidi. To je najčešće blizu tla daleko od radara i visoko točno iznad njega.";
 "section.aria" = "Refleksivnost prema visini duž linije";
 "section.failed" = "Presjek se nije mogao učitati.";
 "section.gone" = "Presjeci sežu jedan dan unatrag: sweepovi radara za ovaj trenutak više se ne čuvaju.";
@@ -726,7 +744,7 @@
 "section.loading" = "Uzorkovanje radarskih skenova duž linije…";
 "section.no_radar" = "Nijedan radar ne doseže ovu liniju.";
 "section.pause" = "Pauza";
-"section.place" = "{from} – {to}, {km} km";
+"section.place" = "{from} – {to}, {km} km";
 "section.placing.cancel" = "Odustani od presjeka";
 "section.placing.sub" = "A je postavljen; sljedeći dodir postavlja B";
 "section.placing.title" = "Dodirnite gdje presjek treba završiti";
@@ -925,16 +943,20 @@
 "stations.observed" = "Izmjereno {time}";
 "stations.parameter.gust_direction" = "Smjer udara";
 "stations.parameter.gusts" = "Udari";
+"stations.parameter.gusts_1h" = "Udari, 1 h";
 "stations.parameter.humidity" = "Vlaga";
 "stations.parameter.precipitation" = "Oborina, 10 min";
+"stations.parameter.precipitation_1h" = "Oborina, 1 h";
 "stations.parameter.pressure" = "Tlak na razini mora";
 "stations.parameter.temperature" = "Temperatura";
 "stations.parameter.wind" = "Vjetar";
 "stations.parameter.wind_direction" = "Smjer vjetra";
 "stations.pill" = "Postaje";
 "stations.sheet.latest" = "Najnovije vrijednosti";
+"stations.sheet.measured" = "izmjereno {time}";
 "stations.sheet.place" = "{state} · {height} m · izmjereno {time}";
 "stations.sheet.source" = "Podaci: Deutscher Wetterdienst (CC BY 4.0)";
+"stations.sheet.sourceEumetnet" = "Podaci: EUMETNET (CC BY 4.0)";
 "stations.toast.station_gone" = "Ta postaja u posljednje vrijeme nije javila podatke.";
 "stations.toggle" = "Prikaži meteorološke postaje";
 "status.all_arriving" = "Sve na ovoj karti stiže.";
@@ -956,6 +978,11 @@
 "status.kind.stations" = "Meteorološke postaje";
 "status.kind.storms" = "Olujne ćelije";
 "status.late" = "Kasni na ovoj karti";
+"status.networks.delay" = "Kašnjenje";
+"status.networks.hint" = "Kašnjenje: koliko je nakon skeniranja najnovija slika mreže stigla na kartu.";
+"status.networks.minutes" = "{minutes} min";
+"status.networks.scan" = "Najnovije skeniranje";
+"status.networks.title" = "Radarske mreže";
 "status.radar_behind" = "Radar na ovoj karti je zastario. Učitavaju se noviji podaci.";
 "status.state_delayed" = "Kasni, najnovije od {time}";
 "status.state_down" = "Ništa novo od {time}";
@@ -1126,6 +1153,13 @@
 "storm.volume.open_radar" = "Otvori radar {radar}";
 "storm.volume.radars" = "Radari";
 "storm.volume.unavailable" = "Volumen nije dostupan";
+"storm.volume.velocity.from" = "velocity from {radar}";
+"storm.volume.velocity.group" = "What the storm is coloured by";
+"storm.volume.velocity.legend" = "Green toward the radar, red away";
+"storm.volume.velocity.none" = "No radar's velocity reaches this storm";
+"storm.volume.velocity.not_unfolded" = "not unfolded";
+"storm.volume.velocity.nyquist" = "Nyquist {value} m/s";
+"storm.volume.velocity.relative" = "relative to {speed} km/h {direction}";
 "storm_cells_3d" = "Olujne ćelije 3D";
 "studio.basemap" = "Basemap";
 "studio.camera" = "Camera";
@@ -1259,6 +1293,7 @@
 "studio.flight.keys.close" = "Close help";
 "studio.flight.keys.cut_push" = "Cut open: push the cut out / deeper · peeled: peel less / more";
 "studio.flight.keys.cut_turn" = "Cut open: turn the cut";
+"studio.flight.keys.disclaimer" = "meteoair is a game: not for flight planning or real navigation.";
 "studio.flight.keys.flaps" = "Flaps in / out one step";
 "studio.flight.keys.fullscreen" = "Full screen";
 "studio.flight.keys.gear" = "Landing gear down / up";
@@ -1346,7 +1381,10 @@
 "studio.flight.minimap.range" = "Radar map, {nm} NM to its edge";
 "studio.flight.minimap.range_title" = "{nm} NM to the edge of the map · click for another range";
 "studio.flight.minimap.title" = "Map around the aircraft";
-"studio.flight.model_credit" = "Aircraft: “Airbus A320 Lufthansa With cockpit interior” by izcyk, CC BY 4.0";
+"studio.flight.model_changes" = "changes";
+"studio.flight.model_credit" = "Aircraft: “Airbus A320 Lufthansa With cockpit interior” by izcyk, CC BY 4.0, modified";
+"studio.flight.model_licence" = "licence";
+"studio.flight.model_source" = "model";
 "studio.flight.muted" = "Music off";
 "studio.flight.muted_title" = "Music off · press M to turn it on";
 "studio.flight.next_ask.go" = "Next storm";
@@ -1399,6 +1437,7 @@
 "studio.flight.page.try_under_text" = "Slip below the cloud base, where the rain comes down.";
 "studio.flight.page.two_fingers" = "Use two fingers to move the map";
 "studio.flight.page.unavailable" = "meteoair needs meteocool's 3D map, and this page does not have it.";
+"studio.flight.pause_away" = "Pause when I switch to another tab or app";
 "studio.flight.paused" = "Paused · press P to resume";
 "studio.flight.plan.again" = "Restarting an earlier flight, with its start, heading, level and speed. Its track on the map begins again.";
 "studio.flight.plan.again_fresh" = "Plan a new flight";
@@ -1460,6 +1499,8 @@
 "studio.flight.settings.musicVolume" = "Music volume";
 "studio.flight.settings.radarBeams" = "Radar beams";
 "studio.flight.settings.radarBeams_hint" = "While you look into a storm, a beam from each radar that saw it, brighter the lower that radar saw into it.";
+"studio.flight.settings.satelliteClouds" = "Satellite clouds";
+"studio.flight.settings.satelliteClouds_hint" = "Cloud the radar cannot see, as a weather satellite measured it: a white layer up to its tops, a few minutes behind the sky. Experimental.";
 "studio.flight.settings.soundVolume" = "Aircraft sound volume";
 "studio.flight.settings.title" = "Settings";
 "studio.flight.share.moment" = "Share this moment";

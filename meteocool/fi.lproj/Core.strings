@@ -2,6 +2,7 @@
 
 "about" = "Tietoja";
 "acquired" = "Mitattu";
+"back" = "Takaisin";
 "catching_up" = "Ladataan puuttuvia";
 "cell_place_near" = "{place}, {distance} km {direction}";
 "cell_place_over" = "Yllä: {place}";
@@ -30,6 +31,7 @@
 "chrome.archive.refused" = "Tätä ajanjaksoa ei ole arkistossa. Takaisin liveen.";
 "chrome.archive.retry" = "Yritä uudelleen";
 "chrome.archive.start" = "Alku";
+"chrome.archive.storm_days" = "Kaikki ukkospäivät";
 "chrome.archive.summary" = "{from}–{to}, {steps} kuvaa";
 "chrome.archive.title" = "Arkisto";
 "chrome.degraded.api_errors" = "taustapalvelun virheet";
@@ -176,6 +178,7 @@
 "chrome.diagnostics.zoom" = "zoomaus";
 "chrome.layer_switcher" = "Karttatasot";
 "chrome.locate_me" = "Paikanna minut";
+"chrome.new" = "Uusi";
 "chrome.playback.back_to_latest" = "Takaisin nykyhetkeen";
 "chrome.playback.cells" = "Ukkossolut";
 "chrome.playback.lightning" = "Reaaliaikaiset salamat";
@@ -382,6 +385,7 @@
 "guide_3d.click_storm" = "Leikkaa ukkospilvi auki";
 "guide_3d.clouds" = "Ukkospilvet";
 "guide_3d.clouds_body" = "Tutkakaiku 3D:nä, väritetty voimakkuuden mukaan. Kuorinta jättää kustakin pois heikon ulkokerroksen, ydintä kohti.";
+"guide_3d.clouds_wind_body" = "Radar echo in 3D, coloured by the wind along the nearest radar's beam: green toward it, red away, grey where it measured none. Each peels down to its core and grows back.";
 "guide_3d.compass" = "Kompassi";
 "guide_3d.compass_does" = "Pohjoinen ylös, katse suoraan alas";
 "guide_3d.controls" = "Ohjaimet";
@@ -406,11 +410,16 @@
 "guide_3d.peel" = "Kuori";
 "guide_3d.peel_aria" = "Kuori ukkospilvet ytimiinsä asti";
 "guide_3d.pill" = "Selite";
+"guide_3d.quantity.reflectivity" = "dBZ";
+"guide_3d.quantity.srv" = "SRV";
+"guide_3d.quantity.velocity" = "V";
+"guide_3d.quantity_group" = "What the storms are coloured by";
 "guide_3d.right_drag" = "Vedä oikealla painikkeella";
 "guide_3d.scale_aria" = "Heijastavuus {min}–{max} dBZ";
 "guide_3d.scroll" = "Vieritä";
 "guide_3d.title" = "3D-kartta";
 "guide_3d.turn" = "Käännä ja kallista";
+"guide_3d.wind_scale_aria" = "Radial velocity from {max} m/s toward the radar to {max} m/s away";
 "guide_3d.zoom" = "Zoomaa";
 "hail" = "Rakeet";
 "heavy_rain" = "Rankkasade";
@@ -484,7 +493,6 @@
 "meet.waiting_text" = "Tutkat ovat ujoja. {name} etsii yhä horisontista oikeita sanoja.";
 "meet.waiting_title" = "Tutkan {name} pitää lähettää ensimmäinen viesti";
 "n/a" = "Ei tietoa";
-"notice.no_webgl" = "Sadetutkaa ei voi näyttää: tämä selain ei tue WebGL:ää. iPhonessa ja iPadissa Lukittu tila poistaa sen käytöstä.";
 "notice_info" = "Tiedote";
 "notice_warning" = "Varoitus";
 "now" = "Nyt";
@@ -719,6 +727,16 @@
 "rain" = "Sade";
 "rain_and_thunderstorms" = "Sade ja ukkonen";
 "retry" = "Yritä uudelleen";
+"section.about.colours" = "Värit";
+"section.about.colours_text" = "Samat kuin kartalla: mitä voimakkaampi kaiku, sitä rankempaa sadetta, lunta tai rakeita sillä korkeudella. Vaaleammat värit tarkoittavat, että tutkat näkivät siitä vain osan.";
+"section.about.intro" = "Viipale ilmaa viivasi varrelta. Alareunassa on etäisyys A:sta B:hen, sivulla korkeus merenpinnasta.";
+"section.about.limits" = "Rajoitukset";
+"section.about.limits_text" = "Voit toistaa viimeiset kaksi tuntia, mutta ennustetta ei ole. Viiva voi olla enintään {max} km pitkä. Poikkileikkaukset ulottuvat päivän taaksepäin, eikä niitä ole saatavilla Yhdysvalloissa.";
+"section.about.radars" = "Tutkat";
+"section.about.radars_text" = "Kuva yhdistää kaikki tutkat, jotka yltävät viivalle. Tutka pyyhkii taivaan kulma kerrallaan, joten osa kuvasta voi olla noin kymmenen minuuttia viimeisintä pyyhkäisyä vanhempi.";
+"section.about.title" = "Tietoa poikkileikkauksista";
+"section.about.unseen" = "Viivoitetut alueet";
+"section.about.unseen_text" = "Sinne ei yllä yksikään tutkan keila, joten siellä voi olla sadetta, jota mikään tutka ei näe. Näin on useimmiten lähellä maanpintaa kaukana tutkasta ja korkealla suoraan tutkan yläpuolella.";
 "section.aria" = "Heijastavuus korkeuden mukaan viivaa pitkin";
 "section.failed" = "Poikkileikkausta ei voitu ladata.";
 "section.gone" = "Poikkileikkaukset ulottuvat päivän taaksepäin: tutkien pyyhkäisyjä tältä hetkeltä ei enää säilytetä.";
@@ -726,7 +744,7 @@
 "section.loading" = "Tutkien pyyhkäisyjä näytteistetään viivaa pitkin…";
 "section.no_radar" = "Yksikään tutka ei ulotu tälle viivalle.";
 "section.pause" = "Tauko";
-"section.place" = "{from} – {to}, {km} km";
+"section.place" = "{from} – {to}, {km} km";
 "section.placing.cancel" = "Peruuta poikkileikkaus";
 "section.placing.sub" = "A on asetettu; seuraava napautus asettaa B:n";
 "section.placing.title" = "Napauta, mihin poikkileikkauksen pitää päättyä";
@@ -925,16 +943,20 @@
 "stations.observed" = "Mitattu {time}";
 "stations.parameter.gust_direction" = "Puuskien suunta";
 "stations.parameter.gusts" = "Puuskat";
+"stations.parameter.gusts_1h" = "Puuskat, 1 h";
 "stations.parameter.humidity" = "Kosteus";
 "stations.parameter.precipitation" = "Sademäärä, 10 min";
+"stations.parameter.precipitation_1h" = "Sademäärä, 1 h";
 "stations.parameter.pressure" = "Ilmanpaine merenpinnan tasolla";
 "stations.parameter.temperature" = "Lämpötila";
 "stations.parameter.wind" = "Tuuli";
 "stations.parameter.wind_direction" = "Tuulen suunta";
 "stations.pill" = "Asemat";
 "stations.sheet.latest" = "Uusimmat arvot";
+"stations.sheet.measured" = "mitattu {time}";
 "stations.sheet.place" = "{state} · {height} m · mitattu {time}";
 "stations.sheet.source" = "Tiedot: Deutscher Wetterdienst (CC BY 4.0)";
+"stations.sheet.sourceEumetnet" = "Tiedot: EUMETNET (CC BY 4.0)";
 "stations.toast.station_gone" = "Tämä asema ei ole raportoinut viime aikoina.";
 "stations.toggle" = "Näytä sääasemat";
 "status.all_arriving" = "Kaikki tämän kartan tiedot saapuvat.";
@@ -956,6 +978,11 @@
 "status.kind.stations" = "Sääasemat";
 "status.kind.storms" = "Ukkossolut";
 "status.late" = "Myöhässä tällä kartalla";
+"status.networks.delay" = "Viive";
+"status.networks.hint" = "Viive: kuinka kauan keilauksen jälkeen verkon uusin kuva oli kartalla.";
+"status.networks.minutes" = "{minutes} min";
+"status.networks.scan" = "Uusin keilaus";
+"status.networks.title" = "Tutkaverkot";
 "status.radar_behind" = "Tämän kartan tutkakuva on vanhentunut. Uudempia tietoja haetaan.";
 "status.state_delayed" = "Myöhässä, uusin klo {time}";
 "status.state_down" = "Ei mitään uutta klo {time} jälkeen";
@@ -1126,6 +1153,13 @@
 "storm.volume.open_radar" = "Avaa tutka {radar}";
 "storm.volume.radars" = "Tutkat";
 "storm.volume.unavailable" = "Tilavuus ei saatavilla";
+"storm.volume.velocity.from" = "velocity from {radar}";
+"storm.volume.velocity.group" = "What the storm is coloured by";
+"storm.volume.velocity.legend" = "Green toward the radar, red away";
+"storm.volume.velocity.none" = "No radar's velocity reaches this storm";
+"storm.volume.velocity.not_unfolded" = "not unfolded";
+"storm.volume.velocity.nyquist" = "Nyquist {value} m/s";
+"storm.volume.velocity.relative" = "relative to {speed} km/h {direction}";
 "storm_cells_3d" = "Ukkossolut 3D";
 "studio.basemap" = "Basemap";
 "studio.camera" = "Camera";
@@ -1259,6 +1293,7 @@
 "studio.flight.keys.close" = "Close help";
 "studio.flight.keys.cut_push" = "Cut open: push the cut out / deeper · peeled: peel less / more";
 "studio.flight.keys.cut_turn" = "Cut open: turn the cut";
+"studio.flight.keys.disclaimer" = "meteoair is a game: not for flight planning or real navigation.";
 "studio.flight.keys.flaps" = "Flaps in / out one step";
 "studio.flight.keys.fullscreen" = "Full screen";
 "studio.flight.keys.gear" = "Landing gear down / up";
@@ -1346,7 +1381,10 @@
 "studio.flight.minimap.range" = "Radar map, {nm} NM to its edge";
 "studio.flight.minimap.range_title" = "{nm} NM to the edge of the map · click for another range";
 "studio.flight.minimap.title" = "Map around the aircraft";
-"studio.flight.model_credit" = "Aircraft: “Airbus A320 Lufthansa With cockpit interior” by izcyk, CC BY 4.0";
+"studio.flight.model_changes" = "changes";
+"studio.flight.model_credit" = "Aircraft: “Airbus A320 Lufthansa With cockpit interior” by izcyk, CC BY 4.0, modified";
+"studio.flight.model_licence" = "licence";
+"studio.flight.model_source" = "model";
 "studio.flight.muted" = "Music off";
 "studio.flight.muted_title" = "Music off · press M to turn it on";
 "studio.flight.next_ask.go" = "Next storm";
@@ -1399,6 +1437,7 @@
 "studio.flight.page.try_under_text" = "Slip below the cloud base, where the rain comes down.";
 "studio.flight.page.two_fingers" = "Use two fingers to move the map";
 "studio.flight.page.unavailable" = "meteoair needs meteocool's 3D map, and this page does not have it.";
+"studio.flight.pause_away" = "Pause when I switch to another tab or app";
 "studio.flight.paused" = "Paused · press P to resume";
 "studio.flight.plan.again" = "Restarting an earlier flight, with its start, heading, level and speed. Its track on the map begins again.";
 "studio.flight.plan.again_fresh" = "Plan a new flight";
@@ -1460,6 +1499,8 @@
 "studio.flight.settings.musicVolume" = "Music volume";
 "studio.flight.settings.radarBeams" = "Radar beams";
 "studio.flight.settings.radarBeams_hint" = "While you look into a storm, a beam from each radar that saw it, brighter the lower that radar saw into it.";
+"studio.flight.settings.satelliteClouds" = "Satellite clouds";
+"studio.flight.settings.satelliteClouds_hint" = "Cloud the radar cannot see, as a weather satellite measured it: a white layer up to its tops, a few minutes behind the sky. Experimental.";
 "studio.flight.settings.soundVolume" = "Aircraft sound volume";
 "studio.flight.settings.title" = "Settings";
 "studio.flight.share.moment" = "Share this moment";
