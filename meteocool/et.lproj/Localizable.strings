@@ -179,14 +179,19 @@
 "source_noaa" = "Radar Ameerika Ühendriigid, iga radari enda ringskaneeringud (NEXRAD Level III) · avalik omand; meteocooli töödeldud, seega mitte NOAA algandmed";
 "source_noaa_mrms" = "Radar Ameerika Ühendriigid ja Lõuna-Kanada: liitpilt, sambamaksimum, kajade ülapiirid, VIL ja 3D-mahud · avalik omand; meteocooli töödeldud, seega mitte NOAA algandmed";
 "source_environment_canada" = "Radar Lõuna-Kanada, MRMS-mosaiigis · Canadian radar data was provided courtesy of Environment Canada";
+"source_stations" = "Ilmajaamad väljaspool Saksamaad, EUMETNETilt ja selle liikmesriikide ilmateenistustelt · CC BY 4.0, muudetud";
 "source_blitzortung" = "Välk · CC BY-SA 4.0, muudetud";
+"source_eumetsat" = "Satelliidipilved · Sisaldab muudetud EUMETSATi Meteosati andmeid, töödelnud KNMI (MTG-CPP) · CC BY 4.0";
 "source_openmeteo" = "Mudelite võrdlus · CC BY 4.0";
 "source_osm" = "Aluskaardi andmed · ODbL";
 "source_protomaps" = "Aluskaardi paanid";
+"source_versatiles" = "Satelliidikaart · Sisaldab muudetud Copernicus Sentineli andmeid (CC BY 4.0), NASA Blue Marble'it (avalik omand) ja riiklike kaardiasutuste aerofotosid. Puuduta, et näha kõiki allikaid ja nende litsentse.";
 "source_eumetnet" = "Radar kõigist ülaltoodud võrkudest peale Saksamaa, Ameerika Ühendriikide ja Kanada oma, edastatud selle kaudu";
 "source_mapterhorn" = "Maastik 3D-kaardil · avatud kõrgusandmed, enamasti CC BY 4.0. Puuduta, et näha kõiki allikaid.";
+"source_matplotlib" = "Viridis, by Nathaniel J. Smith, Stéfan van der Walt and Eric Firing · CC0";
 "source_freepik" = "Graafika: Freepik";
 "source_gorbachev" = "Legendi ikoonid";
+"source_aircraft" = "Lennuk meteoairis: „Airbus A320 Lufthansa With cockpit interior“ · CC BY 4.0, muudetud";
 
 /* Open-source licences (Licences.json, LicenceViewController) */
 "open_source_header" = "Avatud lähtekoodiga litsentsid";

@@ -179,14 +179,19 @@
 "source_noaa" = "Radar USA, hver radars egne sweeps (NEXRAD Level III) · offentligt domæne; bearbejdet af meteocool og derfor ikke NOAA’s originale data";
 "source_noaa_mrms" = "Radar USA og det sydlige Canada: komposit, søjlemaksimum, ekkotoppe, VIL og 3D-volumener · offentligt domæne; bearbejdet af meteocool og derfor ikke NOAA’s originale data";
 "source_environment_canada" = "Radar det sydlige Canada, i MRMS-mosaikken · Canadian radar data was provided courtesy of Environment Canada";
+"source_stations" = "Vejrstationer uden for Tyskland, fra EUMETNET og dets medlemmers vejrtjenester · CC BY 4.0, bearbejdet";
 "source_blitzortung" = "Lyn · CC BY-SA 4.0, bearbejdet";
+"source_eumetsat" = "Satellitskyer · Indeholder bearbejdede Meteosat-data fra EUMETSAT, behandlet af KNMI (MTG-CPP) · CC BY 4.0";
 "source_openmeteo" = "Modelsammenligning · CC BY 4.0";
 "source_osm" = "Data til baggrundskort · ODbL";
 "source_protomaps" = "Fliser til baggrundskort";
+"source_versatiles" = "Satellitkort · Indeholder bearbejdede Copernicus Sentinel-data (CC BY 4.0), NASA Blue Marble (offentligt eje) og luftfotos fra nationale kortmyndigheder. Tryk for at se alle kilder og deres licenser.";
 "source_eumetnet" = "Radar fra alle netværk ovenfor undtagen Tysklands, USA’s og Canadas, leveret herigennem";
 "source_mapterhorn" = "Terræn i 3D-kortet · åbne højdedata, for det meste CC BY 4.0. Tryk for at se alle kilder.";
+"source_matplotlib" = "Viridis, by Nathaniel J. Smith, Stéfan van der Walt and Eric Firing · CC0";
 "source_freepik" = "Artwork designed by Freepik";
 "source_gorbachev" = "Ikoner i signaturforklaringen";
+"source_aircraft" = "Fly i meteoair: “Airbus A320 Lufthansa With cockpit interior” · CC BY 4.0, bearbejdet";
 
 /* Open-source licences (Licences.json, LicenceViewController) */
 "open_source_header" = "Open source-licenser";

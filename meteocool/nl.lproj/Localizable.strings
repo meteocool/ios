@@ -179,14 +179,19 @@
 "source_noaa" = "Radar Verenigde Staten, de eigen sweeps van elke radar (NEXRAD Level III) · publiek domein; bewerkt door meteocool, dus niet de oorspronkelijke gegevens van NOAA";
 "source_noaa_mrms" = "Radar Verenigde Staten en Zuid-Canada: composiet, kolommaximum, echotops, VIL en 3D-volumes · publiek domein; bewerkt door meteocool, dus niet de oorspronkelijke gegevens van NOAA";
 "source_environment_canada" = "Radar Zuid-Canada, in het MRMS-mozaïek · Canadian radar data was provided courtesy of Environment Canada";
+"source_stations" = "Weerstations buiten Duitsland, van EUMETNET en de weerdiensten van zijn leden · CC BY 4.0, bewerkt";
 "source_blitzortung" = "Bliksem · CC BY-SA 4.0, bewerkt";
+"source_eumetsat" = "Satellietwolken · Bevat bewerkte Meteosat-gegevens van EUMETSAT, verwerkt door het KNMI (MTG-CPP) · CC BY 4.0";
 "source_openmeteo" = "Modelvergelijking · CC BY 4.0";
 "source_osm" = "Basiskaartgegevens · ODbL";
 "source_protomaps" = "Basiskaarttegels";
+"source_versatiles" = "Satellietkaart · Bevat bewerkte Copernicus Sentinel-gegevens (CC BY 4.0), NASA Blue Marble (publiek domein) en luchtfoto's van nationale karteringsdiensten. Tik voor alle bronnen en hun licenties.";
 "source_eumetnet" = "Radar van elk netwerk hierboven behalve dat van Duitsland, de Verenigde Staten en Canada, via deze bron geleverd";
 "source_mapterhorn" = "Terrein in de 3D-kaart · open hoogtegegevens, meest CC BY 4.0. Tik voor alle bronnen.";
+"source_matplotlib" = "Viridis, by Nathaniel J. Smith, Stéfan van der Walt and Eric Firing · CC0";
 "source_freepik" = "Artwork designed by Freepik";
 "source_gorbachev" = "Legendapictogrammen";
+"source_aircraft" = "Vliegtuig in meteoair: ‘Airbus A320 Lufthansa With cockpit interior’ · CC BY 4.0, bewerkt";
 
 /* Open-source licences (Licences.json, LicenceViewController) */
 "open_source_header" = "Opensourcelicenties";

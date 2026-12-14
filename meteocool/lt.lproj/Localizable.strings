@@ -179,14 +179,19 @@
 "source_noaa" = "JAV radaras, kiekvieno radaro skenavimai (NEXRAD Level III) · viešasis domenas; apdoroti meteocool, todėl tai nėra NOAA originalūs duomenys";
 "source_noaa_mrms" = "JAV ir pietų Kanados radaras: kompozitas, stulpelio maksimumas, aido viršūnės, VIL ir 3D tūriai · viešasis domenas; apdoroti meteocool, todėl tai nėra NOAA originalūs duomenys";
 "source_environment_canada" = "Pietų Kanados radarai, MRMS mozaikoje · Canadian radar data was provided courtesy of Environment Canada";
+"source_stations" = "Meteorologijos stotys už Vokietijos ribų, iš EUMETNET ir jos narių meteorologijos tarnybų · CC BY 4.0, su pakeitimais";
 "source_blitzortung" = "Žaibai · CC BY-SA 4.0, su pakeitimais";
+"source_eumetsat" = "Palydoviniai debesys · Yra pakeistų EUMETSAT „Meteosat“ duomenų, apdorojo KNMI (MTG-CPP) · CC BY 4.0";
 "source_openmeteo" = "Modelių palyginimas · CC BY 4.0";
 "source_osm" = "Fono žemėlapio duomenys · ODbL";
 "source_protomaps" = "Fono žemėlapio plytelės";
+"source_versatiles" = "Palydovinis žemėlapis · Yra pakeistų „Copernicus Sentinel“ duomenų (CC BY 4.0), „NASA Blue Marble“ (viešoji nuosavybė) ir nacionalinių kartografijos agentūrų aerofotonuotraukų. Bakstelėk, kad pamatytum visus šaltinius ir jų licencijas.";
 "source_eumetnet" = "Visų aukščiau išvardytų tinklų, išskyrus Vokietijos, JAV ir Kanados, radarai, gaunami per jį";
 "source_mapterhorn" = "Reljefas 3D žemėlapyje · atvirieji aukščių duomenys, daugiausia CC BY 4.0. Bakstelėk, kad pamatytum visus šaltinius.";
+"source_matplotlib" = "Viridis, by Nathaniel J. Smith, Stéfan van der Walt and Eric Firing · CC0";
 "source_freepik" = "Artwork designed by Freepik";
 "source_gorbachev" = "Legendos piktogramos";
+"source_aircraft" = "Lėktuvas „meteoair“: „Airbus A320 Lufthansa With cockpit interior“ · CC BY 4.0, su pakeitimais";
 
 /* Open-source licences (Licences.json, LicenceViewController) */
 "open_source_header" = "Atvirojo kodo licencijos";
