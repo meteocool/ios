@@ -411,7 +411,9 @@ final class NativeMapView: UIView, MKMapViewDelegate, NativeMapContext, UIGestur
             dockOnOther?.isActive = false
             (onTray ? dockOnTray : dockOnOther)?.isActive = true
         }
-        notices.radarShown = radar
+        // Only on a change: every set sends `notices.objectWillChange`,
+        // which calls this again, so an unguarded set loops for good.
+        if notices.radarShown != radar { notices.radarShown = radar }
         stripsChrome?.isHidden = notices.shown == nil
         if model.noticeShown != (notices.shown != nil) { model.noticeShown = notices.shown != nil }
         stripsChrome?.invalidateIntrinsicContentSize()
