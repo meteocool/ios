@@ -954,7 +954,9 @@ extension ViewController {
         } else {
             orientations = supportedInterfaceOrientations
         }
-        scene.requestGeometryUpdate(.iOS(interfaceOrientations: orientations)) { error in
+        // UIKit calls the error handler on a background queue: @Sendable keeps
+        // it from inheriting the main actor, whose runtime check would trap.
+        scene.requestGeometryUpdate(.iOS(interfaceOrientations: orientations)) { @Sendable error in
             print("Flight orientation \(flying ? "in" : "out"): \(error.localizedDescription)")
         }
     }
