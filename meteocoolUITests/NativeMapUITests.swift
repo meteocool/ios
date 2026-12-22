@@ -2099,6 +2099,23 @@ final class NativeMapUITests: XCTestCase {
         XCTAssertTrue(playButton.waitForExistence(timeout: 5))
     }
 
+    /// meteoair's tile brings its page up over the map, in the app's web
+    /// view, and the page's way back leads to the native map again.
+    func testMeteoairOpensOverTheMapAndGoesBack() {
+        launch(link: "?latLonZ=48.14,11.58,7")
+        waitForSeries()
+        openLayers()
+        element("nativeMap.layers.meteoair").tap()
+        let back = app.webViews.links["Back to meteocool"].firstMatch
+        XCTAssertTrue(back.waitForExistence(timeout: 40), "meteoair's page")
+        XCTAssertFalse(playButton.exists, "The map is out of reach under it")
+        screenshot("meteoair")
+        back.tap()
+        XCTAssertTrue(playButton.waitForExistence(timeout: 15), "Back on the native map")
+        XCTAssertTrue(app.buttons["map.layers"].isHittable, "With the app's buttons")
+        XCTAssertFalse(back.exists)
+    }
+
     /// How the storms are drawn (core's `StylePicker`): the cloud, until the
     /// glow is picked beside the scan's picker; the layer switcher's group
     /// says the same and picks it too. Kept across launches.

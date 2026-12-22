@@ -89,6 +89,10 @@ class ViewController: UIViewController, WKUIDelegate, WKNavigationDelegate, WKSc
     private var pendingLink: String?
     /// A flight's link to load the page with, next time it is loaded from scratch (`openFlight`).
     private var pendingFlight: String?
+    /// Whether meteoair is up over the native map: the web view, which
+    /// waits blank under it, brought over it in meteoair mode until the page
+    /// goes back to its map (`flyOverNativeMap`, `landOnNativeMap`).
+    private var flyingOverNativeMap = false
     /// A link opened during this visit to the foreground says where the map
     /// looks, so coming back to the foreground does not centre on the user.
     /// UIKit may hand over the link before or after `willEnterForeground`.
@@ -401,16 +405,89 @@ class ViewController: UIViewController, WKUIDelegate, WKNavigationDelegate, WKSc
     /// A flight's link (`SceneDelegate`, `MapLink.flight`): the map page
     /// loaded again in meteoair mode, which takes off at once where the link
     /// names a start. Held until the view has loaded, whose first load takes
-    /// it. The native map has no flight, so the link opens over it in
-    /// Safari's view, as the website.
+    /// it. The native map has no flight of its own: there the web view comes
+    /// up over it in meteoair mode, as the native map's own way in does
+    /// (the layer switcher's meteoair tile).
     func openFlight(query: String) {
         if nativeMap != nil {
-            present(SFSafariViewController(url: MeteocoolEnvironment.current.flightPageURL(query: query)), animated: true)
+            flyOverNativeMap(query: query)
             return
         }
         pendingFlight = query
         guard isViewLoaded else { return }
+        // Before the map surface is settled: the native map takes it up once it is there.
+        if userDefaults?.bool(forKey: NativeMapView.settingKey) == true { return }
         loadMap()
+    }
+
+    /// meteoair over the native map: the web view, blank under it, brought
+    /// over it and loaded in meteoair mode, on its side at once (the page
+    /// says `flightEntered` too, once it is up). The native map stops
+    /// meanwhile, so the two do not share the phone's memory and network.
+    /// The way back is the page's own: its link to the radar map, which
+    /// `decidePolicyFor` turns into `landOnNativeMap`.
+    func flyOverNativeMap(query: String = "") {
+        guard let nativeMap, isViewLoaded else {
+            pendingFlight = query
+            return
+        }
+        // A sheet of the map's would stay over the flight.
+        if presentedViewController != nil { dismiss(animated: false) }
+        flyingOverNativeMap = true
+        nativeMap.stop()
+        view.insertSubview(webView, aboveSubview: nativeMap)
+        webView.isHidden = false
+        // Out of VoiceOver's reach too.
+        nativeMap.isHidden = true
+        setCovered(.flight, true)
+        withAppUserAgent { [weak self] in
+            guard let self, self.flyingOverNativeMap else { return }
+            self.webView.load(URLRequest(url: MeteocoolEnvironment.current.flightURL(query: query)))
+        }
+    }
+
+    /// Back from meteoair to the native map: the web view blank and under it
+    /// again, the map running, upright.
+    private func landOnNativeMap() {
+        guard flyingOverNativeMap else { return }
+        flyingOverNativeMap = false
+        webviewReady = false
+        webView.stopLoading()
+        webView.loadHTMLString("", baseURL: nil)
+        webView.isHidden = true
+        clearCovers()
+        guard let nativeMap else { return }
+        view.insertSubview(webView, belowSubview: nativeMap)
+        nativeMap.isHidden = false
+        nativeMap.start()
+    }
+
+    /// Runs `load` once the web view's user agent names the app, which the
+    /// page needs to know it is in the app (its meteoair mode, the bridge).
+    /// The storyboard's web view cannot be given an application name, so the
+    /// first load waits for WebKit's own user agent to append the app's to it.
+    private func withAppUserAgent(_ load: @escaping () -> Void) {
+        guard webView.customUserAgent == nil else { return load() }
+        webView.evaluateJavaScript("navigator.userAgent") { [weak self] agent, _ in
+            guard let self else { return }
+            if self.webView.customUserAgent == nil {
+                self.webView.customUserAgent = [agent as? String, UserAgent.value].compactMap { $0 }.joined(separator: " ")
+            }
+            load()
+        }
+    }
+
+    /// Over the native map, the page going to the radar map is meteoair's
+    /// way back: to the native map, not the web map.
+    func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction,
+                 decisionHandler: @escaping @MainActor @Sendable (WKNavigationActionPolicy) -> Void) {
+        if flyingOverNativeMap, navigationAction.targetFrame?.isMainFrame == true,
+           let url = navigationAction.request.url, MapLink.leavesFlight(url) {
+            decisionHandler(.cancel)
+            landOnNativeMap()
+            return
+        }
+        decisionHandler(.allow)
     }
 
     /// The page stopped working. The native controls stay usable while
@@ -426,7 +503,8 @@ class ViewController: UIViewController, WKUIDelegate, WKNavigationDelegate, WKSc
     func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
         // The game cannot say it left once its page is gone. Turn back now
         // rather than when the new page reports in, which may never happen.
-        setCovered(.flight, false)
+        // Over the native map the new page is meteoair's again (`decidePolicyFor`).
+        if !flyingOverNativeMap { setCovered(.flight, false) }
         // The new page says again whether it has something new.
         showLayersBubble(false)
         guard nativeMap == nil else { return }
@@ -436,17 +514,21 @@ class ViewController: UIViewController, WKUIDelegate, WKNavigationDelegate, WKSc
     }
 
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
-        // Cancelled means another load replaced this one.
-        if (error as NSError).code != NSURLErrorCancelled, nativeMap == nil { recovery.failed(.navigation) }
+        // Cancelled means another load replaced this one. meteoair that
+        // cannot load over the native map gives way to it.
+        guard (error as NSError).code != NSURLErrorCancelled else { return }
+        if flyingOverNativeMap { landOnNativeMap() } else if nativeMap == nil { recovery.failed(.navigation) }
     }
 
     func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
         // A page that reported in runs, whatever happened to the rest of its load.
-        if (error as NSError).code != NSURLErrorCancelled, !webviewReady, nativeMap == nil { recovery.failed(.navigation) }
+        guard (error as NSError).code != NSURLErrorCancelled, !webviewReady else { return }
+        if flyingOverNativeMap { landOnNativeMap() } else if nativeMap == nil { recovery.failed(.navigation) }
     }
 
     /// The web content process died: out of memory, or a GPU fault.
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        landOnNativeMap()
         guard nativeMap == nil else { return }
         recovery.failed(.crash)
     }
@@ -498,7 +580,8 @@ class ViewController: UIViewController, WKUIDelegate, WKNavigationDelegate, WKSc
             notify(location: location)
         }
         if let nativeMap {
-            nativeMap.start()
+            // Under meteoair it waits for the way back.
+            if !flyingOverNativeMap { nativeMap.start() }
             return
         }
         if webviewReady {
@@ -616,12 +699,18 @@ class ViewController: UIViewController, WKUIDelegate, WKNavigationDelegate, WKSc
             }
             if userDefaults?.bool(forKey: "onboardingDone") == true { activateLocationIfAuthorized() }
             if let link = pendingLink { openLink(search: link) }
+            if let flight = pendingFlight {
+                pendingFlight = nil
+                flyOverNativeMap(query: flight)
+            }
         } else if !native, let map = nativeMap {
+            flyingOverNativeMap = false
             map.stop()
             map.removeFromSuperview()
             nativeMap = nil
             updateLayersBubble()
             webView.isHidden = false
+            clearCovers()
             dataLicencesButton.isHidden = glassControls?.isHidden ?? trippleButton.isHidden
             loadMap()
         }
@@ -672,11 +761,13 @@ class ViewController: UIViewController, WKUIDelegate, WKNavigationDelegate, WKSc
         }
 
         if action == "mapGraphicsLost" {
-            recovery.failed(.graphics)
+            // meteoair over the native map has no web map to bring back: back to the native map.
+            if flyingOverNativeMap { landOnNativeMap() } else { recovery.failed(.graphics) }
         }
 
         if action == "requestSettings" {
-            recovery.loadSucceeded()
+            // Over the native map the page is meteoair's, with no web map for `MapRecovery` to keep.
+            if nativeMap == nil { recovery.loadSucceeded() }
             webviewReady = true
             layerSwitcherButton.isEnabled = true
             injectSettings()
@@ -685,7 +776,8 @@ class ViewController: UIViewController, WKUIDelegate, WKNavigationDelegate, WKSc
                 activateLocationIfAuthorized()
             }
 
-            clearCovers()
+            // meteoair over the native map is on its side from the start, and stays so.
+            if !flyingOverNativeMap { clearCovers() }
 
             // After the location button, so the link wins over its centring.
             if let link = pendingLink { openLink(search: link) }
@@ -1410,6 +1502,8 @@ extension ViewController {
         linkPlacedView = true
         if let nativeMap {
             pendingLink = nil
+            // A link to the map while meteoair is over it.
+            landOnNativeMap()
             nativeMap.open(search: search)
         } else {
             guard webviewReady else {
@@ -1631,6 +1725,10 @@ extension ViewController: NativeMapHost {
 
     func mapCovered(_ covered: Bool, by owner: String) {
         setCovered(.expandedSheet, covered)
+    }
+
+    func openMeteoair() {
+        flyOverNativeMap()
     }
 
     func openAR(_ target: StormTarget?) {

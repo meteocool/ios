@@ -341,7 +341,15 @@ enum ARCheck {
         precondition(page.path == "/ios.html" && page.fragment == "meteoair", page.absoluteString)
         precondition(page.query?.hasPrefix("version=") == true && page.query?.hasSuffix("&fly=46.31,10.24&weather=demo") == true, page.absoluteString)
         precondition(MeteocoolEnvironment.app.flightURL(query: "").query?.contains("&") == false)
-        precondition(MeteocoolEnvironment.staging.flightPageURL(query: "fly=1,2").absoluteString == "https://next.meteocool.com/meteoair.html?fly=1,2")
+        // meteoair's way back to the radar map (core's radarMapHref), and the pages that are meteoair's own.
+        for link in ["https://app.meteocool.com/ios.html?version=4.3.0", "https://app.meteocool.com/ios.html?layer=radar#",
+                     "https://next.meteocool.com/"] {
+            precondition(MapLink.leavesFlight(URL(string: link)!), link)
+        }
+        for link in [page.absoluteString, "https://app.meteocool.com/ios.html#MeteoAir", "https://next.meteocool.com/meteoair.html?fly=1,2",
+                     "https://example.com/", "about:blank"] {
+            precondition(!MapLink.leavesFlight(URL(string: link)!), link)
+        }
         let script = MapLink.openScript(search: "?a=\"</script>")!
         precondition(script.contains(#"["?a=\"<\/script>"][0]"#) || script.contains(#"["?a=\"</script>"][0]"#), script)
     }

@@ -1075,6 +1075,9 @@ final class NativeMapView: UIView, MKMapViewDelegate, NativeMapContext, UIGestur
                                      choose: { [weak self] capability in
                                          self?.dismissSheet { self?.setCapability(capability) }
                                      },
+                                     fly: { [weak self] in
+                                         self?.dismissSheet { self?.host?.openMeteoair() }
+                                     },
                                      close: { [weak self] in self?.dismissSheet() })
         presentSheet(UIHostingController(rootView: view), detents: [.medium(), .large()])
     }

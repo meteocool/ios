@@ -161,12 +161,6 @@ enum MeteocoolEnvironment: String, CaseIterable {
         return components.url!
     }
 
-    /// A flight's link on the website, for a browser: what the native map,
-    /// which has no flight, opens it as.
-    func flightPageURL(query: String) -> URL {
-        URL(string: "\(webHost)/meteoair.html" + (query.isEmpty ? "" : "?\(query)"))!
-    }
-
     /// Whether `host` serves one of the environments' web maps, so a link on
     /// it is a link to the map.
     /// demo.meteocool.com is one still: core retired the demo, and its old
