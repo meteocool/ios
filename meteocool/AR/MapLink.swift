@@ -83,6 +83,17 @@ enum MapLink {
         return components.percentEncodedQuery ?? ""
     }
 
+    /// Whether a page meteoair goes to is the radar map rather than its own:
+    /// on one of the app's hosts, and neither meteoair.html nor at
+    /// `#meteoair`. Where meteoair's way back leads (core's `radarMapHref`,
+    /// lib/studio/flightPage.ts), which over the native map is the native map.
+    static func leavesFlight(_ url: URL) -> Bool {
+        guard ["http", "https"].contains(url.scheme?.lowercased() ?? ""),
+              let host = url.host, MeteocoolEnvironment.isWebHost(host) else { return false }
+        return url.fragment?.lowercased() != "meteoair"
+            && !["/meteoair.html", "/meteoair"].contains(url.path.lowercased())
+    }
+
     /// JavaScript that opens a link's search in the map without reloading
     /// it: through `window.openLink` where core has it, and otherwise the way
     /// the browser's back button does, which core's urlState already follows.

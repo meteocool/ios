@@ -3,7 +3,7 @@
 //  meteocool
 //
 //  The layers button's panel: core's maps as tiles (`McLayerSwitcher.svelte`,
-//  `MiniMap.svelte`), and what the radar map draws over the radar, which
+//  `MiniMap.svelte`) with meteoair's among them, and what the radar map draws over the radar, which
 //  core keeps in its settings (`SettingsDialog.svelte`). The stations, the
 //  lightning and the mesocyclones are not among them: they switch only from
 //  the map, on the tray's stations pill and in the storm key, as core's do.
@@ -17,22 +17,27 @@ struct LayerSwitcherView: View {
     let setOn: (NativeMapLayer, Bool) -> Void
     let fromStart: Binding<Bool>
     let choose: (NativeMapModel.Capability) -> Void
+    /// To meteoair, the flight through the 3D map's storms, on a page of its own.
+    let fly: () -> Void
     let close: () -> Void
 
     /// Bumped on a switch, so the rows read the stored values again.
     @State private var revision = 0
 
-    private struct Tile: Identifiable {
-        let id: NativeMapModel.Capability
+    private struct Tile {
+        /// The map it chooses; nil for meteoair's, which is not a map.
+        let map: NativeMapModel.Capability?
         let label: String
     }
 
+    /// core's, in its order: meteoair's beside the 3D map, whose storms it flies through.
     private var tiles: [Tile] {
         [
-            Tile(id: .radar, label: "🌧 " + CoreStrings.t("rain_and_thunderstorms")),
-            Tile(id: .cells3d, label: "⛰ " + CoreStrings.t("storm_cells_3d")),
-            Tile(id: .precipitationTypes, label: "💧 " + CoreStrings.t("precipitation_types")),
-            Tile(id: .lightning, label: "⚡️ " + CoreStrings.t("lightning")),
+            Tile(map: .radar, label: "🌧 " + CoreStrings.t("rain_and_thunderstorms")),
+            Tile(map: .cells3d, label: "⛰ " + CoreStrings.t("storm_cells_3d")),
+            Tile(map: nil, label: "✈️ meteoair"),
+            Tile(map: .precipitationTypes, label: "💧 " + CoreStrings.t("precipitation_types")),
+            Tile(map: .lightning, label: "⚡️ " + CoreStrings.t("lightning")),
         ]
     }
 
@@ -92,9 +97,56 @@ struct LayerSwitcherView: View {
         }
     }
 
-    private func tile(_ tile: Tile, height: CGFloat) -> some View {
-        let active = model.capability == tile.id
-        return Button { choose(tile.id) } label: {
+    @ViewBuilder private func tile(_ tile: Tile, height: CGFloat) -> some View {
+        if let map = tile.map { mapTile(map, label: tile.label, height: height) } else { flightTile(label: tile.label, height: height) }
+    }
+
+    /// meteoair's: a sky at dusk and a plane taking off (core's `.cell.flight`).
+    private func flightTile(label: String, height: CGFloat) -> some View {
+        Button(action: fly) {
+            LinearGradient(colors: [Color(red: 0.05, green: 0.16, blue: 0.31), Color(red: 0.18, green: 0.43, blue: 0.70),
+                                    Color(red: 0.66, green: 0.79, blue: 0.92)],
+                           startPoint: .top, endPoint: .bottom)
+                .overlay {
+                    RadialGradient(colors: [Color(red: 1, green: 0.62, blue: 0.04).opacity(0.55), .clear],
+                                   center: UnitPoint(x: 0.7, y: 1.1), startRadius: 0, endRadius: height)
+                }
+                .frame(maxWidth: .infinity)
+                .frame(height: height)
+                .overlay {
+                    Image(systemName: "airplane.departure")
+                        .font(.system(size: 34, weight: .semibold))
+                        .foregroundStyle(.white.opacity(0.92))
+                        .shadow(color: .black.opacity(0.35), radius: 8, y: 4)
+                        .offset(y: -height * 0.12)
+                        .accessibilityHidden(true)
+                }
+                .overlay {
+                    LinearGradient(colors: [.clear, .black.opacity(0.45)], startPoint: .center, endPoint: .bottom)
+                }
+                .overlay(alignment: .bottomLeading) { tileLabel(label) }
+                .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Color.secondary.opacity(0.25), lineWidth: 1))
+                .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        }
+        .buttonStyle(PressScale())
+        .accessibilityLabel("meteoair")
+        .accessibilityIdentifier("nativeMap.layers.meteoair")
+    }
+
+    private func tileLabel(_ label: String) -> some View {
+        Text(label)
+            .scaledFont(15, weight: .semibold, relativeTo: .subheadline)
+            .foregroundStyle(.white)
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
+            .shadow(color: .black.opacity(0.5), radius: 2, y: 1)
+            .padding(10)
+    }
+
+    private func mapTile(_ map: NativeMapModel.Capability, label: String, height: CGFloat) -> some View {
+        let active = model.capability == map
+        return Button { choose(map) } label: {
             // The tile's size is its own; the picture fills it and is cut to it.
             Color.secondary.opacity(0.15)
                 .frame(maxWidth: .infinity)
@@ -103,21 +155,13 @@ struct LayerSwitcherView: View {
                     // A storm on that map, as it draws one (`LayerPreview-*`,
                     // taken by `testCaptureLayerPreviews`): what its colours
                     // mean, where a tint over the view said nothing.
-                    Image("LayerPreview-\(tile.id.rawValue)").resizable().scaledToFill()
+                    Image("LayerPreview-\(map.rawValue)").resizable().scaledToFill()
                 }
                 .overlay {
                     // The label's ground.
                     LinearGradient(colors: [.clear, .black.opacity(0.6)], startPoint: .center, endPoint: .bottom)
                 }
-                .overlay(alignment: .bottomLeading) {
-                    Text(tile.label)
-                        .scaledFont(15, weight: .semibold, relativeTo: .subheadline)
-                        .foregroundStyle(.white)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
-                        .shadow(color: .black.opacity(0.5), radius: 2, y: 1)
-                        .padding(10)
-                }
+                .overlay(alignment: .bottomLeading) { tileLabel(label) }
                 .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous)
                 .stroke(active ? Color.accentColor : Color.secondary.opacity(0.25), lineWidth: active ? 3 : 1))
@@ -126,9 +170,9 @@ struct LayerSwitcherView: View {
                 .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         }
         .buttonStyle(PressScale())
-        .accessibilityLabel(tile.label)
+        .accessibilityLabel(label)
         .accessibilityAddTraits(active ? .isSelected : [])
-        .accessibilityIdentifier("nativeMap.layers.map.\(tile.id.rawValue)")
+        .accessibilityIdentifier("nativeMap.layers.map.\(map.rawValue)")
     }
 
     private func section(_ title: String, @ViewBuilder _ rows: () -> some View) -> some View {

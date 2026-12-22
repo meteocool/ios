@@ -163,6 +163,9 @@ protocol NativeMapHost: AnyObject {
     func shareFromMap(_ share: MapShare, source: UIView?)
     /// Whether the AR view can be offered.
     var arAvailable: Bool { get }
+    /// meteoair, the flight through the 3D map's storms, over the map: the
+    /// web map's flight page, for as long as it is up.
+    func openMeteoair()
 }
 
 /// The layer switches the native map stores (`nativeMap.<rawValue>`).
