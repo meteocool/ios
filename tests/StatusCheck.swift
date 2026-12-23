@@ -16,6 +16,8 @@ struct StatusCheck {
            let reach = RadarReach(json: try! Data(contentsOf: URL(fileURLWithPath: arguments[2]))) {
             groundCoverage(coverage.statusCoverage(dwdReach: reach.dwd))
             northAmerica(coverage, reach)
+            recentNetworks(coverage, reach)
+            olderBackend(coverage)
         } else {
             fatalError("usage: check-status radar-coverage.json radar-wash.json")
         }
@@ -222,6 +224,80 @@ struct StatusCheck {
         for point in [at(38.08, -116.58), at(36.74, -109.52), at(46.06, -104.92)] { precondition(!washed(point)) }
     }
 
+    static func point(_ lat: Double, _ lon: Double) -> MKMapPoint {
+        MKMapPoint(CLLocationCoordinate2D(latitude: lat, longitude: lon))
+    }
+
+    /// Core's `networkAt.test.ts` and `coverage.test.ts` over Hungary,
+    /// Iceland, Malta, Austria, Romania and Spain, and past their borders.
+    static func recentNetworks(_ coverage: RadarCoverage, _ reach: RadarReach) {
+        func washed(_ point: MKMapPoint) -> Bool { reach.radar.contains(CGPoint(x: point.x, y: point.y), using: .evenOdd) }
+        let places: [String: [(name: String, lat: Double, lon: Double)]] = [
+            "hu": [("Budapest", 47.50, 19.04), ("Győr", 47.69, 17.63), ("Sopron", 47.68, 16.58), ("Szombathely", 47.23, 16.62),
+                   ("Miskolc", 48.10, 20.78), ("Salgótarján", 48.10, 19.80), ("Debrecen", 47.53, 21.63),
+                   ("Szeged", 46.25, 20.15), ("Pécs", 46.07, 18.23), ("Siófok", 46.90, 18.05), ("Uzhhorod", 48.62, 22.30),
+                   ("Maribor", 46.55, 15.65), ("Murska Sobota", 46.66, 16.17), ("Graz", 47.07, 15.44),
+                   ("Subotica", 46.10, 19.67)],
+            "is": [("Reykjavik", 64.15, -21.94), ("Akureyri", 65.68, -18.09), ("Ísafjörður", 66.07, -23.13),
+                   ("Egilsstaðir", 65.27, -14.40), ("Höfn", 64.25, -15.21), ("Vík", 63.42, -19.01), ("Grímsey", 66.54, -18.02)],
+            "mt": [("Valletta", 35.90, 14.51), ("Victoria on Gozo", 36.04, 14.24), ("Ragusa", 36.93, 14.73),
+                   ("Catania", 37.50, 15.09), ("Lampedusa", 35.50, 12.61)],
+            "at": [("Linz", 48.31, 14.29), ("Wels", 48.16, 14.02), ("Steyr", 48.04, 14.42), ("Liezen", 47.57, 14.24)],
+            "ro": [("Bucharest", 44.43, 26.10), ("Constanța", 44.18, 28.63), ("Iași", 47.16, 27.59),
+                   ("Timișoara", 45.75, 21.23), ("Oradea", 47.05, 21.93), ("Cluj-Napoca", 46.77, 23.59),
+                   ("Sibiu", 45.80, 24.15), ("Satu Mare", 47.79, 22.88), ("Belgrade", 44.79, 20.45), ("Sofia", 42.70, 23.32),
+                   ("Ruse", 43.85, 25.97), ("Varna", 43.21, 27.91), ("Chișinău", 47.01, 28.86), ("Chernivtsi", 48.29, 25.94)],
+            "es": [("Madrid", 40.42, -3.70), ("Seville", 37.39, -5.98), ("Málaga", 36.72, -4.42), ("Palma", 39.57, 2.65),
+                   ("Barcelona", 41.39, 2.17), ("Bilbao", 43.26, -2.93), ("Zaragoza", 41.65, -0.89),
+                   ("Valencia", 39.47, -0.38), ("A Coruña", 43.36, -8.41), ("Porto", 41.15, -8.61), ("Coimbra", 40.21, -8.43),
+                   ("Faro", 37.02, -7.93), ("Tangier", 35.77, -5.80), ("Gibraltar", 36.14, -5.35), ("Oran", 35.70, -0.63)],
+        ]
+        for (code, named) in places {
+            for place in named {
+                let point = point(place.lat, place.lon)
+                let network = coverage.network(at: point)
+                precondition(network == code, "\(place.name) is \(network ?? "nobody")'s, not \(code)'s")
+                precondition(!washed(point), "\(place.name) is washed")
+                precondition(coverage.touchesRadar(MKMapRect(origin: point, size: MKMapSize(width: 1, height: 1))), place.name)
+            }
+        }
+        for (name, lat, lon) in [("Lisbon", 38.72, -9.14), ("Algiers", 36.75, 3.06), ("Las Palmas", 28.10, -15.40), ("Odesa", 46.48, 30.72),
+                                 ("Skopje", 42.00, 21.43), ("Tórshavn", 62.01, -6.77), ("Palermo", 38.12, 13.36), ("Tripoli", 32.89, 13.19)] {
+            precondition(coverage.network(at: point(lat, lon)) == nil, "\(name) is nobody's")
+            precondition(washed(point(lat, lon)), "\(name) is not washed")
+        }
+        // Every network has an extent to be drawn in.
+        for code in coverage.domains.keys { precondition(RadarCoverage.extents[code] != nil, "\(code) has no extent") }
+    }
+
+    /// Core's `ground.test.ts`: a backend can be older than the app. It does
+    /// not know the newest networks, and refuses a request that names one.
+    static func olderBackend(_ bundled: RadarCoverage) {
+        let barcelona = point(41.39, 2.17), valletta = point(35.90, 14.51)
+        // Before the backend has said anything, a recent network is not named.
+        precondition(!bundled.confirmed && bundled.absent.isEmpty)
+        precondition(bundled.network(at: barcelona) == "es" && !bundled.serves("es") && bundled.serves("fr"))
+        // A backend with every network lets each be named.
+        let whole = RadarCoverage(domains: bundled.domains, confirmed: true)
+        precondition(RadarCoverage.recentNetworks.allSatisfy(whole.serves))
+        // One without them, Spain's ground France's: that is drawn and named there.
+        var domains = bundled.domains
+        let ground = CGMutablePath()
+        ground.addPath(domains["fr"]!.exclusive)
+        ground.addPath(domains["es"]!.exclusive)
+        domains["fr"] = .init(exclusive: ground, exclusiveBounds: domains["fr"]!.exclusiveBounds.union(domains["es"]!.exclusiveBounds),
+                              dwdHole: domains["fr"]!.dwdHole)
+        for code in RadarCoverage.recentNetworks { domains[code] = nil }
+        let older = RadarCoverage(domains: domains, confirmed: true)
+        precondition(older.absent == RadarCoverage.recentNetworks)
+        precondition(older.network(at: barcelona) == "fr" && older.serves("fr"))
+        precondition(older.network(at: valletta) == nil)
+        precondition(!older.absent.contains(where: older.serves))
+        // Malta is then ground without radar, and no other network's grid reaches it.
+        let malta = MKMapRect(origin: valletta, size: MKMapSize(width: 1, height: 1))
+        precondition(whole.touchesRadar(malta) && !older.touchesRadar(malta))
+    }
+
     static func groundCoverage(_ coverage: StatusRules.Coverage) {
         let poland = Extent(19, 51.5, 21, 52.5), bavaria = Extent(11, 48, 12.5, 48.8)
         let pl = component("radar", .down, "pl")
@@ -235,7 +311,7 @@ struct StatusCheck {
         // The outage of 2026-11-12: EUMETNET's feed stopped, every network
         // and its forecast down, DWD's fine.
         let networks = coverage.keys.filter { $0 != "de" && $0 != "us" }.sorted()
-        precondition(networks.count == 15, "\(networks)")
+        precondition(networks.count == 21, "\(networks)")
         let eumetnetDown = status([component("radar", .ok, "de"), component("forecast", .ok, "de")]
             + networks.flatMap { [component("radar", .down, $0), StatusComponent(kind: "forecast", domain: $0, state: .down, newest: nil)] })
         // A German screen to its borders hears nothing unasked.

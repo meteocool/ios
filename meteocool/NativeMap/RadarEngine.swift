@@ -22,6 +22,9 @@ final class RadarEngine {
     var onStep: ((Int) -> Void)?
     /// Called when the series was loaded again.
     var onSeries: ((RadarSeries) -> Void)?
+    /// Called when the backend turned out to have other networks than were
+    /// taken for granted, which moves the ground between them.
+    var onCoverage: (() -> Void)?
     /// Called when the chosen product has no frame at all (`givesUpChoice`).
     var onGaveUp: ((RadarProduct) -> Void)?
     /// Called when the archive refused a window (not kept, too long).
@@ -79,6 +82,9 @@ final class RadarEngine {
     /// The point of the request on its way.
     private var requestedPoint: CLLocationCoordinate2D?
     private var seriesNetwork: String?
+    /// The network of the last request, named or not.
+    private var requestedNetwork: String?
+    private var coverageTask: URLSessionDataTask?
     private var seriesRetry: Timer?
     private var refreshAt: Date?
     private var refreshTimer: Timer?
@@ -162,6 +168,7 @@ final class RadarEngine {
         // The socket's pokes keep the series fresh; this is for when it is
         // down. A window's past does not change.
         if window == nil, Date().timeIntervalSince(seriesLoaded) > 180 { load() }
+        if !coverage.confirmed { loadCoverage() }
         updateOpacity()
     }
 
@@ -170,6 +177,10 @@ final class RadarEngine {
         endpoints = next
         store.setBase(next.tiles)
         series = nil
+        // Another backend may have other networks: until it says so, the app's own ground.
+        coverageTask?.cancel()
+        coverageTask = nil
+        adopt(.bundled())
         if running { wake() }
     }
 
@@ -296,9 +307,15 @@ final class RadarEngine {
         series?.networks?["us"] != nil ? product.allTimeseriesProducts : product.timeseriesProducts
     }
 
+    /// The network drawing at `point`, where a request may name it (core's
+    /// `getPosition`).
+    private var servedNetwork: String? {
+        point.flatMap { coverage.network(at: MKMapPoint($0)) }.flatMap { coverage.serves($0) ? $0 : nil }
+    }
+
     func load() {
         let point = self.point
-        let network = point.flatMap { coverage.network(at: MKMapPoint($0)) }
+        let network = servedNetwork
         let products = requestedProducts
         let window = self.window
         let url = window.map { endpoints.timeseries(window: $0, network: network, products: products) }
@@ -311,6 +328,7 @@ final class RadarEngine {
         seriesRetry?.invalidate()
         seriesLoaded = Date()
         requestedPoint = point
+        requestedNetwork = network
         // A stalled answer is asked again soon rather than after a minute.
         var request = URLRequest(url: url)
         request.timeoutInterval = 15
@@ -348,6 +366,8 @@ final class RadarEngine {
                 self.processedTimes = (built.max(), ConnectionRules.cadence(processedTimes: built))
                 self.compose()
                 self.onSeries?(series)
+                // A network missing a moment ago has a frame: the backend has it now.
+                if self.coverage.absent.contains(where: { series.networks?[$0]?.isEmpty == false }) { self.loadCoverage() }
                 if self.product.isWhole, series.products?[self.product.rawValue]?.isEmpty ?? true {
                     self.onGaveUp?(self.product)
                 }
@@ -393,18 +413,34 @@ final class RadarEngine {
         updateOpacity()
     }
 
+    /// Which networks the backend has, and the ground each draws on. Asked
+    /// again by the ticker until it has answered.
     private func loadCoverage() {
-        URLSession.meteocool.dataTask(with: endpoints.coverage) { [weak self] data, response, _ in
-            guard (response as? HTTPURLResponse)?.statusCode == 200, let data, let coverage = RadarCoverage(json: data) else { return }
+        guard coverageTask == nil else { return }
+        let endpoints = self.endpoints
+        coverageTask = URLSession.meteocool.dataTask(with: endpoints.coverage) { [weak self] data, response, _ in
+            let coverage = (response as? HTTPURLResponse)?.statusCode == 200
+                ? data.flatMap { RadarCoverage(json: $0, confirmed: true) } : nil
             Task { @MainActor in
-                guard let self else { return }
-                self.coverage = coverage
-                self.compositor.setCoverage(coverage)
-                if let step = self.player.step { self.display(self.frame(for: step)) }
-                self.renderer?.setNeedsDisplay()
-                self.schedulePrepare()
+                guard let self, endpoints == self.endpoints else { return }
+                self.coverageTask = nil
+                guard let coverage else { return }
+                self.adopt(coverage)
+                // The point's readings were asked of another network, or of none.
+                if self.running, self.requestedPoint != nil, self.servedNetwork != self.requestedNetwork { self.load() }
             }
-        }.resume()
+        }
+        coverageTask?.resume()
+    }
+
+    private func adopt(_ next: RadarCoverage) {
+        let moved = next.absent != coverage.absent
+        coverage = next
+        compositor.setCoverage(next)
+        if let step = player.step { display(frame(for: step)) }
+        renderer?.setNeedsDisplay()
+        schedulePrepare()
+        if moved { onCoverage?() }
     }
 
     /// Several nudges in a row fetch the series once.
@@ -754,7 +790,9 @@ final class RadarEngine {
     private static let networkCredits = [
         "ch": "© MeteoSwiss", "fr": "© Météo-France", "cz": "© ČHMÚ", "pl": "© IMGW-PIB", "be": "© RMI, © VMM",
         "sk": "© SHMÚ", "lt": "© LHMT", "ee": "© Keskkonnaagentuur", "ie": "© Met Éireann (CC BY 4.0)", "hr": "© DHMZ",
-        "dk": "© DMI", "nl": "© KNMI", "fi": "© FMI", "se": "© SMHI", "no": "© MET Norway", "us": noaaCredit,
+        "dk": "© DMI", "nl": "© KNMI", "fi": "© FMI", "se": "© SMHI", "no": "© MET Norway",
+        "hu": "© HungaroMet", "is": "© Icelandic Meteorological Office", "mt": "© Malta MET Office",
+        "at": "© GeoSphere Austria, Meteopress", "ro": "© ANM", "es": "© AEMET", "us": noaaCredit,
     ]
 
     /// Who a network's radar is from.

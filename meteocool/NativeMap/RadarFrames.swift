@@ -318,12 +318,12 @@ struct RadarTimeline: Sendable {
     static let empty = RadarTimeline(steps: [], gridNow: 0, now: nil, lastPlayable: nil, layers: [:], dbz: [:], serverTime: 0)
 
     /// The networks with a place in the composite, in core's priority order.
-    static let europeanNetworks = ["ch", "fr", "cz", "pl", "be", "sk", "lt", "ee", "ie", "hr", "dk", "nl", "fi", "se", "no"]
-    /// The networks meteocool's nowcast runs for (core's `NOWCAST_DOMAINS`,
-    /// `lib/nowcast.ts`): all of them, Ireland's too since ng rebuilt
-    /// Dublin's clutter map. Always on: core's setting for it is gone.
+    static let europeanNetworks = ["ch", "fr", "cz", "pl", "be", "sk", "lt", "ee", "ie", "hr", "dk", "nl", "fi", "se", "no",
+                                   "hu", "is", "mt", "at", "ro", "es"]
     static let networks = europeanNetworks + ["us"]
-    static let nowcastNetworks = networks
+    /// The networks meteocool's nowcast runs for (core's `NOWCAST_DOMAINS`,
+    /// `lib/nowcast.ts`): all but Iceland, which has radar and no forecast.
+    static let nowcastNetworks = networks.filter { $0 != "is" }
 
     init(steps: [Int], gridNow: Int, now: Int?, lastPlayable: Int?, layers: [Int: [RadarLayer]], dbz: [Int: Double],
          serverTime: Int, replay: Bool = false, product: RadarProduct = .hx, drawn: RadarProduct = .hx,
