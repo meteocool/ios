@@ -54,8 +54,10 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         open(userActivity, in: window?.rootViewController as? ViewController)
     }
 
-    /// Opens a shared map link (a universal link on app.meteocool.com) in
-    /// the map, and a flight's link (meteoair.html) in its meteoair mode.
+    /// Opens a shared map link (a universal link on one of the hosts
+    /// meteocool.entitlements claims) in the map, and a flight's link
+    /// (meteoair.html) in its meteoair mode. The host does not choose the
+    /// environment: the link opens on the one set under Mode.
     /// Anything else, on another host or page, is ignored.
     private func open(_ activity: NSUserActivity, in map: ViewController?) {
         guard activity.activityType == NSUserActivityTypeBrowsingWeb, let url = activity.webpageURL else { return }

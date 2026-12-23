@@ -170,6 +170,19 @@ enum MeteocoolEnvironment: String, CaseIterable {
         return host == "demo.meteocool.com" || allCases.contains { URL(string: $0.webHost)?.host == host }
     }
 
+    /// The website's hosts, whose shared links open in the app too. No
+    /// environment loads its map from them, so they are not web hosts.
+    private static let websiteHosts: Set<String> = [
+        "meteocool.com", "www.meteocool.com", "meteocool.de", "www.meteocool.de",
+    ]
+
+    /// Whether a link on `host` is one the app opens: the environments' web
+    /// maps and the website. The app claims these hosts' universal links in
+    /// meteocool.entitlements, apart from the retired demo's.
+    static func isLinkHost(_ host: String) -> Bool {
+        isWebHost(host) || websiteHosts.contains(host.lowercased())
+    }
+
     private func page(query: [String: String] = [:]) -> URL {
         let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0"
         var components = URLComponents(string: "\(webHost)/ios.html")!
