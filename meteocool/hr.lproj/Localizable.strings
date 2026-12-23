@@ -179,14 +179,19 @@
 "source_noaa" = "Radar SAD, vlastiti prolazi svakog radara (NEXRAD Level III) · javno dobro; obradio meteocool, stoga to nisu izvorni podaci NOAA-e";
 "source_noaa_mrms" = "Radar SAD i južna Kanada: kompozit, maksimum stupca, vrhovi odjeka, VIL i 3D volumeni · javno dobro; obradio meteocool, stoga to nisu izvorni podaci NOAA-e";
 "source_environment_canada" = "Radar južna Kanada, u mozaiku MRMS · Canadian radar data was provided courtesy of Environment Canada";
+"source_stations" = "Meteorološke postaje izvan Njemačke, od EUMETNET-a i meteoroloških službi njegovih članica · CC BY 4.0, izmijenjeno";
 "source_blitzortung" = "Munje · CC BY-SA 4.0, izmijenjeno";
+"source_eumetsat" = "Satelitski oblaci · Sadrži izmijenjene podatke Meteosat EUMETSAT-a, obradio KNMI (MTG-CPP) · CC BY 4.0";
 "source_openmeteo" = "Usporedba modela · CC BY 4.0";
 "source_osm" = "Podaci podloge karte · ODbL";
 "source_protomaps" = "Pločice podloge karte";
+"source_versatiles" = "Satelitska karta · Sadrži izmijenjene podatke Copernicus Sentinel (CC BY 4.0), NASA Blue Marble (javno dobro) i zračne snimke nacionalnih kartografskih agencija. Dodirni za sve izvore i njihove licence.";
 "source_eumetnet" = "Radar svih gore navedenih mreža osim njemačke, američke i kanadske, dostavljeno putem ove usluge";
 "source_mapterhorn" = "Teren na 3D karti · otvoreni visinski podaci, uglavnom CC BY 4.0. Dodirni za sve izvore.";
+"source_matplotlib" = "Viridis, by Nathaniel J. Smith, Stéfan van der Walt and Eric Firing · CC0";
 "source_freepik" = "Artwork designed by Freepik";
 "source_gorbachev" = "Ikone legende";
+"source_aircraft" = "Zrakoplov u meteoairu: „Airbus A320 Lufthansa With cockpit interior” · CC BY 4.0, izmijenjeno";
 
 /* Open-source licences (Licences.json, LicenceViewController) */
 "open_source_header" = "Licence otvorenog koda";
