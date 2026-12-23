@@ -176,6 +176,12 @@
 "source_fmi" = "Radar Soome · CC BY 4.0, muudetud";
 "source_smhi" = "Radar Rootsi · CC BY 4.0, muudetud";
 "source_met_norway" = "Radar Norra · Põhineb MET Norway andmetel. NLOD 2.0 / CC BY 4.0, muudetud";
+"source_hungaromet" = "Radar Ungari · Database: Meteorological Database, HungaroMet Nonprofit Zrt., with own elements added. CC BY 4.0, muudetud";
+"source_imo" = "Radar Island · CC BY 4.0, muudetud, alla laaditud kaardil näidatud skaneerimise ajal";
+"source_malta_met" = "Radar Malta · CC BY 4.0, muudetud";
+"source_geosphere" = "Radar Austria (Hochficht) · CC BY 4.0, muudetud";
+"source_anm" = "Radar Rumeenia · CC BY 4.0, muudetud";
+"source_aemet" = "Radar Hispaania · CC BY 4.0, muudetud";
 "source_noaa" = "Radar Ameerika Ühendriigid, iga radari enda ringskaneeringud (NEXRAD Level III) · avalik omand; meteocooli töödeldud, seega mitte NOAA algandmed";
 "source_noaa_mrms" = "Radar Ameerika Ühendriigid ja Lõuna-Kanada: liitpilt, sambamaksimum, kajade ülapiirid, VIL ja 3D-mahud · avalik omand; meteocooli töödeldud, seega mitte NOAA algandmed";
 "source_environment_canada" = "Radar Lõuna-Kanada, MRMS-mosaiigis · Canadian radar data was provided courtesy of Environment Canada";
@@ -183,7 +189,7 @@
 "source_openmeteo" = "Mudelite võrdlus · CC BY 4.0";
 "source_osm" = "Aluskaardi andmed · ODbL";
 "source_protomaps" = "Aluskaardi paanid";
-"source_eumetnet" = "Radar kõigist ülaltoodud võrkudest peale Saksamaa, Ameerika Ühendriikide ja Kanada oma, edastatud selle kaudu";
+"source_eumetnet" = "Radar kõigist ülaltoodud võrkudest peale Saksamaa, Austria, Ameerika Ühendriikide ja Kanada oma, edastatud selle kaudu";
 "source_mapterhorn" = "Maastik 3D-kaardil · avatud kõrgusandmed, enamasti CC BY 4.0. Puuduta, et näha kõiki allikaid.";
 "source_freepik" = "Graafika: Freepik";
 "source_gorbachev" = "Legendi ikoonid";

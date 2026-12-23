@@ -176,6 +176,12 @@
 "source_fmi" = "Radar Finland · CC BY 4.0, bewerkt";
 "source_smhi" = "Radar Zweden · CC BY 4.0, bewerkt";
 "source_met_norway" = "Radar Noorwegen · Gebaseerd op gegevens van MET Norway. NLOD 2.0 / CC BY 4.0, bewerkt";
+"source_hungaromet" = "Radar Hongarije · Database: Meteorological Database, HungaroMet Nonprofit Zrt., with own elements added. CC BY 4.0, bewerkt";
+"source_imo" = "Radar IJsland · CC BY 4.0, bewerkt, gedownload op het scantijdstip dat de kaart toont";
+"source_malta_met" = "Radar Malta · CC BY 4.0, bewerkt";
+"source_geosphere" = "Radar Oostenrijk (Hochficht) · CC BY 4.0, bewerkt";
+"source_anm" = "Radar Roemenië · CC BY 4.0, bewerkt";
+"source_aemet" = "Radar Spanje · CC BY 4.0, bewerkt";
 "source_noaa" = "Radar Verenigde Staten, de eigen sweeps van elke radar (NEXRAD Level III) · publiek domein; bewerkt door meteocool, dus niet de oorspronkelijke gegevens van NOAA";
 "source_noaa_mrms" = "Radar Verenigde Staten en Zuid-Canada: composiet, kolommaximum, echotops, VIL en 3D-volumes · publiek domein; bewerkt door meteocool, dus niet de oorspronkelijke gegevens van NOAA";
 "source_environment_canada" = "Radar Zuid-Canada, in het MRMS-mozaïek · Canadian radar data was provided courtesy of Environment Canada";
@@ -183,7 +189,7 @@
 "source_openmeteo" = "Modelvergelijking · CC BY 4.0";
 "source_osm" = "Basiskaartgegevens · ODbL";
 "source_protomaps" = "Basiskaarttegels";
-"source_eumetnet" = "Radar van elk netwerk hierboven behalve dat van Duitsland, de Verenigde Staten en Canada, via deze bron geleverd";
+"source_eumetnet" = "Radar van elk netwerk hierboven behalve dat van Duitsland, Oostenrijk, de Verenigde Staten en Canada, via deze bron geleverd";
 "source_mapterhorn" = "Terrein in de 3D-kaart · open hoogtegegevens, meest CC BY 4.0. Tik voor alle bronnen.";
 "source_freepik" = "Artwork designed by Freepik";
 "source_gorbachev" = "Legendapictogrammen";

@@ -176,6 +176,12 @@
 "source_fmi" = "Tutka Suomi · CC BY 4.0, muokattu";
 "source_smhi" = "Tutka Ruotsi · CC BY 4.0, muokattu";
 "source_met_norway" = "Tutka Norja · Perustuu MET Norwayn tietoihin. NLOD 2.0 / CC BY 4.0, muokattu";
+"source_hungaromet" = "Tutka Unkari · Database: Meteorological Database, HungaroMet Nonprofit Zrt., with own elements added. CC BY 4.0, muokattu";
+"source_imo" = "Tutka Islanti · CC BY 4.0, muokattu, ladattu kartalla näkyvänä keilausaikana";
+"source_malta_met" = "Tutka Malta · CC BY 4.0, muokattu";
+"source_geosphere" = "Tutka Itävalta (Hochficht) · CC BY 4.0, muokattu";
+"source_anm" = "Tutka Romania · CC BY 4.0, muokattu";
+"source_aemet" = "Tutka Espanja · CC BY 4.0, muokattu";
 "source_noaa" = "Tutka Yhdysvallat, kunkin tutkan omat pyyhkäisyt (NEXRAD Level III) · public domain; meteocoolin muokkaamia, joten ne eivät ole NOAA:n alkuperäisiä tietoja";
 "source_noaa_mrms" = "Tutka Yhdysvallat ja Etelä-Kanada: yhdistelmä, pylväsmaksimi, kaikujen huiput, VIL ja 3D-tilavuudet · public domain; meteocoolin muokkaamia, joten ne eivät ole NOAA:n alkuperäisiä tietoja";
 "source_environment_canada" = "Tutka Etelä-Kanada, osana MRMS-mosaiikkia · Canadian radar data was provided courtesy of Environment Canada";
@@ -183,7 +189,7 @@
 "source_openmeteo" = "Mallivertailu · CC BY 4.0";
 "source_osm" = "Taustakartan tiedot · ODbL";
 "source_protomaps" = "Taustakartan tiilet";
-"source_eumetnet" = "Tutka kaikista yllä olevista verkoista paitsi Saksan, Yhdysvaltojen ja Kanadan, toimitettu sen kautta";
+"source_eumetnet" = "Tutka kaikista yllä olevista verkoista paitsi Saksan, Itävallan, Yhdysvaltojen ja Kanadan, toimitettu sen kautta";
 "source_mapterhorn" = "Maasto 3D-kartalla · avoimet korkeustiedot, enimmäkseen CC BY 4.0. Napauta nähdäksesi kaikki lähteet.";
 "source_freepik" = "Artwork designed by Freepik";
 "source_gorbachev" = "Selitteen kuvakkeet";

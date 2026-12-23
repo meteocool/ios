@@ -176,6 +176,12 @@
 "source_fmi" = "Suomijos radaras · CC BY 4.0, su pakeitimais";
 "source_smhi" = "Švedijos radaras · CC BY 4.0, su pakeitimais";
 "source_met_norway" = "Norvegijos radaras · Pagal MET Norway duomenis. NLOD 2.0 / CC BY 4.0, su pakeitimais";
+"source_hungaromet" = "Vengrijos radaras · Database: Meteorological Database, HungaroMet Nonprofit Zrt., with own elements added. CC BY 4.0, su pakeitimais";
+"source_imo" = "Islandijos radaras · CC BY 4.0, su pakeitimais, atsisiųsta žemėlapyje rodomu skenavimo laiku";
+"source_malta_met" = "Maltos radaras · CC BY 4.0, su pakeitimais";
+"source_geosphere" = "Austrijos radaras (Hochficht) · CC BY 4.0, su pakeitimais";
+"source_anm" = "Rumunijos radaras · CC BY 4.0, su pakeitimais";
+"source_aemet" = "Ispanijos radaras · CC BY 4.0, su pakeitimais";
 "source_noaa" = "JAV radaras, kiekvieno radaro skenavimai (NEXRAD Level III) · viešasis domenas; apdoroti meteocool, todėl tai nėra NOAA originalūs duomenys";
 "source_noaa_mrms" = "JAV ir pietų Kanados radaras: kompozitas, stulpelio maksimumas, aido viršūnės, VIL ir 3D tūriai · viešasis domenas; apdoroti meteocool, todėl tai nėra NOAA originalūs duomenys";
 "source_environment_canada" = "Pietų Kanados radarai, MRMS mozaikoje · Canadian radar data was provided courtesy of Environment Canada";
@@ -183,7 +189,7 @@
 "source_openmeteo" = "Modelių palyginimas · CC BY 4.0";
 "source_osm" = "Fono žemėlapio duomenys · ODbL";
 "source_protomaps" = "Fono žemėlapio plytelės";
-"source_eumetnet" = "Visų aukščiau išvardytų tinklų, išskyrus Vokietijos, JAV ir Kanados, radarai, gaunami per jį";
+"source_eumetnet" = "Visų aukščiau išvardytų tinklų, išskyrus Vokietijos, Austrijos, JAV ir Kanados, radarai, gaunami per jį";
 "source_mapterhorn" = "Reljefas 3D žemėlapyje · atvirieji aukščių duomenys, daugiausia CC BY 4.0. Bakstelėk, kad pamatytum visus šaltinius.";
 "source_freepik" = "Artwork designed by Freepik";
 "source_gorbachev" = "Legendos piktogramos";
