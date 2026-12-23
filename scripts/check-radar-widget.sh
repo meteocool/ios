@@ -20,7 +20,7 @@ sdk="$(xcrun --sdk iphonesimulator --show-sdk-path)"
 xcrun --sdk iphonesimulator swiftc -parse-as-library -swift-version 6 -sdk "$sdk" \
     -target arm64-apple-ios18.0-simulator \
     meteocool/NativeMap/{RadarFrames,RadarWindow,RadarCoverage,RadarPixels,ColumnValues,PreviewTileRules,PlaybackRules,RadarTileStore,RadarCompositor,NativeMapEndpoints}.swift \
-    Shared/*.swift meteocool/AR/Colormaps.swift \
+    meteocool/NativeMap/Point/SectionRules.swift Shared/*.swift meteocool/AR/Colormaps.swift \
     meteocool/lib/Environment.swift meteocool/lib/NetworkHelper.swift \
     RainActivity/RainChart.swift RainActivity/Widgets/{RadarMapWidget,RadarMapLayout,RadarMapImage,NativeWidgetMap,RainPlacesWidget,RainClockWidget,RainEntry,WidgetParts,WidgetStore,WidgetPlace,WidgetOptions,WidgetIntents,PreviewCard,RainForecast+Widgets}.swift \
     tests/WidgetReviewCheck.swift tests/NativeWidgetMapCheck.swift tests/RadarMapLayoutCheck.swift \
