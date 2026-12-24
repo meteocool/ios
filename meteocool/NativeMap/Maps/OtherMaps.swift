@@ -4,7 +4,8 @@
 //
 //  core's other flat maps: precipitation types (`PrecipitationTypesCapability`)
 //  and lightning (`LightningCapability`, `LightningChart.svelte`), and the bar
-//  each puts where the radar's tray is (`BottomToolbar.svelte`).
+//  each puts where the radar's tray is (`BottomToolbar.svelte`). The clouds
+//  map is in CloudsMap.swift, its bar in this one's.
 //
 
 import Combine
@@ -525,6 +526,7 @@ struct OtherMapTray: View {
             switch model.capability {
             case .precipitationTypes: bar { precipTypes }
             case .lightning: bar { LightningLegend(theme: theme) }
+            case .clouds: bar { CloudsTray(model: model, theme: theme) }
             default: EmptyView()
             }
         }

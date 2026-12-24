@@ -350,15 +350,29 @@ struct RadarLegend: View {
 /// under its colour and the unit after the last. Not a toggle: there are no
 /// pictograms for a height.
 struct ColumnLegend: View {
-    let encoding: ColumnEncoding
+    let scale: ColumnScale
     let theme: ChromeTheme
+    /// What it measures, and between which ends, for VoiceOver.
+    let label: String
+
+    init(encoding: ColumnEncoding, theme: ChromeTheme) {
+        let scale = encoding.scale, legend = scale.legend()
+        self.init(scale: scale, theme: theme,
+                  label: CoreStrings.t(encoding == .echoTop ? "chrome.scales.echotop" : "chrome.scales.vil",
+                                       ["min": Self.format(legend.min), "max": Self.format(legend.max)]))
+    }
+
+    /// Any scale of the kind: the clouds map's tops have their own.
+    init(scale: ColumnScale, theme: ChromeTheme, label: String) {
+        (self.scale, self.theme, self.label) = (scale, theme, label)
+    }
 
     /// As the dBZ strip's: a tick this close to the end runs into the one
     /// before once the unit is on it, so it is left off.
     private static let endClearance = 0.95
 
     private var legend: (colours: [(at: Double, colour: ValueColour)], ticks: [(value: Double, at: Double)], min: Double, max: Double) {
-        encoding.scale.legend()
+        scale.legend()
     }
 
     var body: some View {
@@ -379,9 +393,8 @@ struct ColumnLegend: View {
         }
         .frame(height: 28)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(CoreStrings.t(encoding == .echoTop ? "chrome.scales.echotop" : "chrome.scales.vil",
-                                          ["min": Self.format(legend.min), "max": Self.format(legend.max)]))
-        .accessibilityValue(encoding.scale.unit)
+        .accessibilityLabel(label)
+        .accessibilityValue(scale.unit)
         .accessibilityIdentifier("nativeMap.columnLegend")
     }
 
@@ -397,7 +410,7 @@ struct ColumnLegend: View {
                         .scaledFont(11, weight: .semibold, relativeTo: .caption2, digits: true)
                         .foregroundStyle(theme.text)
                     if last {
-                        Text(encoding.scale.unit).scaledFont(8, weight: .medium, relativeTo: .caption2).foregroundStyle(theme.text2)
+                        Text(scale.unit).scaledFont(8, weight: .medium, relativeTo: .caption2).foregroundStyle(theme.text2)
                     }
                 }
                 .fixedSize()

@@ -2046,6 +2046,27 @@ final class NativeMapUITests: XCTestCase {
         XCTAssertTrue(chart.waitForExistence(timeout: 5))
     }
 
+    /// The clouds map: by kind until the heights are picked, each with its
+    /// legend, and among the maps in the layer switcher.
+    func testCloudsMapIsColouredByKindOrHeight() {
+        launch(link: "?latLonZ=48.5,10.0,4.5&layer=clouds")
+        let tray = element("nativeMap.otherTray")
+        XCTAssertTrue(tray.waitForExistence(timeout: 20), "The clouds map")
+        XCTAssertTrue(element("nativeMap.clouds.typeLegend").waitForExistence(timeout: 5), "Coloured by kind first")
+        XCTAssertTrue(element("nativeMap.lastUpdated").waitForExistence(timeout: 30), "A picture has landed")
+        screenshot("clouds by type")
+        tray.buttons["Height"].firstMatch.tap()
+        let heights = element("nativeMap.columnLegend")
+        XCTAssertTrue(heights.waitForExistence(timeout: 5), "The heights' legend")
+        XCTAssertTrue(heights.label.contains("16 km"), "Said: \(heights.label)")
+        XCTAssertFalse(element("nativeMap.clouds.typeLegend").exists)
+        screenshot("clouds by height")
+        // Among the maps in the layer switcher, and chosen there.
+        openLayers()
+        XCTAssertTrue(element("nativeMap.layers.map.clouds").waitForExistence(timeout: 5))
+        XCTAssertTrue(element("nativeMap.layers.map.clouds").isSelected)
+    }
+
     func testPrecipitationTypesMapSaysHowOld() {
         launch()
         waitForSeries()
@@ -2056,11 +2077,11 @@ final class NativeMapUITests: XCTestCase {
         screenshot("precipitation types")
     }
 
-    /// The lightning and precipitation types maps: each with its legend, no
+    /// The lightning, precipitation types and clouds maps: each with its legend, no
     /// point menu (core's is the radar's), and the layer switcher goes back
     /// to the radar and its player.
     func testOtherMapsKeepTheirLegendAndGoBackToTheRadar() {
-        for (layer, legend) in [("lightning", "Minutes"), ("precipTypes", "Rain")] {
+        for (layer, legend) in [("lightning", "Minutes"), ("precipTypes", "Rain"), ("clouds", "Veil")] {
             launch(link: "?latLonZ=48.14,11.58,7&layer=\(layer)")
             let tray = element("nativeMap.otherTray")
             XCTAssertTrue(tray.waitForExistence(timeout: 20), layer)
@@ -2521,7 +2542,8 @@ final class NativeMapUITests: XCTestCase {
         // The pinned window's storms; the types of precipitation are live
         // only, over central Europe.
         let maps = [("radar", "?latLonZ=\(here),8", true), ("cells3d", "?latLonZ=\(here),8&pitch=55&bearing=-25", true),
-                    ("precipTypes", "?latLonZ=54.9,11.2,7.5", false), ("lightning", "?latLonZ=\(here),8.5", true)]
+                    ("precipTypes", "?latLonZ=54.9,11.2,7.5", false), ("lightning", "?latLonZ=\(here),8.5", true),
+                    ("clouds", "?latLonZ=45.5,8.5,5.5", false)]
         for (layer, link, pinned) in maps where wanted == "1" || wanted.split(separator: ",").contains(Substring(layer)) {
             launch(link: link + "&layer=\(layer)", pinned: pinned)
             RunLoop.current.run(until: Date().addingTimeInterval(15))
