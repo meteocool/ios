@@ -1,0 +1,4 @@
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "Chcesz dostawać ostrzeżenia przed deszczem w miejscu, w którym jesteś. Wybierz „Zawsze pozwalaj”, aby powiadomienia działały.";
+"NSLocationAlwaysUsageDescription" = "Chcesz dostawać ostrzeżenia przed deszczem w miejscu, w którym jesteś. Wybierz „Zawsze pozwalaj”, aby powiadomienia działały.";
+"NSLocationWhenInUseUsageDescription" = "Pokazuje twoją lokalizację na mapie pogodowej.";
+"NSCameraUsageDescription" = "Widok burz AR nakłada burze 3D z radaru na obraz z aparatu, dzięki czemu wiesz, na którą burzę patrzysz.";

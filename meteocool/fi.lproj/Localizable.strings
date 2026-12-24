@@ -54,7 +54,7 @@
 
 /*footer*/
 "footer_map_appearance_explanation" = "Kartan kierto kahdella sormella:\nKäännä karttaa kahdella sormella. Kun asetus on pois päältä, pohjoinen pysyy aina ylhäällä.\n\nAutomaattinen zoomaus käynnistettäessä:\nZoomaa sijaintiisi aina, kun appi avataan tai palaa etualalle. Vaatii sijainnin käyttöoikeuden.";
-"notifications_explanation" = "Halutessasi voimme varoittaa sinua sateesta, joka on tulossa nykyiseen sijaintiisi. Tätä varten appi lähettää sijaintisi taustalla palvelimillemme.\n\nmeteocool ei ole virallinen varoituspalvelu. Ilmoitukset voivat myöhästyä tai jäädä tulematta. Vaarallisella säällä noudata kansallisen sääpalvelusi varoituksia.";
+"notifications_explanation" = "Halutessasi voimme varoittaa sinua sateesta, joka on tulossa nykyiseen sijaintiisi. Tätä varten appi lähettää sijaintisi taustalla palvelimillemme. Käyttämällä tätä toimintoa hyväksyt tietosuojaselosteemme (ks. alla).\n\nmeteocool ei ole virallinen varoituspalvelu. Ilmoitukset voivat myöhästyä tai jäädä tulematta. Vaarallisella säällä noudata kansallisen sääpalvelusi varoituksia.";
 
 /*dataPushNotification*/
 "Enable Notifications" = "Ota ilmoitukset käyttöön";
@@ -108,7 +108,7 @@
 "Heavy Rain" = "Rankkasade";
 
 /*selection Footer*/
-"meteorological_details_help" = "Voimakkuuden kynnys:\nIlmoita vain sateesta, jonka odotetaan olevan vähintään näin voimakasta.\n\nEnnakkoaika:\nKuinka paljon ennen sadetta haluat ilmoituksen.";
+"meteorological_details_help" = "Voimakkuuden kynnys:\nIlmoita vain sateesta, jonka odotetaan olevan vähintään näin voimakasta.\n\nEnnakkoaika:\nKuinka paljon ennen sadetta haluat ilmoituksen.\n\nKäyttämällä ilmoituksia hyväksyt tietosuojaselosteemme (ks. alla).";
 
 /*mail*/
 "feedback_text_1" = "Liitä mukaan seuraavat tiedot, kun ilmoitat ongelmasta: ";
@@ -117,7 +117,7 @@
 /* Alerts */
 "location_permission_required" = "Sijaintilupa tarvitaan";
 "notifications_not_working" = "Ilmoitukset eivät toimi";
-"location_permission_general" = "Jos haluat käyttää sijaintipainiketta tai automaattista zoomausta, salli sijainnin käyttö laitteesi Asetuksissa. Emme tallenna tai jaa sijaintitietoja.\n";
+"location_permission_general" = "Jos haluat käyttää sijaintipainiketta tai automaattista zoomausta, salli sijainnin käyttö laitteesi Asetuksissa. Emme koskaan jaa sijaintitietojasi.\n";
 "Change in Settings" = "Muuta Asetuksissa";
 "Allow in Settings" = "Salli Asetuksissa";
 "Disable Auto-Zoom" = "Poista automaattinen zoomaus";
@@ -158,7 +158,7 @@
 
 /* Data sources and licences (SettingsViewController.dataSources) */
 "data_sources_header" = "Tietolähteet ja lisenssit";
-"data_sources_footer" = "Palveluntarjoajat eivät ole suosittaneet meteocoolia eivätkä anna mitään takuuta. Napauta lähdettä nähdäksesi sen lisenssin.";
+"data_sources_footer" = "Tietojen tarjoajat eivät tue tai suosittele meteocoolia eivätkä anna mitään takuuta. Napauta lähdettä nähdäksesi sen lisenssin.";
 "source_dwd" = "Tutka Saksa, ukkossolut, mesosyklonit, 3D-tilavuudet, sääkartat, sääasemat · CC BY 4.0, muokattu";
 "source_meteoswiss" = "Tutka Sveitsi · CC BY 4.0, muokattu";
 "source_meteofrance" = "Tutka Ranska · Licence Ouverte 2.0 (Etalab), muokattu";
@@ -319,7 +319,7 @@
 "native_map_flash_bang_about" = "Noin %@ km päässä";
 "native_map_flash_bang_counted" = "Laskettu %@ s";
 "native_map_flash_bang_counted_about" = "Laskettu %1$@ s: noin %2$@ km";
-"native_map_flash_bang_searching" = "Etsitään iskua reaaliaikaisesta datasta …";
+"native_map_flash_bang_searching" = "Etsitään iskua reaaliaikaisesta datasta…";
 "native_map_flash_bang_matched" = "Isku klo %1$@, %2$@";
 "native_map_flash_bang_close" = "tarkka osuma";
 "native_map_flash_bang_fair" = "hyvä osuma";
@@ -357,9 +357,21 @@
 "storm_log_closest_label" = "Lähimmillään";
 "storm_log_severity" = "Voimakkuus";
 "storm_log_peak" = "Voimakkain kaiku";
-"storm_log_top_label" = "Kaikujen huippu";
+"storm_log_top_label" = "Kaikukorkeus";
 "storm_log_strikes_label" = "Salamat 10 km:n säteellä";
 "storm_log_yes" = "Kyllä";
+"past_alerts_title" = "Aiemmat hälytykset";
+"past_alerts_empty" = "Ei vielä hälytyksiä";
+"past_alerts_kept" = "Saamasi sadehälytykset säilyvät täällä kaksi viikkoa, vain tässä puhelimessa.";
+"past_alerts_clear" = "Tyhjennä";
+"past_alerts_clear_all" = "Tyhjennä aiemmat hälytykset";
+"past_alerts_clear_message" = "Hälytykset on tallennettu vain tähän puhelimeen. Tyhjennetäänkö kaikki?";
+"past_alerts_delete" = "Poista";
+"past_alerts_cancel" = "Kumoa";
+"past_alerts_today" = "Tänään";
+"past_alerts_yesterday" = "Eilen";
+"past_alerts_new" = "Uusi";
+"live_activity_alert" = "Sadetta tulossa";
 "storm_log_near_here" = "Tässä lähellä";
 "storm_log_onboarding_message" = "Päiväkirja ukkosista, jotka kulkevat sijaintisi ja paikkojesi yli tai 10 km:n päästä.";
 "storm_log_onboarding_saves_title" = "Mitä se tallentaa";
@@ -383,3 +395,18 @@
 "storm_log_turn_off_message" = "Kaikki merkinnät poistetaan palvelimelta, myös paikkojesi. Voit laittaa sen myöhemmin taas päälle.";
 "storm_log_turn_off_confirm" = "Laita pois";
 "storm_log_turn_off_failed" = "Ukkospäiväkirjaa ei voitu poistaa, joten se on yhä päällä. Yritä myöhemmin uudelleen.";
+"carplay_loading" = "Tarkistetaan sadetta…";
+"carplay_no_location" = "Odotetaan sijaintiasi";
+"carplay_location_detail" = "Kun olet pysäköinyt, salli sijainnin käyttö meteocoolissa iPhonellasi.";
+"carplay_unavailable" = "Sade-ennuste ei saatavilla";
+"carplay_retry_detail" = "Tarkista uudelleen päivittämällä.";
+"carplay_refresh" = "Päivitä";
+"carplay_raining" = "Sade sijainnissasi";
+"carplay_until" = "Klo %@ asti";
+"carplay_continues" = "Jatkuu koko ennustejakson ajan";
+"carplay_approaching" = "Sade lähestyy";
+"carplay_starts" = "Alkaa klo %@";
+"carplay_dry" = "Sadetta ei odoteta";
+"carplay_through" = "Klo %@ asti";
+"carplay_updated" = "Tutka päivitetty";
+"Open" = "Avaa";

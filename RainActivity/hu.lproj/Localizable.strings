@@ -1,0 +1,97 @@
+/* The intensity names, as the Intensity Threshold setting calls them. */
+"Drizzle" = "Szitálás";
+"Light rain" = "Gyenge eső";
+"Rain" = "Eső";
+"Intense Rain" = "Erős eső";
+"Heavy Rain" = "Heves eső";
+
+/* Headline while it rains: intensity, then the time it stops. */
+"rain_until %@ %@" = "%1$@ %2$@-ig";
+/* Headline while it rains and the forecast shows no end. */
+"rain_continues %@" = "%@ továbbra is";
+"rain_stale" = "Várakozás új radaradatokra";
+"rain_stale_short" = "Várakozás radaradatokra";
+"rain_lasting %lld" = "Még kb. %lld percig tart";
+"rain_open_ended" = "Egyelőre nem látszik a vége";
+"rain_peak_dbz %lld" = "Csúcs: %lld dBZ";
+/* What the rain is called, by intensity, in headlines ("Rain until 14:20"). */
+"band_drizzle" = "Szitálás";
+"band_light" = "Gyenge eső";
+"band_rain" = "Eső";
+"band_intense" = "Erős eső";
+"band_heavy" = "Heves eső";
+"band_extreme" = "Extrém eső";
+"band_hail" = "Jégeső";
+/* The heaviest the rain gets, and when: "Heavy rain at 16:10". */
+"rain_peak_at %@ %@" = "%1$@ %2$@-kor";
+/* Chart axis */
+"rain_now" = "Most";
+"rain_hours %lld" = "+%lld óra";
+"rain_chart" = "Eső a tartózkodási helyeden";
+
+/* Widgets */
+"Locations Below Map" = "Helyek a térkép alatt";
+"Up to four locations on extra-large widgets." = "Legfeljebb négy hely az extra nagy widgeteken.";
+"The rain radar around you or any place. Add up to four locations below the map on extra-large widgets." = "A csapadékradar körülötted vagy bármely helyen. Az extra nagy widgeteken legfeljebb négy helyet adhatsz hozzá a térkép alá.";
+"widget_no_precipitation" = "Nem várható csapadék";
+"widget_ends %@" = "%@-ig";
+"widget_until_rain" = "perc az esőig";
+"widget_min" = "perc";
+"widget_dry" = "Száraz";
+"widget_no_location" = "Nyisd meg egyszer a meteocoolt, hogy megoszd a helyedet a widgetekkel.";
+"widget_no_location_short" = "Ismeretlen hely";
+"widget_no_data" = "Most nincs radaradat";
+"widget_places_title" = "Eső a helyeiden";
+"widget_peak" = "Legerősebb";
+"widget_none" = "Nincs";
+"widget_rain_minutes" = "Várható eső";
+"widget_minutes %lld" = "%lld perc";
+
+/* Widget names, descriptions and settings */
+"Radar Map" = "Radartérkép";
+"Rain Forecast" = "Eső-előrejelzés";
+"Rain Clock" = "Esőóra";
+"Places" = "Helyek";
+"Refresh Rain" = "Eső frissítése";
+"The rain radar around you or any place, and when rain comes next." = "A csapadékradar körülötted vagy bármely helyen, és hogy mikor jön legközelebb eső.";
+"The rain radar around a place, and when rain comes next." = "A csapadékradar egy hely körül, és hogy mikor jön legközelebb eső.";
+"When rain arrives and how heavy it gets, as in the map's chart." = "Mikor érkezik az eső, és milyen erős lesz, ahogy a térkép diagramján.";
+"The rain chart from the map, for one place." = "A térkép esődiagramja egyetlen helyre.";
+"The next hour on a dial, coloured where it will rain." = "A következő óra egy számlapon, színezve, amikor esni fog.";
+"The next one or two hours on a dial, coloured where it will rain." = "A következő egy vagy két óra egy számlapon, színezve, amikor esni fog.";
+"The rain at up to six places, side by side." = "Az eső legfeljebb hat helyen, egymás mellett.";
+"The rain at several places at once." = "Az eső egyszerre több helyen.";
+"Location" = "Hely";
+"Current Location" = "Jelenlegi hely";
+"Place" = "Hely";
+"Map Area" = "Térképkivágat";
+"Local" = "Helyi";
+"About 40 km across" = "Kb. 40 km széles";
+"Regional" = "Regionális";
+"About 150 km across" = "Kb. 150 km széles";
+"Wide" = "Tág";
+"About 400 km across" = "Kb. 400 km széles";
+"Country" = "Ország";
+"About 1,200 km across" = "Kb. 1200 km széles";
+"Forecast" = "Előrejelzés";
+"Map only" = "Csak térkép";
+"Next rain" = "Következő eső";
+"One line, such as \"Rain in 12 min\"" = "Egy sor, például „Eső 12 perc múlva”";
+"Next rain and chart" = "Következő eső és diagram";
+"The line plus bars for the next hour" = "A sor és a következő óra oszlopai";
+"Intensity" = "Intenzitás";
+"As in the app" = "Mint az appban";
+"The Intensity Threshold setting" = "Az Intenzitásküszöb beállítás";
+"Time Range" = "Időtartam";
+"Next hour" = "Következő óra";
+"Next 2 hours" = "Következő 2 óra";
+"Last half hour and next 90 minutes" = "Az elmúlt fél óra és a következő 90 perc";
+"Last 2 hours and next 2 hours" = "Az elmúlt 2 óra és a következő 2 óra";
+"Show Radar Map" = "Radartérkép megjelenítése";
+"On the medium and large widget." = "A közepes és a nagy widgeten.";
+"Dial" = "Számlap";
+"One hour" = "Egy óra";
+"One turn of the minute hand" = "A percmutató egy körbefordulása";
+"Two hours" = "Két óra";
+"The whole forecast" = "A teljes előrejelzés";
+"live_activity_alert" = "Közeledik az eső";

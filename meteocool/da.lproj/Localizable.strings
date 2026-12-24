@@ -5,7 +5,7 @@
 "Continue" = "Fortsæt";
 "Not Now" = "Ikke nu";
 "onboarding_feature_radar_title" = "Live-radar";
-"onboarding_feature_radar_text" = "Regn og tordenvejr, mens det sker, opdateret hvert par minutter.";
+"onboarding_feature_radar_text" = "Regn og tordenvejr, mens det sker, opdateret med få minutters mellemrum.";
 "Nowcasting" = "Korttidsprognose";
 "onboarding_feature_nowcast_text" = "Følg, hvor regnen er på vej hen. Vores erfaring er, at de første 45 minutter rammer ret præcist.";
 "Rain Alerts" = "Regnvarsler";
@@ -54,7 +54,7 @@
 
 /*footer*/
 "footer_map_appearance_explanation" = "Kortrotation med to fingre:\nDrej kortet med to fingre. Når det er slået fra, peger nord altid opad.\n\nAuto-zoom ved start:\nZoomer ind på din placering, hver gang appen åbnes eller kommer tilbage i forgrunden. Kræver adgang til placering.";
-"notifications_explanation" = "Hvis du vil, kan vi advare dig om nedbør, der er på vej mod din aktuelle placering. Til det sender appen din placering til vores servere i baggrunden.\n\nmeteocool er ikke en officiel varslingstjeneste. Varsler kan komme for sent eller helt udeblive. Følg din nationale vejrtjenestes varsler ved farligt vejr.";
+"notifications_explanation" = "Hvis du vil, kan vi advare dig om nedbør, der er på vej mod din aktuelle placering. Til det sender appen din placering til vores servere i baggrunden. Når du bruger denne funktion, accepterer du vores privatlivspolitik (se nedenfor).\n\nmeteocool er ikke en officiel varslingstjeneste. Varsler kan komme for sent eller helt udeblive. Følg din nationale vejrtjenestes varsler ved farligt vejr.";
 
 /*dataPushNotification*/
 "Enable Notifications" = "Slå notifikationer til";
@@ -108,7 +108,7 @@
 "Heavy Rain" = "Kraftig regn";
 
 /*selection Footer*/
-"meteorological_details_help" = "Intensitetsgrænse:\nGiv kun besked om nedbør, der forventes at være mindst så kraftig.\n\nVarslingstid:\nHvor lang tid før nedbøren du vil have besked.";
+"meteorological_details_help" = "Intensitetsgrænse:\nGiv kun besked om nedbør, der forventes at være mindst så kraftig.\n\nVarslingstid:\nHvor lang tid før nedbøren du vil have besked.\n\nNår du bruger notifikationer, accepterer du vores privatlivspolitik (se nedenfor).";
 
 /*mail*/
 "feedback_text_1" = "Tag venligst følgende oplysninger med, når du rapporterer et problem: ";
@@ -117,7 +117,7 @@
 /* Alerts */
 "location_permission_required" = "Adgang til placering kræves";
 "notifications_not_working" = "Notifikationer virker ikke";
-"location_permission_general" = "For at bruge placeringsknappen eller auto-zoom skal du give adgang til Lokalitet i enhedens Indstillinger. Vi gemmer eller deler aldrig oplysninger om din placering.\n";
+"location_permission_general" = "For at bruge placeringsknappen eller auto-zoom skal du give adgang til Lokalitet i enhedens Indstillinger. Vi deler aldrig dine placeringsdata.\n";
 "Change in Settings" = "Skift i Indstillinger";
 "Allow in Settings" = "Tillad i Indstillinger";
 "Disable Auto-Zoom" = "Slå auto-zoom fra";
@@ -129,7 +129,7 @@
 "version_label" = "Version:";
 
 "notification_permissions_title" = "Tjek tilladelser";
-"notification_permissions_help" = "Regnvarsler kræver notifikationer og adgang til placering. Hvis du vil have varsler, mens du er på farten og appen er lukket, skal du sætte Lokalitet til Altid i Indstillinger. Du kan stadig bruge kortet uden disse tilladelser.";
+"notification_permissions_help" = "Regnvarsler kræver notifikationer og adgang til placering. Hvis du vil have varsler, mens du er på farten, og appen er lukket, skal du sætte Lokalitet til Altid i Indstillinger. Du kan stadig bruge kortet uden disse tilladelser.";
 "notification_sync_failed" = "Ændringerne af notifikationer kunne ikke nå serveren. Varslerne bruger måske stadig dine tidligere indstillinger. Tjek din forbindelse, og åbn appen igen for at prøve igen.";
 /* Muting the rain alerts, in Settings */
 "mute_alerts" = "Sæt varsler på pause";
@@ -170,7 +170,7 @@
 "source_lhmt" = "Radar Litauen · CC BY 4.0 / CC BY-SA 4.0, bearbejdet";
 "source_kaur" = "Radar Estland · CC BY 4.0, bearbejdet";
 "source_met_eireann" = "Radar Irland · Copyright Met Éireann. Kilde: www.met.ie. Udgivet under licensen Creative Commons Navngivelse 4.0 International (CC BY 4.0). Data er bearbejdet: sammensat, omprojiceret, renset for jordekkoer og støj og farvelagt af meteocool. Met Éireann påtager sig intet som helst ansvar for fejl eller mangler i data, for deres tilgængelighed eller for tab eller skader, der opstår ved brugen af dem.";
-"source_dhmz" = "Radar Kroatien · Izvor: DHMZ. CC BY 4.0 / Otvorena dozvola, bearbejdet, sidst ved det scanningstidspunkt, kortet viser";
+"source_dhmz" = "Radar Kroatien · Izvor: DHMZ. CC BY 4.0 / Otvorena dozvola, bearbejdet, sidst ved det scantidspunkt, kortet viser";
 "source_dmi" = "Radar Danmark · CC BY 4.0, bearbejdet";
 "source_knmi" = "Radar Nederlandene (Den Helder, Herwijnen) · CC BY 4.0, bearbejdet";
 "source_fmi" = "Radar Finland · CC BY 4.0, bearbejdet";
@@ -274,7 +274,7 @@
 "ar_marker_ground" = "På jorden";
 "ar_marker_remove" = "Fjern markør";
 "ar_mark" = "Markér en sky";
-"ar_mark_cancel" = "Annullér markering";
+"ar_mark_cancel" = "Annuller markering";
 "ar_mark_hint" = "Tryk derefter på en sky for at finde den på kortet. Et langt tryk på himlen markerer også.";
 "ar_mark_instructions" = "Tryk på en sky for at markere den.";
 "ar_mark_missed" = "For tæt på horisonten til at sige, hvor det er.";
@@ -300,7 +300,7 @@
 "native_map_3d_two_fingers" = "To fingre";
 "native_map_3d_tap" = "Tryk";
 /* The 3D map's tilt button, and its VoiceOver actions. */
-"native_map_3d_tilt" = "Hæld";
+"native_map_3d_tilt" = "Vip";
 "native_map_3d_flat" = "Se lige ned";
 "native_map_3d_zoom_in" = "Zoom ind";
 "native_map_3d_zoom_out" = "Zoom ud";
@@ -319,10 +319,10 @@
 "native_map_flash_bang_about" = "Ca. %@ km væk";
 "native_map_flash_bang_counted" = "Talt %@ s";
 "native_map_flash_bang_counted_about" = "Talt %1$@ s: ca. %2$@ km";
-"native_map_flash_bang_searching" = "Leder efter nedslaget i live-dataene …";
+"native_map_flash_bang_searching" = "Leder efter nedslaget i live-dataene…";
 "native_map_flash_bang_matched" = "Nedslag kl. %1$@, %2$@";
-"native_map_flash_bang_close" = "passer præcist";
-"native_map_flash_bang_fair" = "passer godt";
+"native_map_flash_bang_close" = "passer godt";
+"native_map_flash_bang_fair" = "passer nogenlunde";
 "native_map_flash_bang_loose" = "passer groft";
 "native_map_flash_bang_no_match" = "Intet nedslag i dataene passer: Netværket fanger ikke alle.";
 "native_map_flash_bang_too_far" = "Ingen torden inden for et minut: for langt væk til at kunne høres.";
@@ -360,6 +360,18 @@
 "storm_log_top_label" = "Ekkotop";
 "storm_log_strikes_label" = "Lyn inden for 10 km";
 "storm_log_yes" = "Ja";
+"past_alerts_title" = "Tidligere varsler";
+"past_alerts_empty" = "Ingen varsler endnu";
+"past_alerts_kept" = "De regnvarsler, du får, gemmes her i to uger, kun på denne telefon.";
+"past_alerts_clear" = "Ryd";
+"past_alerts_clear_all" = "Ryd tidligere varsler";
+"past_alerts_clear_message" = "Varsler gemmes kun på denne telefon. Ryd alle?";
+"past_alerts_delete" = "Slet";
+"past_alerts_cancel" = "Annuller";
+"past_alerts_today" = "I dag";
+"past_alerts_yesterday" = "I går";
+"past_alerts_new" = "Ny";
+"live_activity_alert" = "Regn på vej";
 "storm_log_near_here" = "Omkring her";
 "storm_log_onboarding_message" = "En dagbog over det uvejr, der passerer over eller inden for 10 km af din placering og dine steder.";
 "storm_log_onboarding_saves_title" = "Hvad den gemmer";
@@ -383,3 +395,18 @@
 "storm_log_turn_off_message" = "Alle poster slettes fra serveren, også dine steders. Du kan slå den til igen senere.";
 "storm_log_turn_off_confirm" = "Slå fra";
 "storm_log_turn_off_failed" = "Uvejrsdagbogen kunne ikke slettes, så den er stadig slået til. Prøv igen senere.";
+"carplay_loading" = "Tjekker regnen…";
+"carplay_no_location" = "Venter på din placering";
+"carplay_location_detail" = "Giv meteocool adgang til placering på din iPhone, når du holder parkeret.";
+"carplay_unavailable" = "Regnprognose ikke tilgængelig";
+"carplay_retry_detail" = "Opdater for at tjekke igen.";
+"carplay_refresh" = "Opdater";
+"carplay_raining" = "Regn på din placering";
+"carplay_until" = "Indtil %@";
+"carplay_continues" = "Fortsætter i hele prognosen";
+"carplay_approaching" = "Regn på vej";
+"carplay_starts" = "Begynder kl. %@";
+"carplay_dry" = "Ingen regn ventet";
+"carplay_through" = "Frem til %@";
+"carplay_updated" = "Radar opdateret";
+"Open" = "Åbn";

@@ -1,0 +1,97 @@
+/* The intensity names, as the Intensity Threshold setting calls them. */
+"Drizzle" = "Mrholení";
+"Light rain" = "Slabý déšť";
+"Rain" = "Déšť";
+"Intense Rain" = "Silnější déšť";
+"Heavy Rain" = "Silný déšť";
+
+/* Headline while it rains: intensity, then the time it stops. */
+"rain_until %@ %@" = "%1$@ do %2$@";
+/* Headline while it rains and the forecast shows no end. */
+"rain_continues %@" = "%@ i nadále";
+"rain_stale" = "Čeká se na nová radarová data";
+"rain_stale_short" = "Čeká se na radar";
+"rain_lasting %lld" = "Potrvá asi %lld min";
+"rain_open_ended" = "Konec zatím není v dohledu";
+"rain_peak_dbz %lld" = "Maximum %lld dBZ";
+/* What the rain is called, by intensity, in headlines ("Rain until 14:20"). */
+"band_drizzle" = "Mrholení";
+"band_light" = "Slabý déšť";
+"band_rain" = "Déšť";
+"band_intense" = "Silnější déšť";
+"band_heavy" = "Silný déšť";
+"band_extreme" = "Velmi silný déšť";
+"band_hail" = "Kroupy";
+/* The heaviest the rain gets, and when: "Heavy rain at 16:10". */
+"rain_peak_at %@ %@" = "%1$@ v %2$@";
+/* Chart axis */
+"rain_now" = "Teď";
+"rain_hours %lld" = "+%lld h";
+"rain_chart" = "Déšť v tvé poloze";
+
+/* Widgets */
+"Locations Below Map" = "Místa pod mapou";
+"Up to four locations on extra-large widgets." = "Až čtyři místa na extra velkých widgetech.";
+"The rain radar around you or any place. Add up to four locations below the map on extra-large widgets." = "Srážkový radar kolem tebe nebo kteréhokoli místa. Na extra velkých widgetech můžeš pod mapu přidat až čtyři místa.";
+"widget_no_precipitation" = "Žádné srážky se neočekávají";
+"widget_ends %@" = "do %@";
+"widget_until_rain" = "min do deště";
+"widget_min" = "min";
+"widget_dry" = "Sucho";
+"widget_no_location" = "Otevři jednou meteocool, aby mohl sdílet tvou polohu se svými widgety.";
+"widget_no_location_short" = "Neznámá poloha";
+"widget_no_data" = "Teď nejsou radarová data";
+"widget_places_title" = "Déšť na tvých místech";
+"widget_peak" = "Nejsilnější";
+"widget_none" = "Žádný";
+"widget_rain_minutes" = "Čeká déšť";
+"widget_minutes %lld" = "%lld min";
+
+/* Widget names, descriptions and settings */
+"Radar Map" = "Radarová mapa";
+"Rain Forecast" = "Předpověď srážek";
+"Rain Clock" = "Dešťové hodiny";
+"Places" = "Místa";
+"Refresh Rain" = "Obnovit déšť";
+"The rain radar around you or any place, and when rain comes next." = "Srážkový radar kolem tebe nebo kteréhokoli místa a kdy přijde další déšť.";
+"The rain radar around a place, and when rain comes next." = "Srážkový radar kolem místa a kdy přijde další déšť.";
+"When rain arrives and how heavy it gets, as in the map's chart." = "Kdy déšť dorazí a jak zesílí, stejně jako v grafu na mapě.";
+"The rain chart from the map, for one place." = "Graf deště z mapy pro jedno místo.";
+"The next hour on a dial, coloured where it will rain." = "Příští hodina na ciferníku, obarvená tam, kde bude pršet.";
+"The next one or two hours on a dial, coloured where it will rain." = "Příští jedna nebo dvě hodiny na ciferníku, obarvené tam, kde bude pršet.";
+"The rain at up to six places, side by side." = "Déšť až na šesti místech vedle sebe.";
+"The rain at several places at once." = "Déšť na několika místech najednou.";
+"Location" = "Poloha";
+"Current Location" = "Aktuální poloha";
+"Place" = "Místo";
+"Map Area" = "Oblast mapy";
+"Local" = "Místní";
+"About 40 km across" = "Asi 40 km napříč";
+"Regional" = "Regionální";
+"About 150 km across" = "Asi 150 km napříč";
+"Wide" = "Široká";
+"About 400 km across" = "Asi 400 km napříč";
+"Country" = "Celá země";
+"About 1,200 km across" = "Asi 1 200 km napříč";
+"Forecast" = "Předpověď";
+"Map only" = "Jen mapa";
+"Next rain" = "Další déšť";
+"One line, such as \"Rain in 12 min\"" = "Jeden řádek, například „Déšť za 12 min“";
+"Next rain and chart" = "Další déšť a graf";
+"The line plus bars for the next hour" = "Řádek a sloupce pro příští hodinu";
+"Intensity" = "Intenzita";
+"As in the app" = "Jako v aplikaci";
+"The Intensity Threshold setting" = "Nastavení Práh intenzity";
+"Time Range" = "Časový rozsah";
+"Next hour" = "Příští hodina";
+"Next 2 hours" = "Příští 2 hodiny";
+"Last half hour and next 90 minutes" = "Poslední půlhodina a příštích 90 minut";
+"Last 2 hours and next 2 hours" = "Poslední 2 hodiny a příští 2 hodiny";
+"Show Radar Map" = "Zobrazit radarovou mapu";
+"On the medium and large widget." = "Na středním a velkém widgetu.";
+"Dial" = "Ciferník";
+"One hour" = "Jedna hodina";
+"One turn of the minute hand" = "Jedno oběhnutí minutové ručičky";
+"Two hours" = "Dvě hodiny";
+"The whole forecast" = "Celá předpověď";
+"live_activity_alert" = "Blíží se déšť";

@@ -157,7 +157,7 @@ enum StormLogCheck {
         let words = NSDictionary(contentsOfFile: "meteocool/en.lproj/Localizable.strings") as? [String: String] ?? [:]
         let keys = words.keys.filter { $0.hasPrefix("storm_log_") }
         check(keys.count > 40 && keys.contains("storm_log_onboarding_server_text"), "English has the storm log's strings")
-        for language in ["de", "da", "et", "fi", "hr", "lt", "nb", "nl", "sv"] {
+        for language in ["de", "cs", "da", "es", "et", "fi", "fr", "hr", "hu", "is", "it", "lt", "nb", "nl", "pl", "ro", "sk", "sv"] {
             let strings = NSDictionary(contentsOfFile: "meteocool/\(language).lproj/Localizable.strings") as? [String: String] ?? [:]
             let missing = keys.filter { strings[$0] == nil }.sorted()
             check(missing.isEmpty, "\(language) lacks \(missing)")

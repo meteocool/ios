@@ -229,6 +229,25 @@ struct NativeMapCheck {
         precondition(ICUMessage.format(lt, ["count": 12], language: "lt") == "12 modelių")
         let hr = "{count, plural, one {# model} few {# modela} other {# modela}}"
         precondition(ICUMessage.format(hr, ["count": 22], language: "hr") == "22 modela" && ICUMessage.format(hr, ["count": 11], language: "hr") == "11 modela")
+        let pl = "{count, plural, one {# model} few {# modele} many {# modeli} other {# modelu}}"
+        for (count, text) in [(1, "1 model"), (22, "22 modele"), (12, "12 modeli"), (5, "5 modeli"), (21, "21 modeli")] {
+            precondition(ICUMessage.format(pl, ["count": count], language: "pl") == text)
+        }
+        let cs = "{count, plural, one {# model} few {# modely} many {# modelu} other {# modelů}}"
+        for (count, text) in [(1, "1 model"), (4, "4 modely"), (5, "5 modelů"), (22, "22 modelů")] {
+            precondition(ICUMessage.format(cs, ["count": count], language: "cs") == text)
+            precondition(ICUMessage.format(cs, ["count": count], language: "sk") == text)
+        }
+        let fr = "{count, plural, one {# modèle} other {# modèles}}"
+        precondition(ICUMessage.format(fr, ["count": 0], language: "fr") == "0 modèle" && ICUMessage.format(fr, ["count": 2], language: "fr") == "2 modèles")
+        let ro = "{count, plural, one {# model} few {# modele} other {# de modele}}"
+        for (count, text) in [(0, "0 modele"), (1, "1 model"), (19, "19 modele"), (20, "20 de modele"), (101, "101 modele"), (120, "120 de modele")] {
+            precondition(ICUMessage.format(ro, ["count": count], language: "ro") == text)
+        }
+        let icelandic = "{count, plural, one {# líkan} other {# líkön}}"
+        for (count, text) in [(1, "1 líkan"), (2, "2 líkön"), (11, "11 líkön"), (21, "21 líkan")] {
+            precondition(ICUMessage.format(icelandic, ["count": count], language: "is") == text)
+        }
         precondition(ICUMessage.format("Temperature spread ±{spread}° across {count, plural, one {# model} other {# models}}",
                                        ["spread": 2.5, "count": 7], language: "en") == "Temperature spread ±2.5° across 7 models")
         precondition(ICUMessage.format("{day, select, 0 {Sunday} 1 {Monday} other {Later}}", ["day": 1], language: "en") == "Monday")

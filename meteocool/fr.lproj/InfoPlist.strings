@@ -1,0 +1,4 @@
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "Vous avez demandé à être averti avant la pluie à votre position actuelle. Choisissez « Toujours autoriser » pour que les notifications fonctionnent.";
+"NSLocationAlwaysUsageDescription" = "Vous avez demandé à être averti avant la pluie à votre position actuelle. Choisissez « Toujours autoriser » pour que les notifications fonctionnent.";
+"NSLocationWhenInUseUsageDescription" = "Afficher votre position sur la carte météo.";
+"NSCameraUsageDescription" = "La vue AR des orages superpose les orages 3D du radar à l’image de la caméra, pour que vous sachiez quel orage vous regardez.";

@@ -1,0 +1,13 @@
+/* Class = "UILabel"; text = "0 min"; ObjectID = "BTS-em-eiA"; */
+"BTS-em-eiA.text" = "0 perc";
+
+/* Class = "UINavigationItem"; title = "Settings"; ObjectID = "oAo-u7-TF2"; */
+"oAo-u7-TF2.title" = "Beállítások";
+
+/* Class = "UINavigationItem"; title = "Color Map"; ObjectID = "0ld-OK-9nI"; */
+"0ld-OK-9nI.title" = "A radar színskálája";
+
+/* Class = "UINavigationItem"; title = "Base Layer"; ObjectID = "pu6-iD-emo"; */
+"pu6-iD-emo.title" = "Alaptérkép";
+
+

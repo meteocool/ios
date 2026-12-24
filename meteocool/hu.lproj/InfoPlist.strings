@@ -1,0 +1,4 @@
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "Azt kérted, hogy értesítsünk, mielőtt az aktuális helyeden esni kezd. Ha szeretnéd, hogy az értesítések működjenek, válaszd az „Engedélyezés mindig” lehetőséget.";
+"NSLocationAlwaysUsageDescription" = "Azt kérted, hogy értesítsünk, mielőtt az aktuális helyeden esni kezd. Ha szeretnéd, hogy az értesítések működjenek, válaszd az „Engedélyezés mindig” lehetőséget.";
+"NSLocationWhenInUseUsageDescription" = "A tartózkodási helyed megjelenítése az időjárási térképen.";
+"NSCameraUsageDescription" = "Az AR-zivatarnézet a radar 3D-s zivatarait a kamera képére vetíti, így látod, melyik zivatart nézed éppen.";

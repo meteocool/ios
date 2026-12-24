@@ -1,0 +1,419 @@
+/*Onbording*/
+
+/* Welcome Page Onboarding */
+"onboarding_welcome_title" = "Vítej v meteocool";
+"Continue" = "Pokračovat";
+"Not Now" = "Teď ne";
+"onboarding_feature_radar_title" = "Radar naživo";
+"onboarding_feature_radar_text" = "Déšť a bouřky v reálném čase, aktualizované každých pár minut.";
+"Nowcasting" = "Nowcasting";
+"onboarding_feature_nowcast_text" = "Sleduj, kam se déšť posouvá. Podle našich zkušeností je prvních 45 minut velmi přesných.";
+"Rain Alerts" = "Upozornění na déšť";
+"onboarding_feature_alerts_text" = "Upozornění předtím, než k tobě dorazí déšť. Zmizí, jakmile přestane pršet.";
+"onboarding_feature_free_title" = "Zdarma a open source";
+"onboarding_feature_free_text" = "Vyvíjí a provozují ho dobrovolníci ve svém volném čase.";
+
+/* Location Page Onboarding */
+"Location Access" = "Přístup k poloze";
+"onboarding_location_permission" = "Abychom mohli ukázat tvou aktuální polohu na mapě, potřebujeme tvé svolení.\n\nTvá data o poloze nikdy nesdílíme.";
+
+/* Notifications Page Onboarding */
+"onboarding_notification_text" = "Nech se upozornit krátce předtím, než tam, kde jsi, začne pršet, i když je meteocool zavřený.\n\nZařízení se proto zeptá také na přístup k poloze na pozadí. Neboj, baterii to nevybije.\n\nmeteocool není oficiální výstražná služba.";
+"tell_me_before_it_rains" = "Upozorni mě před deštěm!";
+"onboarding_settings_footnote" = "Kdykoli to můžeš změnit v nastavení.";
+
+/* Location Nag Onbording*/
+"Push Notifications" = "Push oznámení";
+"Use Without Notifications" = "Používat bez oznámení";
+"Push Notifications" = "Push oznámení";
+
+/* Location Nag Sorry */
+"We'll shut up now." = "Už mlčíme.";
+
+/* Welcome Update Onbording" */
+"Hello again!" = "Zase ahoj!";
+
+/* Later */
+"Later" = "Později";
+
+/* Next */
+"Next" = "Další";
+
+/* Done */
+"Done" = "Hotovo";
+
+/*-----------------------------------------------------*/
+/*Settings Page*/
+
+"Settings" = "Nastavení";
+
+/*header*/
+"Map View" = "Mapa";
+"notifications" = "Push oznámení";
+"About" = "O aplikaci";
+
+/*footer*/
+"footer_map_appearance_explanation" = "Otáčení mapy dvěma prsty:\nOtáčej mapou dvěma prsty. Když je vypnuté, sever zůstává vždy nahoře.\n\nAutomatické přiblížení po spuštění:\nPřiblíží mapu na tvou polohu pokaždé, když se aplikace otevře nebo vrátí do popředí. Vyžaduje přístup k poloze.";
+"notifications_explanation" = "Pokud chceš, upozorníme tě na srážky, které se blíží k místu, kde právě jsi. Aplikace k tomu na pozadí odesílá tvou polohu na naše servery. Používáním této funkce souhlasíš s našimi zásadami ochrany osobních údajů (viz níže).\n\nmeteocool není oficiální výstražná služba. Upozornění se můžou opozdit nebo nepřijít vůbec. Při nebezpečném počasí se řiď výstrahami své národní meteorologické služby.";
+
+/*dataPushNotification*/
+"Enable Notifications" = "Zapnout oznámení";
+"Show Meteorological Details" = "Zobrazit meteorologické detaily";
+"Intensity Threshold" = "Práh intenzity";
+"Notification Timeframe" = "Předstih upozornění";
+"notification_style_header" = "Uzamčená obrazovka a oznámení";
+"notification_style_footer" = "Živá aktivita při dešti:\nKdyž se déšť blíží nebo prší, zůstane radarový snímek a graf deště pro tvou polohu na uzamčené obrazovce a v Dynamic Islandu.\n\nZobrazit meteorologické detaily:\nPřidá do oznámení o dešti radarovou odrazivost (dBZ).";
+"live_activity_preview_caption" = "Živé aktivity se aktualizují samy s každou novou předpovědí, jakmile je zveřejněna. Když nějakou odstraníš přejetím jako oznámení, vrátí se, až když déšť přestane a znovu začne. Kdy se objeví, určuje Práh intenzity a Předstih upozornění výše.";
+"location_permission_downgraded_title" = "Upozornění na déšť tě nesledují";
+"location_permission_downgraded_body" = "meteocool smí používat tvou polohu, jen když je otevřený, takže upozornění platí pro místo, kde byl otevřený naposledy. Chceš-li upozornění všude, kde jsi, nastav v Nastavení Polohu na Vždy.";
+"live_activity" = "Živá aktivita při dešti";
+
+/*dataMapView*/
+"Two-Finger Map Rotation" = "Otáčení mapy dvěma prsty";
+"Auto-Zoom After Start" = "Automatické přiblížení po spuštění";
+"Base Map Layer" = "Podkladová mapa";
+"Radar Color Map" = "Barevná škála radaru";
+
+/*baseLayer*/
+"cyclosm" = "CyclOSM (cyklistika)";
+"osm" = "OpenStreetMap";
+"dark" = "Tmavá";
+"system" = "Podle systému";
+"system_detail" = "Právě %@";
+"light" = "Světlá";
+
+/*radarColorMapping*/
+"classic" = "Klasická";
+"nws" = "NWS Reflectivity";
+"pyart_stepseq" = "PyArt StepSeq";
+"homeyer" = "Homeyer (porucha barvocitu)";
+"lang" = "Lang";
+"basemap_system_explanation" = "Použije světlou nebo tmavou podle vzhledu iPhonu. Vypni, chceš-li si mapu vybrat.";
+"basemap_explanation" = "Všechny mapy jsou tlumené, aby radar zůstal čitelný.\n\nSvětlá a Tmavá:\nPevnina, voda, dálnice a hranice, málo dalšího.\n\nOpenStreetMap:\nJako klasická OpenStreetMap, s využitím území, všemi silnicemi, budovami a regionálními hranicemi.\n\nCyclOSM (cyklistika):\nNa ven: lesy a parky barevně, cesty a stezky zakreslené, dálnice upozaděné.";
+"colormap_explanation" = "Mění barvy srážek na mapě. Každý pruh vede od mrholení vlevo po kroupy vpravo.\n\nKlasická:\nVlastní škála meteocool. Mrholení se postupně objevuje, pak modrá, zelená, žlutá a červená, a bílá až fialová pro kroupy.\n\nNWS Reflectivity:\nBarvy americké národní meteorologické služby. Podobná Klasické, ale mrholení je kreslené plně, ne postupně.\n\nPyArt StepSeq:\nZ radarové sady nástrojů Py-ART. Hnědé, zelené, modré a fialové pásy, každý od světlé po tmavou, takže vyniknou i malé rozdíly v intenzitě.\n\nHomeyer (porucha barvocitu):\nOd zelené přes žlutou a oranžovou po tmavě červenou, navržená tak, aby zůstala čitelná i při poruše barvocitu.\n\nLang:\nOd světle modré přes žlutou po hnědou, rovněž čitelná při poruše barvocitu.";
+
+/*dataLayers*/
+
+/*dataAboutLable*/
+"Contribute on GitHub" = "Přispět na GitHubu";
+"Feedback and Support" = "Zpětná vazba a podpora";
+"imprint_privacy" = "Tiráž a ochrana soukromí";
+"Enable Experimental Features" = "Zapnout experimentální funkce";
+
+/*intensity*/
+"Drizzle" = "Mrholení";
+"Light rain" = "Slabý déšť";
+"Rain" = "Déšť";
+"Intense Rain" = "Silnější déšť";
+"Heavy Rain" = "Silný déšť";
+
+/*selection Footer*/
+"meteorological_details_help" = "Práh intenzity:\nUpozorní jen na srážky, které mají mít alespoň tuto intenzitu.\n\nPředstih upozornění:\nJak dlouho před srážkami má upozornění přijít.\n\nPoužíváním oznámení souhlasíš s našimi zásadami ochrany osobních údajů (viz níže).";
+
+/*mail*/
+"feedback_text_1" = "Při hlášení problému prosím uveď následující informace: ";
+
+/*-----------------------------------------------------*/
+/* Alerts */
+"location_permission_required" = "Je potřeba oprávnění k poloze";
+"notifications_not_working" = "Oznámení nefungují";
+"location_permission_general" = "Chceš-li používat tlačítko polohy nebo automatické přiblížení, povol v nastavení zařízení přístup k poloze. Tvá data o poloze nikdy nesdílíme.\n";
+"Change in Settings" = "Změnit v nastavení";
+"Allow in Settings" = "Povolit v nastavení";
+"Disable Auto-Zoom" = "Vypnout automatické přiblížení";
+"disable_notifications" = "Vypnout oznámení";
+"Dismiss" = "Rozumím";
+"notifications_disabled" = "Oznámení vypnuta";
+"notifications_disabled_text" = "Pokud si to rozmyslíš, můžeš oznámení o dešti a sněhu znovu zapnout v ⚙️ Nastavení aplikace vpravo nahoře.";
+
+"version_label" = "Verze:";
+
+"notification_permissions_title" = "Zkontrolovat oprávnění";
+"notification_permissions_help" = "Upozornění na déšť potřebují oznámení a přístup k poloze. Pro upozornění na cestách při zavřené aplikaci nastav v Nastavení Polohu na Vždy. Mapu můžeš používat i bez těchto oprávnění.";
+"notification_sync_failed" = "Změny oznámení se nepodařilo odeslat na server. Upozornění možná stále používají tvé předchozí nastavení. Zkontroluj připojení a otevři aplikaci znovu.";
+/* Muting the rain alerts, in Settings */
+"mute_alerts" = "Ztlumit upozornění";
+"mute_off" = "Vypnuto";
+"mute_on" = "Zapnuto";
+"mute_day" = "Na 1 den";
+"mute_week" = "Na 1 týden";
+"mute_rain" = "Dokud nepřestane pršet";
+"mute_unmute" = "Zrušit ztlumení";
+"mute_until" = "Ztlumeno do %@";
+"mute_until_rain" = "Ztlumeno, dokud nepřestane pršet";
+"mute_until_rain_about" = "Ztlumeno, dokud nepřestane pršet, asi do %@";
+"mute_no_rain_title" = "Žádný déšť v dohledu";
+"mute_no_rain" = "Předpověď tu žádný déšť neukazuje, takže není co ztlumit.";
+"mute_no_forecast_title" = "Upozornění se nepodařilo ztlumit";
+"mute_no_forecast" = "Předpověď pro tvou polohu se nepodařilo načíst. Zkus to později.";
+"mute_ok" = "OK";
+/* Turning the alerts on where they do not reach, in Settings */
+"notifications_outside_title" = "Oznámení tu nejsou k dispozici";
+"notifications_outside" = "Oznámení meteocool v tvé poloze nefungují, protože leží mimo oblast, kterou pokrývají naše radarová data. Oznámení zůstanou zapnutá a začnou fungovat, jakmile budeš v pokryté oblasti.";
+"feedback_body" = "Popiš sem svůj problém nebo návrh:\n";
+
+"map_layers" = "Vrstvy mapy";
+"map_load_failed" = "Mapu se nepodařilo načíst. Zkouším to znovu…";
+"show_radar_hint" = "Zobrazí radarovou mapu.";
+
+/* Data sources and licences (SettingsViewController.dataSources) */
+"data_sources_header" = "Zdroje dat a licence";
+"data_sources_footer" = "Poskytovatelé meteocool nepodporují a neposkytují žádnou záruku. Klepnutím na zdroj zobrazíš jeho licenci.";
+"source_dwd" = "Radar Německo, bouřkové buňky, mezocyklóny, 3D objemy, mapy počasí, meteostanice · CC BY 4.0, upraveno";
+"source_meteoswiss" = "Radar Švýcarsko · CC BY 4.0, upraveno";
+"source_meteofrance" = "Radar Francie · Licence Ouverte 2.0 (Etalab), upraveno";
+"source_chmi" = "Radar Česko · CC BY 4.0, upraveno";
+"source_imgw" = "Radar Polsko · CC BY 4.0. Zdrojem dat je Institut meteorologie a vodního hospodářství – Národní výzkumný ústav (IMGW-PIB). Data zpracoval meteocool.";
+"source_rmi" = "Radar Belgie (Jabbeke, Wideumont) · CC BY 4.0, upraveno";
+"source_vmm" = "Radar Belgie (Helchteren) · CC BY 4.0 / Modellicentie Gratis Hergebruik v1.0, upraveno";
+"source_shmu" = "Radar Slovensko · CC BY 4.0, upraveno";
+"source_lhmt" = "Radar Litva · CC BY 4.0 / CC BY-SA 4.0, upraveno";
+"source_kaur" = "Radar Estonsko · CC BY 4.0, upraveno";
+"source_met_eireann" = "Radar Irsko · Copyright Met Éireann. Zdroj: www.met.ie. Zveřejněno pod mezinárodní licencí Creative Commons Attribution 4.0 (CC BY 4.0). Data byla upravena: meteocool je složil do kompozitu, převedl do jiné projekce, zbavil pozemních odrazů a šumu a obarvil. Met Éireann nepřijímá žádnou odpovědnost za jakoukoli chybu nebo opomenutí v datech, za jejich dostupnost ani za jakoukoli ztrátu či škodu vzniklou jejich použitím.";
+"source_dhmz" = "Radar Chorvatsko · Izvor: DHMZ. CC BY 4.0 / Otvorena dozvola, upraveno, naposledy v čase skenu uvedeném na mapě";
+"source_dmi" = "Radar Dánsko · CC BY 4.0, upraveno";
+"source_knmi" = "Radar Nizozemsko (Den Helder, Herwijnen) · CC BY 4.0, upraveno";
+"source_fmi" = "Radar Finsko · CC BY 4.0, upraveno";
+"source_smhi" = "Radar Švédsko · CC BY 4.0, upraveno";
+"source_met_norway" = "Radar Norsko · Na základě dat MET Norway. NLOD 2.0 / CC BY 4.0, upraveno";
+"source_hungaromet" = "Radar Maďarsko · Databáze: Meteorological Database, HungaroMet Nonprofit Zrt., doplněno o vlastní prvky. CC BY 4.0, upraveno";
+"source_imo" = "Radar Island · CC BY 4.0, upraveno, staženo v čase skenu uvedeném na mapě";
+"source_malta_met" = "Radar Malta · CC BY 4.0, upraveno";
+"source_geosphere" = "Radar Rakousko (Hochficht) · CC BY 4.0, upraveno";
+"source_anm" = "Radar Rumunsko · CC BY 4.0, upraveno";
+"source_aemet" = "Radar Španělsko · CC BY 4.0, upraveno";
+"source_noaa" = "Radar USA, vlastní skeny jednotlivých radarů (NEXRAD Level III) · volné dílo; zpracoval meteocool, takže nejde o původní data NOAA";
+"source_noaa_mrms" = "Radar USA a jižní Kanada: kompozit, maximum sloupce, echotopy, VIL a 3D objemy · volné dílo; zpracoval meteocool, takže nejde o původní data NOAA";
+"source_environment_canada" = "Radar jižní Kanada, v rámci mozaiky MRMS · Kanadská radarová data laskavě poskytla Environment Canada";
+"source_stations" = "Meteostanice mimo Německo, od EUMETNET a jeho členských meteorologických služeb · CC BY 4.0, upraveno";
+"source_blitzortung" = "Blesky · CC BY-SA 4.0, upraveno";
+"source_eumetsat" = "Oblačnost z družice · Obsahuje upravená data EUMETSAT Meteosat, zpracovaná KNMI (MTG-CPP) · CC BY 4.0";
+"source_noaa_goes" = "Oblačnost z družice · Spojené státy (GOES-19) · volné dílo; zpracoval meteocool, takže nejde o původní data NOAA";
+"source_openmeteo" = "Srovnání modelů · CC BY 4.0";
+"source_osm" = "Mapová data · ODbL";
+"source_protomaps" = "Mapové dlaždice";
+"source_versatiles" = "Satelitní podkladová mapa · Obsahuje upravená data Copernicus Sentinel (CC BY 4.0), NASA Blue Marble (volné dílo) a letecké snímky národních zeměměřických úřadů. Klepnutím zobrazíš všechny zdroje a jejich licence.";
+"source_eumetnet" = "Radar všech sítí uvedených výše kromě Německa, Rakouska, USA a Kanady, získaný jeho prostřednictvím";
+"source_mapterhorn" = "Terén ve 3D mapě · otevřená výšková data, většinou CC BY 4.0. Klepnutím zobrazíš všechny zdroje.";
+"source_matplotlib" = "Viridis, autoři: Nathaniel J. Smith, Stéfan van der Walt a Eric Firing · CC0";
+"source_freepik" = "Grafika od Freepik";
+"source_gorbachev" = "Ikony legendy";
+"source_aircraft" = "Letadlo v meteoair: „Airbus A320 Lufthansa With cockpit interior“ · CC BY 4.0, upraveno";
+
+/* Open-source licences (Licences.json, LicenceViewController) */
+"open_source_header" = "Licence open source";
+"data_licences" = "Licence dat";
+"open_source_footer" = "Licence meteocool a softwaru, na kterém stojí. Klepnutím ji zobrazíš.";
+"Py-ART Colour Maps" = "Barevné škály Py-ART";
+"Web Map Libraries" = "Knihovny webové mapy";
+
+/* Mode (EnvironmentPickerViewController, MeteocoolEnvironment) and the demo notice */
+"Mode" = "Režim";
+"mode_production" = "Produkce";
+"mode_production_detail" = "Aktuální počasí. Doporučeno.";
+"Experimental Features" = "Experimentální funkce";
+"mode_experimental_detail" = "Aktuální počasí s funkcemi, které jsou teprve ve vývoji. Může způsobit nečekané chování. 🐛";
+"mode_footer" = "Projeví se hned: mapa se znovu načte a upozornění na déšť přicházejí z vybraného režimu.";
+
+/* AR storm view */
+"map_ar" = "Bouřky v AR";
+"map_share" = "Sdílet";
+"ar_mode_live" = "Živě";
+"ar_mode_peel" = "Loupání";
+"ar_mode_slice" = "Řez";
+"ar_mode_turn" = "Otočit řez";
+"ar_mode_track" = "Podél dráhy";
+"ar_mode_floor" = "Hladina (CAPPI)";
+"ar_mode_shells" = "Slupky";
+"ar_mode_shaft" = "Srážkový sloupec";
+"ar_mode_tops" = "Vrcholy";
+"ar_label_top" = "vrchol %.1f km";
+"ar_label_lightning" = "%ld blesků/5 min";
+"ar_label_age" = "sken před %ld min";
+"ar_label_extrapolated" = "posunuto o %ld min";
+"ar_label_poorly_seen" = "špatně pozorováno radarem";
+"ar_compass_points" = "S SSV SV VSV V VJV JV JJV J JJZ JZ ZJZ Z ZSZ SZ SSZ";
+"ar_open_on_map" = "Otevřít na mapě";
+"ar_close" = "Zavřít";
+"ar_menu" = "Možnosti";
+"ar_menu_lightning" = "Blesky";
+"ar_menu_extrapolate" = "Posunout bouřky do současnosti";
+"ar_menu_sun_fix" = "Zarovnat podle Slunce";
+"ar_menu_reset_alignment" = "Zpět podle kompasu";
+"ar_sun_fix_instructions" = "Klepni na Slunce na obrazovce. Nedívej se do něj přímo.";
+"ar_sun_fix_done" = "Zarovnáno podle Slunce (%+.0f°).";
+"ar_sun_fix_night" = "Slunce je pod obzorem.";
+"ar_sun_fix_missed" = "To nevypadá jako Slunce. Zkus to znovu.";
+"ar_finding_location" = "Zjišťování polohy…";
+"ar_location_denied" = "Zobrazení AR potřebuje tvou polohu k umístění bouřek.";
+"ar_open_settings" = "Nastavení";
+"ar_camera_denied" = "Zobrazení AR potřebuje fotoaparát.";
+"ar_tracking_starting" = "Namiř telefon na oblohu a drž ho v klidu.";
+"ar_tracking_motion" = "Pohybuj telefonem pomaleji.";
+"ar_tracking_features" = "Na chvíli zaber i kus země nebo budovy.";
+"ar_feed_failed" = "Bouřky se nepodařilo načíst. Zkouším to znovu.";
+"ar_no_storms" = "Do 180 km nejsou žádné bouřky.";
+"ar_preview_placed" = "Náhled, 28 km od nejsilnější bouřky";
+"ar_no_metal" = "Toto zařízení neumí bouřky vykreslit.";
+"ar_status_loading" = "Načítání bouřek…";
+"ar_status_failed" = "Bouřky nejsou k dispozici";
+"ar_status_storms" = "Bouřky v okolí: %ld";
+"ar_alignment_preview" = "Náhled bez fotoaparátu";
+"ar_alignment_compass" = "Sever podle kompasu (%@)";
+"ar_alignment_manual" = "Sever nastaven ručně (%@)";
+"ar_alignment_sun" = "Sever podle Slunce (%@)";
+"ar_alignment_geo" = "Sever podle geografického sledování";
+"ar_turn_left" = "Otoč se vlevo o %.0f°";
+"ar_turn_right" = "Otoč se vpravo o %.0f°";
+"point_menu_ar" = "Zobrazit v AR";
+"point_menu_ar_sub" = "Značka tohoto místa na obloze";
+"ar_marker" = "Značka";
+"ar_marker_from_map" = "Označeno na mapě";
+"ar_marker_echo" = "Radarový odraz ve výšce %.1f km";
+"ar_marker_assumed" = "Bez radarového odrazu · předpokládaná základna oblaku %.1f km";
+"ar_marker_ground" = "Na zemi";
+"ar_marker_remove" = "Odstranit značku";
+"ar_mark" = "Označit oblak";
+"ar_mark_cancel" = "Zrušit označování";
+"ar_mark_hint" = "Pak klepnutím na oblak zjistíš, kde je na mapě. Označíš ho i podržením prstu na obloze.";
+"ar_mark_instructions" = "Klepnutím označ oblak.";
+"ar_mark_missed" = "Příliš blízko obzoru pro určení polohy.";
+"ar_preview_marker" = "Náhled, 20 km od označeného místa";
+
+/* Native MapKit map */
+"native_map_setting" = "Nativní mapa (beta)";
+"native_map_now" = "Teď";
+"native_map_play" = "Přehrát";
+"native_map_pause" = "Pozastavit";
+"native_map_timeline" = "Čas radaru";
+"native_map_mesocyclone" = "Mezocyklóna, intenzita %ld";
+"native_map_rotation_signature" = "Rotační signatura";
+"native_map_storm" = "Bouřka";
+"native_map_storm_near" = "Bouřka u obce %@";
+"native_map_hail" = "Kroupy";
+"native_map_layer_lightning" = "Blesky";
+"native_map_layer_mesocyclones" = "Mezocyklóny";
+"native_map_layer_storms" = "Bouřky";
+"native_map_layer_nowcast" = "Radarový nowcasting";
+"native_map_inspected_point" = "Zkoumané místo";
+"native_map_3d_pinch" = "Sevřít";
+"native_map_3d_two_fingers" = "Dva prsty";
+"native_map_3d_tap" = "Klepnout";
+/* The 3D map's tilt button, and its VoiceOver actions. */
+"native_map_3d_tilt" = "Naklonit";
+"native_map_3d_flat" = "Pohled svisle shora";
+"native_map_3d_zoom_in" = "Přiblížit";
+"native_map_3d_zoom_out" = "Oddálit";
+"native_map_3d_turn_left" = "Otočit doleva";
+"native_map_3d_turn_right" = "Otočit doprava";
+
+/* The reader's position on the 3D map, for VoiceOver. */
+"my_location" = "Moje poloha";
+
+/* Flash to bang: the count from a flash to its thunder, and the strike it was. */
+"native_map_flash_bang" = "Blesk a hrom";
+"native_map_flash_bang_flash" = "Blesk";
+"native_map_flash_bang_flash_hint" = "Klepni, až uvidíš blesk";
+"native_map_flash_bang_thunder" = "Hrom?";
+"native_map_flash_bang_thunder_hint" = "Klepni, až uslyšíš hrom";
+"native_map_flash_bang_about" = "Asi %@ km daleko";
+"native_map_flash_bang_counted" = "Naměřeno %@ s";
+"native_map_flash_bang_counted_about" = "Naměřeno %1$@ s: přibližně %2$@ km";
+"native_map_flash_bang_searching" = "Hledání blesku v aktuálních datech…";
+"native_map_flash_bang_matched" = "Blesk v %1$@, %2$@";
+"native_map_flash_bang_close" = "přesná shoda";
+"native_map_flash_bang_fair" = "přibližná shoda";
+"native_map_flash_bang_loose" = "nejistá shoda";
+"native_map_flash_bang_no_match" = "Žádný blesk v datech neodpovídá: síť nezachytí každý.";
+"native_map_flash_bang_too_far" = "Do minuty žádný hrom: příliš daleko na to, aby byl slyšet.";
+"native_map_flash_bang_shelter" = "Blesk tě tu může zasáhnout: hned se ukryj v budově.";
+"native_map_flash_bang_no_location" = "Potřebuje tvou polohu: zapni tlačítko polohy.";
+"native_map_flash_bang_show" = "Zobrazit na mapě";
+"native_map_flash_bang_strike" = "Odpovídající blesk";
+/* Storm log (StormLogViewController, StormLogDetailViewController) */
+"storm_log_title" = "Deník bouřek";
+"storm_log_new" = "Nové bouřky";
+/* The layers button's bubble, for what is new in the layer switcher (ViewController) */
+"layers_new" = "Nové";
+"storm_log_unregistered" = "Bouřky se zaznamenávají, když přejdou nad polohou, pro kterou dostáváš upozornění na déšť. Zapni oznámení a povol polohu vždy.";
+"storm_log_failed" = "Deník bouřek nelze načíst.";
+"storm_log_retry" = "Zkusit znovu";
+"storm_log_empty" = "Zatím žádné bouřky. Bouřka se zaznamená, když přejde nad polohou, pro kterou dostáváš upozornění na déšť, nad některým z tvých míst nebo do 10 km od nich. Zapni oznámení a povol polohu vždy.";
+"storm_log_footer" = "Bouřky do 10 km od tvé polohy nebo tvých míst, uchovávané přibližně 13 měsíců.";
+"storm_log_delete" = "Smazat deník";
+"storm_log_delete_title" = "Smazat deník bouřek?";
+"storm_log_delete_message" = "Smažou se všechny záznamy, i ty z tvých míst. Další bouřky se budou opět zaznamenávat.";
+"storm_log_delete_failed" = "Deník bouřek se nepodařilo smazat.";
+"storm_log_cancel" = "Zrušit";
+"storm_log_over" = "Přímo nad místem";
+"storm_log_closest" = "Ve vzdálenosti %@";
+"storm_log_top" = "Vrchol %@";
+"storm_log_strikes" = "Blesky: %ld";
+"storm_log_ongoing" = "Stále poblíž";
+"storm_log_ongoing_footer" = "Bouřka je stále poblíž; tento záznam se aktualizuje podle jejího pohybu.";
+"storm_log_map" = "Mapa dráhy bouřky";
+"storm_log_place" = "Místo";
+"storm_log_when" = "Kdy";
+"storm_log_closest_label" = "Nejblíže";
+"storm_log_severity" = "Síla";
+"storm_log_peak" = "Nejsilnější odraz";
+"storm_log_top_label" = "Echotop";
+"storm_log_strikes_label" = "Blesky do 10 km";
+"storm_log_yes" = "Ano";
+/* Past alerts, behind the map's bell */
+"past_alerts_title" = "Minulá upozornění";
+"past_alerts_empty" = "Zatím žádná upozornění";
+"past_alerts_kept" = "Upozornění na déšť, která dostaneš, zde zůstávají dva týdny, jen v tomto telefonu.";
+"past_alerts_clear" = "Smazat";
+"past_alerts_clear_all" = "Smazat minulá upozornění";
+"past_alerts_clear_message" = "Upozornění jsou uložena jen v tomto telefonu. Smazat všechna?";
+"past_alerts_delete" = "Smazat";
+"past_alerts_cancel" = "Zrušit";
+"past_alerts_today" = "Dnes";
+"past_alerts_yesterday" = "Včera";
+"past_alerts_new" = "Nové";
+"live_activity_alert" = "Blíží se déšť";
+"storm_log_near_here" = "Poblíž";
+/* Storm log: turning it on and off, sorting */
+"storm_log_onboarding_message" = "Deník bouřek, které přejdou nad tvou polohou a tvými místy nebo do 10 km od nich.";
+"storm_log_onboarding_saves_title" = "Co ukládá";
+"storm_log_onboarding_saves_text" = "U každé bouřky: příchod a odchod, nejmenší vzdálenost, síla a výška, kroupy, blízké blesky a dráha.";
+"storm_log_onboarding_area_title" = "Tvá oblast, ne tvá adresa";
+"storm_log_onboarding_area_text" = "Upozornění na déšť už teď odesílají tvou polohu a tvá místa na server meteocool. Deník uchovává jen oblast o velikosti přibližně 10 km, ve které se nacházíš, a názvy tvých míst.";
+"storm_log_onboarding_server_title" = "Uloženo na serveru";
+"storm_log_onboarding_server_text" = "Deník se vytváří a uchovává na serveru meteocool přibližně 13 měsíců, spojený s identifikátorem oznámení tohoto telefonu. Telefon ukládá jen tvou volbu a řazení, žádnou kopii deníku.";
+"storm_log_onboarding_off_title" = "Kdykoli lze vypnout";
+"storm_log_onboarding_off_text" = "Vypnutím se deník smaže ze serveru. Smaže se také vypnutím upozornění na déšť.";
+"storm_log_onboarding_footnote" = "Deník začíná prázdný. Vyžaduje zapnutá upozornění na déšť a polohu povolenou vždy.";
+"storm_log_turn_on" = "Zapnout";
+"storm_log_sort" = "Řadit podle";
+"storm_log_sort_recent" = "Nejnovější";
+"storm_log_sort_severity" = "Síla";
+"storm_log_sort_closest" = "Nejbližší";
+"storm_log_sort_duration" = "Nejdelší";
+"storm_log_sort_lightning" = "Nejvíce blesků";
+"storm_log_turn_off" = "Vypnout deník bouřek";
+"storm_log_turn_off_title" = "Vypnout deník bouřek?";
+"storm_log_turn_off_message" = "Všechny záznamy se smažou ze serveru, i ty z tvých míst. Deník můžeš později znovu zapnout.";
+"storm_log_turn_off_confirm" = "Vypnout";
+"storm_log_turn_off_failed" = "Deník bouřek se nepodařilo smazat, takže je stále zapnutý. Zkus to později.";
+
+// CarPlay Driving Task rain status
+"carplay_loading" = "Zjišťuje se déšť…";
+"carplay_no_location" = "Čeká se na tvou polohu";
+"carplay_location_detail" = "Po zaparkování povol přístup k poloze v meteocool na iPhonu.";
+"carplay_unavailable" = "Předpověď srážek není k dispozici";
+"carplay_retry_detail" = "Obnov a zkontroluj znovu.";
+"carplay_refresh" = "Obnovit";
+"carplay_raining" = "Déšť v tvé poloze";
+"carplay_until" = "Do %@";
+"carplay_continues" = "Potrvá po celou dobu předpovědi";
+"carplay_approaching" = "Blíží se déšť";
+"carplay_starts" = "Začne v %@";
+"carplay_dry" = "Déšť se neočekává";
+"carplay_through" = "Do %@";
+"carplay_updated" = "Radar aktualizován";
+
+/* On a rain notification: opens the app. */
+"Open" = "Otevřít";
+"Enable Push Notifications" = "Zapnout push oznámení";

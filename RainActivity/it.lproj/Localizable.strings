@@ -1,0 +1,97 @@
+/* The intensity names, as the Intensity Threshold setting calls them. */
+"Drizzle" = "Pioviggine";
+"Light rain" = "Pioggia debole";
+"Rain" = "Pioggia";
+"Intense Rain" = "Pioggia sostenuta";
+"Heavy Rain" = "Pioggia forte";
+
+/* Headline while it rains: intensity, then the time it stops. */
+"rain_until %@ %@" = "%1$@ fino alle %2$@";
+/* Headline while it rains and the forecast shows no end. */
+"rain_continues %@" = "%@ senza sosta";
+"rain_stale" = "In attesa di nuovi dati radar";
+"rain_stale_short" = "In attesa di dati radar";
+"rain_lasting %lld" = "Dura circa %lld min";
+"rain_open_ended" = "Ancora nessuna fine in vista";
+"rain_peak_dbz %lld" = "Picco %lld dBZ";
+/* What the rain is called, by intensity, in headlines ("Rain until 14:20"). */
+"band_drizzle" = "Pioviggine";
+"band_light" = "Pioggia debole";
+"band_rain" = "Pioggia";
+"band_intense" = "Pioggia sostenuta";
+"band_heavy" = "Pioggia forte";
+"band_extreme" = "Pioggia molto forte";
+"band_hail" = "Grandine";
+/* The heaviest the rain gets, and when: "Heavy rain at 16:10". */
+"rain_peak_at %@ %@" = "%1$@ alle %2$@";
+/* Chart axis */
+"rain_now" = "Ora";
+"rain_hours %lld" = "+%lld h";
+"rain_chart" = "Pioggia nella tua posizione";
+
+/* Widgets */
+"Locations Below Map" = "Luoghi sotto la mappa";
+"Up to four locations on extra-large widgets." = "Fino a quattro luoghi nei widget molto grandi.";
+"The rain radar around you or any place. Add up to four locations below the map on extra-large widgets." = "Il radar pioggia intorno a te o a qualsiasi luogo. Aggiungi fino a quattro luoghi sotto la mappa nei widget molto grandi.";
+"widget_no_precipitation" = "Nessuna precipitazione prevista";
+"widget_ends %@" = "fino alle %@";
+"widget_until_rain" = "min alla pioggia";
+"widget_min" = "min";
+"widget_dry" = "Asciutto";
+"widget_no_location" = "Apri meteocool una volta per condividere la tua posizione con i suoi widget.";
+"widget_no_location_short" = "Posizione sconosciuta";
+"widget_no_data" = "Nessun dato radar al momento";
+"widget_places_title" = "Pioggia nei tuoi luoghi";
+"widget_peak" = "Più intensa";
+"widget_none" = "Nessuna";
+"widget_rain_minutes" = "Pioggia in arrivo";
+"widget_minutes %lld" = "%lld min";
+
+/* Widget names, descriptions and settings */
+"Radar Map" = "Mappa radar";
+"Rain Forecast" = "Previsione pioggia";
+"Rain Clock" = "Orologio della pioggia";
+"Places" = "Luoghi";
+"Refresh Rain" = "Aggiorna la pioggia";
+"The rain radar around you or any place, and when rain comes next." = "Il radar pioggia intorno a te o a qualsiasi luogo, e quando arriverà la prossima pioggia.";
+"The rain radar around a place, and when rain comes next." = "Il radar pioggia intorno a un luogo, e quando arriverà la prossima pioggia.";
+"When rain arrives and how heavy it gets, as in the map's chart." = "Quando arriva la pioggia e quanto sarà intensa, come nel grafico della mappa.";
+"The rain chart from the map, for one place." = "Il grafico della pioggia della mappa, per un luogo.";
+"The next hour on a dial, coloured where it will rain." = "La prossima ora su un quadrante, colorata dove pioverà.";
+"The next one or two hours on a dial, coloured where it will rain." = "La prossima ora o le prossime due su un quadrante, colorate dove pioverà.";
+"The rain at up to six places, side by side." = "La pioggia in un massimo di sei luoghi, fianco a fianco.";
+"The rain at several places at once." = "La pioggia in più luoghi contemporaneamente.";
+"Location" = "Posizione";
+"Current Location" = "Posizione attuale";
+"Place" = "Luogo";
+"Map Area" = "Area della mappa";
+"Local" = "Locale";
+"About 40 km across" = "Circa 40 km di larghezza";
+"Regional" = "Regionale";
+"About 150 km across" = "Circa 150 km di larghezza";
+"Wide" = "Ampia";
+"About 400 km across" = "Circa 400 km di larghezza";
+"Country" = "Nazionale";
+"About 1,200 km across" = "Circa 1200 km di larghezza";
+"Forecast" = "Previsione";
+"Map only" = "Solo mappa";
+"Next rain" = "Prossima pioggia";
+"One line, such as \"Rain in 12 min\"" = "Una riga, ad esempio «Pioggia tra 12 min»";
+"Next rain and chart" = "Prossima pioggia e grafico";
+"The line plus bars for the next hour" = "La riga più le barre della prossima ora";
+"Intensity" = "Intensità";
+"As in the app" = "Come nell’app";
+"The Intensity Threshold setting" = "L’impostazione Soglia di intensità";
+"Time Range" = "Intervallo";
+"Next hour" = "Prossima ora";
+"Next 2 hours" = "Prossime 2 ore";
+"Last half hour and next 90 minutes" = "Ultima mezz’ora e prossimi 90 minuti";
+"Last 2 hours and next 2 hours" = "Ultime 2 ore e prossime 2 ore";
+"Show Radar Map" = "Mostra mappa radar";
+"On the medium and large widget." = "Nel widget medio e grande.";
+"Dial" = "Quadrante";
+"One hour" = "Un’ora";
+"One turn of the minute hand" = "Un giro della lancetta dei minuti";
+"Two hours" = "Due ore";
+"The whole forecast" = "L’intera previsione";
+"live_activity_alert" = "Pioggia in arrivo";

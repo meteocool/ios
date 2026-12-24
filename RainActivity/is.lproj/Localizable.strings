@@ -1,0 +1,97 @@
+/* The intensity names, as the Intensity Threshold setting calls them. */
+"Drizzle" = "Súld";
+"Light rain" = "Lítil rigning";
+"Rain" = "Rigning";
+"Intense Rain" = "Talsverð rigning";
+"Heavy Rain" = "Mikil rigning";
+
+/* Headline while it rains: intensity, then the time it stops. */
+"rain_until %@ %@" = "%1$@ til %2$@";
+/* Headline while it rains and the forecast shows no end. */
+"rain_continues %@" = "%@ áfram";
+"rain_stale" = "Beðið eftir nýjum gögnum frá veðursjá";
+"rain_stale_short" = "Beðið eftir gögnum";
+"rain_lasting %lld" = "Varir í um %lld mín.";
+"rain_open_ended" = "Enn sér ekki fyrir endann á þessu";
+"rain_peak_dbz %lld" = "Mest %lld dBZ";
+/* What the rain is called, by intensity, in headlines ("Rain until 14:20"). */
+"band_drizzle" = "Súld";
+"band_light" = "Lítil rigning";
+"band_rain" = "Rigning";
+"band_intense" = "Talsverð rigning";
+"band_heavy" = "Mikil rigning";
+"band_extreme" = "Úrhelli";
+"band_hail" = "Hagl";
+/* The heaviest the rain gets, and when: "Heavy rain at 16:10". */
+"rain_peak_at %@ %@" = "%1$@ kl. %2$@";
+/* Chart axis */
+"rain_now" = "Núna";
+"rain_hours %lld" = "+%lld klst.";
+"rain_chart" = "Rigning þar sem þú ert";
+
+/* Widgets */
+"Locations Below Map" = "Staðir undir korti";
+"Up to four locations on extra-large widgets." = "Allt að fjórir staðir á stærstu græjunum.";
+"The rain radar around you or any place. Add up to four locations below the map on extra-large widgets." = "Veðursjáin í kringum þig eða hvaða stað sem er. Á stærstu græjunum má bæta við allt að fjórum stöðum undir kortinu.";
+"widget_no_precipitation" = "Engin úrkoma í vændum";
+"widget_ends %@" = "til %@";
+"widget_until_rain" = "mín. þar til rignir";
+"widget_min" = "mín";
+"widget_dry" = "Þurrt";
+"widget_no_location" = "Opnaðu meteocool einu sinni svo græjurnar viti hvar þú ert.";
+"widget_no_location_short" = "Staðsetning óþekkt";
+"widget_no_data" = "Engin gögn frá veðursjá núna";
+"widget_places_title" = "Rigning á stöðunum þínum";
+"widget_peak" = "Mest";
+"widget_none" = "Engin";
+"widget_rain_minutes" = "Rigning fram undan";
+"widget_minutes %lld" = "%lld mín.";
+
+/* Widget names, descriptions and settings */
+"Radar Map" = "Veðursjárkort";
+"Rain Forecast" = "Regnspá";
+"Rain Clock" = "Regnklukka";
+"Places" = "Staðir";
+"Refresh Rain" = "Uppfæra rigningu";
+"The rain radar around you or any place, and when rain comes next." = "Veðursjáin í kringum þig eða hvaða stað sem er, og hvenær rignir næst.";
+"The rain radar around a place, and when rain comes next." = "Veðursjáin í kringum valinn stað, og hvenær rignir næst.";
+"When rain arrives and how heavy it gets, as in the map's chart." = "Hvenær rigningin kemur og hve mikil hún verður, eins og í línuritinu á kortinu.";
+"The rain chart from the map, for one place." = "Regnlínuritið af kortinu, fyrir einn stað.";
+"The next hour on a dial, coloured where it will rain." = "Næsta klukkustund á skífu, lituð þar sem rignir.";
+"The next one or two hours on a dial, coloured where it will rain." = "Næsta klukkustund eða tvær á skífu, litaðar þar sem rignir.";
+"The rain at up to six places, side by side." = "Rigningin á allt að sex stöðum, hlið við hlið.";
+"The rain at several places at once." = "Rigningin á mörgum stöðum í einu.";
+"Location" = "Staðsetning";
+"Current Location" = "Núverandi staðsetning";
+"Place" = "Staður";
+"Map Area" = "Kortasvæði";
+"Local" = "Nágrenni";
+"About 40 km across" = "Um 40 km á breidd";
+"Regional" = "Landshluti";
+"About 150 km across" = "Um 150 km á breidd";
+"Wide" = "Vítt";
+"About 400 km across" = "Um 400 km á breidd";
+"Country" = "Land";
+"About 1,200 km across" = "Um 1.200 km á breidd";
+"Forecast" = "Spá";
+"Map only" = "Aðeins kort";
+"Next rain" = "Næsta rigning";
+"One line, such as \"Rain in 12 min\"" = "Ein lína, til dæmis „Rigning eftir 12 mín.“";
+"Next rain and chart" = "Næsta rigning og línurit";
+"The line plus bars for the next hour" = "Línan ásamt súlum fyrir næstu klukkustund";
+"Intensity" = "Ákefð";
+"As in the app" = "Eins og í appinu";
+"The Intensity Threshold setting" = "Stillingin „Lágmarksákefð“";
+"Time Range" = "Tímabil";
+"Next hour" = "Næsta klukkustund";
+"Next 2 hours" = "Næstu 2 klst.";
+"Last half hour and next 90 minutes" = "Síðasti hálftími og næstu 90 mínútur";
+"Last 2 hours and next 2 hours" = "Síðustu 2 og næstu 2 klukkustundir";
+"Show Radar Map" = "Sýna veðursjárkort";
+"On the medium and large widget." = "Á miðlungsstórum og stórum græjum.";
+"Dial" = "Skífa";
+"One hour" = "Ein klukkustund";
+"One turn of the minute hand" = "Einn hringur mínútuvísisins";
+"Two hours" = "Tvær klukkustundir";
+"The whole forecast" = "Öll spáin";
+"live_activity_alert" = "Rigning á leiðinni";

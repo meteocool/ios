@@ -7,7 +7,7 @@ import Foundation
 /// sources (`RadarInfo.svelte`'s `factsOf` and `sourcesOf`).
 @main
 struct RadarInfoCheck {
-    static let languages = ["en", "de", "da", "et", "fi", "hr", "lt", "nb", "nl", "sv"]
+    static let languages = ["en", "de", "cs", "da", "es", "et", "fi", "fr", "hr", "hu", "is", "it", "lt", "nb", "nl", "pl", "ro", "sk", "sv"]
 
     static func entry(_ text: [String: String]) -> RadarInfo {
         RadarInfo(facts: RadarFacts(operator: nil, system: nil, band: nil, dualPol: nil, since: nil, towerM: nil, photo: nil, sources: []),

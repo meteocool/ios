@@ -1,0 +1,97 @@
+/* The intensity names, as the Intensity Threshold setting calls them. */
+"Drizzle" = "Bruine";
+"Light rain" = "Pluie faible";
+"Rain" = "Pluie";
+"Intense Rain" = "Pluie assez forte";
+"Heavy Rain" = "Pluie forte";
+
+/* Headline while it rains: intensity, then the time it stops. */
+"rain_until %@ %@" = "%1$@ jusqu’à %2$@";
+/* Headline while it rains and the forecast shows no end. */
+"rain_continues %@" = "%@ persistante";
+"rain_stale" = "En attente de nouvelles données radar";
+"rain_stale_short" = "En attente de données radar";
+"rain_lasting %lld" = "Dure environ %lld min";
+"rain_open_ended" = "Pas encore de fin en vue";
+"rain_peak_dbz %lld" = "Pic %lld dBZ";
+/* What the rain is called, by intensity, in headlines ("Rain until 14:20"). */
+"band_drizzle" = "Bruine";
+"band_light" = "Pluie faible";
+"band_rain" = "Pluie";
+"band_intense" = "Pluie assez forte";
+"band_heavy" = "Pluie forte";
+"band_extreme" = "Pluie très forte";
+"band_hail" = "Grêle";
+/* The heaviest the rain gets, and when: "Heavy rain at 16:10". */
+"rain_peak_at %@ %@" = "%1$@ à %2$@";
+/* Chart axis */
+"rain_now" = "Maintenant";
+"rain_hours %lld" = "+%lld h";
+"rain_chart" = "Pluie à votre position";
+
+/* Widgets */
+"Locations Below Map" = "Lieux sous la carte";
+"Up to four locations on extra-large widgets." = "Jusqu’à quatre lieux sur les très grands widgets.";
+"The rain radar around you or any place. Add up to four locations below the map on extra-large widgets." = "Le radar de pluie autour de vous ou de n’importe quel lieu. Ajoutez jusqu’à quatre lieux sous la carte sur les très grands widgets.";
+"widget_no_precipitation" = "Aucune précipitation prévue";
+"widget_ends %@" = "jusqu’à %@";
+"widget_until_rain" = "min avant la pluie";
+"widget_min" = "min";
+"widget_dry" = "Sec";
+"widget_no_location" = "Ouvrez meteocool une fois pour partager votre position avec ses widgets.";
+"widget_no_location_short" = "Position inconnue";
+"widget_no_data" = "Pas de données radar pour le moment";
+"widget_places_title" = "Pluie sur vos lieux";
+"widget_peak" = "Maximum";
+"widget_none" = "Aucun";
+"widget_rain_minutes" = "Pluie à venir";
+"widget_minutes %lld" = "%lld min";
+
+/* Widget names, descriptions and settings */
+"Radar Map" = "Carte radar";
+"Rain Forecast" = "Prévision de pluie";
+"Rain Clock" = "Horloge de pluie";
+"Places" = "Lieux";
+"Refresh Rain" = "Actualiser la pluie";
+"The rain radar around you or any place, and when rain comes next." = "Le radar de pluie autour de vous ou de n’importe quel lieu, et l’arrivée de la prochaine pluie.";
+"The rain radar around a place, and when rain comes next." = "Le radar de pluie autour d’un lieu, et l’arrivée de la prochaine pluie.";
+"When rain arrives and how heavy it gets, as in the map's chart." = "Quand la pluie arrive et avec quelle intensité, comme dans le graphique de la carte.";
+"The rain chart from the map, for one place." = "Le graphique de pluie de la carte, pour un lieu.";
+"The next hour on a dial, coloured where it will rain." = "La prochaine heure sur un cadran, coloré là où il pleuvra.";
+"The next one or two hours on a dial, coloured where it will rain." = "La prochaine heure ou les deux prochaines sur un cadran, coloré là où il pleuvra.";
+"The rain at up to six places, side by side." = "La pluie dans six lieux au maximum, côte à côte.";
+"The rain at several places at once." = "La pluie dans plusieurs lieux à la fois.";
+"Location" = "Lieu";
+"Current Location" = "Position actuelle";
+"Place" = "Lieu";
+"Map Area" = "Zone de la carte";
+"Local" = "Locale";
+"About 40 km across" = "Environ 40 km de large";
+"Regional" = "Régionale";
+"About 150 km across" = "Environ 150 km de large";
+"Wide" = "Large";
+"About 400 km across" = "Environ 400 km de large";
+"Country" = "Pays";
+"About 1,200 km across" = "Environ 1 200 km de large";
+"Forecast" = "Prévision";
+"Map only" = "Carte seule";
+"Next rain" = "Prochaine pluie";
+"One line, such as \"Rain in 12 min\"" = "Une ligne, par exemple « Pluie dans 12 min »";
+"Next rain and chart" = "Prochaine pluie et graphique";
+"The line plus bars for the next hour" = "La ligne et des barres pour la prochaine heure";
+"Intensity" = "Intensité";
+"As in the app" = "Comme dans l’app";
+"The Intensity Threshold setting" = "Le réglage Seuil d’intensité";
+"Time Range" = "Période";
+"Next hour" = "Prochaine heure";
+"Next 2 hours" = "2 prochaines heures";
+"Last half hour and next 90 minutes" = "Dernière demi-heure et 90 prochaines minutes";
+"Last 2 hours and next 2 hours" = "2 dernières heures et 2 prochaines heures";
+"Show Radar Map" = "Afficher la carte radar";
+"On the medium and large widget." = "Sur les widgets moyen et grand.";
+"Dial" = "Cadran";
+"One hour" = "Une heure";
+"One turn of the minute hand" = "Un tour de la grande aiguille";
+"Two hours" = "Deux heures";
+"The whole forecast" = "Toute la prévision";
+"live_activity_alert" = "La pluie arrive";

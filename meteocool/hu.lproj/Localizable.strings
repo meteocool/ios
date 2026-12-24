@@ -1,0 +1,417 @@
+/*Onbording*/
+
+/* Welcome Page Onboarding */
+"onboarding_welcome_title" = "Üdv a meteocoolban";
+"Continue" = "Tovább";
+"Not Now" = "Most nem";
+"onboarding_feature_radar_title" = "Élő radar";
+"onboarding_feature_radar_text" = "Eső és zivatarok, ahogy történnek, néhány percenként frissítve.";
+"Nowcasting" = "Ultrarövid távú előrejelzés";
+"onboarding_feature_nowcast_text" = "Kövesd, merre tart az eső. Tapasztalatunk szerint az első 45 perc elég pontos.";
+"Rain Alerts" = "Esőriasztások";
+"onboarding_feature_alerts_text" = "Szólunk, mielőtt elér az eső. Az értesítés eltűnik, amikor eláll.";
+"onboarding_feature_free_title" = "Ingyenes és nyílt forráskódú";
+"onboarding_feature_free_text" = "Önkéntesek készítik és üzemeltetik a szabadidejükben.";
+
+/* Location Page Onboarding */
+"Location Access" = "Helyhozzáférés";
+"onboarding_location_permission" = "Ahhoz, hogy a térképen megjelenítsük a tartózkodási helyedet, az engedélyedre van szükségünk.\n\nA helyadataidat soha nem adjuk tovább.";
+
+/* Notifications Page Onboarding */
+"onboarding_notification_text" = "Kapj értesítést röviddel azelőtt, hogy ott, ahol vagy, esni kezd, akkor is, ha a meteocool be van zárva.\n\nEhhez a készüléked a háttérben való helyhozzáférésre is engedélyt kér. Ne aggódj, ez nem meríti le az akkumulátort.\n\nA meteocool nem hivatalos riasztási szolgálat.";
+"tell_me_before_it_rains" = "Szólj, mielőtt esik!";
+"onboarding_settings_footnote" = "Ezt bármikor módosíthatod a Beállításokban.";
+
+/* Location Nag Onbording*/
+"Push Notifications" = "Push-értesítések";
+"Use Without Notifications" = "Használat értesítések nélkül";
+"Enable Push Notifications" = "Push-értesítések bekapcsolása";
+"Push Notifications" = "Push-értesítések";
+
+/* Location Nag Sorry */
+"We'll shut up now." = "Most már csendben maradunk.";
+
+/* Welcome Update Onbording" */
+"Hello again!" = "Szia újra!";
+
+/* Later */
+"Later" = "Később";
+
+/* Next */
+"Next" = "Tovább";
+
+/* Done */
+"Done" = "Kész";
+
+/*-----------------------------------------------------*/
+/*Settings Page*/
+
+"Settings" = "Beállítások";
+
+/*header*/
+"Map View" = "Térképnézet";
+"notifications" = "Push-értesítések";
+"About" = "Névjegy";
+
+/*footer*/
+"footer_map_appearance_explanation" = "A térkép forgatása két ujjal:\nForgasd a térképet két ujjal. Ha ki van kapcsolva, mindig észak van felül.\n\nAutomatikus nagyítás indításkor:\nA tartózkodási helyedre nagyít, amikor megnyílik az app, vagy visszatér az előtérbe. Helyhozzáférés kell hozzá.";
+"notifications_explanation" = "Ha szeretnéd, figyelmeztetünk a tartózkodási helyed felé tartó csapadékra. Ehhez az app a háttérben elküldi a helyedet a szervereinknek. A funkció használatával elfogadod az adatvédelmi tájékoztatónkat (lásd lent).\n\nA meteocool nem hivatalos riasztási szolgálat. A riasztások késhetnek vagy elmaradhatnak. Veszélyes időjárás esetén kövesd az országod meteorológiai szolgálatának figyelmeztetéseit.";
+
+/*dataPushNotification*/
+"Enable Notifications" = "Értesítések bekapcsolása";
+"Show Meteorological Details" = "Meteorológiai részletek mutatása";
+"Intensity Threshold" = "Intenzitásküszöb";
+"Notification Timeframe" = "Értesítés időzítése";
+"notification_style_header" = "Zárolási képernyő és értesítések";
+"notification_style_footer" = "Élő tevékenység eső közben:\nAmíg közeleg vagy esik az eső, a helyed radarképe és esődiagramja látható marad a zárolási képernyőn és a Dynamic Islandben.\n\nMeteorológiai részletek mutatása:\nAz esőértesítésekben a radar reflektivitása (dBZ) is megjelenik.";
+"live_activity_preview_caption" = "Az élő tevékenységek minden új előrejelzéssel automatikusan frissülnek, amint megjelenik. Ha egyet elhúzol, mint egy értesítést, csak akkor jön vissza, ha az eső elállt, majd újra elkezdődött. Hogy mikor jelennek meg, azt a fenti Intenzitásküszöb és Értesítés időzítése határozza meg.";
+"location_permission_downgraded_title" = "Az esőriasztások nem tudnak követni";
+"location_permission_downgraded_body" = "A meteocool csak akkor használhatja a helyedet, amikor nyitva van, ezért az esőriasztások arra a helyre szólnak, ahol legutóbb megnyitottad. Ha mindenhol szeretnél riasztást kapni, a Beállításokban állítsd a helyhozzáférést „Mindig” értékre.";
+"live_activity" = "Élő tevékenység eső közben";
+
+/*dataMapView*/
+"Two-Finger Map Rotation" = "A térkép forgatása két ujjal";
+"Auto-Zoom After Start" = "Automatikus nagyítás indításkor";
+"Base Map Layer" = "Alaptérkép";
+"Radar Color Map" = "A radar színskálája";
+
+/*baseLayer*/
+"cyclosm" = "CyclOSM (kerékpáros)";
+"osm" = "OpenStreetMap";
+"dark" = "Sötét";
+"system" = "Rendszer szerint";
+"system_detail" = "Jelenleg: %@";
+"light" = "Világos";
+
+/*radarColorMapping*/
+"classic" = "Klasszikus";
+"nws" = "NWS-reflektivitás";
+"pyart_stepseq" = "PyArt StepSeq";
+"homeyer" = "Homeyer (színtévesztőknek)";
+"lang" = "Lang";
+"basemap_system_explanation" = "Az iPhone megjelenéséhez igazodva a Világos vagy a Sötét térképet használja. Kapcsold ki, ha magad szeretnél térképet választani.";
+"basemap_explanation" = "Minden térkép visszafogott, hogy a radar jól olvasható maradjon.\n\nVilágos és Sötét:\nSzárazföld, víz, autópályák és határok, alig több.\n\nOpenStreetMap:\nMint a klasszikus OpenStreetMap: területhasználat, minden út, épületek és regionális határok.\n\nCyclOSM (kerékpáros):\nSzabadba való: színes erdők és parkok, berajzolt földutak és ösvények, háttérbe szorított autópályák.";
+"colormap_explanation" = "Megváltoztatja a csapadék színskáláját a térképen. Mindegyik sáv a bal oldali szitálástól a jobb oldali jégesőig tart.\n\nKlasszikus:\nA meteocool sajátja. A szitálás fokozatosan tűnik elő, majd kék, zöld, sárga és piros következik, jégesőnél fehértől liláig.\n\nNWS-reflektivitás:\nAz amerikai National Weather Service színei. Hasonlít a Klasszikusra, de a szitálás nem fokozatosan tűnik elő, hanem telt színű.\n\nPyArt StepSeq:\nA Py-ART radareszköztárból. Barna, zöld, kék és lila sávok, mindegyik világostól sötétig, így az intenzitás kis változásai is kitűnnek.\n\nHomeyer (színtévesztőknek):\nZöldtől sárgán és narancssárgán át sötétvörösig, úgy tervezve, hogy színtévesztéssel is olvasható maradjon.\n\nLang:\nVilágoskéktől sárgán át barnáig, színtévesztéssel is olvasható.";
+
+/*dataLayers*/
+
+/*dataAboutLable*/
+"Contribute on GitHub" = "Közreműködés a GitHubon";
+"Feedback and Support" = "Visszajelzés és segítség";
+"imprint_privacy" = "Impresszum és adatvédelmi tájékoztató";
+"Enable Experimental Features" = "Kísérleti funkciók bekapcsolása";
+
+/*intensity*/
+"Drizzle" = "Szitálás";
+"Light rain" = "Gyenge eső";
+"Rain" = "Eső";
+"Intense Rain" = "Erős eső";
+"Heavy Rain" = "Heves eső";
+
+/*selection Footer*/
+"meteorological_details_help" = "Intenzitásküszöb:\nCsak olyan csapadékról kapsz értesítést, amely várhatóan legalább ilyen intenzív.\n\nÉrtesítés időzítése:\nMennyivel a csapadék előtt szeretnél értesítést kapni.\n\nAz értesítések használatával elfogadod az adatvédelmi tájékoztatónkat (lásd lent).";
+
+/*mail*/
+"feedback_text_1" = "Hiba bejelentésekor kérjük, add meg a következő adatokat is: ";
+
+/*-----------------------------------------------------*/
+/* Alerts */
+"location_permission_required" = "Helyhozzáférés szükséges";
+"notifications_not_working" = "Nem működnek az értesítések";
+"location_permission_general" = "A helygomb és az automatikus nagyítás használatához a készüléked Beállításaiban engedélyezned kell a helyhozzáférést. A helyadataidat soha nem adjuk tovább.\n";
+"Change in Settings" = "Módosítás a Beállításokban";
+"Allow in Settings" = "Engedélyezés a Beállításokban";
+"Disable Auto-Zoom" = "Automatikus nagyítás ki";
+"disable_notifications" = "Értesítések kikapcsolása";
+"Dismiss" = "Elvetés";
+"notifications_disabled" = "Értesítések kikapcsolva";
+"notifications_disabled_text" = "Ha meggondolod magad, az eső- és hóértesítéseket újra bekapcsolhatod az app jobb felső sarkában, a ⚙️ Beállításokban.";
+
+"version_label" = "Verzió:";
+
+"notification_permissions_title" = "Engedélyek ellenőrzése";
+"notification_permissions_help" = "Az esőriasztásokhoz értesítések és helyhozzáférés kell. Ha útközben, bezárt app mellett is szeretnél riasztást kapni, a Beállításokban állítsd a helyhozzáférést „Mindig” értékre. A térképet ezek nélkül az engedélyek nélkül is nézheted.";
+"notification_sync_failed" = "Az értesítések módosítása nem jutott el a szerverhez. A riasztások még a korábbi beállításaidat használhatják. Ellenőrizd a kapcsolatot, és nyisd meg újra az appot, hogy újrapróbálja.";
+/* Muting the rain alerts, in Settings */
+"mute_alerts" = "Riasztások némítása";
+"mute_off" = "Ki";
+"mute_on" = "Be";
+"mute_day" = "1 napra";
+"mute_week" = "1 hétre";
+"mute_rain" = "Amíg el nem áll az eső";
+"mute_unmute" = "Némítás feloldása";
+"mute_until" = "Némítva %@-ig";
+"mute_until_rain" = "Némítva, amíg el nem áll az eső";
+"mute_until_rain_about" = "Némítva, amíg el nem áll az eső, kb. %@-ig";
+"mute_no_rain_title" = "Nem közeleg eső";
+"mute_no_rain" = "Az előrejelzés itt nem mutat esőt, ezért nincs mit némítani.";
+"mute_no_forecast_title" = "Nem sikerült a némítás";
+"mute_no_forecast" = "A tartózkodási helyed előrejelzését nem sikerült betölteni. Próbáld újra később.";
+"mute_ok" = "OK";
+/* Turning the alerts on where they do not reach, in Settings */
+"notifications_outside_title" = "Itt nem érhetők el értesítések";
+"notifications_outside" = "A meteocool értesítései a tartózkodási helyeden nem működnek, mert kívül esik a radaradataink által lefedett területen. Az értesítések bekapcsolva maradnak, és elindulnak, amint lefedett területre érsz.";
+"feedback_body" = "Itt írd le a problémát vagy a javaslatodat:\n";
+
+"map_layers" = "Térképrétegek";
+"map_load_failed" = "A térképet nem sikerült betölteni. Újrapróbáljuk…";
+"show_radar_hint" = "Megjeleníti a radartérképet.";
+
+/* Data sources and licences (SettingsViewController.dataSources) */
+"data_sources_header" = "Adatforrások és licencek";
+"data_sources_footer" = "Az adatszolgáltatók nem támogatják hivatalosan a meteocoolt, és nem vállalnak garanciát. Koppints egy forrásra a licencéért.";
+"source_dwd" = "Németország radarja, zivatarcellák, mezociklonok, 3D-s térfogati adatok, időjárási térképek, időjárás-állomások · CC BY 4.0, módosítva";
+"source_meteoswiss" = "Svájc radarja · CC BY 4.0, módosítva";
+"source_meteofrance" = "Franciaország radarja · Licence Ouverte 2.0 (Etalab), módosítva";
+"source_chmi" = "Csehország radarja · CC BY 4.0, módosítva";
+"source_imgw" = "Lengyelország radarja · CC BY 4.0. Az adatok forrása a Meteorológiai és Vízgazdálkodási Intézet – Nemzeti Kutatóintézet (IMGW-PIB). Az IMGW-PIB adatait a meteocool feldolgozta.";
+"source_rmi" = "Belgium radarja (Jabbeke, Wideumont) · CC BY 4.0, módosítva";
+"source_vmm" = "Belgium radarja (Helchteren) · CC BY 4.0 / Modellicentie Gratis Hergebruik v1.0, módosítva";
+"source_shmu" = "Szlovákia radarja · CC BY 4.0, módosítva";
+"source_lhmt" = "Litvánia radarja · CC BY 4.0 / CC BY-SA 4.0, módosítva";
+"source_kaur" = "Észtország radarja · CC BY 4.0, módosítva";
+"source_met_eireann" = "Írország radarja · Copyright Met Éireann. Forrás: www.met.ie. Közzétéve a Creative Commons Nevezd meg! 4.0 Nemzetközi licenc (CC BY 4.0) alatt. Az adatok módosultak: a meteocool kompozitba illesztette, átvetítette, a talajjelektől és a szemcsés zajtól megtisztította, és kiszínezte őket. A Met Éireann semmilyen felelősséget nem vállal az adatok hibáiért vagy hiányosságaiért, elérhetőségükért, sem a használatukból eredő veszteségért vagy kárért.";
+"source_dhmz" = "Horvátország radarja · Izvor: DHMZ. CC BY 4.0 / Otvorena dozvola, módosítva, utoljára a térképen látható mérési időpontban";
+"source_dmi" = "Dánia radarja · CC BY 4.0, módosítva";
+"source_knmi" = "Hollandia radarja (Den Helder, Herwijnen) · CC BY 4.0, módosítva";
+"source_fmi" = "Finnország radarja · CC BY 4.0, módosítva";
+"source_smhi" = "Svédország radarja · CC BY 4.0, módosítva";
+"source_met_norway" = "Norvégia radarja · A MET Norway adatai alapján. NLOD 2.0 / CC BY 4.0, módosítva";
+"source_hungaromet" = "Magyarország radarja · Adatbázis: Meteorológiai Adattár, HungaroMet Nonprofit Zrt., saját elemek hozzáadva. CC BY 4.0, módosítva";
+"source_imo" = "Izland radarja · CC BY 4.0, módosítva, letöltve a térképen látható mérési időpontban";
+"source_malta_met" = "Málta radarja · CC BY 4.0, módosítva";
+"source_geosphere" = "Ausztria radarja (Hochficht) · CC BY 4.0, módosítva";
+"source_anm" = "Románia radarja · CC BY 4.0, módosítva";
+"source_aemet" = "Spanyolország radarja · CC BY 4.0, módosítva";
+"source_noaa" = "Az Egyesült Államok radarja, az egyes radarok saját pásztázásai (NEXRAD Level III) · public domain; a meteocool feldolgozta, tehát nem a NOAA eredeti adatai";
+"source_noaa_mrms" = "Az Egyesült Államok és Dél-Kanada radarja: kompozit, oszlopmaximum, echótetők, VIL és 3D-s térfogati adatok · public domain; a meteocool feldolgozta, tehát nem a NOAA eredeti adatai";
+"source_environment_canada" = "Dél-Kanada radarja, az MRMS-mozaikon belül · A kanadai radaradatokat az Environment Canada bocsátotta rendelkezésre";
+"source_stations" = "Időjárás-állomások Németországon kívül, az EUMETNET-től és tagszolgálataitól · CC BY 4.0, módosítva";
+"source_blitzortung" = "Villámok · CC BY-SA 4.0, módosítva";
+"source_eumetsat" = "Műholdas felhők · Módosított EUMETSAT Meteosat-adatokat tartalmaz, feldolgozta a KNMI (MTG-CPP) · CC BY 4.0";
+"source_noaa_goes" = "Műholdas felhők · Egyesült Államok (GOES-19) · public domain; a meteocool feldolgozta, tehát nem a NOAA eredeti adatai";
+"source_openmeteo" = "Modellek összehasonlítása · CC BY 4.0";
+"source_osm" = "Az alaptérkép adatai · ODbL";
+"source_protomaps" = "Az alaptérkép csempéi";
+"source_versatiles" = "Műholdas alaptérkép · Módosított Copernicus Sentinel-adatokat (CC BY 4.0), NASA Blue Marble-képeket (public domain) és nemzeti térképészeti hivatalok légi felvételeit tartalmazza. Koppints az összes forrásért és licencért.";
+"source_eumetnet" = "A fenti hálózatok radaradatai Németország, Ausztria, az Egyesült Államok és Kanada kivételével, az EUMETNET-en keresztül";
+"source_mapterhorn" = "Domborzat a 3D-térképen · nyílt magassági adatok, többnyire CC BY 4.0. Koppints az összes forrásért.";
+"source_matplotlib" = "Viridis, készítette Nathaniel J. Smith, Stéfan van der Walt és Eric Firing · CC0";
+"source_freepik" = "Grafikák: Freepik";
+"source_gorbachev" = "Jelmagyarázat ikonjai";
+"source_aircraft" = "A meteoair repülőgépe: „Airbus A320 Lufthansa With cockpit interior” · CC BY 4.0, módosítva";
+
+/* Open-source licences (Licences.json, LicenceViewController) */
+"open_source_header" = "Nyílt forráskódú licencek";
+"data_licences" = "Adatlicencek";
+"open_source_footer" = "A meteocool és az általa használt szoftverek licencei. Koppints valamelyikre, hogy elolvasd.";
+"Py-ART Colour Maps" = "Py-ART-színskálák";
+"Web Map Libraries" = "Webtérképes könyvtárak";
+
+/* Mode (EnvironmentPickerViewController, MeteocoolEnvironment) */
+"Mode" = "Mód";
+"mode_production" = "Éles";
+"mode_production_detail" = "Aktuális időjárás. Ajánlott.";
+"Experimental Features" = "Kísérleti funkciók";
+"mode_experimental_detail" = "Aktuális időjárás, még fejlesztés alatt álló funkciókkal. Előfordulhat váratlan működés. 🐛";
+"mode_footer" = "Azonnal érvénybe lép: a térkép újratöltődik, és az esőriasztások a kiválasztott módból jönnek.";
+
+/* AR storm view */
+"map_ar" = "AR-zivatarnézet";
+"map_share" = "Megosztás";
+"ar_mode_live" = "Élő";
+"ar_mode_peel" = "Hámozás";
+"ar_mode_slice" = "Metszet";
+"ar_mode_turn" = "Metszet forgatása";
+"ar_mode_track" = "Útja mentén";
+"ar_mode_floor" = "Alsó sík (CAPPI)";
+"ar_mode_shells" = "Héjak";
+"ar_mode_shaft" = "Esőfüggöny";
+"ar_mode_tops" = "Tetők";
+"ar_label_top" = "teteje %.1f km";
+"ar_label_lightning" = "%ld villám/5 perc";
+"ar_label_age" = "%ld perce mérve";
+"ar_label_extrapolated" = "%ld perccel előreléptetve";
+"ar_label_poorly_seen" = "a radar rosszul látja";
+"ar_compass_points" = "É ÉÉK ÉK KÉK K KDK DK DDK D DDNy DNy NyDNy Ny NyÉNy ÉNy ÉÉNy";
+"ar_open_on_map" = "Megnyitás a térképen";
+"ar_close" = "Bezárás";
+"ar_menu" = "Lehetőségek";
+"ar_menu_lightning" = "Villámok";
+"ar_menu_extrapolate" = "Zivatarok jelenlegi helye";
+"ar_menu_sun_fix" = "Igazítás a Naphoz";
+"ar_menu_reset_alignment" = "Vissza az iránytűhöz";
+"ar_sun_fix_instructions" = "Koppints a Napra. Ne nézz bele közvetlenül.";
+"ar_sun_fix_done" = "A Naphoz igazítva (%+.0f°).";
+"ar_sun_fix_night" = "A Nap a horizont alatt van.";
+"ar_sun_fix_missed" = "Ez nem a Napnak látszik. Próbáld újra.";
+"ar_finding_location" = "A helyed keresése…";
+"ar_location_denied" = "Az AR-nézetnek szüksége van a helyedre, hogy elhelyezze a zivatarokat.";
+"ar_open_settings" = "Beállítások";
+"ar_camera_denied" = "Az AR-nézetnek szüksége van a kamerára.";
+"ar_tracking_starting" = "Irányítsd a telefont az égre, és tartsd nyugodtan.";
+"ar_tracking_motion" = "Mozgasd lassabban a telefont.";
+"ar_tracking_features" = "Egy pillanatra legyen a képben talaj vagy néhány épület is.";
+"ar_feed_failed" = "Nem sikerült betölteni a zivatarokat. Újrapróbáljuk.";
+"ar_no_storms" = "180 km-en belül nincs zivatar.";
+"ar_preview_placed" = "Előnézet, 28 km-re a legerősebb zivatartól";
+"ar_no_metal" = "Ez a készülék nem tudja megjeleníteni a zivatarokat.";
+"ar_status_loading" = "Zivatarok betöltése…";
+"ar_status_failed" = "A zivatarok nem érhetők el";
+"ar_status_storms" = "Zivatarok a közelben: %ld";
+"ar_alignment_preview" = "Előnézet kamera nélkül";
+"ar_alignment_compass" = "Észak iránytű szerint (%@)";
+"ar_alignment_manual" = "Észak kézzel beállítva (%@)";
+"ar_alignment_sun" = "Észak a Nap szerint (%@)";
+"ar_alignment_geo" = "Észak földrajzi követés szerint";
+"ar_turn_left" = "Fordulj balra: %.0f°";
+"ar_turn_right" = "Fordulj jobbra: %.0f°";
+"point_menu_ar" = "Megtekintés AR-ben";
+"point_menu_ar_sub" = "Jelölő az égen, e hely fölött";
+"ar_marker" = "Jelölő";
+"ar_marker_from_map" = "A térképen megjelölve";
+"ar_marker_echo" = "Radarechó %.1f km magasan";
+"ar_marker_assumed" = "Nincs radarechó · feltételezett felhőalap: %.1f km";
+"ar_marker_ground" = "A talajon";
+"ar_marker_remove" = "Jelölő eltávolítása";
+"ar_mark" = "Felhő megjelölése";
+"ar_mark_cancel" = "Jelölés megszakítása";
+"ar_mark_hint" = "Ezután koppints egy felhőre, hogy megtaláld a térképen. Az égre nyomva tartva is megjelölheted.";
+"ar_mark_instructions" = "Koppints egy felhőre a megjelöléséhez.";
+"ar_mark_missed" = "Túl közel van a horizonthoz, nem lehet megmondani, hol van.";
+"ar_preview_marker" = "Előnézet, 20 km-re a megjelölt helytől";
+
+/* Native MapKit map */
+"native_map_setting" = "Natív térkép (béta)";
+"native_map_now" = "Most";
+"native_map_play" = "Lejátszás";
+"native_map_pause" = "Szünet";
+"native_map_timeline" = "Radar időpontja";
+"native_map_mesocyclone" = "Mezociklon, intenzitás: %ld";
+"native_map_rotation_signature" = "Forgásra utaló jel";
+"native_map_storm" = "Zivatar";
+"native_map_storm_near" = "Zivatar, %@ közelében";
+"native_map_hail" = "Jégeső";
+"native_map_layer_lightning" = "Villámok";
+"native_map_layer_mesocyclones" = "Mezociklonok";
+"native_map_layer_storms" = "Zivatarok";
+"native_map_layer_nowcast" = "Radaros ultrarövid távú előrejelzés";
+"native_map_inspected_point" = "Vizsgált pont";
+"native_map_3d_pinch" = "Csípés";
+"native_map_3d_two_fingers" = "Két ujj";
+"native_map_3d_tap" = "Koppintás";
+/* The 3D map's tilt button, and its VoiceOver actions. */
+"native_map_3d_tilt" = "Döntés";
+"native_map_3d_flat" = "Nézet egyenesen lefelé";
+"native_map_3d_zoom_in" = "Nagyítás";
+"native_map_3d_zoom_out" = "Kicsinyítés";
+"native_map_3d_turn_left" = "Forgatás balra";
+"native_map_3d_turn_right" = "Forgatás jobbra";
+
+/* The reader's position on the 3D map, for VoiceOver. */
+"my_location" = "Saját helyem";
+
+/* Flash to bang: the count from a flash to its thunder, and the strike it was. */
+"native_map_flash_bang" = "Villámtól dörgésig";
+"native_map_flash_bang_flash" = "Villám";
+"native_map_flash_bang_flash_hint" = "Koppints, amikor meglátod a villámot";
+"native_map_flash_bang_thunder" = "Dörgés?";
+"native_map_flash_bang_thunder_hint" = "Koppints, amikor meghallod a dörgést";
+"native_map_flash_bang_about" = "Kb. %@ km-re";
+"native_map_flash_bang_counted" = "%@ mp telt el";
+"native_map_flash_bang_counted_about" = "%1$@ mp telt el: kb. %2$@ km";
+"native_map_flash_bang_searching" = "A villám keresése az élő adatokban…";
+"native_map_flash_bang_matched" = "Villám %1$@-kor, %2$@";
+"native_map_flash_bang_close" = "pontos egyezés";
+"native_map_flash_bang_fair" = "jó egyezés";
+"native_map_flash_bang_loose" = "laza egyezés";
+"native_map_flash_bang_no_match" = "Az adatokban egyik villám sem egyezett: a hálózat nem érzékeli mindegyiket.";
+"native_map_flash_bang_too_far" = "Egy percen belül nem volt dörgés: túl messze van ahhoz, hogy hallani lehessen.";
+"native_map_flash_bang_shelter" = "Itt elérhet a villám: azonnal menj be egy épületbe.";
+"native_map_flash_bang_no_location" = "Szüksége van a helyedre: kapcsold be a helygombot.";
+"native_map_flash_bang_show" = "Mutatás a térképen";
+"native_map_flash_bang_strike" = "Egyező villám";
+/* Storm log (StormLogViewController, StormLogDetailViewController) */
+"storm_log_title" = "Zivatarnapló";
+"storm_log_new" = "Új zivatarok";
+/* The layers button's bubble, for what is new in the layer switcher (ViewController) */
+"layers_new" = "Új";
+"storm_log_unregistered" = "Egy zivatar akkor kerül a naplóba, ha áthalad azon hely felett, amelyre esőriasztást kapsz. Kapcsold be az értesítéseket, és állítsd a helyhozzáférést „Mindig” értékre.";
+"storm_log_failed" = "A zivatarnaplót nem sikerült betölteni.";
+"storm_log_retry" = "Újra";
+"storm_log_empty" = "Még nincsenek zivatarok. Egy zivatar akkor kerül a naplóba, ha áthalad azon hely felett, amelyre esőriasztást kapsz, vagy valamelyik helyed felett, vagy 10 km-en belül elhalad mellettük. Ehhez bekapcsolt értesítések kellenek, a helyhozzáférésnek pedig „Mindig” értéken kell állnia.";
+"storm_log_footer" = "Zivatarok, amelyek 10 km-nél közelebb kerültek a tartózkodási helyedhez vagy a helyeidhez. Körülbelül 13 hónapig maradnak meg.";
+"storm_log_delete" = "Napló törlése";
+"storm_log_delete_title" = "Törlöd a zivatarnaplót?";
+"storm_log_delete_message" = "Minden bejegyzés törlődik, a helyeidé is. A később áthaladó zivatarokat újra naplózzuk.";
+"storm_log_delete_failed" = "A zivatarnaplót nem sikerült törölni.";
+"storm_log_cancel" = "Mégse";
+"storm_log_over" = "Pont felette";
+"storm_log_closest" = "Távolság: %@";
+"storm_log_top" = "Teteje: %@";
+"storm_log_strikes" = "Villámok: %ld";
+"storm_log_ongoing" = "Még a közelben";
+"storm_log_ongoing_footer" = "A zivatar még a közelben van; ez a bejegyzés frissül, ahogy mozog.";
+"storm_log_map" = "A zivatar útjának térképe";
+"storm_log_place" = "Hely";
+"storm_log_when" = "Mikor";
+"storm_log_closest_label" = "Legközelebb";
+"storm_log_severity" = "Erősség";
+"storm_log_peak" = "Legerősebb echó";
+"storm_log_top_label" = "Echótető";
+"storm_log_strikes_label" = "Villámok 10 km-en belül";
+"storm_log_yes" = "Igen";
+/* Past alerts, behind the map's bell */
+"past_alerts_title" = "Korábbi riasztások";
+"past_alerts_empty" = "Még nincs riasztás";
+"past_alerts_kept" = "A kapott esőriasztásokat két hétig itt őrizzük, csak ezen a telefonon.";
+"past_alerts_clear" = "Törlés";
+"past_alerts_clear_all" = "Korábbi riasztások törlése";
+"past_alerts_clear_message" = "A riasztások csak ezen a telefonon vannak tárolva. Törlöd mindet?";
+"past_alerts_delete" = "Törlés";
+"past_alerts_cancel" = "Mégse";
+"past_alerts_today" = "Ma";
+"past_alerts_yesterday" = "Tegnap";
+"past_alerts_new" = "Új";
+"live_activity_alert" = "Közeledik az eső";
+"storm_log_near_here" = "Itt a közelben";
+/* Storm log: turning it on and off, sorting */
+"storm_log_onboarding_message" = "Napló azokról a zivatarokról, amelyek áthaladnak a tartózkodási helyed vagy a helyeid felett, vagy 10 km-en belül elhaladnak mellettük.";
+"storm_log_onboarding_saves_title" = "Mit ment el";
+"storm_log_onboarding_saves_text" = "Minden zivatarról: mikor jött és ment el, milyen közel járt, milyen erős és milyen magas volt, volt-e jégeső, mennyi villám volt a közelben, és merre haladt.";
+"storm_log_onboarding_area_title" = "A környékedet, nem a címedet";
+"storm_log_onboarding_area_text" = "Az esőriasztások már most is elküldik a tartózkodási helyedet és a helyeidet a meteocool szerverére. A napló csak azt a körülbelül 10 km-es területet őrzi meg, amelyben a tartózkodási helyed van, és a helyeid nevét.";
+"storm_log_onboarding_server_title" = "A szerveren tárolva";
+"storm_log_onboarding_server_text" = "A napló a meteocool szerverén készül, és ott marad meg körülbelül 13 hónapig, a telefon értesítési azonosítójához kötve. A telefonon nincs másolat, csak a választásod és a rendezési sorrended.";
+"storm_log_onboarding_off_title" = "Bármikor kikapcsolható";
+"storm_log_onboarding_off_text" = "Kikapcsoláskor a napló törlődik a szerverről. Az esőriasztások kikapcsolása is törli.";
+"storm_log_onboarding_footnote" = "Üresen indul. Bekapcsolt esőriasztások kellenek hozzá, a helyhozzáférésnek pedig „Mindig” értéken kell állnia.";
+"storm_log_turn_on" = "Bekapcsolás";
+"storm_log_sort" = "Rendezés";
+"storm_log_sort_recent" = "Legújabb";
+"storm_log_sort_severity" = "Erősség";
+"storm_log_sort_closest" = "Legközelebbi";
+"storm_log_sort_duration" = "Leghosszabb";
+"storm_log_sort_lightning" = "Legtöbb villám";
+"storm_log_turn_off" = "Zivatarnapló kikapcsolása";
+"storm_log_turn_off_title" = "Kikapcsolod a zivatarnaplót?";
+"storm_log_turn_off_message" = "Minden bejegyzés törlődik a szerverről, a helyeidé is. Később újra bekapcsolhatod.";
+"storm_log_turn_off_confirm" = "Kikapcsolás";
+"storm_log_turn_off_failed" = "A zivatarnaplót nem sikerült törölni, ezért még be van kapcsolva. Próbáld újra később.";
+
+// CarPlay Driving Task rain status
+"carplay_loading" = "Eső ellenőrzése…";
+"carplay_no_location" = "Várakozás a helyedre";
+"carplay_location_detail" = "Amikor parkolsz, engedélyezd a helyhozzáférést az iPhone-odon a meteocoolban.";
+"carplay_unavailable" = "Nem érhető el az eső-előrejelzés";
+"carplay_retry_detail" = "Frissíts az újbóli ellenőrzéshez.";
+"carplay_refresh" = "Frissítés";
+"carplay_raining" = "Esik a tartózkodási helyeden";
+"carplay_until" = "%@-ig";
+"carplay_continues" = "Az előrejelzés végéig tart";
+"carplay_approaching" = "Eső közeledik";
+"carplay_starts" = "Kezdete: %@";
+"carplay_dry" = "Nem várható eső";
+"carplay_through" = "%@-ig";
+"carplay_updated" = "Radar frissítve";
+"Open" = "Megnyitás";

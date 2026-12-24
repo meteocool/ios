@@ -54,9 +54,9 @@ struct RadarInfo: Equatable, Sendable {
 }
 
 enum RadarInfoRules {
-    /// Every language core speaks (core's `LOCALES`); the app bundles the
-    /// texts of its own ten (scripts/core-radar-info.py).
-    static let locales = ["en", "de", "fr", "pl", "nl", "cs", "sk", "lt", "et", "hr", "da", "fi", "sv", "nb"]
+    /// Every language core speaks (core's `LOCALES`), and the app with it
+    /// (scripts/core-radar-info.py).
+    static let locales = ["en", "de", "fr", "it", "es", "pl", "nl", "cs", "sk", "hu", "ro", "lt", "et", "hr", "da", "fi", "sv", "nb", "is"]
 
     /// Norwegian is written in Bokmål: older systems say "no" for it, and a
     /// reader set to Nynorsk reads Bokmål far more easily than English.

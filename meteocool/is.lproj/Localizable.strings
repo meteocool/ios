@@ -1,0 +1,417 @@
+/*Onbording*/
+
+/* Welcome Page Onboarding */
+"onboarding_welcome_title" = "Velkomin í meteocool";
+"Continue" = "Halda áfram";
+"Not Now" = "Ekki núna";
+"onboarding_feature_radar_title" = "Veðursjá í rauntíma";
+"onboarding_feature_radar_text" = "Rigning og þrumuveður um leið og þau verða, uppfært á nokkurra mínútna fresti.";
+"Nowcasting" = "Skammtímaspá";
+"onboarding_feature_nowcast_text" = "Sjáðu hvert rigningin stefnir. Reynsla okkar er að fyrstu 45 mínúturnar standist nokkuð vel.";
+"Rain Alerts" = "Regntilkynningar";
+"onboarding_feature_alerts_text" = "Þú færð að vita af rigningu áður en hún nær til þín. Tilkynningin hverfur þegar styttir upp.";
+"onboarding_feature_free_title" = "Ókeypis og opinn hugbúnaður";
+"onboarding_feature_free_text" = "Þróað og rekið af sjálfboðaliðum í frítíma sínum.";
+
+/* Location Page Onboarding */
+"Location Access" = "Aðgangur að staðsetningu";
+"onboarding_location_permission" = "Við þurfum leyfi þitt til að sýna hvar þú ert á kortinu.\n\nVið deilum aldrei staðsetningu þinni með öðrum.";
+
+/* Notifications Page Onboarding */
+"onboarding_notification_text" = "Fáðu tilkynningu rétt áður en byrjar að rigna þar sem þú ert, jafnvel þegar meteocool er lokað.\n\nTil þess biður tækið líka um aðgang að staðsetningu í bakgrunni. Engar áhyggjur, þetta tæmir ekki rafhlöðuna.\n\nmeteocool er ekki opinber viðvörunarþjónusta.";
+"tell_me_before_it_rains" = "Láttu mig vita áður en rignir!";
+"onboarding_settings_footnote" = "Þú getur breytt þessu hvenær sem er í stillingum.";
+
+/* Location Nag Onbording*/
+"Push Notifications" = "Tilkynningar";
+"Use Without Notifications" = "Nota án tilkynninga";
+"Enable Push Notifications" = "Kveikja á tilkynningum";
+"Push Notifications" = "Tilkynningar";
+
+/* Location Nag Sorry */
+"We'll shut up now." = "Við steinþegjum núna.";
+
+/* Welcome Update Onbording" */
+"Hello again!" = "Halló aftur!";
+
+/* Later */
+"Later" = "Seinna";
+
+/* Next */
+"Next" = "Áfram";
+
+/* Done */
+"Done" = "Lokið";
+
+/*-----------------------------------------------------*/
+/*Settings Page*/
+
+"Settings" = "Stillingar";
+
+/*header*/
+"Map View" = "Kort";
+"notifications" = "Tilkynningar";
+"About" = "Um appið";
+
+/*footer*/
+"footer_map_appearance_explanation" = "Snúa korti með tveimur fingrum:\nSnúðu kortinu með tveimur fingrum. Þegar slökkt er á þessu snýr norður alltaf upp.\n\nÞysja sjálfkrafa við ræsingu:\nÞysjar að staðsetningu þinni í hvert sinn sem appið er opnað eða birtist aftur. Þarf aðgang að staðsetningu.";
+"notifications_explanation" = "Ef þú vilt getum við látið þig vita af úrkomu sem stefnir þangað sem þú ert. Til þess sendir appið staðsetningu þína til netþjóna okkar í bakgrunni. Með því að nota þetta samþykkir þú persónuverndarstefnu okkar (sjá hér fyrir neðan).\n\nmeteocool er ekki opinber viðvörunarþjónusta. Tilkynningar geta borist seint eða alls ekki. Fylgstu með viðvörunum veðurstofunnar í þínu landi þegar von er á hættulegu veðri.";
+
+/*dataPushNotification*/
+"Enable Notifications" = "Kveikja á tilkynningum";
+"Show Meteorological Details" = "Sýna veðurfræðilegar upplýsingar";
+"Intensity Threshold" = "Lágmarksákefð";
+"Notification Timeframe" = "Fyrirvari tilkynninga";
+"notification_style_header" = "Lásskjár og tilkynningar";
+"notification_style_footer" = "Live Activity þegar rignir:\nHafðu veðursjármyndina og regnlínuritið fyrir staðsetningu þína á lásskjánum og í Dynamic Island á meðan rigning er á leiðinni eða rignir.\n\nSýna veðurfræðilegar upplýsingar:\nBætir endurvarpsstyrk (dBZ) við regntilkynningar.";
+"live_activity_preview_caption" = "Live Activity uppfærist sjálfkrafa með hverri nýrri spá um leið og hún er birt. Strjúktu henni burt eins og tilkynningu og hún kemur ekki aftur fyrr en styttir upp og byrjar að rigna á ný. Lágmarksákefð og fyrirvari tilkynninga hér fyrir ofan ráða því hvenær hún birtist.";
+"location_permission_downgraded_title" = "Regntilkynningar geta ekki fylgt þér";
+"location_permission_downgraded_body" = "meteocool má aðeins nota staðsetningu þína á meðan appið er opið, svo regntilkynningar miðast við staðinn þar sem þú opnaðir það síðast. Til að fá tilkynningar hvar sem þú ert skaltu stilla staðsetningu á „Always“ (alltaf) í stillingum símans.";
+"live_activity" = "Live Activity þegar rignir";
+
+/*dataMapView*/
+"Two-Finger Map Rotation" = "Snúa korti með tveimur fingrum";
+"Auto-Zoom After Start" = "Þysja sjálfkrafa við ræsingu";
+"Base Map Layer" = "Grunnkort";
+"Radar Color Map" = "Litakvarði veðursjár";
+
+/*baseLayer*/
+"cyclosm" = "CyclOSM (hjólreiðar)";
+"osm" = "OpenStreetMap";
+"dark" = "Dökkt";
+"system" = "Eins og kerfið";
+"system_detail" = "Núna: %@";
+"light" = "Ljóst";
+
+/*radarColorMapping*/
+"classic" = "Sígildur";
+"nws" = "NWS Reflectivity";
+"pyart_stepseq" = "PyArt StepSeq";
+"homeyer" = "Homeyer (hentar litblindum)";
+"lang" = "Lang";
+"basemap_system_explanation" = "Notar ljóst eða dökkt kort eftir útliti iPhone-símans. Slökktu á þessu til að velja kort á eigin spýtur.";
+"basemap_explanation" = "Öll kort eru höfð í daufum litum svo veðursjáin sjáist vel.\n\nLjóst og dökkt:\nLand, vatn, hraðbrautir og landamæri, lítið annað.\n\nOpenStreetMap:\nEins og hið sígilda OpenStreetMap, með landnotkun, öllum vegum, byggingum og héraðamörkum.\n\nCyclOSM (hjólreiðar):\nFyrir útivist: skógar og garðar í lit, slóðar og stígar teiknaðir, hraðbrautir lítið áberandi.";
+"colormap_explanation" = "Breytir litakvarða úrkomunnar á kortinu. Hver rönd nær frá súld vinstra megin að hagli hægra megin.\n\nSígildur:\nKvarði meteocool. Súldin birtist smám saman, svo koma blátt, grænt, gult og rautt, og hvítt yfir í fjólublátt fyrir hagl.\n\nNWS Reflectivity:\nLitir bandarísku veðurstofunnar (National Weather Service). Kvarðinn líkist þeim sígilda, en súldin er teiknuð í heilum lit í stað þess að birtast smám saman.\n\nPyArt StepSeq:\nÚr veðursjártólunum Py-ART. Brún, græn, blá og fjólublá bönd, hvert frá ljósu yfir í dökkt, svo litlar breytingar á ákefð sjást vel.\n\nHomeyer (hentar litblindum):\nGrænt yfir í gult og appelsínugult og loks dökkrautt. Kvarðinn er gerður til að vera læsilegur litblindum.\n\nLang:\nLjósblátt yfir í gult og loks brúnt, líka læsilegt litblindum.";
+
+/*dataLayers*/
+
+/*dataAboutLable*/
+"Contribute on GitHub" = "Taka þátt á GitHub";
+"Feedback and Support" = "Ábendingar og aðstoð";
+"imprint_privacy" = "Útgefandi og persónuverndarstefna";
+"Enable Experimental Features" = "Kveikja á tilraunaeiginleikum";
+
+/*intensity*/
+"Drizzle" = "Súld";
+"Light rain" = "Lítil rigning";
+"Rain" = "Rigning";
+"Intense Rain" = "Talsverð rigning";
+"Heavy Rain" = "Mikil rigning";
+
+/*selection Footer*/
+"meteorological_details_help" = "Lágmarksákefð:\nLáta aðeins vita af úrkomu sem búist er við að verði að minnsta kosti svona áköf.\n\nFyrirvari tilkynninga:\nHve löngu áður en úrkoman kemur þú vilt fá að vita af henni.\n\nMeð því að nota tilkynningar samþykkir þú persónuverndarstefnu okkar (sjá hér fyrir neðan).";
+
+/*mail*/
+"feedback_text_1" = "Láttu eftirfarandi upplýsingar fylgja með þegar þú tilkynnir um vandamál: ";
+
+/*-----------------------------------------------------*/
+/* Alerts */
+"location_permission_required" = "Leyfi fyrir staðsetningu vantar";
+"notifications_not_working" = "Tilkynningar virka ekki";
+"location_permission_general" = "Til að nota staðsetningarhnappinn eða sjálfvirka þysjun þarftu að leyfa aðgang að staðsetningu í stillingum tækisins. Við deilum aldrei staðsetningu þinni með öðrum.\n";
+"Change in Settings" = "Breyta í stillingum";
+"Allow in Settings" = "Leyfa í stillingum";
+"Disable Auto-Zoom" = "Slökkva á sjálfvirkri þysjun";
+"disable_notifications" = "Slökkva á tilkynningum";
+"Dismiss" = "Loka";
+"notifications_disabled" = "Slökkt á tilkynningum";
+"notifications_disabled_text" = "Ef þér snýst hugur geturðu kveikt aftur á tilkynningum um rigningu og snjó í ⚙️ stillingum appsins efst til hægri.";
+
+"version_label" = "Útgáfa:";
+
+"notification_permissions_title" = "Athugaðu leyfi";
+"notification_permissions_help" = "Regntilkynningar þurfa leyfi fyrir tilkynningum og aðgang að staðsetningu. Til að fá tilkynningar á ferðinni þegar appið er lokað skaltu stilla staðsetningu á „Always“ (alltaf) í stillingum símans. Þú getur skoðað kortið án þessara leyfa.";
+"notification_sync_failed" = "Breytingar á tilkynningum komust ekki til netþjónsins. Tilkynningar gætu enn farið eftir fyrri stillingum. Athugaðu nettenginguna og opnaðu appið aftur til að reyna á ný.";
+/* Muting the rain alerts, in Settings */
+"mute_alerts" = "Þagga tilkynningar";
+"mute_off" = "Slökkt";
+"mute_on" = "Kveikt";
+"mute_day" = "Í 1 dag";
+"mute_week" = "Í 1 viku";
+"mute_rain" = "Þar til styttir upp";
+"mute_unmute" = "Hætta að þagga";
+"mute_until" = "Þaggað til %@";
+"mute_until_rain" = "Þaggað þar til styttir upp";
+"mute_until_rain_about" = "Þaggað þar til styttir upp, um %@";
+"mute_no_rain_title" = "Engin rigning fram undan";
+"mute_no_rain" = "Spáin sýnir enga rigningu hér, svo það er ekkert að þagga.";
+"mute_no_forecast_title" = "Ekki tókst að þagga tilkynningar";
+"mute_no_forecast" = "Ekki tókst að sækja spána fyrir staðsetningu þína. Reyndu aftur síðar.";
+"mute_ok" = "Í lagi";
+/* Turning the alerts on where they do not reach, in Settings */
+"notifications_outside_title" = "Tilkynningar ekki í boði hér";
+"notifications_outside" = "Tilkynningar meteocool virka ekki þar sem þú ert, því það er utan svæðisins sem veðursjárgögnin okkar ná til. Áfram verður kveikt á tilkynningum og þær byrja þegar þú kemur á svæði sem gögnin ná til.";
+"feedback_body" = "Lýstu vandamálinu eða tillögunni hér:\n";
+
+"map_layers" = "Kortalög";
+"map_load_failed" = "Ekki tókst að sækja kortið. Reyni aftur…";
+"show_radar_hint" = "Sýnir veðursjárkortið.";
+
+/* Data sources and licences (SettingsViewController.dataSources) */
+"data_sources_header" = "Gagnaveitur og leyfi";
+"data_sources_footer" = "Gagnaveiturnar leggja ekki nafn sitt við meteocool og veita enga ábyrgð. Ýttu á gagnaveitu til að sjá leyfi hennar.";
+"source_dwd" = "Veðursjár í Þýskalandi, þrumufrumur, mesóhvirflar, þrívíddargögn, veðurkort, veðurstöðvar · CC BY 4.0, breytt";
+"source_meteoswiss" = "Veðursjár í Sviss · CC BY 4.0, breytt";
+"source_meteofrance" = "Veðursjár í Frakklandi · Licence Ouverte 2.0 (Etalab), breytt";
+"source_chmi" = "Veðursjár í Tékklandi · CC BY 4.0, breytt";
+"source_imgw" = "Veðursjár í Póllandi · CC BY 4.0. Gögnin eru frá Institute of Meteorology and Water Management – National Research Institute. meteocool hefur unnið úr gögnum frá IMGW-PIB.";
+"source_rmi" = "Veðursjár í Belgíu (Jabbeke, Wideumont) · CC BY 4.0, breytt";
+"source_vmm" = "Veðursjár í Belgíu (Helchteren) · CC BY 4.0 / Modellicentie Gratis Hergebruik v1.0, breytt";
+"source_shmu" = "Veðursjár í Slóvakíu · CC BY 4.0, breytt";
+"source_lhmt" = "Veðursjár í Litháen · CC BY 4.0 / CC BY-SA 4.0, breytt";
+"source_kaur" = "Veðursjár í Eistlandi · CC BY 4.0, breytt";
+"source_met_eireann" = "Veðursjár á Írlandi · Höfundarréttur Met Éireann. Heimild: www.met.ie. Birt samkvæmt leyfinu Creative Commons Attribution 4.0 International (CC BY 4.0). Gögnunum hefur verið breytt: meteocool hefur sett þau saman, fært þau í aðra kortvörpun, hreinsað burt jarðendurvarp og suð og litað þau. Met Éireann tekur enga ábyrgð á villum eða eyðum í gögnunum, aðgengi að þeim eða tapi eða tjóni sem hlýst af notkun þeirra.";
+"source_dhmz" = "Veðursjár í Króatíu · Izvor: DHMZ. CC BY 4.0 / Otvorena dozvola, breytt, síðast á skönnunartímanum sem sést á kortinu";
+"source_dmi" = "Veðursjár í Danmörku · CC BY 4.0, breytt";
+"source_knmi" = "Veðursjár í Hollandi (Den Helder, Herwijnen) · CC BY 4.0, breytt";
+"source_fmi" = "Veðursjár í Finnlandi · CC BY 4.0, breytt";
+"source_smhi" = "Veðursjár í Svíþjóð · CC BY 4.0, breytt";
+"source_met_norway" = "Veðursjár í Noregi · Byggt á gögnum frá MET Norway. NLOD 2.0 / CC BY 4.0, breytt";
+"source_hungaromet" = "Veðursjár í Ungverjalandi · Gagnagrunnur: Meteorological Database, HungaroMet Nonprofit Zrt., með eigin viðbótum. CC BY 4.0, breytt";
+"source_imo" = "Veðursjár á Íslandi · CC BY 4.0, breytt, sótt á skönnunartímanum sem sést á kortinu";
+"source_malta_met" = "Veðursjár á Möltu · CC BY 4.0, breytt";
+"source_geosphere" = "Veðursjár í Austurríki (Hochficht) · CC BY 4.0, breytt";
+"source_anm" = "Veðursjár í Rúmeníu · CC BY 4.0, breytt";
+"source_aemet" = "Veðursjár á Spáni · CC BY 4.0, breytt";
+"source_noaa" = "Veðursjár í Bandaríkjunum, sveipir hverrar veðursjár (NEXRAD Level III) · public domain; meteocool hefur unnið úr þeim, svo þetta eru ekki upprunaleg gögn NOAA";
+"source_noaa_mrms" = "Veðursjár í Bandaríkjunum og suðurhluta Kanada: samsett mynd, súluhámark, endurvarpstoppar, VIL og þrívíddargögn · public domain; meteocool hefur unnið úr þeim, svo þetta eru ekki upprunaleg gögn NOAA";
+"source_environment_canada" = "Veðursjár í suðurhluta Kanada, í samsettri mynd MRMS · Kanadísku veðursjárgögnin eru birt með góðfúslegu leyfi Environment Canada";
+"source_stations" = "Veðurstöðvar utan Þýskalands, frá EUMETNET og aðildarveðurstofum þess · CC BY 4.0, breytt";
+"source_blitzortung" = "Eldingar · CC BY-SA 4.0, breytt";
+"source_eumetsat" = "Ský frá gervitungli · Inniheldur breytt Meteosat-gögn frá EUMETSAT, unnin af KNMI (MTG-CPP) · CC BY 4.0";
+"source_noaa_goes" = "Ský frá gervitungli · Bandaríkin (GOES-19) · public domain; meteocool hefur unnið úr þeim, svo þetta eru ekki upprunaleg gögn NOAA";
+"source_openmeteo" = "Samanburður líkana · CC BY 4.0";
+"source_osm" = "Gögn grunnkorts · ODbL";
+"source_protomaps" = "Kortareitir grunnkorts";
+"source_versatiles" = "Gervitunglakort · Inniheldur breytt Copernicus Sentinel-gögn (CC BY 4.0), NASA Blue Marble (public domain) og loftmyndir frá kortastofnunum einstakra landa. Ýttu til að sjá allar gagnaveitur og leyfi þeirra.";
+"source_eumetnet" = "Miðlar gögnum allra veðursjárkerfa hér fyrir ofan nema frá Þýskalandi, Austurríki, Bandaríkjunum og Kanada";
+"source_mapterhorn" = "Landslag á þrívíddarkortinu · opin hæðargögn, að mestu CC BY 4.0. Ýttu til að sjá allar gagnaveitur.";
+"source_matplotlib" = "Viridis, eftir Nathaniel J. Smith, Stéfan van der Walt og Eric Firing · CC0";
+"source_freepik" = "Myndefni hannað af Freepik";
+"source_gorbachev" = "Tákn í skýringum";
+"source_aircraft" = "Flugvél í meteoair: „Airbus A320 Lufthansa With cockpit interior“ · CC BY 4.0, breytt";
+
+/* Open-source licences (Licences.json, LicenceViewController) */
+"open_source_header" = "Leyfi opins hugbúnaðar";
+"data_licences" = "Gagnaleyfi";
+"open_source_footer" = "Leyfi meteocool og hugbúnaðarins sem það byggir á. Ýttu á leyfi til að lesa það.";
+"Py-ART Colour Maps" = "Litakvarðar Py-ART";
+"Web Map Libraries" = "Kortasöfn fyrir vefinn";
+
+/* Mode (EnvironmentPickerViewController, MeteocoolEnvironment) */
+"Mode" = "Hamur";
+"mode_production" = "Venjulegur";
+"mode_production_detail" = "Veðrið núna. Mælt með þessu.";
+"Experimental Features" = "Tilraunaeiginleikar";
+"mode_experimental_detail" = "Veðrið núna, með eiginleikum sem eru enn í þróun. Gæti hegðað sér óvænt. 🐛";
+"mode_footer" = "Tekur strax gildi: kortið endurhleðst og regntilkynningar koma úr völdum ham.";
+
+/* AR storm view */
+"map_ar" = "Þrumuveður í AR";
+"map_share" = "Deila";
+"ar_mode_live" = "Rauntími";
+"ar_mode_peel" = "Afhýða";
+"ar_mode_slice" = "Sneið";
+"ar_mode_turn" = "Snúa skurði";
+"ar_mode_track" = "Eftir ferli";
+"ar_mode_floor" = "Gólf (CAPPI)";
+"ar_mode_shells" = "Skeljar";
+"ar_mode_shaft" = "Regnsúla";
+"ar_mode_tops" = "Toppar";
+"ar_label_top" = "toppur %.1f km";
+"ar_label_lightning" = "eldingar: %ld/5 mín.";
+"ar_label_age" = "skannað fyrir %ld mín.";
+"ar_label_extrapolated" = "fært fram um %ld mín.";
+"ar_label_poorly_seen" = "sést illa á veðursjá";
+"ar_compass_points" = "N NNA NA ANA A ASA SA SSA S SSV SV VSV V VNV NV NNV";
+"ar_open_on_map" = "Opna á korti";
+"ar_close" = "Loka";
+"ar_menu" = "Valkostir";
+"ar_menu_lightning" = "Eldingar";
+"ar_menu_extrapolate" = "Færa þrumuveður að núverandi tíma";
+"ar_menu_sun_fix" = "Stilla eftir sólinni";
+"ar_menu_reset_alignment" = "Stilla aftur eftir áttavita";
+"ar_sun_fix_instructions" = "Ýttu á sólina. Ekki horfa beint í hana.";
+"ar_sun_fix_done" = "Stillt eftir sólinni (%+.0f°).";
+"ar_sun_fix_night" = "Sólin er undir sjóndeildarhringnum.";
+"ar_sun_fix_missed" = "Þetta lítur ekki út fyrir að vera sólin. Reyndu aftur.";
+"ar_finding_location" = "Finn staðsetningu þína…";
+"ar_location_denied" = "AR-sýnin þarf staðsetningu þína til að setja þrumuveðrin á réttan stað.";
+"ar_open_settings" = "Stillingar";
+"ar_camera_denied" = "AR-sýnin þarf aðgang að myndavélinni.";
+"ar_tracking_starting" = "Beindu símanum að himninum og haltu honum stöðugum.";
+"ar_tracking_motion" = "Hreyfðu símann hægar.";
+"ar_tracking_features" = "Láttu jörð eða byggingar sjást með í augnablik.";
+"ar_feed_failed" = "Ekki tókst að sækja þrumuveðrin. Reyni aftur.";
+"ar_no_storms" = "Engin þrumuveður innan 180 km.";
+"ar_preview_placed" = "Forskoðun, 28 km frá öflugasta þrumuveðrinu";
+"ar_no_metal" = "Þetta tæki getur ekki teiknað þrumuveðrin.";
+"ar_status_loading" = "Sæki þrumuveður…";
+"ar_status_failed" = "Þrumuveður ekki tiltæk";
+"ar_status_storms" = "Þrumuveður í grennd: %ld";
+"ar_alignment_preview" = "Forskoðun án myndavélar";
+"ar_alignment_compass" = "Norður eftir áttavita (%@)";
+"ar_alignment_manual" = "Norður stillt handvirkt (%@)";
+"ar_alignment_sun" = "Norður eftir sólinni (%@)";
+"ar_alignment_geo" = "Norður eftir umhverfinu";
+"ar_turn_left" = "Snúðu %.0f° til vinstri";
+"ar_turn_right" = "Snúðu %.0f° til hægri";
+"point_menu_ar" = "Skoða í AR";
+"point_menu_ar_sub" = "Merki yfir þessum stað á himninum";
+"ar_marker" = "Merki";
+"ar_marker_from_map" = "Merkt á kortinu";
+"ar_marker_echo" = "Endurvarp í %.1f km hæð";
+"ar_marker_assumed" = "Ekkert endurvarp · gert ráð fyrir skýjabotni í %.1f km";
+"ar_marker_ground" = "Á jörðinni";
+"ar_marker_remove" = "Fjarlægja merki";
+"ar_mark" = "Merkja ský";
+"ar_mark_cancel" = "Hætta við að merkja";
+"ar_mark_hint" = "Ýttu svo á ský til að finna það á kortinu. Þú getur líka merkt það með því að halda fingri á himninum.";
+"ar_mark_instructions" = "Ýttu á ský til að merkja það.";
+"ar_mark_missed" = "Of nálægt sjóndeildarhringnum til að sjá hvar þetta er.";
+"ar_preview_marker" = "Forskoðun, 20 km frá merkta staðnum";
+
+/* Native MapKit map */
+"native_map_setting" = "Innbyggt kort (beta)";
+"native_map_now" = "Núna";
+"native_map_play" = "Spila";
+"native_map_pause" = "Hlé";
+"native_map_timeline" = "Tími veðursjár";
+"native_map_mesocyclone" = "Mesóhvirfill, styrkur %ld";
+"native_map_rotation_signature" = "Vísbending um snúning";
+"native_map_storm" = "Þrumuveður";
+"native_map_storm_near" = "Þrumuveður: %@ og nágrenni";
+"native_map_hail" = "Hagl";
+"native_map_layer_lightning" = "Eldingar";
+"native_map_layer_mesocyclones" = "Mesóhvirflar";
+"native_map_layer_storms" = "Þrumuveður";
+"native_map_layer_nowcast" = "Skammtímaspá veðursjár";
+"native_map_inspected_point" = "Valinn staður";
+"native_map_3d_pinch" = "Klípa";
+"native_map_3d_two_fingers" = "Tveir fingur";
+"native_map_3d_tap" = "Ýta";
+/* The 3D map's tilt button, and its VoiceOver actions. */
+"native_map_3d_tilt" = "Halla";
+"native_map_3d_flat" = "Horfa beint niður";
+"native_map_3d_zoom_in" = "Þysja inn";
+"native_map_3d_zoom_out" = "Þysja út";
+"native_map_3d_turn_left" = "Snúa til vinstri";
+"native_map_3d_turn_right" = "Snúa til hægri";
+
+/* The reader's position on the 3D map, for VoiceOver. */
+"my_location" = "Staðsetning mín";
+
+/* Flash to bang: the count from a flash to its thunder, and the strike it was. */
+"native_map_flash_bang" = "Frá leiftri til þrumu";
+"native_map_flash_bang_flash" = "Leiftur";
+"native_map_flash_bang_flash_hint" = "Ýttu þegar þú sérð eldinguna";
+"native_map_flash_bang_thunder" = "Þruma?";
+"native_map_flash_bang_thunder_hint" = "Ýttu þegar þú heyrir þrumuna";
+"native_map_flash_bang_about" = "Í um %@ km fjarlægð";
+"native_map_flash_bang_counted" = "Taldar %@ s";
+"native_map_flash_bang_counted_about" = "Taldar %1$@ s: um %2$@ km";
+"native_map_flash_bang_searching" = "Leita að eldingunni í rauntímagögnum…";
+"native_map_flash_bang_matched" = "Elding kl. %1$@, %2$@";
+"native_map_flash_bang_close" = "passar vel";
+"native_map_flash_bang_fair" = "passar ágætlega";
+"native_map_flash_bang_loose" = "passar lauslega";
+"native_map_flash_bang_no_match" = "Engin elding í gögnunum passaði: kerfið nemur þær ekki allar.";
+"native_map_flash_bang_too_far" = "Engin þruma innan mínútu: of langt í burtu til að heyrast.";
+"native_map_flash_bang_shelter" = "Eldingu getur slegið niður hjá þér: farðu strax inn.";
+"native_map_flash_bang_no_location" = "Þarf staðsetningu þína: kveiktu á staðsetningarhnappinum.";
+"native_map_flash_bang_show" = "Sýna á korti";
+"native_map_flash_bang_strike" = "Eldingin sem passaði";
+/* Storm log (StormLogViewController, StormLogDetailViewController) */
+"storm_log_title" = "Þrumudagbók";
+"storm_log_new" = "Ný þrumuveður";
+/* The layers button's bubble, for what is new in the layer switcher (ViewController) */
+"layers_new" = "Nýtt";
+"storm_log_unregistered" = "Þrumuveður eru skráð þegar þau fara yfir staðinn sem þú færð regntilkynningar fyrir. Kveiktu á tilkynningum og leyfðu að staðsetningin sé alltaf notuð.";
+"storm_log_failed" = "Ekki tókst að sækja þrumudagbókina.";
+"storm_log_retry" = "Reyna aftur";
+"storm_log_empty" = "Engin þrumuveður enn. Þrumuveður er skráð þegar það fer yfir staðinn sem þú færð regntilkynningar fyrir eða einhvern af stöðunum þínum, eða kemur innan við 10 km frá þeim. Það þarf að vera kveikt á tilkynningum og staðsetning alltaf leyfð.";
+"storm_log_footer" = "Þrumuveður sem komu innan við 10 km frá staðsetningu þinni eða stöðunum þínum, geymd í um 13 mánuði.";
+"storm_log_delete" = "Eyða dagbók";
+"storm_log_delete_title" = "Eyða þrumudagbókinni?";
+"storm_log_delete_message" = "Öllum færslum er eytt, líka þeim fyrir staðina þína. Þrumuveður sem koma síðar verða skráð á ný.";
+"storm_log_delete_failed" = "Ekki tókst að eyða þrumudagbókinni.";
+"storm_log_cancel" = "Hætta við";
+"storm_log_over" = "Beint yfir";
+"storm_log_closest" = "%@ í burtu";
+"storm_log_top" = "Toppur %@";
+"storm_log_strikes" = "Eldingar: %ld";
+"storm_log_ongoing" = "Enn í grennd";
+"storm_log_ongoing_footer" = "Þrumuveðrið er enn í grennd; þessi færsla uppfærist eftir því sem það færist.";
+"storm_log_map" = "Kort af ferli þrumuveðursins";
+"storm_log_place" = "Staður";
+"storm_log_when" = "Hvenær";
+"storm_log_closest_label" = "Næst";
+"storm_log_severity" = "Styrkur";
+"storm_log_peak" = "Sterkasta endurvarp";
+"storm_log_top_label" = "Endurvarpstoppur";
+"storm_log_strikes_label" = "Eldingar innan 10 km";
+"storm_log_yes" = "Já";
+/* Past alerts, behind the map's bell */
+"past_alerts_title" = "Fyrri tilkynningar";
+"past_alerts_empty" = "Engar tilkynningar enn";
+"past_alerts_kept" = "Regntilkynningarnar sem þú færð eru geymdar hér í tvær vikur, aðeins á þessum síma.";
+"past_alerts_clear" = "Hreinsa";
+"past_alerts_clear_all" = "Hreinsa fyrri tilkynningar";
+"past_alerts_clear_message" = "Tilkynningar eru aðeins geymdar á þessum síma. Hreinsa allar?";
+"past_alerts_delete" = "Eyða";
+"past_alerts_cancel" = "Hætta við";
+"past_alerts_today" = "Í dag";
+"past_alerts_yesterday" = "Í gær";
+"past_alerts_new" = "Ný";
+"live_activity_alert" = "Rigning á leiðinni";
+"storm_log_near_here" = "Hér í grennd";
+/* Storm log: turning it on and off, sorting */
+"storm_log_onboarding_message" = "Dagbók um þrumuveður sem fara yfir þig og staðina þína, eða koma innan við 10 km frá.";
+"storm_log_onboarding_saves_title" = "Það sem hún geymir";
+"storm_log_onboarding_saves_text" = "Fyrir hvert þrumuveður: hvenær það kom og fór, hve nálægt það kom, hve öflugt og hátt það var, hagl, eldingar í grenndinni og ferill þess.";
+"storm_log_onboarding_area_title" = "Svæðið þitt, ekki heimilisfangið";
+"storm_log_onboarding_area_text" = "Regntilkynningar senda nú þegar staðsetningu þína og staðina þína til netþjóns meteocool. Dagbókin geymir aðeins svæðið sem staðsetningin er á, um 10 km stórt, og heiti staðanna þinna.";
+"storm_log_onboarding_server_title" = "Geymd á netþjóninum";
+"storm_log_onboarding_server_text" = "Dagbókin er unnin og geymd á netþjóni meteocool í um 13 mánuði, tengd tilkynningaauðkenni þessa síma. Síminn geymir ekkert afrit, aðeins val þitt og hvernig þú raðar.";
+"storm_log_onboarding_off_title" = "Slökktu hvenær sem er";
+"storm_log_onboarding_off_text" = "Þegar þú slekkur á dagbókinni er henni eytt af netþjóninum. Henni er líka eytt ef þú slekkur á regntilkynningum.";
+"storm_log_onboarding_footnote" = "Hún byrjar tóm. Það þarf að vera kveikt á regntilkynningum og staðsetning alltaf leyfð.";
+"storm_log_turn_on" = "Kveikja";
+"storm_log_sort" = "Raða eftir";
+"storm_log_sort_recent" = "Nýjast";
+"storm_log_sort_severity" = "Styrkur";
+"storm_log_sort_closest" = "Næst";
+"storm_log_sort_duration" = "Lengst";
+"storm_log_sort_lightning" = "Flestar eldingar";
+"storm_log_turn_off" = "Slökkva á þrumudagbók";
+"storm_log_turn_off_title" = "Slökkva á þrumudagbókinni?";
+"storm_log_turn_off_message" = "Öllum færslum er eytt af netþjóninum, líka þeim fyrir staðina þína. Þú getur kveikt aftur á henni síðar.";
+"storm_log_turn_off_confirm" = "Slökkva";
+"storm_log_turn_off_failed" = "Ekki tókst að eyða þrumudagbókinni, svo enn er kveikt á henni. Reyndu aftur síðar.";
+
+// CarPlay Driving Task rain status
+"carplay_loading" = "Athuga rigningu…";
+"carplay_no_location" = "Beðið eftir staðsetningu þinni";
+"carplay_location_detail" = "Leyfðu meteocool aðgang að staðsetningu á iPhone-símanum þegar bíllinn er kyrrstæður.";
+"carplay_unavailable" = "Regnspá ekki tiltæk";
+"carplay_retry_detail" = "Uppfærðu til að athuga aftur.";
+"carplay_refresh" = "Uppfæra";
+"carplay_raining" = "Rigning þar sem þú ert";
+"carplay_until" = "Til %@";
+"carplay_continues" = "Heldur áfram út spátímann";
+"carplay_approaching" = "Rigning nálgast";
+"carplay_starts" = "Byrjar kl. %@";
+"carplay_dry" = "Engin rigning í vændum";
+"carplay_through" = "Fram til %@";
+"carplay_updated" = "Veðursjá uppfærð";
+"Open" = "Opna";

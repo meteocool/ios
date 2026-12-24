@@ -54,7 +54,7 @@
 
 /*footer*/
 "footer_map_appearance_explanation" = "Rotera kartan med två fingrar:\nVrid kartan med två fingrar. När det är avstängt är norr alltid uppåt.\n\nAutozoom vid start:\nZoomar till din plats varje gång appen öppnas eller kommer tillbaka till förgrunden. Kräver platsåtkomst.";
-"notifications_explanation" = "Om du vill kan vi varna dig för nederbörd som är på väg mot din nuvarande plats. Då skickar appen din plats till våra servrar i bakgrunden.\n\nmeteocool är ingen officiell varningstjänst. Notiser kan komma för sent eller utebli. Följ din nationella vädertjänsts varningar vid farligt väder.";
+"notifications_explanation" = "Om du vill kan vi varna dig för nederbörd som är på väg mot din nuvarande plats. Då skickar appen din plats till våra servrar i bakgrunden. Genom att använda den här funktionen godkänner du vår integritetspolicy (se nedan).\n\nmeteocool är ingen officiell varningstjänst. Notiser kan komma för sent eller utebli. Följ din nationella vädertjänsts varningar vid farligt väder.";
 
 /*dataPushNotification*/
 "Enable Notifications" = "Slå på notiser";
@@ -109,7 +109,7 @@
 "Heavy Rain" = "Kraftigt regn";
 
 /*selection Footer*/
-"meteorological_details_help" = "Intensitetströskel:\nAvisera bara om nederbörd som väntas bli minst så här intensiv.\n\nFörvarningstid:\nHur lång tid före nederbörden du vill få en notis.";
+"meteorological_details_help" = "Intensitetströskel:\nAvisera bara om nederbörd som väntas bli minst så här intensiv.\n\nFörvarningstid:\nHur lång tid före nederbörden du vill få en notis.\n\nGenom att använda aviseringar godkänner du vår integritetspolicy (se nedan).";
 
 /*mail*/
 "feedback_text_1" = "Ta med följande information när du rapporterar ett problem: ";
@@ -118,7 +118,7 @@
 /* Alerts */
 "location_permission_required" = "Platsåtkomst krävs";
 "notifications_not_working" = "Notiserna fungerar inte";
-"location_permission_general" = "För att använda platsknappen eller autozoom måste du tillåta åtkomst till Plats i enhetens Inställningar. Vi sparar eller delar aldrig någon platsinformation.\n";
+"location_permission_general" = "För att använda platsknappen eller autozoom måste du tillåta åtkomst till Plats i enhetens Inställningar. Vi kommer aldrig att dela dina platsdata.\n";
 "Change in Settings" = "Ändra i Inställningar";
 "Allow in Settings" = "Tillåt i Inställningar";
 "Disable Auto-Zoom" = "Stäng av autozoom";
@@ -230,8 +230,8 @@
 "ar_label_top" = "topp %.1f km";
 "ar_label_lightning" = "%ld nedslag/5 min";
 "ar_label_age" = "skanning för %ld min sedan";
-"ar_label_extrapolated" = "framflyttad %ld min";
-"ar_label_poorly_seen" = "dåligt sedd av radarn";
+"ar_label_extrapolated" = "framflyttat %ld min";
+"ar_label_poorly_seen" = "syns dåligt på radarn";
 "ar_compass_points" = "N NNO NO ONO O OSO SO SSO S SSV SV VSV V VNV NV NNV";
 "ar_open_on_map" = "Öppna på kartan";
 "ar_close" = "Stäng";
@@ -319,12 +319,12 @@
 "native_map_flash_bang_about" = "Cirka %@ km bort";
 "native_map_flash_bang_counted" = "Räknade %@ s";
 "native_map_flash_bang_counted_about" = "Räknade %1$@ s: cirka %2$@ km";
-"native_map_flash_bang_searching" = "Letar efter nedslaget i livedata …";
+"native_map_flash_bang_searching" = "Letar efter nedslaget i livedata…";
 "native_map_flash_bang_matched" = "Nedslag kl. %1$@, %2$@";
 "native_map_flash_bang_close" = "nära träff";
 "native_map_flash_bang_fair" = "god träff";
 "native_map_flash_bang_loose" = "grov träff";
-"native_map_flash_bang_no_match" = "Inget nedslag i data stämmer: nätverket fångar inte alla.";
+"native_map_flash_bang_no_match" = "Inget nedslag i livedata stämde: nätverket fångar inte alla.";
 "native_map_flash_bang_too_far" = "Ingen åska inom en minut: för långt bort för att höras.";
 "native_map_flash_bang_shelter" = "Blixten kan nå dig här: gå inomhus nu.";
 "native_map_flash_bang_no_location" = "Kräver din plats: slå på platsknappen.";
@@ -334,8 +334,8 @@
 "storm_log_title" = "Åskdagbok";
 "storm_log_new" = "Nya åskväder";
 /* The layers button's bubble, for what is new in the layer switcher (ViewController) */
-"layers_new" = "Ny";
-"storm_log_unregistered" = "Åskväder loggas när de passerar över platsen du får regnvarningar för. Slå på notiser och tillåt alltid platsen.";
+"layers_new" = "Nytt";
+"storm_log_unregistered" = "Åskväder loggas när de passerar över platsen du får regnvarningar för. Slå på notiser och tillåt att platsen alltid används.";
 "storm_log_failed" = "Åskdagboken kunde inte läsas in.";
 "storm_log_retry" = "Försök igen";
 "storm_log_empty" = "Inga åskväder ännu. Ett åskväder loggas när det passerar över, eller inom 10 km från, platsen du får regnvarningar för, eller någon av dina platser. Det kräver att notiser är på och att platsen alltid är tillåten.";
@@ -360,6 +360,18 @@
 "storm_log_top_label" = "Ekotopp";
 "storm_log_strikes_label" = "Blixtar inom 10 km";
 "storm_log_yes" = "Ja";
+"past_alerts_title" = "Tidigare varningar";
+"past_alerts_empty" = "Inga varningar än";
+"past_alerts_kept" = "Regnvarningarna du får sparas här i två veckor, bara på den här telefonen.";
+"past_alerts_clear" = "Rensa";
+"past_alerts_clear_all" = "Rensa tidigare varningar";
+"past_alerts_clear_message" = "Varningarna sparas bara på den här telefonen. Rensa alla?";
+"past_alerts_delete" = "Radera";
+"past_alerts_cancel" = "Avbryt";
+"past_alerts_today" = "I dag";
+"past_alerts_yesterday" = "I går";
+"past_alerts_new" = "Ny";
+"live_activity_alert" = "Regn på väg";
 "storm_log_near_here" = "Ungefär här";
 "storm_log_onboarding_message" = "En dagbok över de åskväder som passerar över, eller inom 10 km från, din plats och dina platser.";
 "storm_log_onboarding_saves_title" = "Vad den sparar";
@@ -383,3 +395,18 @@
 "storm_log_turn_off_message" = "Alla poster raderas från servern, även dina platsers. Du kan slå på den igen senare.";
 "storm_log_turn_off_confirm" = "Stäng av";
 "storm_log_turn_off_failed" = "Åskdagboken kunde inte raderas, så den är fortfarande på. Försök igen senare.";
+"carplay_loading" = "Kollar regnet…";
+"carplay_no_location" = "Väntar på din plats";
+"carplay_location_detail" = "När du har parkerat, tillåt platsåtkomst i meteocool på din iPhone.";
+"carplay_unavailable" = "Regnprognosen är inte tillgänglig";
+"carplay_retry_detail" = "Uppdatera för att kolla igen.";
+"carplay_refresh" = "Uppdatera";
+"carplay_raining" = "Regn där du är";
+"carplay_until" = "Till %@";
+"carplay_continues" = "Fortsätter under hela prognosen";
+"carplay_approaching" = "Regn närmar sig";
+"carplay_starts" = "Börjar kl. %@";
+"carplay_dry" = "Inget regn väntas";
+"carplay_through" = "Fram till %@";
+"carplay_updated" = "Radarn uppdaterad";
+"Open" = "Öppna";

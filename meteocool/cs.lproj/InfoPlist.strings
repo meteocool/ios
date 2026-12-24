@@ -1,0 +1,4 @@
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "Chceš dostávat upozornění, než na místě, kde právě jsi, začne pršet. Aby oznámení fungovala, zvol „Vždy povolit“.";
+"NSLocationAlwaysUsageDescription" = "Chceš dostávat upozornění, než na místě, kde právě jsi, začne pršet. Aby oznámení fungovala, zvol „Vždy povolit“.";
+"NSLocationWhenInUseUsageDescription" = "Zobrazí tvou polohu na mapě počasí.";
+"NSCameraUsageDescription" = "Zobrazení bouřek v AR ukazuje 3D bouřky z radaru v obrazu fotoaparátu, takže poznáš, na kterou bouřku se díváš.";

@@ -152,7 +152,10 @@ enum PlaceLabels {
     }
 
     /// The name keys in order: the language, English, the local name (`placeNameKeys`).
-    static func nameKeys(language: String) -> [String] { ["name:\(language)", "name:en", "name"] }
+    /// The tiles have Norwegian, either written form, as "no".
+    static func nameKeys(language: String) -> [String] {
+        ["name:\(["nb", "nn"].contains(language) ? "no" : language)", "name:en", "name"]
+    }
 
     static let lightInk = RGBA(hex: "#1b1e23"), lightMuted = RGBA(hex: "#3a4048"), lightHalo = RGBA.css(246, 244, 240, 0.85)
     static let darkInk = RGBA(hex: "#eef1f5"), darkMuted = RGBA(hex: "#ccd3dc"), darkHalo = RGBA.css(28, 31, 36, 0.85)

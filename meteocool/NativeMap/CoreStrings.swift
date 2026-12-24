@@ -48,7 +48,11 @@ enum ICUMessage {
 
     /// CLDR's cardinal plural category of `n` (integers; core passes counts).
     static func category(_ n: Double, language: String) -> String {
-        guard n.rounded() == n, abs(n) < 1e15 else { return language == "lt" ? "many" : "other" }
+        guard n.rounded() == n, abs(n) < 1e15 else {
+            if language == "fr" && n >= 0 && n < 2 { return "one" }
+            if language == "ro" { return "few" }
+            return ["lt", "cs", "sk"].contains(language) ? "many" : "other"
+        }
         let i = Int(abs(n))
         switch language {
         case "hr":
@@ -59,6 +63,19 @@ enum ICUMessage {
             if i % 10 == 1 && !(11 ... 19).contains(i % 100) { return "one" }
             if (2 ... 9).contains(i % 10) && !(11 ... 19).contains(i % 100) { return "few" }
             return "other"
+        case "pl":
+            if i == 1 { return "one" }
+            return (2 ... 4).contains(i % 10) && !(12 ... 14).contains(i % 100) ? "few" : "many"
+        case "cs", "sk":
+            if i == 1 { return "one" }
+            return (2 ... 4).contains(i) ? "few" : "other"
+        case "fr":
+            return i <= 1 ? "one" : "other"
+        case "is":
+            return i % 10 == 1 && i % 100 != 11 ? "one" : "other"
+        case "ro":
+            if i == 1 { return "one" }
+            return i == 0 || (1 ... 19).contains(i % 100) ? "few" : "other"
         default:
             return i == 1 ? "one" : "other"
         }

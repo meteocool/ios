@@ -20,7 +20,7 @@
 "band_rain" = "Sade";
 "band_intense" = "Voimakas sade";
 "band_heavy" = "Rankkasade";
-"band_extreme" = "Äärimmäinen sade";
+"band_extreme" = "Erittäin rankka sade";
 "band_hail" = "Rakeet";
 /* The heaviest the rain gets, and when: "Heavy rain at 16:10". */
 "rain_peak_at %@ %@" = "%1$@ klo %2$@";
@@ -28,6 +28,9 @@
 "rain_now" = "Nyt";
 "rain_hours %lld" = "+%lld h";
 "rain_chart" = "Sade sijainnissasi";
+"Locations Below Map" = "Sijainnit kartan alla";
+"Up to four locations on extra-large widgets." = "Enintään neljä sijaintia erittäin suurissa widgeteissä.";
+"The rain radar around you or any place. Add up to four locations below the map on extra-large widgets." = "Sadetutka ympärilläsi tai missä tahansa paikassa. Lisää erittäin suurissa widgeteissä kartan alle enintään neljä sijaintia.";
 
 /* Widgets */
 "widget_no_precipitation" = "Sadetta ei odoteta";
@@ -41,7 +44,7 @@
 "widget_places_title" = "Sade paikoissasi";
 "widget_peak" = "Voimakkain";
 "widget_none" = "Ei sadetta";
-"widget_rain_minutes" = "Sadetta yhteensä";
+"widget_rain_minutes" = "Sadetta tulossa";
 "widget_minutes %lld" = "%lld min";
 
 /* Widget names, descriptions and settings */
@@ -91,3 +94,4 @@
 "One turn of the minute hand" = "Minuuttiosoittimen yksi kierros";
 "Two hours" = "Kaksi tuntia";
 "The whole forecast" = "Koko ennuste";
+"live_activity_alert" = "Sadetta tulossa";

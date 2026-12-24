@@ -28,6 +28,9 @@
 "rain_now" = "Dabar";
 "rain_hours %lld" = "+%lld h";
 "rain_chart" = "Lietus tavo vietoje";
+"Locations Below Map" = "Vietos po žemėlapiu";
+"Up to four locations on extra-large widgets." = "Iki keturių vietų itin dideliuose valdikliuose.";
+"The rain radar around you or any place. Add up to four locations below the map on extra-large widgets." = "Lietaus radaras aplink tave ar bet kurią vietą. Itin dideliuose valdikliuose po žemėlapiu pridėk iki keturių vietų.";
 
 /* Widgets */
 "widget_no_precipitation" = "Kritulių nenumatoma";
@@ -45,7 +48,7 @@
 "widget_minutes %lld" = "%lld min";
 
 /* Widget names, descriptions and settings */
-"Radar Map" = "Lietaus radaras";
+"Radar Map" = "Radaro žemėlapis";
 "Rain Forecast" = "Lietaus prognozė";
 "Rain Clock" = "Lietaus laikrodis";
 "Places" = "Vietos";
@@ -91,3 +94,4 @@
 "One turn of the minute hand" = "Vienas minutinės rodyklės ratas";
 "Two hours" = "Dvi valandos";
 "The whole forecast" = "Visa prognozė";
+"live_activity_alert" = "Artėja lietus";

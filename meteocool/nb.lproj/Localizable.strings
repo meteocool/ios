@@ -54,7 +54,7 @@
 
 /*footer*/
 "footer_map_appearance_explanation" = "Drei kartet med to fingre:\nKartet kan dreies med to fingre. Når dette er av, ligger nord alltid opp.\n\nAutozoom ved start:\nZoomer inn på posisjonen din hver gang appen åpnes eller kommer tilbake i forgrunnen. Krever tilgang til posisjon.";
-"notifications_explanation" = "Hvis du vil, kan vi varsle deg om nedbør som er på vei mot der du er. Da sender appen posisjonen din til serverne våre i bakgrunnen.\n\nmeteocool er ikke en offisiell varslingstjeneste. Varsler kan komme for sent eller utebli. Følg farevarslene fra din nasjonale værtjeneste ved farlig vær.";
+"notifications_explanation" = "Hvis du vil, kan vi varsle deg om nedbør som er på vei mot der du er. Da sender appen posisjonen din til serverne våre i bakgrunnen. Når du bruker denne funksjonen, godtar du personvernerklæringen vår (se nedenfor).\n\nmeteocool er ikke en offisiell varslingstjeneste. Varsler kan komme for sent eller utebli. Følg farevarslene fra din nasjonale værtjeneste ved farlig vær.";
 
 /*dataPushNotification*/
 "Enable Notifications" = "Slå på varslinger";
@@ -65,7 +65,7 @@
 "notification_style_footer" = "Direkteaktivitet når det regner:\nMens regnet er på vei eller faller, vises radarbildet og regndiagrammet for posisjonen din på låseskjermen og i Dynamic Island.\n\nVis meteorologiske detaljer:\nLegger til radarreflektiviteten (dBZ) i regnvarslingene.";
 "live_activity_preview_caption" = "Direkteaktiviteter oppdateres automatisk med hvert nye varsel så snart det er publisert. Sveip en bort som en varsling, så kommer den ikke tilbake før regnet har stoppet og begynt igjen. Intensitetsgrensen og varslingstiden over bestemmer når de vises.";
 "location_permission_downgraded_title" = "Regnvarslingen kan ikke følge deg";
-"location_permission_downgraded_body" = "meteocool får bare bruke posisjonen din mens appen er åpen, så regnvarslingene gjelder stedet der du sist åpnet den. Hvis du vil ha varslinger uansett hvor du er, setter du Posisjon til Alltid i Innstillinger.";
+"location_permission_downgraded_body" = "meteocool får bare bruke posisjonen din mens appen er åpen, så regnvarslingene gjelder stedet der du sist åpnet den. Hvis du vil ha varslinger uansett hvor du er, setter du Sted til Alltid i Innstillinger.";
 "live_activity" = "Direkteaktivitet når det regner";
 
 /*dataMapView*/
@@ -108,7 +108,7 @@
 "Heavy Rain" = "Kraftig regn";
 
 /*selection Footer*/
-"meteorological_details_help" = "Intensitetsgrense:\nVarsle bare om nedbør som ventes å bli minst så kraftig.\n\nVarslingstid:\nHvor lenge før nedbøren du vil få varsel.";
+"meteorological_details_help" = "Intensitetsgrense:\nVarsle bare om nedbør som ventes å bli minst så kraftig.\n\nVarslingstid:\nHvor lenge før nedbøren du vil få varsel.\n\nNår du bruker varslinger, godtar du personvernerklæringen vår (se nedenfor).";
 
 /*mail*/
 "feedback_text_1" = "Ta med denne informasjonen når du melder fra om et problem: ";
@@ -117,7 +117,7 @@
 /* Alerts */
 "location_permission_required" = "Tilgang til posisjon kreves";
 "notifications_not_working" = "Varslingene fungerer ikke";
-"location_permission_general" = "For å bruke posisjonsknappen eller autozoom må du gi tilgang til Posisjon i Innstillinger på enheten. Vi lagrer eller deler aldri posisjonsdata.\n";
+"location_permission_general" = "For å bruke posisjonsknappen eller autozoom må du gi tilgang til Sted i Innstillinger på enheten. Vi kommer aldri til å dele posisjonsdataene dine.\n";
 "Change in Settings" = "Endre i Innstillinger";
 "Allow in Settings" = "Tillat i Innstillinger";
 "Disable Auto-Zoom" = "Slå av autozoom";
@@ -129,7 +129,7 @@
 "version_label" = "Versjon:";
 
 "notification_permissions_title" = "Sjekk tillatelsene";
-"notification_permissions_help" = "Regnvarsling krever varslinger og tilgang til posisjon. Hvis du vil ha varslinger mens du er på farten og appen er lukket, setter du Posisjon til Alltid i Innstillinger. Du kan bruke kartet også uten disse tillatelsene.";
+"notification_permissions_help" = "Regnvarsling krever varslinger og tilgang til posisjon. Hvis du vil ha varslinger mens du er på farten og appen er lukket, setter du Sted til Alltid i Innstillinger. Du kan bruke kartet også uten disse tillatelsene.";
 "notification_sync_failed" = "Endringene i varslingene nådde ikke fram til serveren. Varslingene kan fortsatt bruke de forrige innstillingene dine. Sjekk tilkoblingen og åpne appen på nytt for å prøve igjen.";
 /* Muting the rain alerts, in Settings */
 "mute_alerts" = "Sett varsler på pause";
@@ -142,10 +142,10 @@
 "mute_until" = "På pause til %@";
 "mute_until_rain" = "På pause til regnet er over";
 "mute_until_rain_about" = "På pause til regnet er over, ca. %@";
-"mute_no_rain_title" = "Ingen regn i sikte";
-"mute_no_rain" = "Prognosen viser ikke regn her, så det er ingenting å sette på pause.";
+"mute_no_rain_title" = "Ikke noe regn i sikte";
+"mute_no_rain" = "Nedbørvarselet viser ikke regn her, så det er ingenting å sette på pause.";
 "mute_no_forecast_title" = "Kunne ikke sette varsler på pause";
-"mute_no_forecast" = "Prognosen for posisjonen din kunne ikke lastes inn. Prøv igjen senere.";
+"mute_no_forecast" = "Nedbørvarselet for posisjonen din kunne ikke lastes inn. Prøv igjen senere.";
 "mute_ok" = "OK";
 /* Turning the alerts on where they do not reach, in Settings */
 "notifications_outside_title" = "Ingen varslinger her";
@@ -270,7 +270,7 @@
 "ar_marker" = "Markør";
 "ar_marker_from_map" = "Markert på kartet";
 "ar_marker_echo" = "Radarekko i %.1f km høyde";
-"ar_marker_assumed" = "Ingen radarekko · skybase antatt til %.1f km";
+"ar_marker_assumed" = "Ikke noe radarekko · skybase antatt til %.1f km";
 "ar_marker_ground" = "På bakken";
 "ar_marker_remove" = "Fjern markør";
 "ar_mark" = "Marker en sky";
@@ -319,7 +319,7 @@
 "native_map_flash_bang_about" = "Ca. %@ km unna";
 "native_map_flash_bang_counted" = "Talt %@ s";
 "native_map_flash_bang_counted_about" = "Talt %1$@ s: ca. %2$@ km";
-"native_map_flash_bang_searching" = "Leter etter nedslaget i sanntidsdataene …";
+"native_map_flash_bang_searching" = "Leter etter nedslaget i sanntidsdataene…";
 "native_map_flash_bang_matched" = "Nedslag kl. %1$@, %2$@";
 "native_map_flash_bang_close" = "passer nøyaktig";
 "native_map_flash_bang_fair" = "passer godt";
@@ -335,10 +335,10 @@
 "storm_log_new" = "Nye tordenvær";
 /* The layers button's bubble, for what is new in the layer switcher (ViewController) */
 "layers_new" = "Ny";
-"storm_log_unregistered" = "Tordenvær logges når det passerer over posisjonen du får regnvarsling for. Slå på varsler og tillat posisjonen alltid.";
+"storm_log_unregistered" = "Tordenvær logges når det passerer over posisjonen du får regnvarsling for. Slå på varslinger, og tillat alltid bruk av posisjonen.";
 "storm_log_failed" = "Tordenværsloggen kunne ikke lastes inn.";
 "storm_log_retry" = "Prøv igjen";
-"storm_log_empty" = "Ingen tordenvær ennå. Et tordenvær logges når det passerer over, eller innen 10 km fra, posisjonen du får regnvarsling for, eller et av stedene dine. Det krever at varsler er på og at posisjonen alltid er tillatt.";
+"storm_log_empty" = "Ingen tordenvær ennå. Et tordenvær logges når det passerer over, eller innen 10 km fra, posisjonen du får regnvarsling for, eller et av stedene dine. Det krever at varslinger er på, og at bruk av posisjonen alltid er tillatt.";
 "storm_log_footer" = "Tordenvær som kom innen 10 km fra posisjonen din eller stedene dine, lagret i omtrent 13 måneder.";
 "storm_log_delete" = "Slett logg";
 "storm_log_delete_title" = "Slette tordenværsloggen?";
@@ -360,6 +360,18 @@
 "storm_log_top_label" = "Ekkotopp";
 "storm_log_strikes_label" = "Lyn innen 10 km";
 "storm_log_yes" = "Ja";
+"past_alerts_title" = "Tidligere varsler";
+"past_alerts_empty" = "Ingen varsler ennå";
+"past_alerts_kept" = "Regnvarslene du får, lagres her i to uker, bare på denne telefonen.";
+"past_alerts_clear" = "Tøm";
+"past_alerts_clear_all" = "Tøm tidligere varsler";
+"past_alerts_clear_message" = "Varslene er bare lagret på denne telefonen. Vil du fjerne alle?";
+"past_alerts_delete" = "Slett";
+"past_alerts_cancel" = "Avbryt";
+"past_alerts_today" = "I dag";
+"past_alerts_yesterday" = "I går";
+"past_alerts_new" = "Ny";
+"live_activity_alert" = "Regn på vei";
 "storm_log_near_here" = "Omtrent her";
 "storm_log_onboarding_message" = "En dagbok over tordenvær som passerer over, eller innen 10 km fra, posisjonen din og stedene dine.";
 "storm_log_onboarding_saves_title" = "Hva den lagrer";
@@ -370,7 +382,7 @@
 "storm_log_onboarding_server_text" = "Loggen settes sammen og lagres på meteocool-serveren i omtrent 13 måneder, knyttet til denne telefonens varslings-ID. Telefonen lagrer ingen kopi, bare valget ditt og sorteringen.";
 "storm_log_onboarding_off_title" = "Slå av når som helst";
 "storm_log_onboarding_off_text" = "Når du slår den av, slettes loggen fra serveren. Å slå av regnvarsling sletter den også.";
-"storm_log_onboarding_footnote" = "Den starter tom. Den krever at regnvarsling er på og at posisjonen alltid er tillatt.";
+"storm_log_onboarding_footnote" = "Den starter tom. Den krever at regnvarsling er på, og at bruk av posisjonen alltid er tillatt.";
 "storm_log_turn_on" = "Slå på";
 "storm_log_sort" = "Sorter etter";
 "storm_log_sort_recent" = "Nyeste";
@@ -383,3 +395,18 @@
 "storm_log_turn_off_message" = "Alle oppføringer slettes fra serveren, også for stedene dine. Du kan slå den på igjen senere.";
 "storm_log_turn_off_confirm" = "Slå av";
 "storm_log_turn_off_failed" = "Tordenværsloggen kunne ikke slettes, så den er fortsatt på. Prøv igjen senere.";
+"carplay_loading" = "Sjekker regn…";
+"carplay_no_location" = "Venter på posisjonen din";
+"carplay_location_detail" = "Når du har parkert, gir du meteocool tilgang til posisjonen på iPhonen.";
+"carplay_unavailable" = "Nedbørvarsel utilgjengelig";
+"carplay_retry_detail" = "Oppdater for å sjekke igjen.";
+"carplay_refresh" = "Oppdater";
+"carplay_raining" = "Regn der du er";
+"carplay_until" = "Til %@";
+"carplay_continues" = "Fortsetter gjennom hele varselet";
+"carplay_approaching" = "Regn nærmer seg";
+"carplay_starts" = "Starter kl. %@";
+"carplay_dry" = "Ikke ventet regn";
+"carplay_through" = "Fram til %@";
+"carplay_updated" = "Radar oppdatert";
+"Open" = "Åpne";

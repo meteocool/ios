@@ -15,8 +15,8 @@ import pathlib
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-# The app's own languages; core has more.
-LANGUAGES = ["en", "de", "da", "et", "fi", "hr", "lt", "nb", "nl", "sv"]
+# The app's own languages, all of core's.
+LANGUAGES = ["en", "de", "cs", "da", "es", "et", "fi", "fr", "hr", "hu", "is", "it", "lt", "nb", "nl", "pl", "ro", "sk", "sv"]
 
 
 def find_core():

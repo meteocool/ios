@@ -1,0 +1,419 @@
+/*Onbording*/
+
+/* Welcome Page Onboarding */
+"onboarding_welcome_title" = "Witaj w meteocool";
+"Continue" = "Dalej";
+"Not Now" = "Nie teraz";
+"onboarding_feature_radar_title" = "Radar na żywo";
+"onboarding_feature_radar_text" = "Deszcz i burze w czasie rzeczywistym, aktualizowane co kilka minut.";
+"Nowcasting" = "Nowcasting";
+"onboarding_feature_nowcast_text" = "Śledź, dokąd przesuwa się deszcz. Z naszego doświadczenia pierwsze 45 minut jest bardzo trafne.";
+"Rain Alerts" = "Ostrzeżenia przed deszczem";
+"onboarding_feature_alerts_text" = "Ostrzeżenie, zanim dotrze do ciebie deszcz. Znika, gdy przestaje padać.";
+"onboarding_feature_free_title" = "Bezpłatnie i open source";
+"onboarding_feature_free_text" = "Tworzone i utrzymywane przez wolontariuszy w ich wolnym czasie.";
+
+/* Location Page Onboarding */
+"Location Access" = "Dostęp do lokalizacji";
+"onboarding_location_permission" = "Aby pokazać twoją aktualną lokalizację na mapie, potrzebujemy twojej zgody.\n\nNigdy nie udostępniamy twoich danych o lokalizacji.";
+
+/* Notifications Page Onboarding */
+"onboarding_notification_text" = "Otrzymuj ostrzeżenie tuż przed tym, jak zacznie padać tam, gdzie jesteś, nawet gdy meteocool jest zamknięte.\n\nDlatego urządzenie poprosi też o dostęp do lokalizacji w tle. Bez obaw, nie rozładuje to baterii.\n\nmeteocool nie jest oficjalną służbą ostrzegawczą.";
+"tell_me_before_it_rains" = "Ostrzeż mnie przed deszczem!";
+"onboarding_settings_footnote" = "Możesz to zmienić w każdej chwili w ustawieniach.";
+
+/* Location Nag Onbording*/
+"Push Notifications" = "Powiadomienia push";
+"Use Without Notifications" = "Używaj bez powiadomień";
+"Push Notifications" = "Powiadomienia push";
+
+/* Location Nag Sorry */
+"We'll shut up now." = "Już siedzimy cicho.";
+
+/* Welcome Update Onbording" */
+"Hello again!" = "Witaj ponownie!";
+
+/* Later */
+"Later" = "Później";
+
+/* Next */
+"Next" = "Dalej";
+
+/* Done */
+"Done" = "Gotowe";
+
+/*-----------------------------------------------------*/
+/*Settings Page*/
+
+"Settings" = "Ustawienia";
+
+/*header*/
+"Map View" = "Mapa";
+"notifications" = "Powiadomienia push";
+"About" = "O aplikacji";
+
+/*footer*/
+"footer_map_appearance_explanation" = "Obracanie mapy dwoma palcami:\nObracaj mapę dwoma palcami. Gdy wyłączone, północ jest zawsze u góry.\n\nAutomatyczne przybliżenie po uruchomieniu:\nPrzybliża mapę do twojej lokalizacji za każdym razem, gdy aplikacja się otwiera lub wraca na pierwszy plan. Wymaga dostępu do lokalizacji.";
+"notifications_explanation" = "Jeśli chcesz, możemy ostrzegać cię przed opadami zbliżającymi się do miejsca, w którym jesteś. W tym celu aplikacja wysyła w tle twoją lokalizację na nasze serwery. Korzystając z tej funkcji, akceptujesz naszą politykę prywatności (patrz niżej).\n\nmeteocool nie jest oficjalną służbą ostrzegawczą. Ostrzeżenia mogą się spóźnić lub nie przyjść wcale. Przy groźnej pogodzie kieruj się ostrzeżeniami krajowej służby meteorologicznej.";
+
+/*dataPushNotification*/
+"Enable Notifications" = "Włącz powiadomienia";
+"Show Meteorological Details" = "Pokaż szczegóły meteorologiczne";
+"Intensity Threshold" = "Próg intensywności";
+"Notification Timeframe" = "Wyprzedzenie ostrzeżenia";
+"notification_style_header" = "Ekran blokady i powiadomienia";
+"notification_style_footer" = "Aktywność na żywo podczas deszczu:\nGdy deszcz się zbliża lub pada, obraz radarowy i wykres deszczu dla twojej lokalizacji są widoczne na ekranie blokady i w Dynamic Island.\n\nPokaż szczegóły meteorologiczne:\nDodaje do powiadomień o deszczu odbiciowość radarową (dBZ).";
+"live_activity_preview_caption" = "Aktywności na żywo aktualizują się automatycznie, gdy tylko pojawi się nowa prognoza. Jeśli odrzucisz jedną przesunięciem, tak jak powiadomienie, nie wróci, dopóki deszcz nie ustanie i nie zacznie padać ponownie. O tym, kiedy się pojawiają, decydują powyższe ustawienia Próg intensywności i Wyprzedzenie ostrzeżenia.";
+"location_permission_downgraded_title" = "Ostrzeżenia przed deszczem nie podążają za tobą";
+"location_permission_downgraded_body" = "meteocool może używać twojej lokalizacji tylko wtedy, gdy jest otwarte, więc ostrzeżenia dotyczą miejsca, w którym ostatnio je otwarto. Aby dostawać ostrzeżenia tam, gdzie jesteś, ustaw w Ustawieniach dostęp do lokalizacji na „Zawsze”.";
+"live_activity" = "Aktywność na żywo podczas deszczu";
+
+/*dataMapView*/
+"Two-Finger Map Rotation" = "Obracanie mapy dwoma palcami";
+"Auto-Zoom After Start" = "Automatyczne przybliżenie po uruchomieniu";
+"Base Map Layer" = "Warstwa mapy bazowej";
+"Radar Color Map" = "Paleta kolorów radaru";
+
+/*baseLayer*/
+"cyclosm" = "CyclOSM (rowerowa)";
+"osm" = "OpenStreetMap";
+"dark" = "Ciemna";
+"system" = "Zgodnie z systemem";
+"system_detail" = "Obecnie %@";
+"light" = "Jasna";
+
+/*radarColorMapping*/
+"classic" = "Klasyczna";
+"nws" = "NWS Reflectivity";
+"pyart_stepseq" = "PyArt StepSeq";
+"homeyer" = "Homeyer (deficyt widzenia barw)";
+"lang" = "Lang";
+"basemap_system_explanation" = "Używa jasnej lub ciemnej zgodnie z wyglądem iPhone’a. Wyłącz, aby samodzielnie wybrać mapę.";
+"basemap_explanation" = "Wszystkie mapy są stonowane, aby radar pozostał czytelny.\n\nJasna i Ciemna:\nLąd, woda, autostrady i granice, niewiele więcej.\n\nOpenStreetMap:\nJak klasyczna OpenStreetMap, z użytkowaniem terenu, wszystkimi drogami, budynkami i granicami regionów.\n\nCyclOSM (rowerowa):\nNa zewnątrz: lasy i parki w kolorze, dróżki i ścieżki zaznaczone, autostrady w tle.";
+"colormap_explanation" = "Zmienia kolory opadów na mapie. Każdy pasek biegnie od mżawki po lewej do gradu po prawej.\n\nKlasyczna:\nWłasna paleta meteocool. Mżawka pojawia się stopniowo, potem niebieski, zielony, żółty i czerwony, a od białego do fioletowego dla gradu.\n\nNWS Reflectivity:\nKolory amerykańskiej narodowej służby meteorologicznej. Podobna do Klasycznej, ale mżawka jest rysowana pełnym kolorem zamiast stopniowo.\n\nPyArt StepSeq:\nZ zestawu narzędzi radarowych Py-ART. Brązowe, zielone, niebieskie i fioletowe pasma, każde od jasnego do ciemnego, więc widać nawet małe różnice w natężeniu.\n\nHomeyer (deficyt widzenia barw):\nOd zielonego przez żółty i pomarańczowy do ciemnoczerwonego, zaprojektowana tak, by była czytelna przy zaburzeniach widzenia barw.\n\nLang:\nOd jasnoniebieskiego przez żółty do brązowego, również czytelna przy zaburzeniach widzenia barw.";
+
+/*dataLayers*/
+
+/*dataAboutLable*/
+"Contribute on GitHub" = "Współtwórz na GitHubie";
+"Feedback and Support" = "Opinie i pomoc";
+"imprint_privacy" = "Nota prawna i prywatność";
+"Enable Experimental Features" = "Włącz funkcje eksperymentalne";
+
+/*intensity*/
+"Drizzle" = "Mżawka";
+"Light rain" = "Słaby deszcz";
+"Rain" = "Deszcz";
+"Intense Rain" = "Mocniejszy deszcz";
+"Heavy Rain" = "Silny deszcz";
+
+/*selection Footer*/
+"meteorological_details_help" = "Próg intensywności:\nOstrzega tylko przed opadami, które mają być co najmniej tak intensywne.\n\nWyprzedzenie ostrzeżenia:\nIle czasu przed opadami chcesz dostać ostrzeżenie.\n\nKorzystając z powiadomień, akceptujesz naszą politykę prywatności (patrz niżej).";
+
+/*mail*/
+"feedback_text_1" = "Zgłaszając problem, podaj następujące informacje: ";
+
+/*-----------------------------------------------------*/
+/* Alerts */
+"location_permission_required" = "Wymagany dostęp do lokalizacji";
+"notifications_not_working" = "Powiadomienia nie działają";
+"location_permission_general" = "Aby korzystać z przycisku lokalizacji lub automatycznego przybliżenia, zezwól na dostęp do lokalizacji w Ustawieniach urządzenia. Nigdy nie udostępniamy twoich danych o lokalizacji.\n";
+"Change in Settings" = "Zmień w Ustawieniach";
+"Allow in Settings" = "Zezwól w Ustawieniach";
+"Disable Auto-Zoom" = "Wyłącz automatyczne przybliżenie";
+"disable_notifications" = "Wyłącz powiadomienia";
+"Dismiss" = "OK";
+"notifications_disabled" = "Powiadomienia wyłączone";
+"notifications_disabled_text" = "Jeśli zmienisz zdanie, możesz ponownie włączyć powiadomienia o deszczu i śniegu w ustawieniach aplikacji ⚙️ w prawym górnym rogu.";
+
+"version_label" = "Wersja:";
+
+"notification_permissions_title" = "Sprawdź uprawnienia";
+"notification_permissions_help" = "Ostrzeżenia przed deszczem wymagają powiadomień i dostępu do lokalizacji. Aby dostawać ostrzeżenia w drodze przy zamkniętej aplikacji, ustaw w Ustawieniach dostęp do lokalizacji na „Zawsze”. Z mapy możesz korzystać także bez tych uprawnień.";
+"notification_sync_failed" = "Zmiany powiadomień nie dotarły do serwera. Ostrzeżenia mogą nadal używać poprzednich ustawień. Sprawdź połączenie i otwórz aplikację ponownie, aby spróbować jeszcze raz.";
+/* Muting the rain alerts, in Settings */
+"mute_alerts" = "Wycisz ostrzeżenia";
+"mute_off" = "Wył.";
+"mute_on" = "Wł.";
+"mute_day" = "Na 1 dzień";
+"mute_week" = "Na 1 tydzień";
+"mute_rain" = "Do końca deszczu";
+"mute_unmute" = "Wyłącz wyciszenie";
+"mute_until" = "Wyciszone do %@";
+"mute_until_rain" = "Wyciszone do końca deszczu";
+"mute_until_rain_about" = "Wyciszone do końca deszczu, około %@";
+"mute_no_rain_title" = "Deszczu nie widać";
+"mute_no_rain" = "Prognoza nie przewiduje tu deszczu, więc nie ma czego wyciszać.";
+"mute_no_forecast_title" = "Nie udało się wyciszyć ostrzeżeń";
+"mute_no_forecast" = "Nie udało się wczytać prognozy dla twojej lokalizacji. Spróbuj ponownie później.";
+"mute_ok" = "OK";
+/* Turning the alerts on where they do not reach, in Settings */
+"notifications_outside_title" = "Powiadomienia tu niedostępne";
+"notifications_outside" = "Powiadomienia meteocool nie działają w twojej lokalizacji, ponieważ leży ona poza obszarem objętym naszymi danymi radarowymi. Powiadomienia pozostają włączone i zaczną działać, gdy znajdziesz się na objętym obszarze.";
+"feedback_body" = "Opisz tutaj swój problem lub sugestię:\n";
+
+"map_layers" = "Warstwy mapy";
+"map_load_failed" = "Nie udało się wczytać mapy. Ponawiam próbę…";
+"show_radar_hint" = "Pokazuje mapę radarową.";
+
+/* Data sources and licences (SettingsViewController.dataSources) */
+"data_sources_header" = "Źródła danych i licencje";
+"data_sources_footer" = "Dostawcy nie popierają meteocool i nie udzielają żadnej gwarancji. Dotknij źródła, aby zobaczyć jego licencję.";
+"source_dwd" = "Radar Niemcy, komórki burzowe, mezocyklony, wolumeny 3D, mapy pogody, stacje pogodowe · CC BY 4.0, zmodyfikowane";
+"source_meteoswiss" = "Radar Szwajcaria · CC BY 4.0, zmodyfikowane";
+"source_meteofrance" = "Radar Francja · Licence Ouverte 2.0 (Etalab), zmodyfikowane";
+"source_chmi" = "Radar Czechy · CC BY 4.0, zmodyfikowane";
+"source_imgw" = "Radar Polska · CC BY 4.0. Źródłem pochodzenia danych jest Instytut Meteorologii i Gospodarki Wodnej – Państwowy Instytut Badawczy. Dane IMGW-PIB zostały przetworzone przez meteocool.";
+"source_rmi" = "Radar Belgia (Jabbeke, Wideumont) · CC BY 4.0, zmodyfikowane";
+"source_vmm" = "Radar Belgia (Helchteren) · CC BY 4.0 / Modellicentie Gratis Hergebruik v1.0, zmodyfikowane";
+"source_shmu" = "Radar Słowacja · CC BY 4.0, zmodyfikowane";
+"source_lhmt" = "Radar Litwa · CC BY 4.0 / CC BY-SA 4.0, zmodyfikowane";
+"source_kaur" = "Radar Estonia · CC BY 4.0, zmodyfikowane";
+"source_met_eireann" = "Radar Irlandia · Copyright Met Éireann. Źródło: www.met.ie. Opublikowane na licencji Creative Commons Uznanie autorstwa 4.0 Międzynarodowe (CC BY 4.0). Dane zostały zmodyfikowane przez meteocool: złożone w kompozyt, przeliczone do innego odwzorowania, oczyszczone z ech stałych i szumu oraz pokolorowane. Met Éireann nie ponosi żadnej odpowiedzialności za błędy lub braki w danych, za ich dostępność ani za straty lub szkody wynikające z ich użycia.";
+"source_dhmz" = "Radar Chorwacja · Izvor: DHMZ. CC BY 4.0 / Otvorena dozvola, zmodyfikowane, ostatnio w czasie skanu pokazanym na mapie";
+"source_dmi" = "Radar Dania · CC BY 4.0, zmodyfikowane";
+"source_knmi" = "Radar Holandia (Den Helder, Herwijnen) · CC BY 4.0, zmodyfikowane";
+"source_fmi" = "Radar Finlandia · CC BY 4.0, zmodyfikowane";
+"source_smhi" = "Radar Szwecja · CC BY 4.0, zmodyfikowane";
+"source_met_norway" = "Radar Norwegia · Na podstawie danych MET Norway. NLOD 2.0 / CC BY 4.0, zmodyfikowane";
+"source_hungaromet" = "Radar Węgry · Baza danych: Meteorological Database, HungaroMet Nonprofit Zrt., z dodanymi własnymi elementami. CC BY 4.0, zmodyfikowane";
+"source_imo" = "Radar Islandia · CC BY 4.0, zmodyfikowane, pobrano w czasie skanu pokazanym na mapie";
+"source_malta_met" = "Radar Malta · CC BY 4.0, zmodyfikowane";
+"source_geosphere" = "Radar Austria (Hochficht) · CC BY 4.0, zmodyfikowane";
+"source_anm" = "Radar Rumunia · CC BY 4.0, zmodyfikowane";
+"source_aemet" = "Radar Hiszpania · CC BY 4.0, zmodyfikowane";
+"source_noaa" = "Radar USA, własne skany poszczególnych radarów (NEXRAD Level III) · domena publiczna; dane przetworzone przez meteocool, więc nie są to oryginalne dane NOAA";
+"source_noaa_mrms" = "Radar USA i południowa Kanada: kompozyt, maksimum kolumny, wierzchołki echa, VIL i wolumeny 3D · domena publiczna; dane przetworzone przez meteocool, więc nie są to oryginalne dane NOAA";
+"source_environment_canada" = "Radar południowa Kanada, w ramach mozaiki MRMS · Kanadyjskie dane radarowe udostępniono dzięki uprzejmości Environment Canada";
+"source_stations" = "Stacje pogodowe poza Niemcami, z EUMETNET i jego członkowskich służb meteorologicznych · CC BY 4.0, zmodyfikowane";
+"source_blitzortung" = "Wyładowania · CC BY-SA 4.0, zmodyfikowane";
+"source_eumetsat" = "Chmury z satelity · Zawiera zmodyfikowane dane EUMETSAT Meteosat, przetworzone przez KNMI (MTG-CPP) · CC BY 4.0";
+"source_noaa_goes" = "Chmury z satelity · Stany Zjednoczone (GOES-19) · domena publiczna; dane przetworzone przez meteocool, więc nie są to oryginalne dane NOAA";
+"source_openmeteo" = "Porównanie modeli · CC BY 4.0";
+"source_osm" = "Dane mapy · ODbL";
+"source_protomaps" = "Kafelki mapy";
+"source_versatiles" = "Satelitarna mapa bazowa · Zawiera zmodyfikowane dane Copernicus Sentinel (CC BY 4.0), NASA Blue Marble (domena publiczna) i zdjęcia lotnicze krajowych urzędów kartograficznych. Dotknij, aby zobaczyć wszystkie źródła i ich licencje.";
+"source_eumetnet" = "Radar wszystkich powyższych sieci oprócz niemieckiej, austriackiej, amerykańskiej i kanadyjskiej, dostarczany za jego pośrednictwem";
+"source_mapterhorn" = "Ukształtowanie terenu w mapie 3D · otwarte dane wysokościowe, głównie CC BY 4.0. Dotknij, aby zobaczyć wszystkie źródła.";
+"source_matplotlib" = "Viridis, autorzy: Nathaniel J. Smith, Stéfan van der Walt i Eric Firing · CC0";
+"source_freepik" = "Grafiki zaprojektowane przez Freepik";
+"source_gorbachev" = "Ikony legendy";
+"source_aircraft" = "Samolot w meteoair: „Airbus A320 Lufthansa With cockpit interior” · CC BY 4.0, zmodyfikowany";
+
+/* Open-source licences (Licences.json, LicenceViewController) */
+"open_source_header" = "Licencje open source";
+"data_licences" = "Licencje danych";
+"open_source_footer" = "Licencje meteocool i oprogramowania, na którym się opiera. Dotknij jednej, aby ją przeczytać.";
+"Py-ART Colour Maps" = "Palety kolorów Py-ART";
+"Web Map Libraries" = "Biblioteki mapy internetowej";
+
+/* Mode (EnvironmentPickerViewController, MeteocoolEnvironment) and the demo notice */
+"Mode" = "Tryb";
+"mode_production" = "Produkcja";
+"mode_production_detail" = "Aktualna pogoda. Zalecane.";
+"Experimental Features" = "Funkcje eksperymentalne";
+"mode_experimental_detail" = "Aktualna pogoda z funkcjami, które są jeszcze w fazie rozwoju. Może powodować nieoczekiwane działanie. 🐛";
+"mode_footer" = "Działa od razu: mapa wczyta się ponownie, a ostrzeżenia przed deszczem przyjdą z wybranego trybu.";
+
+/* AR storm view */
+"map_ar" = "Widok burz AR";
+"map_share" = "Udostępnij";
+"ar_mode_live" = "Na żywo";
+"ar_mode_peel" = "Obieranie";
+"ar_mode_slice" = "Przekrój";
+"ar_mode_turn" = "Obróć przekrój";
+"ar_mode_track" = "Wzdłuż toru";
+"ar_mode_floor" = "Poziom (CAPPI)";
+"ar_mode_shells" = "Powłoki";
+"ar_mode_shaft" = "Kolumna opadu";
+"ar_mode_tops" = "Wierzchołki";
+"ar_label_top" = "wierzchołek %.1f km";
+"ar_label_lightning" = "wyładowania: %ld/5 min";
+"ar_label_age" = "skan %ld min temu";
+"ar_label_extrapolated" = "przesunięto o %ld min";
+"ar_label_poorly_seen" = "słabo widoczne dla radaru";
+"ar_compass_points" = "N NNE NE ENE E ESE SE SSE S SSW SW WSW W WNW NW NNW";
+"ar_open_on_map" = "Otwórz na mapie";
+"ar_close" = "Zamknij";
+"ar_menu" = "Opcje";
+"ar_menu_lightning" = "Wyładowania";
+"ar_menu_extrapolate" = "Przesuń burze do chwili obecnej";
+"ar_menu_sun_fix" = "Wyrównaj do Słońca";
+"ar_menu_reset_alignment" = "Przywróć kompas";
+"ar_sun_fix_instructions" = "Dotknij Słońca na ekranie. Nie patrz na nie bezpośrednio.";
+"ar_sun_fix_done" = "Wyrównano do Słońca (%+.0f°).";
+"ar_sun_fix_night" = "Słońce jest pod horyzontem.";
+"ar_sun_fix_missed" = "To nie wygląda jak Słońce. Spróbuj ponownie.";
+"ar_finding_location" = "Ustalanie położenia…";
+"ar_location_denied" = "Widok AR potrzebuje twojej lokalizacji, aby umieścić burze.";
+"ar_open_settings" = "Ustawienia";
+"ar_camera_denied" = "Widok AR wymaga aparatu.";
+"ar_tracking_starting" = "Skieruj telefon w niebo i trzymaj go nieruchomo.";
+"ar_tracking_motion" = "Poruszaj telefonem wolniej.";
+"ar_tracking_features" = "Na chwilę ujmij w kadrze ziemię lub budynki.";
+"ar_feed_failed" = "Nie udało się wczytać burz. Ponawiam próbę.";
+"ar_no_storms" = "Brak burz w promieniu 180 km.";
+"ar_preview_placed" = "Podgląd, 28 km od najsilniejszej burzy";
+"ar_no_metal" = "To urządzenie nie może narysować burz.";
+"ar_status_loading" = "Wczytywanie burz…";
+"ar_status_failed" = "Dane o burzach niedostępne";
+"ar_status_storms" = "Burze w pobliżu: %ld";
+"ar_alignment_preview" = "Podgląd bez aparatu";
+"ar_alignment_compass" = "Północ z kompasu (%@)";
+"ar_alignment_manual" = "Północ ustawiona ręcznie (%@)";
+"ar_alignment_sun" = "Północ według Słońca (%@)";
+"ar_alignment_geo" = "Północ ze śledzenia geograficznego";
+"ar_turn_left" = "Obróć się w lewo o %.0f°";
+"ar_turn_right" = "Obróć się w prawo o %.0f°";
+"point_menu_ar" = "Zobacz w AR";
+"point_menu_ar_sub" = "Znacznik tego miejsca na niebie";
+"ar_marker" = "Znacznik";
+"ar_marker_from_map" = "Zaznaczono na mapie";
+"ar_marker_echo" = "Echo radarowe na wysokości %.1f km";
+"ar_marker_assumed" = "Brak echa radarowego · założona podstawa chmury %.1f km";
+"ar_marker_ground" = "Na ziemi";
+"ar_marker_remove" = "Usuń znacznik";
+"ar_mark" = "Zaznacz chmurę";
+"ar_mark_cancel" = "Anuluj zaznaczanie";
+"ar_mark_hint" = "Potem dotknij chmury, aby znaleźć ją na mapie. Możesz też przytrzymać palec na niebie.";
+"ar_mark_instructions" = "Dotknij chmury, aby ją zaznaczyć.";
+"ar_mark_missed" = "Zbyt blisko horyzontu, aby określić położenie.";
+"ar_preview_marker" = "Podgląd, 20 km od zaznaczonego miejsca";
+
+/* Native MapKit map */
+"native_map_setting" = "Mapa natywna (beta)";
+"native_map_now" = "Teraz";
+"native_map_play" = "Odtwórz";
+"native_map_pause" = "Wstrzymaj";
+"native_map_timeline" = "Czas radaru";
+"native_map_mesocyclone" = "Mezocyklon, intensywność %ld";
+"native_map_rotation_signature" = "Sygnatura rotacji";
+"native_map_storm" = "Burza";
+"native_map_storm_near" = "Burza w pobliżu: %@";
+"native_map_hail" = "Grad";
+"native_map_layer_lightning" = "Wyładowania";
+"native_map_layer_mesocyclones" = "Mezocyklony";
+"native_map_layer_storms" = "Burze";
+"native_map_layer_nowcast" = "Nowcast radarowy";
+"native_map_inspected_point" = "Sprawdzany punkt";
+"native_map_3d_pinch" = "Rozsuń lub zsuń palce";
+"native_map_3d_two_fingers" = "Dwa palce";
+"native_map_3d_tap" = "Dotknij";
+/* The 3D map's tilt button, and its VoiceOver actions. */
+"native_map_3d_tilt" = "Pochyl";
+"native_map_3d_flat" = "Patrz prosto w dół";
+"native_map_3d_zoom_in" = "Przybliż";
+"native_map_3d_zoom_out" = "Oddal";
+"native_map_3d_turn_left" = "Obróć w lewo";
+"native_map_3d_turn_right" = "Obróć w prawo";
+
+/* The reader's position on the 3D map, for VoiceOver. */
+"my_location" = "Moja lokalizacja";
+
+/* Flash to bang: the count from a flash to its thunder, and the strike it was. */
+"native_map_flash_bang" = "Błysk i grzmot";
+"native_map_flash_bang_flash" = "Błysk";
+"native_map_flash_bang_flash_hint" = "Dotknij, gdy zobaczysz błysk";
+"native_map_flash_bang_thunder" = "Grzmot?";
+"native_map_flash_bang_thunder_hint" = "Dotknij, gdy usłyszysz grzmot";
+"native_map_flash_bang_about" = "Około %@ km stąd";
+"native_map_flash_bang_counted" = "Naliczono %@ s";
+"native_map_flash_bang_counted_about" = "Naliczono %1$@ s: około %2$@ km";
+"native_map_flash_bang_searching" = "Szukanie wyładowania w danych na żywo…";
+"native_map_flash_bang_matched" = "Wyładowanie o %1$@, %2$@";
+"native_map_flash_bang_close" = "dokładne dopasowanie";
+"native_map_flash_bang_fair" = "przybliżone dopasowanie";
+"native_map_flash_bang_loose" = "niepewne dopasowanie";
+"native_map_flash_bang_no_match" = "Brak pasującego wyładowania: sieć nie wykrywa wszystkich.";
+"native_map_flash_bang_too_far" = "Brak grzmotu w ciągu minuty: zbyt daleko, by go usłyszeć.";
+"native_map_flash_bang_shelter" = "Piorun może cię tu dosięgnąć: natychmiast wejdź do budynku.";
+"native_map_flash_bang_no_location" = "Potrzebna jest twoja lokalizacja: włącz przycisk lokalizacji.";
+"native_map_flash_bang_show" = "Pokaż na mapie";
+"native_map_flash_bang_strike" = "Dopasowane wyładowanie";
+/* Storm log (StormLogViewController, StormLogDetailViewController) */
+"storm_log_title" = "Dziennik burz";
+"storm_log_new" = "Nowe burze";
+/* The layers button's bubble, for what is new in the layer switcher (ViewController) */
+"layers_new" = "Nowość";
+"storm_log_unregistered" = "Burze są zapisywane, gdy przechodzą nad lokalizacją, dla której dostajesz ostrzeżenia przed deszczem. Włącz powiadomienia i zezwól na stały dostęp do lokalizacji.";
+"storm_log_failed" = "Nie udało się wczytać dziennika burz.";
+"storm_log_retry" = "Spróbuj ponownie";
+"storm_log_empty" = "Nie ma jeszcze burz. Burza jest zapisywana, gdy przechodzi nad lokalizacją, dla której dostajesz ostrzeżenia przed deszczem, lub nad jednym z twoich miejsc albo w promieniu 10 km od nich. Wymaga włączonych powiadomień i stałego dostępu do lokalizacji.";
+"storm_log_footer" = "Burze w promieniu 10 km od twojej lokalizacji lub twoich miejsc, przechowywane przez około 13 miesięcy.";
+"storm_log_delete" = "Usuń dziennik";
+"storm_log_delete_title" = "Usunąć dziennik burz?";
+"storm_log_delete_message" = "Wszystkie wpisy zostaną usunięte, również te dotyczące twoich miejsc. Kolejne burze będą ponownie zapisywane.";
+"storm_log_delete_failed" = "Nie udało się usunąć dziennika burz.";
+"storm_log_cancel" = "Anuluj";
+"storm_log_over" = "Bezpośrednio nad miejscem";
+"storm_log_closest" = "W odległości %@";
+"storm_log_top" = "Wierzchołek %@";
+"storm_log_strikes" = "Wyładowania: %ld";
+"storm_log_ongoing" = "Nadal w pobliżu";
+"storm_log_ongoing_footer" = "Burza jest nadal w pobliżu; ten wpis jest aktualizowany wraz z jej ruchem.";
+"storm_log_map" = "Mapa toru burzy";
+"storm_log_place" = "Miejsce";
+"storm_log_when" = "Kiedy";
+"storm_log_closest_label" = "Najbliżej";
+"storm_log_severity" = "Siła";
+"storm_log_peak" = "Najsilniejsze echo";
+"storm_log_top_label" = "Wierzchołek echa";
+"storm_log_strikes_label" = "Wyładowania w promieniu 10 km";
+"storm_log_yes" = "Tak";
+/* Past alerts, behind the map's bell */
+"past_alerts_title" = "Wcześniejsze ostrzeżenia";
+"past_alerts_empty" = "Brak ostrzeżeń";
+"past_alerts_kept" = "Otrzymane ostrzeżenia przed deszczem są przechowywane tutaj przez dwa tygodnie, tylko na tym telefonie.";
+"past_alerts_clear" = "Wyczyść";
+"past_alerts_clear_all" = "Wyczyść wcześniejsze ostrzeżenia";
+"past_alerts_clear_message" = "Ostrzeżenia są zapisane tylko na tym telefonie. Wyczyścić wszystkie?";
+"past_alerts_delete" = "Usuń";
+"past_alerts_cancel" = "Anuluj";
+"past_alerts_today" = "Dziś";
+"past_alerts_yesterday" = "Wczoraj";
+"past_alerts_new" = "Nowe";
+"live_activity_alert" = "Nadciąga deszcz";
+"storm_log_near_here" = "W pobliżu";
+/* Storm log: turning it on and off, sorting */
+"storm_log_onboarding_message" = "Dziennik burz przechodzących nad twoją lokalizacją i miejscami lub w promieniu 10 km od nich.";
+"storm_log_onboarding_saves_title" = "Co zapisuje";
+"storm_log_onboarding_saves_text" = "Dla każdej burzy: czas przyjścia i odejścia, najmniejsza odległość, siła i wysokość, grad, pobliskie wyładowania i tor ruchu.";
+"storm_log_onboarding_area_title" = "Twoja okolica, nie twój adres";
+"storm_log_onboarding_area_text" = "Ostrzeżenia przed deszczem już wysyłają twoją lokalizację i twoje miejsca na serwer meteocool. Dziennik zachowuje tylko obszar o wielkości około 10 km, w którym się znajdujesz, oraz nazwy twoich miejsc.";
+"storm_log_onboarding_server_title" = "Przechowywany na serwerze";
+"storm_log_onboarding_server_text" = "Dziennik jest obliczany i przechowywany na serwerze meteocool przez około 13 miesięcy, powiązany z identyfikatorem powiadomień tego telefonu. Telefon przechowuje tylko twój wybór i kolejność sortowania, bez kopii dziennika.";
+"storm_log_onboarding_off_title" = "Wyłączysz go w każdej chwili";
+"storm_log_onboarding_off_text" = "Wyłączenie usuwa dziennik z serwera. Wyłączenie ostrzeżeń przed deszczem również go usuwa.";
+"storm_log_onboarding_footnote" = "Dziennik zaczyna się pusty. Wymaga włączonych ostrzeżeń przed deszczem i stałego dostępu do lokalizacji.";
+"storm_log_turn_on" = "Włącz";
+"storm_log_sort" = "Sortuj według";
+"storm_log_sort_recent" = "Najnowsze";
+"storm_log_sort_severity" = "Siła";
+"storm_log_sort_closest" = "Najbliższe";
+"storm_log_sort_duration" = "Najdłuższe";
+"storm_log_sort_lightning" = "Najwięcej wyładowań";
+"storm_log_turn_off" = "Wyłącz dziennik burz";
+"storm_log_turn_off_title" = "Wyłączyć dziennik burz?";
+"storm_log_turn_off_message" = "Wszystkie wpisy zostaną usunięte z serwera, również te dotyczące twoich miejsc. Możesz włączyć dziennik ponownie później.";
+"storm_log_turn_off_confirm" = "Wyłącz";
+"storm_log_turn_off_failed" = "Nie udało się usunąć dziennika burz, więc nadal jest włączony. Spróbuj ponownie później.";
+
+// CarPlay Driving Task rain status
+"carplay_loading" = "Sprawdzanie opadów…";
+"carplay_no_location" = "Oczekiwanie na twoją lokalizację";
+"carplay_location_detail" = "Po zaparkowaniu zezwól na dostęp do lokalizacji w meteocool na iPhonie.";
+"carplay_unavailable" = "Prognoza opadów niedostępna";
+"carplay_retry_detail" = "Odśwież, aby sprawdzić ponownie.";
+"carplay_refresh" = "Odśwież";
+"carplay_raining" = "Deszcz w twojej lokalizacji";
+"carplay_until" = "Do %@";
+"carplay_continues" = "Potrwa przez cały okres prognozy";
+"carplay_approaching" = "Zbliża się deszcz";
+"carplay_starts" = "Początek o %@";
+"carplay_dry" = "Nie przewiduje się deszczu";
+"carplay_through" = "Do %@";
+"carplay_updated" = "Radar zaktualizowano";
+
+/* On a rain notification: opens the app. */
+"Open" = "Otwórz";
+"Enable Push Notifications" = "Włącz powiadomienia push";

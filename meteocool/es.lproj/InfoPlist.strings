@@ -1,0 +1,4 @@
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "Has pedido que te avisemos antes de que llueva donde estás. Elige «Permitir siempre» para que las notificaciones funcionen.";
+"NSLocationAlwaysUsageDescription" = "Has pedido que te avisemos antes de que llueva donde estás. Elige «Permitir siempre» para que las notificaciones funcionen.";
+"NSLocationWhenInUseUsageDescription" = "Para mostrar tu ubicación en el mapa del tiempo.";
+"NSCameraUsageDescription" = "La vista de tormentas en RA muestra las tormentas 3D del radar sobre la imagen de la cámara, para que sepas qué tormenta estás mirando.";

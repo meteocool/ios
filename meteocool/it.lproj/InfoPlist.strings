@@ -1,0 +1,4 @@
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "Hai chiesto di essere avvisato prima della pioggia nella tua posizione attuale. Scegli «Consenti sempre» perché le notifiche funzionino.";
+"NSLocationAlwaysUsageDescription" = "Hai chiesto di essere avvisato prima della pioggia nella tua posizione attuale. Scegli «Consenti sempre» perché le notifiche funzionino.";
+"NSLocationWhenInUseUsageDescription" = "Mostra la tua posizione sulla mappa meteo.";
+"NSCameraUsageDescription" = "La vista AR mostra i temporali 3D del radar sull’immagine della fotocamera, così capisci quale temporale stai guardando.";

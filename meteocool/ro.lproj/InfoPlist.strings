@@ -1,0 +1,4 @@
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "Ai cerut să primești o notificare înainte să plouă în locul în care te afli. Alege „Permite întotdeauna” dacă vrei ca notificările să funcționeze.";
+"NSLocationAlwaysUsageDescription" = "Ai cerut să primești o notificare înainte să plouă în locul în care te afli. Alege „Permite întotdeauna” dacă vrei ca notificările să funcționeze.";
+"NSLocationWhenInUseUsageDescription" = "Arată pe harta meteo locul în care te afli.";
+"NSCameraUsageDescription" = "Vederea AR suprapune furtunile 3D de pe radar peste imaginea camerei, ca să știi la ce furtună te uiți.";

@@ -54,7 +54,7 @@
 
 /*footer*/
 "footer_map_appearance_explanation" = "Kaardi pööramine kahe sõrmega:\nPööra kaarti kahe sõrmega. Kui see on väljas, jääb põhi alati üles.\n\nAutomaatne suum käivitamisel:\nSuumib sinu asukohale alati, kui rakendus avaneb või uuesti esiplaanile tuleb. Vajab juurdepääsu asukohale.";
-"notifications_explanation" = "Soovi korral hoiatame sind sademete eest, mis sinu praeguse asukoha poole liiguvad. Selleks saadab rakendus taustal sinu asukoha meie serveritesse.\n\nmeteocool ei ole ametlik hoiatusteenus. Teavitused võivad hilineda või tulemata jääda. Ohtliku ilma korral järgi oma riikliku ilmateenistuse hoiatusi.";
+"notifications_explanation" = "Soovi korral hoiatame sind sademete eest, mis sinu praeguse asukoha poole liiguvad. Selleks saadab rakendus taustal sinu asukoha meie serveritesse. Seda funktsiooni kasutades nõustud meie privaatsuspoliitikaga (vt allpool).\n\nmeteocool ei ole ametlik hoiatusteenus. Teavitused võivad hilineda või tulemata jääda. Ohtliku ilma korral järgi oma riikliku ilmateenistuse hoiatusi.";
 
 /*dataPushNotification*/
 "Enable Notifications" = "Luba teavitused";
@@ -108,7 +108,7 @@
 "Heavy Rain" = "Tugev vihm";
 
 /*selection Footer*/
-"meteorological_details_help" = "Tugevuse lävi:\nTeavita ainult sademetest, mis on eeldatavasti vähemalt nii tugevad.\n\nEtteteatamisaeg:\nKui palju aega enne sademeid soovid teavitust saada.";
+"meteorological_details_help" = "Tugevuse lävi:\nTeavita ainult sademetest, mis on eeldatavasti vähemalt nii tugevad.\n\nEtteteatamisaeg:\nKui palju aega enne sademeid soovid teavitust saada.\n\nTeavitusi kasutades nõustud meie privaatsuspoliitikaga (vt allpool).";
 
 /*mail*/
 "feedback_text_1" = "Probleemist teatades lisa palun järgmine teave: ";
@@ -117,7 +117,7 @@
 /* Alerts */
 "location_permission_required" = "Vaja on asukohaluba";
 "notifications_not_working" = "Teavitused ei tööta";
-"location_permission_general" = "Asukohanupu või automaatse suumi kasutamiseks pead seadme seadetes lubama juurdepääsu asukohale. Me ei salvesta ega jaga asukohateavet.\n";
+"location_permission_general" = "Asukohanupu või automaatse suumi kasutamiseks pead seadme seadetes lubama juurdepääsu asukohale. Me ei jaga kunagi sinu asukohaandmeid.\n";
 "Change in Settings" = "Muuda seadetes";
 "Allow in Settings" = "Luba seadetes";
 "Disable Auto-Zoom" = "Lülita automaatne suum välja";
@@ -172,7 +172,7 @@
 "source_met_eireann" = "Radar Iirimaa · Copyright Met Éireann. Allikas: www.met.ie. Avaldatud litsentsi Creative Commons Autorile viitamine 4.0 Rahvusvaheline (CC BY 4.0) alusel. Andmeid on muudetud: meteocool on need kokku liitnud, ümber projitseerinud, maapinnakajadest ja mürast puhastanud ning värvinud. Met Éireann ei vastuta mingil moel andmete vigade ega puuduste, nende kättesaadavuse ega nende kasutamisest tuleneva kahju või kahjumi eest.";
 "source_dhmz" = "Radar Horvaatia · Izvor: DHMZ. CC BY 4.0 / Otvorena dozvola, muudetud, viimati kaardil näidatud skaneerimise ajal";
 "source_dmi" = "Radar Taani · CC BY 4.0, muudetud";
-"source_knmi" = "Radar Madalmaad (Den Helder, Herwijnen) · CC BY 4.0, muudetud";
+"source_knmi" = "Radar Holland (Den Helder, Herwijnen) · CC BY 4.0, muudetud";
 "source_fmi" = "Radar Soome · CC BY 4.0, muudetud";
 "source_smhi" = "Radar Rootsi · CC BY 4.0, muudetud";
 "source_met_norway" = "Radar Norra · Põhineb MET Norway andmetel. NLOD 2.0 / CC BY 4.0, muudetud";
@@ -226,7 +226,7 @@
 "ar_mode_floor" = "Kõrguslõige (CAPPI)";
 "ar_mode_shells" = "Kestad";
 "ar_mode_shaft" = "Vihmasammas";
-"ar_mode_tops" = "Tipud";
+"ar_mode_tops" = "Ülapiirid";
 "ar_label_top" = "ülapiir %.1f km";
 "ar_label_lightning" = "välke/5 min: %ld";
 "ar_label_age" = "skaneering %ld min tagasi";
@@ -239,7 +239,7 @@
 "ar_menu_lightning" = "Välk";
 "ar_menu_extrapolate" = "Nihuta äikesed praegusesse hetke";
 "ar_menu_sun_fix" = "Joonda päikese järgi";
-"ar_menu_reset_alignment" = "Lähtesta kompassile";
+"ar_menu_reset_alignment" = "Lähtesta kompassi järgi";
 "ar_sun_fix_instructions" = "Puuduta päikest. Ära vaata otse sellesse.";
 "ar_sun_fix_done" = "Joondatud päikese järgi (%+.0f°).";
 "ar_sun_fix_night" = "Päike on horisondi all.";
@@ -281,7 +281,7 @@
 "ar_preview_marker" = "Eelvaade, 20 km märgitud kohast";
 
 /* Native MapKit map */
-"native_map_setting" = "Kohalik kaart (beeta)";
+"native_map_setting" = "Natiivne kaart (beeta)";
 "native_map_now" = "Praegu";
 "native_map_play" = "Esita";
 "native_map_pause" = "Paus";
@@ -289,7 +289,7 @@
 "native_map_mesocyclone" = "Mesotsüklon, tugevus %ld";
 "native_map_rotation_signature" = "Pöörlemise tunnus";
 "native_map_storm" = "Äike";
-"native_map_storm_near" = "Äike %@ lähedal";
+"native_map_storm_near" = "Äike lähedal: %@";
 "native_map_hail" = "Rahe";
 "native_map_layer_lightning" = "Välk";
 "native_map_layer_mesocyclones" = "Mesotsüklonid";
@@ -319,7 +319,7 @@
 "native_map_flash_bang_about" = "Umbes %@ km kaugusel";
 "native_map_flash_bang_counted" = "Loendatud %@ s";
 "native_map_flash_bang_counted_about" = "Loendatud %1$@ s: umbes %2$@ km";
-"native_map_flash_bang_searching" = "Otsin lööki reaalajas andmetest …";
+"native_map_flash_bang_searching" = "Otsin lööki reaalajas andmetest…";
 "native_map_flash_bang_matched" = "Löök kell %1$@, %2$@";
 "native_map_flash_bang_close" = "täpne vaste";
 "native_map_flash_bang_fair" = "hea vaste";
@@ -360,6 +360,18 @@
 "storm_log_top_label" = "Kaja ülapiir";
 "storm_log_strikes_label" = "Välgud 10 km raadiuses";
 "storm_log_yes" = "Jah";
+"past_alerts_title" = "Varasemad hoiatused";
+"past_alerts_empty" = "Hoiatusi veel pole";
+"past_alerts_kept" = "Saadud vihmahoiatusi hoitakse siin kaks nädalat, ainult selles telefonis.";
+"past_alerts_clear" = "Kustuta";
+"past_alerts_clear_all" = "Kustuta varasemad hoiatused";
+"past_alerts_clear_message" = "Hoiatused on salvestatud ainult selles telefonis. Kas kustutada kõik?";
+"past_alerts_delete" = "Kustuta";
+"past_alerts_cancel" = "Tühista";
+"past_alerts_today" = "Täna";
+"past_alerts_yesterday" = "Eile";
+"past_alerts_new" = "Uus";
+"live_activity_alert" = "Vihm on tulemas";
 "storm_log_near_here" = "Umbes siin";
 "storm_log_onboarding_message" = "Päevik äikestest, mis liiguvad üle sinu asukoha ja kohtade või jõuavad neist 10 km kaugusele.";
 "storm_log_onboarding_saves_title" = "Mida see salvestab";
@@ -383,3 +395,18 @@
 "storm_log_turn_off_message" = "Kõik kirjed kustutatakse serverist, ka sinu kohtade omad. Saad selle hiljem uuesti sisse lülitada.";
 "storm_log_turn_off_confirm" = "Lülita välja";
 "storm_log_turn_off_failed" = "Äikesepäevikut ei õnnestunud kustutada, seega on see endiselt sees. Proovi hiljem uuesti.";
+"carplay_loading" = "Kontrollin vihma…";
+"carplay_no_location" = "Ootan sinu asukohta";
+"carplay_location_detail" = "Kui oled parkinud, luba meteocoolile iPhone'is juurdepääs asukohale.";
+"carplay_unavailable" = "Vihmaprognoos pole saadaval";
+"carplay_retry_detail" = "Uuesti kontrollimiseks värskenda.";
+"carplay_refresh" = "Värskenda";
+"carplay_raining" = "Vihm sinu asukohas";
+"carplay_until" = "Kuni %@";
+"carplay_continues" = "Jätkub kogu prognoosi ajal";
+"carplay_approaching" = "Vihm läheneb";
+"carplay_starts" = "Algab kell %@";
+"carplay_dry" = "Vihma pole oodata";
+"carplay_through" = "Kuni %@";
+"carplay_updated" = "Radar uuendatud";
+"Open" = "Ava";

@@ -1,0 +1,4 @@
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "Þú baðst um að fá að vita af rigningu áður en hún nær til þín. Veldu „Always Allow“ (leyfa alltaf) ef þú vilt að tilkynningarnar virki.";
+"NSLocationAlwaysUsageDescription" = "Þú baðst um að fá að vita af rigningu áður en hún nær til þín. Veldu „Always Allow“ (leyfa alltaf) ef þú vilt að tilkynningarnar virki.";
+"NSLocationWhenInUseUsageDescription" = "Til að sýna staðsetningu þína á veðurkortinu.";
+"NSCameraUsageDescription" = "AR-sýnin birtir þrívíð þrumuveður úr veðursjánni ofan á mynd myndavélarinnar svo þú sjáir hvaða þrumuveður þú ert að horfa á.";

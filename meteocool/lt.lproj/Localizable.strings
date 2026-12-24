@@ -54,7 +54,7 @@
 
 /*footer*/
 "footer_map_appearance_explanation" = "Žemėlapio sukimas dviem pirštais:\nSuk žemėlapį dviem pirštais. Kai išjungta, šiaurė visada lieka viršuje.\n\nAutomatinis priartinimas paleidus:\nPriartina prie tavo vietos kaskart, kai programėlė atidaroma ar vėl grįžta į pirmą planą. Reikia vietovės prieigos.";
-"notifications_explanation" = "Jei nori, galime įspėti tave apie kritulius, artėjančius prie tavo dabartinės vietos. Tam programėlė fone siunčia tavo vietą į mūsų serverius.\n\nmeteocool nėra oficiali perspėjimų tarnyba. Pranešimai gali vėluoti arba visai neateiti. Esant pavojingiems orams vadovaukis savo nacionalinės meteorologijos tarnybos perspėjimais.";
+"notifications_explanation" = "Jei nori, galime įspėti tave apie kritulius, artėjančius prie tavo dabartinės vietos. Tam programėlė fone siunčia tavo vietą į mūsų serverius. Jei naudoji šią funkciją, sutinki su mūsų privatumo politika (žr. toliau).\n\nmeteocool nėra oficiali perspėjimų tarnyba. Pranešimai gali vėluoti arba visai neateiti. Esant pavojingiems orams vadovaukis savo nacionalinės meteorologijos tarnybos perspėjimais.";
 
 /*dataPushNotification*/
 "Enable Notifications" = "Įjungti pranešimus";
@@ -65,7 +65,7 @@
 "notification_style_footer" = "Live Activity lyjant:\nKol lietus artėja ar lyja, užrakinimo ekrane ir Dynamic Island rodomas radaro vaizdas ir tavo vietos lietaus diagrama.\n\nRodyti meteorologinę informaciją:\nPrie pranešimų apie lietų prideda radaro atspindingumą (dBZ).";
 "live_activity_preview_caption" = "Live Activity automatiškai atnaujinama su kiekviena nauja prognoze, kai tik ji paskelbiama. Nubraukus ją kaip pranešimą, ji nebegrįš, kol lietus nesiliaus ir vėl neprasidės. Kada ji pasirodo, lemia aukščiau esantys nustatymai „Intensyvumo riba“ ir „Įspėjimo laikas“.";
 "location_permission_downgraded_title" = "Įspėjimai apie lietų negali tavęs sekti";
-"location_permission_downgraded_body" = "meteocool gali naudoti tavo vietą tik tada, kai programėlė atidaryta, todėl įspėjimai apie lietų galioja vietai, kurioje ją paskutinį kartą atidarei. Kad gautum įspėjimus visur, kur esi, nustatymuose vietovės prieigą pakeisk į „Always“ (visada).";
+"location_permission_downgraded_body" = "meteocool gali naudoti tavo vietą tik tada, kai programėlė atidaryta, todėl įspėjimai apie lietų galioja vietai, kurioje ją paskutinį kartą atidarei. Kad gautum įspėjimus visur, kur esi, nustatymuose vietovės prieigą pakeisk į „Visada“ („Always“).";
 "live_activity" = "Live Activity lyjant";
 
 /*dataMapView*/
@@ -108,7 +108,7 @@
 "Heavy Rain" = "Smarkus lietus";
 
 /*selection Footer*/
-"meteorological_details_help" = "Intensyvumo riba:\nPranešti tik apie kritulius, kurie turėtų būti bent tokio intensyvumo.\n\nĮspėjimo laikas:\nKiek laiko prieš kritulius nori gauti pranešimą.";
+"meteorological_details_help" = "Intensyvumo riba:\nPranešti tik apie kritulius, kurie turėtų būti bent tokio intensyvumo.\n\nĮspėjimo laikas:\nKiek laiko prieš kritulius nori gauti pranešimą.\n\nJei naudoji pranešimus, sutinki su mūsų privatumo politika (žr. toliau).";
 
 /*mail*/
 "feedback_text_1" = "Pranešdamas apie problemą, prašom pridėti šią informaciją: ";
@@ -117,7 +117,7 @@
 /* Alerts */
 "location_permission_required" = "Reikia vietovės leidimo";
 "notifications_not_working" = "Pranešimai neveikia";
-"location_permission_general" = "Kad galėtum naudoti vietos mygtuką ar automatinį priartinimą, įrenginio nustatymuose turi leisti prieigą prie vietovės. Jokios vietos informacijos nesaugosime ir nebendrinsime.\n";
+"location_permission_general" = "Kad galėtum naudoti vietos mygtuką ar automatinį priartinimą, įrenginio nustatymuose turi leisti prieigą prie vietovės. Niekada nebendrinsime tavo vietovės duomenų.\n";
 "Change in Settings" = "Keisti nustatymuose";
 "Allow in Settings" = "Leisti nustatymuose";
 "Disable Auto-Zoom" = "Išjungti automatinį priartinimą";
@@ -129,7 +129,7 @@
 "version_label" = "Versija:";
 
 "notification_permissions_title" = "Patikrink leidimus";
-"notification_permissions_help" = "Įspėjimams apie lietų reikia pranešimų ir vietovės prieigos. Kad gautum įspėjimus judėdamas, kai programėlė uždaryta, nustatymuose vietovės prieigą pakeisk į „Always“ (visada). Žemėlapį gali naršyti ir be šių leidimų.";
+"notification_permissions_help" = "Įspėjimams apie lietų reikia pranešimų ir vietovės prieigos. Kad gautum įspėjimus judėdamas, kai programėlė uždaryta, nustatymuose vietovės prieigą pakeisk į „Visada“ („Always“). Žemėlapį gali naršyti ir be šių leidimų.";
 "notification_sync_failed" = "Pranešimų pakeitimų nepavyko perduoti serveriui. Įspėjimai gali vis dar naudoti ankstesnius nustatymus. Patikrink ryšį ir iš naujo atidaryk programėlę, kad bandytum dar kartą.";
 /* Muting the rain alerts, in Settings */
 "mute_alerts" = "Pristabdyti įspėjimus";
@@ -159,7 +159,7 @@
 /* Data sources and licences (SettingsViewController.dataSources) */
 "data_sources_header" = "Duomenų šaltiniai ir licencijos";
 "data_sources_footer" = "Duomenų teikėjai neremia meteocool ir neteikia jokių garantijų. Bakstelėk šaltinį, kad pamatytum jo licenciją.";
-"source_dwd" = "Vokietijos radaras, audrų celės, mezociklonai, 3D tūriai, orų žemėlapiai, orų stotys · CC BY 4.0, su pakeitimais";
+"source_dwd" = "Vokietijos radaras, audrų celės, mezociklonai, 3D tūriai, orų žemėlapiai, meteorologijos stotys · CC BY 4.0, su pakeitimais";
 "source_meteoswiss" = "Šveicarijos radaras · CC BY 4.0, su pakeitimais";
 "source_meteofrance" = "Prancūzijos radaras · Licence Ouverte 2.0 (Etalab), su pakeitimais";
 "source_chmi" = "Čekijos radaras · CC BY 4.0, su pakeitimais";
@@ -169,7 +169,7 @@
 "source_shmu" = "Slovakijos radaras · CC BY 4.0, su pakeitimais";
 "source_lhmt" = "Lietuvos radaras · CC BY 4.0 / CC BY-SA 4.0, su pakeitimais";
 "source_kaur" = "Estijos radaras · CC BY 4.0, su pakeitimais";
-"source_met_eireann" = "Airijos radaras · Copyright Met Éireann. Šaltinis: www.met.ie. Paskelbta pagal Creative Commons Priskyrimas 4.0 Tarptautinė licenciją (CC BY 4.0). Duomenys pakeisti: meteocool juos sujungė, perprojektavo, išvalė nuo žemės atspindžių bei triukšmo ir nuspalvino. Met Éireann neprisiima jokios atsakomybės už duomenų klaidas ar praleidimus, jų prieinamumą ar bet kokius nuostolius ar žalą, atsiradusius juos naudojant.";
+"source_met_eireann" = "Airijos radaras · Copyright Met Éireann. Šaltinis: www.met.ie. Paskelbta pagal Creative Commons Attribution 4.0 International licenciją (CC BY 4.0). Duomenys pakeisti: meteocool juos sujungė, perprojektavo, išvalė nuo žemės atspindžių bei triukšmo ir nuspalvino. Met Éireann neprisiima jokios atsakomybės už duomenų klaidas ar praleidimus, jų prieinamumą ar bet kokius nuostolius ar žalą, atsiradusius juos naudojant.";
 "source_dhmz" = "Kroatijos radaras · Izvor: DHMZ. CC BY 4.0 / Otvorena dozvola, su pakeitimais, paskutinį kartą žemėlapyje rodomu skenavimo laiku";
 "source_dmi" = "Danijos radaras · CC BY 4.0, su pakeitimais";
 "source_knmi" = "Nyderlandų radaras (Den Helder, Herwijnen) · CC BY 4.0, su pakeitimais";
@@ -224,7 +224,7 @@
 "ar_mode_turn" = "Pasukti pjūvį";
 "ar_mode_track" = "Išilgai trajektorijos";
 "ar_mode_floor" = "Grindys (CAPPI)";
-"ar_mode_shells" = "Kevalai";
+"ar_mode_shells" = "Lukštai";
 "ar_mode_shaft" = "Lietaus stulpas";
 "ar_mode_tops" = "Viršūnės";
 "ar_label_top" = "viršūnė %.1f km";
@@ -281,7 +281,7 @@
 "ar_preview_marker" = "Peržiūra, 20 km nuo pažymėtos vietos";
 
 /* Native MapKit map */
-"native_map_setting" = "Vietinis žemėlapis (beta)";
+"native_map_setting" = "Integruotas žemėlapis (beta)";
 "native_map_now" = "Dabar";
 "native_map_play" = "Leisti";
 "native_map_pause" = "Pauzė";
@@ -296,9 +296,9 @@
 "native_map_layer_storms" = "Audros";
 "native_map_layer_nowcast" = "Radaro trumpalaikė prognozė";
 "native_map_inspected_point" = "Pasirinktas taškas";
-"native_map_3d_pinch" = "Suimkite";
+"native_map_3d_pinch" = "Suimk";
 "native_map_3d_two_fingers" = "Du pirštai";
-"native_map_3d_tap" = "Bakstelėkite";
+"native_map_3d_tap" = "Bakstelėk";
 /* The 3D map's tilt button, and its VoiceOver actions. */
 "native_map_3d_tilt" = "Pakreipti";
 "native_map_3d_flat" = "Žiūrėti tiesiai žemyn";
@@ -351,7 +351,7 @@
 "storm_log_strikes" = "Žaibai: %ld";
 "storm_log_ongoing" = "Vis dar netoli";
 "storm_log_ongoing_footer" = "Audra vis dar netoli; įrašas atnaujinamas jai judant.";
-"storm_log_map" = "Audros kelio žemėlapis";
+"storm_log_map" = "Audros trajektorijos žemėlapis";
 "storm_log_place" = "Vieta";
 "storm_log_when" = "Kada";
 "storm_log_closest_label" = "Arčiausiai";
@@ -360,17 +360,29 @@
 "storm_log_top_label" = "Aido viršūnė";
 "storm_log_strikes_label" = "Žaibai 10 km spinduliu";
 "storm_log_yes" = "Taip";
+"past_alerts_title" = "Ankstesni įspėjimai";
+"past_alerts_empty" = "Įspėjimų dar nėra";
+"past_alerts_kept" = "Gauti įspėjimai apie lietų čia saugomi dvi savaites, tik šiame telefone.";
+"past_alerts_clear" = "Išvalyti";
+"past_alerts_clear_all" = "Išvalyti ankstesnius įspėjimus";
+"past_alerts_clear_message" = "Įspėjimai saugomi tik šiame telefone. Išvalyti visus?";
+"past_alerts_delete" = "Ištrinti";
+"past_alerts_cancel" = "Atšaukti";
+"past_alerts_today" = "Šiandien";
+"past_alerts_yesterday" = "Vakar";
+"past_alerts_new" = "Naujas";
+"live_activity_alert" = "Artėja lietus";
 "storm_log_near_here" = "Maždaug čia";
 "storm_log_onboarding_message" = "Audrų, kurios praeina virš tavo vietos ir tavo vietų arba priartėja prie jų per 10 km, dienoraštis.";
 "storm_log_onboarding_saves_title" = "Ką jis išsaugo";
-"storm_log_onboarding_saves_text" = "Apie kiekvieną audrą: kada ji atėjo ir praėjo, kaip arti priartėjo, kokia stipri ir aukšta buvo, kruša, žaibai netoliese ir jos kelias.";
+"storm_log_onboarding_saves_text" = "Apie kiekvieną audrą: kada ji atėjo ir praėjo, kaip arti priartėjo, kokia stipri ir aukšta buvo, kruša, žaibai netoliese ir jos trajektorija.";
 "storm_log_onboarding_area_title" = "Tavo apylinkė, ne adresas";
 "storm_log_onboarding_area_text" = "Įspėjimai apie lietų jau siunčia tavo vietą ir tavo vietas į meteocool serverį. Dienoraštis saugo tik maždaug 10 km apylinkę, kurioje yra tavo vieta, ir tavo vietų pavadinimus.";
 "storm_log_onboarding_server_title" = "Saugoma serveryje";
 "storm_log_onboarding_server_text" = "Dienoraštis sudaromas ir saugomas meteocool serveryje apie 13 mėnesių, susietas su šio telefono pranešimų ID. Telefone nelieka kopijos, tik tavo pasirinkimas ir rikiavimo tvarka.";
 "storm_log_onboarding_off_title" = "Išjunk bet kada";
 "storm_log_onboarding_off_text" = "Išjungus dienoraštis ištrinamas iš serverio. Jį ištrina ir įspėjimų apie lietų išjungimas.";
-"storm_log_onboarding_footnote" = "Jis prasideda tuščias. Tam reikia įjungtų įspėjimų apie lietų ir visada leidžiamos vietos.";
+"storm_log_onboarding_footnote" = "Iš pradžių jis tuščias. Tam reikia įjungtų įspėjimų apie lietų ir visada leidžiamos vietos.";
 "storm_log_turn_on" = "Įjungti";
 "storm_log_sort" = "Rikiuoti pagal";
 "storm_log_sort_recent" = "Naujausios";
@@ -383,3 +395,18 @@
 "storm_log_turn_off_message" = "Visi įrašai ištrinami iš serverio, ir tavo vietų. Vėliau gali jį vėl įjungti.";
 "storm_log_turn_off_confirm" = "Išjungti";
 "storm_log_turn_off_failed" = "Nepavyko ištrinti audrų dienoraščio, todėl jis vis dar įjungtas. Bandyk vėliau.";
+"carplay_loading" = "Tikrinamas lietus…";
+"carplay_no_location" = "Laukiama tavo vietos";
+"carplay_location_detail" = "Sustojus leisk meteocool naudoti vietovę savo iPhone.";
+"carplay_unavailable" = "Lietaus prognozė nepasiekiama";
+"carplay_retry_detail" = "Atnaujink, kad patikrintum dar kartą.";
+"carplay_refresh" = "Atnaujinti";
+"carplay_raining" = "Lietus tavo vietoje";
+"carplay_until" = "Iki %@";
+"carplay_continues" = "Tęsis visą prognozės laikotarpį";
+"carplay_approaching" = "Artėja lietus";
+"carplay_starts" = "Prasidės %@";
+"carplay_dry" = "Lietaus nenumatoma";
+"carplay_through" = "Iki %@";
+"carplay_updated" = "Radaras atnaujintas";
+"Open" = "Atidaryti";

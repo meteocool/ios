@@ -54,7 +54,7 @@
 
 /*footer*/
 "footer_map_appearance_explanation" = "Kaart draaien met twee vingers:\nDraai de kaart met twee vingers. Staat dit uit, dan blijft het noorden altijd boven.\n\nAutomatisch zoomen na start:\nZoomt in op je locatie zodra de app opent of weer op de voorgrond komt. Vereist locatietoegang.";
-"notifications_explanation" = "Als je wilt, waarschuwen we je voor neerslag die op je huidige locatie afkomt. Daarvoor stuurt de app je locatie op de achtergrond naar onze servers.\n\nmeteocool is geen officiële waarschuwingsdienst. Meldingen kunnen te laat komen of uitblijven. Volg bij gevaarlijk weer de waarschuwingen van je nationale weerdienst.";
+"notifications_explanation" = "Als je wilt, waarschuwen we je voor neerslag die op je huidige locatie afkomt. Daarvoor stuurt de app je locatie op de achtergrond naar onze servers. Door deze functie te gebruiken ga je akkoord met ons privacybeleid (zie hieronder).\n\nmeteocool is geen officiële waarschuwingsdienst. Meldingen kunnen te laat komen of uitblijven. Volg bij gevaarlijk weer de waarschuwingen van je nationale weerdienst.";
 
 /*dataPushNotification*/
 "Enable Notifications" = "Meldingen inschakelen";
@@ -108,7 +108,7 @@
 "Heavy Rain" = "Zware regen";
 
 /*selection Footer*/
-"meteorological_details_help" = "Drempelwaarde:\nAlleen een melding bij neerslag die naar verwachting minstens zo hevig is.\n\nTijd vooraf:\nHoe lang voor de neerslag je een melding wilt krijgen.";
+"meteorological_details_help" = "Drempelwaarde:\nAlleen een melding bij neerslag die naar verwachting minstens zo hevig is.\n\nTijd vooraf:\nHoe lang voor de neerslag je een melding wilt krijgen.\n\nDoor meldingen te gebruiken ga je akkoord met ons privacybeleid (zie hieronder).";
 
 /*mail*/
 "feedback_text_1" = "Laat bij het melden van een probleem de volgende informatie in de e-mail staan: ";
@@ -117,7 +117,7 @@
 /* Alerts */
 "location_permission_required" = "Locatietoegang vereist";
 "notifications_not_working" = "Meldingen werken niet";
-"location_permission_general" = "Om de locatieknop of automatisch zoomen te gebruiken, moet je toegang tot Locatie toestaan in de Instellingen van je apparaat. We bewaren of delen geen locatiegegevens.\n";
+"location_permission_general" = "Om de locatieknop of automatisch zoomen te gebruiken, moet je toegang tot Locatie toestaan in de Instellingen van je apparaat. We delen je locatiegegevens nooit.\n";
 "Change in Settings" = "Wijzigen in Instellingen";
 "Allow in Settings" = "Toestaan in Instellingen";
 "Disable Auto-Zoom" = "Automatisch zoomen uitschakelen";
@@ -278,7 +278,7 @@
 "ar_mark_hint" = "Tik daarna op een wolk om hem op de kaart te vinden. Lang drukken op de hemel markeert ook.";
 "ar_mark_instructions" = "Tik op een wolk om hem te markeren.";
 "ar_mark_missed" = "Te dicht bij de horizon om te zeggen waar dat is.";
-"ar_preview_marker" = "Voorvertoning, 20 km van de gemarkeerde plek";
+"ar_preview_marker" = "Voorbeeld, 20 km van de gemarkeerde plek";
 
 /* Native MapKit map */
 "native_map_setting" = "Native kaart (bèta)";
@@ -319,7 +319,7 @@
 "native_map_flash_bang_about" = "Ongeveer %@ km weg";
 "native_map_flash_bang_counted" = "%@ s geteld";
 "native_map_flash_bang_counted_about" = "%1$@ s geteld: ongeveer %2$@ km";
-"native_map_flash_bang_searching" = "Inslag zoeken in de live-gegevens …";
+"native_map_flash_bang_searching" = "Inslag zoeken in de live-gegevens…";
 "native_map_flash_bang_matched" = "Inslag om %1$@, %2$@";
 "native_map_flash_bang_close" = "nauwe match";
 "native_map_flash_bang_fair" = "redelijke match";
@@ -338,11 +338,11 @@
 "storm_log_unregistered" = "Onweer wordt vastgelegd als het over de locatie trekt waarvoor je regenmeldingen krijgt. Zet meldingen aan en sta de locatie altijd toe.";
 "storm_log_failed" = "Het onweerslogboek kon niet worden geladen.";
 "storm_log_retry" = "Probeer opnieuw";
-"storm_log_empty" = "Nog geen onweer. Onweer wordt vastgelegd als het over, of binnen 10 km van, de locatie trekt waarvoor je regenmeldingen krijgt, of een van je plaatsen. Daarvoor moeten meldingen aan staan en moet de locatie altijd zijn toegestaan.";
-"storm_log_footer" = "Onweer dat binnen 10 km van je locatie of je plaatsen kwam, ongeveer 13 maanden bewaard.";
+"storm_log_empty" = "Nog geen onweer. Onweer wordt vastgelegd als het over, of binnen 10 km van, de locatie trekt waarvoor je regenmeldingen krijgt, of een van je plekken. Daarvoor moeten meldingen aan staan en moet de locatie altijd zijn toegestaan.";
+"storm_log_footer" = "Onweer dat binnen 10 km van je locatie of je plekken kwam, ongeveer 13 maanden bewaard.";
 "storm_log_delete" = "Logboek verwijderen";
 "storm_log_delete_title" = "Onweerslogboek verwijderen?";
-"storm_log_delete_message" = "Alle items worden verwijderd, ook die van je plaatsen. Onweer dat later langskomt, wordt opnieuw vastgelegd.";
+"storm_log_delete_message" = "Alle items worden verwijderd, ook die van je plekken. Onweer dat later langskomt, wordt opnieuw vastgelegd.";
 "storm_log_delete_failed" = "Het onweerslogboek kon niet worden verwijderd.";
 "storm_log_cancel" = "Annuleer";
 "storm_log_over" = "Recht erboven";
@@ -352,7 +352,7 @@
 "storm_log_ongoing" = "Nog dichtbij";
 "storm_log_ongoing_footer" = "Het onweer is nog dichtbij; dit item wordt bijgewerkt terwijl het verder trekt.";
 "storm_log_map" = "Kaart van de baan van het onweer";
-"storm_log_place" = "Plaats";
+"storm_log_place" = "Plek";
 "storm_log_when" = "Wanneer";
 "storm_log_closest_label" = "Dichtstbij";
 "storm_log_severity" = "Sterkte";
@@ -360,12 +360,24 @@
 "storm_log_top_label" = "Echotop";
 "storm_log_strikes_label" = "Bliksem binnen 10 km";
 "storm_log_yes" = "Ja";
+"past_alerts_title" = "Eerdere meldingen";
+"past_alerts_empty" = "Nog geen meldingen";
+"past_alerts_kept" = "De regenmeldingen die je krijgt, worden hier twee weken bewaard, alleen op deze telefoon.";
+"past_alerts_clear" = "Wis";
+"past_alerts_clear_all" = "Wis eerdere meldingen";
+"past_alerts_clear_message" = "Meldingen worden alleen op deze telefoon bewaard. Alles wissen?";
+"past_alerts_delete" = "Verwijder";
+"past_alerts_cancel" = "Annuleer";
+"past_alerts_today" = "Vandaag";
+"past_alerts_yesterday" = "Gisteren";
+"past_alerts_new" = "Nieuw";
+"live_activity_alert" = "Regen op komst";
 "storm_log_near_here" = "Ongeveer hier";
-"storm_log_onboarding_message" = "Een dagboek van het onweer dat over, of binnen 10 km van, je locatie en je plaatsen trekt.";
+"storm_log_onboarding_message" = "Een dagboek van het onweer dat over, of binnen 10 km van, je locatie en je plekken trekt.";
 "storm_log_onboarding_saves_title" = "Wat het bewaart";
 "storm_log_onboarding_saves_text" = "Per onweer: wanneer het kwam en ging, hoe dichtbij het kwam, hoe sterk en hoe hoog het was, hagel, de bliksem in de buurt en de baan.";
 "storm_log_onboarding_area_title" = "Je omgeving, niet je adres";
-"storm_log_onboarding_area_text" = "Regenmeldingen sturen je locatie en je plaatsen al naar de meteocool-server. Het logboek bewaart alleen het gebied van ongeveer 10 km waarin je locatie ligt, en de namen van je plaatsen.";
+"storm_log_onboarding_area_text" = "Regenmeldingen sturen je locatie en je plekken al naar de meteocool-server. Het logboek bewaart alleen het gebied van ongeveer 10 km waarin je locatie ligt, en de namen van je plekken.";
 "storm_log_onboarding_server_title" = "Bewaard op de server";
 "storm_log_onboarding_server_text" = "Het logboek wordt op de meteocool-server samengesteld en daar ongeveer 13 maanden bewaard, gekoppeld aan de meldings-ID van deze telefoon. De telefoon bewaart geen kopie, alleen je keuze en de sortering.";
 "storm_log_onboarding_off_title" = "Altijd uit te zetten";
@@ -380,6 +392,21 @@
 "storm_log_sort_lightning" = "Meeste bliksem";
 "storm_log_turn_off" = "Zet onweerslogboek uit";
 "storm_log_turn_off_title" = "Onweerslogboek uitzetten?";
-"storm_log_turn_off_message" = "Alle items worden van de server verwijderd, ook die van je plaatsen. Je kunt het later weer aanzetten.";
+"storm_log_turn_off_message" = "Alle items worden van de server verwijderd, ook die van je plekken. Je kunt het later weer aanzetten.";
 "storm_log_turn_off_confirm" = "Zet uit";
 "storm_log_turn_off_failed" = "Het onweerslogboek kon niet worden verwijderd en staat dus nog aan. Probeer het later opnieuw.";
+"carplay_loading" = "Regen controleren…";
+"carplay_no_location" = "Wachten op je locatie";
+"carplay_location_detail" = "Geef meteocool op je iPhone toegang tot je locatie wanneer je geparkeerd staat.";
+"carplay_unavailable" = "Regenverwachting niet beschikbaar";
+"carplay_retry_detail" = "Vernieuw om opnieuw te controleren.";
+"carplay_refresh" = "Vernieuw";
+"carplay_raining" = "Regen op jouw locatie";
+"carplay_until" = "Tot %@";
+"carplay_continues" = "Houdt aan tijdens de hele verwachting";
+"carplay_approaching" = "Regen nadert";
+"carplay_starts" = "Begint om %@";
+"carplay_dry" = "Geen regen verwacht";
+"carplay_through" = "Tot %@";
+"carplay_updated" = "Radar bijgewerkt";
+"Open" = "Open";

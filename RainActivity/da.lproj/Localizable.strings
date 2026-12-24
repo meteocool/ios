@@ -28,6 +28,9 @@
 "rain_now" = "Nu";
 "rain_hours %lld" = "+%lld t";
 "rain_chart" = "Regn på din placering";
+"Locations Below Map" = "Steder under kortet";
+"Up to four locations on extra-large widgets." = "Op til fire steder på ekstra store widgets.";
+"The rain radar around you or any place. Add up to four locations below the map on extra-large widgets." = "Regnradaren omkring dig eller et hvilket som helst sted. Tilføj op til fire steder under kortet på ekstra store widgets.";
 
 /* Widgets */
 "widget_no_precipitation" = "Ingen nedbør ventet";
@@ -45,7 +48,7 @@
 "widget_minutes %lld" = "%lld min";
 
 /* Widget names, descriptions and settings */
-"Radar Map" = "Regnradar";
+"Radar Map" = "Radarkort";
 "Rain Forecast" = "Regnprognose";
 "Rain Clock" = "Regnur";
 "Places" = "Steder";
@@ -91,3 +94,4 @@
 "One turn of the minute hand" = "Én omgang med minutviseren";
 "Two hours" = "To timer";
 "The whole forecast" = "Hele prognosen";
+"live_activity_alert" = "Regn på vej";

@@ -22,8 +22,8 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 TARGET = ROOT / "meteocool" / "NativeMap" / "RadarInfo"
-# The app's own languages, as scripts/core-strings.py has them; core has more.
-LANGUAGES = ["en", "de", "da", "et", "fi", "hr", "lt", "nb", "nl", "sv"]
+# The app's own languages, as scripts/core-strings.py has them.
+LANGUAGES = ["en", "de", "cs", "da", "es", "et", "fi", "fr", "hr", "hu", "is", "it", "lt", "nb", "nl", "pl", "ro", "sk", "sv"]
 
 
 def find_core():

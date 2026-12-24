@@ -1,0 +1,97 @@
+/* The intensity names, as the Intensity Threshold setting calls them. */
+"Drizzle" = "Burniță";
+"Light rain" = "Ploaie slabă";
+"Rain" = "Ploaie";
+"Intense Rain" = "Ploaie intensă";
+"Heavy Rain" = "Ploaie puternică";
+
+/* Headline while it rains: intensity, then the time it stops. */
+"rain_until %@ %@" = "%1$@ până la %2$@";
+/* Headline while it rains and the forecast shows no end. */
+"rain_continues %@" = "%@ în continuare";
+"rain_stale" = "Se așteaptă date radar noi";
+"rain_stale_short" = "Se așteaptă date radar";
+"rain_lasting %lld" = "Durează circa %lld min";
+"rain_open_ended" = "Încă nu se vede sfârșitul";
+"rain_peak_dbz %lld" = "Maxim %lld dBZ";
+/* What the rain is called, by intensity, in headlines ("Rain until 14:20"). */
+"band_drizzle" = "Burniță";
+"band_light" = "Ploaie slabă";
+"band_rain" = "Ploaie";
+"band_intense" = "Ploaie intensă";
+"band_heavy" = "Ploaie puternică";
+"band_extreme" = "Ploaie extremă";
+"band_hail" = "Grindină";
+/* The heaviest the rain gets, and when: "Heavy rain at 16:10". */
+"rain_peak_at %@ %@" = "%1$@ la %2$@";
+/* Chart axis */
+"rain_now" = "Acum";
+"rain_hours %lld" = "+%lld h";
+"rain_chart" = "Ploaia din locul în care te afli";
+
+/* Widgets */
+"Locations Below Map" = "Locuri sub hartă";
+"Up to four locations on extra-large widgets." = "Până la patru locuri pe widgeturile foarte mari.";
+"The rain radar around you or any place. Add up to four locations below the map on extra-large widgets." = "Radarul de ploaie din jurul tău sau al oricărui loc. Pe widgeturile foarte mari poți adăuga până la patru locuri sub hartă.";
+"widget_no_precipitation" = "Nu se așteaptă precipitații";
+"widget_ends %@" = "până la %@";
+"widget_until_rain" = "min până la ploaie";
+"widget_min" = "min";
+"widget_dry" = "Uscat";
+"widget_no_location" = "Deschide meteocool o dată ca widgeturile să știe unde te afli.";
+"widget_no_location_short" = "Loc necunoscut";
+"widget_no_data" = "Nu există date radar acum";
+"widget_places_title" = "Ploaia în locurile tale";
+"widget_peak" = "Maxim";
+"widget_none" = "Deloc";
+"widget_rain_minutes" = "Ploaie în curând";
+"widget_minutes %lld" = "%lld min";
+
+/* Widget names, descriptions and settings */
+"Radar Map" = "Harta radar";
+"Rain Forecast" = "Prognoza de ploaie";
+"Rain Clock" = "Ceasul ploii";
+"Places" = "Locuri";
+"Refresh Rain" = "Actualizează ploaia";
+"The rain radar around you or any place, and when rain comes next." = "Radarul de ploaie din jurul tău sau al oricărui loc și când urmează să plouă.";
+"The rain radar around a place, and when rain comes next." = "Radarul de ploaie din jurul unui loc și când urmează să plouă.";
+"When rain arrives and how heavy it gets, as in the map's chart." = "Când vine ploaia și cât de puternică va fi, ca în graficul de pe hartă.";
+"The rain chart from the map, for one place." = "Graficul de ploaie de pe hartă, pentru un singur loc.";
+"The next hour on a dial, coloured where it will rain." = "Următoarea oră pe un cadran, colorat unde va ploua.";
+"The next one or two hours on a dial, coloured where it will rain." = "Următoarea oră sau următoarele două pe un cadran, colorat unde va ploua.";
+"The rain at up to six places, side by side." = "Ploaia în până la șase locuri, unul lângă altul.";
+"The rain at several places at once." = "Ploaia în mai multe locuri deodată.";
+"Location" = "Localizare";
+"Current Location" = "Locul actual";
+"Place" = "Loc";
+"Map Area" = "Zona hărții";
+"Local" = "Local";
+"About 40 km across" = "Circa 40 km lățime";
+"Regional" = "Regional";
+"About 150 km across" = "Circa 150 km lățime";
+"Wide" = "Larg";
+"About 400 km across" = "Circa 400 km lățime";
+"Country" = "Țară";
+"About 1,200 km across" = "Circa 1.200 km lățime";
+"Forecast" = "Prognoză";
+"Map only" = "Doar harta";
+"Next rain" = "Următoarea ploaie";
+"One line, such as \"Rain in 12 min\"" = "Un rând, de exemplu „Ploaie peste 12 min”";
+"Next rain and chart" = "Următoarea ploaie și grafic";
+"The line plus bars for the next hour" = "Rândul plus bare pentru următoarea oră";
+"Intensity" = "Intensitate";
+"As in the app" = "Ca în aplicație";
+"The Intensity Threshold setting" = "Setarea „Prag de intensitate”";
+"Time Range" = "Interval de timp";
+"Next hour" = "Următoarea oră";
+"Next 2 hours" = "Următoarele 2 ore";
+"Last half hour and next 90 minutes" = "Ultima jumătate de oră și următoarele 90 de minute";
+"Last 2 hours and next 2 hours" = "Ultimele 2 ore și următoarele 2 ore";
+"Show Radar Map" = "Arată harta radar";
+"On the medium and large widget." = "Pe widgetul mediu și pe cel mare.";
+"Dial" = "Cadran";
+"One hour" = "O oră";
+"One turn of the minute hand" = "O rotație a minutarului";
+"Two hours" = "Două ore";
+"The whole forecast" = "Toată prognoza";
+"live_activity_alert" = "Vine ploaia";

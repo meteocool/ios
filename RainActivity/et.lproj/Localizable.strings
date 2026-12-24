@@ -28,6 +28,9 @@
 "rain_now" = "Praegu";
 "rain_hours %lld" = "+%lld h";
 "rain_chart" = "Vihm sinu asukohas";
+"Locations Below Map" = "Asukohad kaardi all";
+"Up to four locations on extra-large widgets." = "Kuni neli asukohta eriti suurel vidinal.";
+"The rain radar around you or any place. Add up to four locations below the map on extra-large widgets." = "Vihmaradar sinu ümber või mis tahes kohas. Eriti suurel vidinal saad kaardi alla lisada kuni neli asukohta.";
 
 /* Widgets */
 "widget_no_precipitation" = "Sademeid pole oodata";
@@ -91,3 +94,4 @@
 "One turn of the minute hand" = "Minutiosuti üks ring";
 "Two hours" = "Kaks tundi";
 "The whole forecast" = "Kogu prognoos";
+"live_activity_alert" = "Vihm on tulemas";

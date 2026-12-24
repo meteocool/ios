@@ -28,6 +28,9 @@
 "rain_now" = "Nu";
 "rain_hours %lld" = "+%lld h";
 "rain_chart" = "Regen op jouw locatie";
+"Locations Below Map" = "Locaties onder de kaart";
+"Up to four locations on extra-large widgets." = "Maximaal vier locaties op extra grote widgets.";
+"The rain radar around you or any place. Add up to four locations below the map on extra-large widgets." = "De buienradar rond jou of een andere plek. Zet op extra grote widgets maximaal vier locaties onder de kaart.";
 
 /* Widgets */
 "widget_no_precipitation" = "Geen neerslag verwacht";
@@ -50,8 +53,8 @@
 "Rain Clock" = "Regenklok";
 "Places" = "Plekken";
 "Refresh Rain" = "Regen vernieuwen";
-"The rain radar around you or any place, and when rain comes next." = "De regenradar rond jou of een andere plek, en wanneer de volgende regen komt.";
-"The rain radar around a place, and when rain comes next." = "De regenradar rond een plek, en wanneer de volgende regen komt.";
+"The rain radar around you or any place, and when rain comes next." = "De buienradar rond jou of een andere plek, en wanneer de volgende regen komt.";
+"The rain radar around a place, and when rain comes next." = "De buienradar rond een plek, en wanneer de volgende regen komt.";
 "When rain arrives and how heavy it gets, as in the map's chart." = "Wanneer de regen komt en hoe zwaar hij wordt, zoals in de grafiek op de kaart.";
 "The rain chart from the map, for one place." = "De regengrafiek van de kaart, voor één plek.";
 "The next hour on a dial, coloured where it will rain." = "Het komende uur op een wijzerplaat, gekleurd waar het gaat regenen.";
@@ -91,3 +94,4 @@
 "One turn of the minute hand" = "Eén rondje van de minutenwijzer";
 "Two hours" = "Twee uur";
 "The whole forecast" = "De hele verwachting";
+"live_activity_alert" = "Regen op komst";
