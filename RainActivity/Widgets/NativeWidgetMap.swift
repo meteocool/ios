@@ -74,9 +74,9 @@ enum NativeWidgetMap {
         guard let first = canvases.lazy.compactMap({ $0 }).first else { return blank }
         let visible = MKMapRect(x: first.projection.x, y: first.projection.y,
                                 width: first.projection.width, height: first.projection.height)
-        let coverage = RadarCoverage.bundled()
         // Without the clipping document, adjacent countries would be missing.
-        guard !coverage.domains.isEmpty else { return blank }
+        guard let coverage = await coverage(of: series, in: visible, endpoints: endpoints, session: session, deadline: deadline),
+              !coverage.domains.isEmpty else { return blank }
         let frame = RadarFrameRef(layers: layers, coverage: coverage)
         let z = frame.zoom(for: RadarTileKey.zoom(forScale: Double(first.context.width) / visible.width))
         let tiles = frame.tiles(z: z, in: visible)
@@ -109,6 +109,20 @@ enum NativeWidgetMap {
             guard let canvas, let image = canvas.context.makeImage(), let png = UIImage(cgImage: image).pngData() else { return nil }
             return Picture(data: png, projection: canvas.projection, rendered: Date(timeIntervalSince1970: Double(now)))
         }
+    }
+
+    /// The ground each network draws on: the copy in the app, unless the map
+    /// reaches a recent network the series has no frame of. A backend older
+    /// than the app still draws that network's neighbours there, so it is
+    /// asked, and nil when it does not say.
+    private static func coverage(of series: RadarSeries, in visible: MKMapRect, endpoints: NativeMapEndpoints,
+                                 session: URLSession, deadline: Date) async -> RadarCoverage? {
+        let bundled = RadarCoverage.bundled()
+        let unheard = RadarCoverage.recentNetworks.contains { code in
+            series.networks?[code]?.isEmpty ?? true && bundled.domains[code]?.exclusiveBounds.intersects(visible) == true
+        }
+        guard unheard else { return bundled }
+        return await fetch(endpoints.coverage, session: session, deadline: deadline).flatMap { RadarCoverage(json: $0, confirmed: true) }
     }
 
     /// A style's basemap, drawn and waiting for the radar over it.

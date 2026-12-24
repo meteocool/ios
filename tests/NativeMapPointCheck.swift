@@ -110,6 +110,11 @@ struct NativeMapPointCheck {
         // The boxes: Munich in, New York out; a view over Brittany is covered.
         precondition(RadarExtents.covers(latitude: 48.137, longitude: 11.575))
         precondition(!RadarExtents.covers(latitude: 40.7, longitude: -74))
+        precondition(RadarExtents.covers(latitude: 40.42, longitude: -3.70))
+        precondition(RadarExtents.covers(latitude: 64.15, longitude: -21.94))
+        // Not where the backend lacks the one network that reaches.
+        precondition(!RadarExtents.covers(latitude: 64.15, longitude: -21.94, absent: ["is"]))
+        precondition(RadarExtents.covers(latitude: 48.137, longitude: 11.575, absent: ["at"]))
         precondition(RadarExtents.overlapsAny(minLon: -5, minLat: 47, maxLon: -3, maxLat: 49))
         precondition(!RadarExtents.overlapsAny(minLon: -80, minLat: 30, maxLon: -70, maxLat: 40))
     }

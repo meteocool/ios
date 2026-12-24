@@ -169,34 +169,43 @@ enum PointLink {
 ///
 /// No app dependencies here: `scripts/check.sh` compiles this file alone.
 enum RadarExtents {
-    static let boxes: [[Double]] = [
-        [2.8125, 45, 19.6875, 56.25], // DWD
-        [2.8, 43.7, 13.1, 49.6], // ch
-        [-8.1, 39.6, 12.7, 52.5], // fr
-        [10.1, 47.1, 20.5, 52.1], // cz
-        [12.0, 47.8, 25.6, 56.8], // pl
-        [-0.6, 47.6, 9.1, 53.5], // be
-        [13.8, 46.0, 24.3, 51.5], // sk
-        [18.2, 52.3, 29.1, 57.9], // lt
-        [20.1, 56.2, 29.9, 61.7], // ee
-        [-12.7, 50.4, -2.4, 55.7], // ie
-        [10.9, 40.6, 21.9, 48.2], // hr
-        [4.8, 52.9, 18.7, 59.7], // dk
-        [1.0, 49.5, 8.8, 55.3], // nl
-        [17.0, 57.8, 34.7, 70.8], // fi
-        [8.8, 54.0, 27.2, 70.0], // se
-        [0.4, 56.2, 35.5, 72.8], // no
+    static let boxes: [(code: String, box: [Double])] = [
+        ("de", [2.8125, 45, 19.6875, 56.25]),
+        ("ch", [2.8, 43.7, 13.1, 49.6]),
+        ("fr", [-8.1, 39.6, 12.7, 52.5]),
+        ("cz", [10.1, 47.1, 20.5, 52.1]),
+        ("pl", [12.0, 47.8, 25.6, 56.8]),
+        ("be", [-0.6, 47.6, 9.1, 53.5]),
+        ("sk", [13.8, 46.0, 24.3, 51.5]),
+        ("lt", [18.2, 52.3, 29.1, 57.9]),
+        ("ee", [20.1, 56.2, 29.9, 61.7]),
+        ("ie", [-12.7, 50.4, -2.4, 55.7]),
+        ("hr", [10.9, 40.6, 21.9, 48.2]),
+        ("dk", [4.8, 52.9, 18.7, 59.7]),
+        ("nl", [1.0, 49.5, 8.8, 55.3]),
+        ("fi", [17.0, 57.8, 34.7, 70.8]),
+        ("se", [8.7, 54.0, 27.2, 70.0]),
+        ("no", [0.4, 56.2, 35.5, 72.8]),
+        ("hu", [13.7, 44.0, 25.3, 50.2]),
+        ("is", [-27.6, 61.8, -8.8, 68.3]),
+        ("mt", [12.2, 34.0, 16.7, 37.7]),
+        ("at", [11.1, 46.9, 16.7, 50.6]),
+        ("ro", [18.2, 42.1, 31.2, 49.2]),
+        ("es", [-11.7, 34.3, 5.7, 45.8]),
     ]
 
-    /// Whether a position is inside any network's box (core's `covers`).
-    static func covers(latitude: Double, longitude: Double) -> Bool {
-        boxes.contains { longitude >= $0[0] && longitude <= $0[2] && latitude >= $0[1] && latitude <= $0[3] }
+    /// Whether a position is inside the box of any network but those the
+    /// backend lacks (core's `covers`).
+    static func covers(latitude: Double, longitude: Double, absent: [String] = []) -> Bool {
+        boxes.contains { code, box in
+            !absent.contains(code) && longitude >= box[0] && longitude <= box[2] && latitude >= box[1] && latitude <= box[3]
+        }
     }
 
     /// Whether a view's box touches any network's (core's `overlaps`); false
     /// means "no radar here".
     static func overlapsAny(minLon: Double, minLat: Double, maxLon: Double, maxLat: Double) -> Bool {
-        boxes.contains { $0[0] <= maxLon && $0[2] >= minLon && $0[1] <= maxLat && $0[3] >= minLat }
+        boxes.contains { $0.box[0] <= maxLon && $0.box[2] >= minLon && $0.box[1] <= maxLat && $0.box[3] >= minLat }
     }
 }
 

@@ -177,6 +177,12 @@
 "source_fmi" = "Radar Finland · CC BY 4.0, bearbetad";
 "source_smhi" = "Radar Sverige · CC BY 4.0, bearbetad";
 "source_met_norway" = "Radar Norge · Baserat på data från MET Norway. NLOD 2.0 / CC BY 4.0, bearbetad";
+"source_hungaromet" = "Radar Ungern · Database: Meteorological Database, HungaroMet Nonprofit Zrt., with own elements added. CC BY 4.0, bearbetad";
+"source_imo" = "Radar Island · CC BY 4.0, bearbetad, hämtad vid skanningstiden som kartan visar";
+"source_malta_met" = "Radar Malta · CC BY 4.0, bearbetad";
+"source_geosphere" = "Radar Österrike (Hochficht) · CC BY 4.0, bearbetad";
+"source_anm" = "Radar Rumänien · CC BY 4.0, bearbetad";
+"source_aemet" = "Radar Spanien · CC BY 4.0, bearbetad";
 "source_noaa" = "Radar USA, varje radars egna svep (NEXRAD Level III) · allmän egendom; bearbetad av meteocool och därför inte NOAA:s originaldata";
 "source_noaa_mrms" = "Radar USA och södra Kanada: komposit, kolumnmax, ekotoppar, VIL och 3D-volymer · allmän egendom; bearbetad av meteocool och därför inte NOAA:s originaldata";
 "source_environment_canada" = "Radar södra Kanada, i MRMS-mosaiken · Canadian radar data was provided courtesy of Environment Canada";
@@ -187,7 +193,7 @@
 "source_osm" = "Kartdata för bakgrundskartan · ODbL";
 "source_protomaps" = "Kartplattor för bakgrundskartan";
 "source_versatiles" = "Satellitkarta · Innehåller bearbetade Copernicus Sentinel-data (CC BY 4.0), NASA Blue Marble (allmän egendom) och flygbilder från nationella kartmyndigheter. Tryck för att se alla källor och deras licenser.";
-"source_eumetnet" = "Radar från alla nätverk ovan utom Tysklands, USA:s och Kanadas, levererad via EUMETNET";
+"source_eumetnet" = "Radar från alla nätverk ovan utom Tysklands, Österrikes, USA:s och Kanadas, levererad via EUMETNET";
 "source_mapterhorn" = "Terräng i 3D-kartan · öppna höjddata, mestadels CC BY 4.0. Tryck för att se alla källor.";
 "source_matplotlib" = "Viridis, by Nathaniel J. Smith, Stéfan van der Walt and Eric Firing · CC0";
 "source_freepik" = "Artwork designed by Freepik";

@@ -104,6 +104,7 @@ final class NativeMapView: UIView, MKMapViewDelegate, NativeMapContext, UIGestur
             }
             self.updateCoverage()
         }
+        radar.onCoverage = { [weak self] in self?.stepChanged() }
         radar.onGaveUp = { [weak self] product in self?.gaveUp(product) }
         radar.onWindowRefused = { [weak self] _ in self?.windowRefused() }
         monitor.radarStale = { [weak self] in self?.model.stale ?? false }
@@ -568,7 +569,7 @@ final class NativeMapView: UIView, MKMapViewDelegate, NativeMapContext, UIGestur
     private func updateCoverage() {
         guard model.capability == .radar, mapView.bounds.width > 0 else { return }
         let visible = mapView.visibleMapRect
-        let out = !RadarCoverage.touchesRadar(visible)
+        let out = !radar.coverage.touchesRadar(visible)
         player.outOfRadar = out
         let timeline = player.timeline
         let anyRun = Set(timeline.nowcastDomains.values.flatMap { $0 })
@@ -607,7 +608,9 @@ final class NativeMapView: UIView, MKMapViewDelegate, NativeMapContext, UIGestur
         guard timeline.window == nil else { return [] }
         if let verdict = model.statusVerdict { return verdict.stalled }
         let answered = radar.series?.networks != nil
-        let feeds = RadarTimeline.networks.map { FeedOutage.Feed(code: $0, newestScan: timeline.liveScans[$0], answered: answered) }
+        // A network the backend does not have has no feed to stop.
+        let absent = radar.coverage.absent
+        let feeds = RadarTimeline.networks.filter { !absent.contains($0) }.map { FeedOutage.Feed(code: $0, newestScan: timeline.liveScans[$0], answered: answered) }
         return FeedOutage.stalledNetworks(feeds, reference: timeline.liveScans["de"])
     }
 

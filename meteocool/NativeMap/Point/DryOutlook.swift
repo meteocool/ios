@@ -69,7 +69,7 @@ final class DryOutlookDock {
         guard let map, let location = map.model.userLocation?.coordinate else { return false }
         let player = map.player
         return dryAtUser
-            && RadarExtents.covers(latitude: location.latitude, longitude: location.longitude)
+            && RadarExtents.covers(latitude: location.latitude, longitude: location.longitude, absent: map.radar.coverage.absent)
             && map.model.point == nil
             && map.model.capability == .radar
             && !player.outOfRadar

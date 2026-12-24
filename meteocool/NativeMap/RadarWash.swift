@@ -77,6 +77,10 @@ final class RadarWash: NativeMapFeature {
                 return nil
             }
             overlay.fill = (reach.dwd, holes, alpha)
+        } else if !map.radar.coverage.absent.isEmpty {
+            // The copy in the app takes in networks this backend does not
+            // have: cut out the ground of those it has (core's `observedWash`).
+            overlay.fill = (reach.dwd, map.radar.coverage.domains.values.map(\.exclusive), alpha)
         } else {
             overlay.fill = (reach.radar, [], alpha)
         }

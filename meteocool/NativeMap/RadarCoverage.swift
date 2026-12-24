@@ -26,6 +26,23 @@ struct RadarCoverage: @unchecked Sendable {
     /// Every network's ground in one path (core's `AROUND_DMAX`).
     let allNetworks: CGPath
     let allNetworksBounds: MKMapRect
+    /// The backend's own answer, not the copy in the app.
+    let confirmed: Bool
+    /// Those of `recentNetworks` the document does not have: a backend older
+    /// than the app draws their neighbours there.
+    let absent: [String]
+
+    /// The networks a backend may not have yet (core's `RECENT_NETWORKS`,
+    /// `layers/ground.ts`). A code leaves this list once every backend
+    /// serves it.
+    static let recentNetworks = ["hu", "is", "mt", "at", "ro", "es"]
+
+    /// Whether a network may be asked about by name (core's `isServed`): a
+    /// backend refuses one it does not know, so a recent one only once the
+    /// backend has said it has it.
+    func serves(_ code: String) -> Bool {
+        !Self.recentNetworks.contains(code) || (confirmed && !absent.contains(code))
+    }
 
     /// Each network's grid as lon/lat boxes (core's `layers/extents.ts`):
     /// where the "no radar here" notice looks, and what a product of every
@@ -35,8 +52,10 @@ struct RadarCoverage: @unchecked Sendable {
         "cz": (10.1, 47.1, 20.5, 52.1), "pl": (12.0, 47.8, 25.6, 56.8), "be": (-0.6, 47.6, 9.1, 53.5),
         "sk": (13.8, 46.0, 24.3, 51.5), "lt": (18.2, 52.3, 29.1, 57.9), "ee": (20.1, 56.2, 29.9, 61.7),
         "ie": (-12.7, 50.4, -2.4, 55.7), "hr": (10.9, 40.6, 21.9, 48.2), "dk": (4.8, 52.9, 18.7, 59.7),
-        "nl": (1.0, 49.5, 8.8, 55.3), "fi": (17.0, 57.8, 34.7, 70.8), "se": (8.8, 54.0, 27.2, 70.0),
-        "no": (0.4, 56.2, 35.5, 72.8), "us": (-130, 20, -60, 55),
+        "nl": (1.0, 49.5, 8.8, 55.3), "fi": (17.0, 57.8, 34.7, 70.8), "se": (8.7, 54.0, 27.2, 70.0),
+        "no": (0.4, 56.2, 35.5, 72.8), "hu": (13.7, 44.0, 25.3, 50.2), "is": (-27.6, 61.8, -8.8, 68.3),
+        "mt": (12.2, 34.0, 16.7, 37.7), "at": (11.1, 46.9, 16.7, 50.6), "ro": (18.2, 42.1, 31.2, 49.2),
+        "es": (-11.7, 34.3, 5.7, 45.8), "us": (-130, 20, -60, 55),
     ]
 
     static func mapRect(minLon: Double, minLat: Double, maxLon: Double, maxLat: Double) -> MKMapRect {
@@ -50,10 +69,12 @@ struct RadarCoverage: @unchecked Sendable {
         $0.union(mapRect(minLon: $1.minLon, minLat: $1.minLat, maxLon: $1.maxLon, maxLat: $1.maxLat))
     }
 
-    /// Whether `rect` touches any network's grid (core's `overlaps`): the
-    /// "no radar here" notice shows only when it touches none.
-    static func touchesRadar(_ rect: MKMapRect) -> Bool {
-        extents.values.contains { rect.intersects(mapRect(minLon: $0.minLon, minLat: $0.minLat, maxLon: $0.maxLon, maxLat: $0.maxLat)) }
+    /// Whether `rect` touches the grid of any network there is (core's
+    /// `overlaps`): the "no radar here" notice shows only when it touches none.
+    func touchesRadar(_ rect: MKMapRect) -> Bool {
+        Self.extents.contains { code, box in
+            !absent.contains(code) && rect.intersects(Self.mapRect(minLon: box.minLon, minLat: box.minLat, maxLon: box.maxLon, maxLat: box.maxLat))
+        }
     }
 
     /// DWD's tile extent, which its layer is cut to (core's `dwdRadarExtent`).
@@ -65,16 +86,19 @@ struct RadarCoverage: @unchecked Sendable {
 
     static let empty = RadarCoverage(domains: [:])
 
-    init(domains: [String: Domain]) {
+    init(domains: [String: Domain], confirmed: Bool = false) {
         self.domains = domains
+        self.confirmed = confirmed
+        absent = Self.recentNetworks.filter { domains[$0] == nil }
         let all = CGMutablePath()
         for code in RadarTimeline.europeanNetworks { if let domain = domains[code] { all.addPath(domain.exclusive) } }
         allNetworks = all
         allNetworksBounds = Self.mapRect(all.boundingBoxOfPath)
     }
 
-    /// Reads the document (`GET /v3/radar/coverage`, or the copy in the app).
-    init?(json: Data) {
+    /// Reads the document (`GET /v3/radar/coverage`, which is `confirmed`, or
+    /// the copy in the app).
+    init?(json: Data, confirmed: Bool = false) {
         struct Document: Decodable {
             struct Domain: Decodable {
                 let exclusive: [[[Double]]]
@@ -92,7 +116,7 @@ struct RadarCoverage: @unchecked Sendable {
             domains[code] = Domain(exclusive: exclusive, exclusiveBounds: Self.mapRect(exclusive.boundingBoxOfPath),
                                    dwdHole: Self.path(domain.dwdHole ?? []))
         }
-        self.init(domains: domains)
+        self.init(domains: domains, confirmed: confirmed)
     }
 
     /// The copy of core's `spec/coverage.json` built into the app, for before

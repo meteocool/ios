@@ -132,6 +132,39 @@ struct NativeMapSitesCheck {
             // The live step shows the newest sweep, filed after it.
             precondition(SiteSweepRules.stepsWithSweep([at(0), at(7)], steps: [0, 5].map(s), latest: s(5)) == [0, 5].map(s))
         }
+        test("a tilt scanned every quarter of an hour has a sweep on every step between two scans") {
+            let quarterly = [at(0), at(15), at(30), at(45)]
+            precondition(SiteSweepRules.maxAge(quarterly) == 1800)
+            precondition(SiteSweepRules.sweepAt(quarterly, step: step(14), live: false)?.path == "p0")
+            precondition(SiteSweepRules.sweepAt(quarterly, step: step(29), live: false)?.path == "p15")
+            let steps = stride(from: 0, through: 45, by: 5).map { Int(step($0)) }
+            precondition(SiteSweepRules.stepsWithSweep(quarterly, steps: steps, latest: Int(step(45))) == steps)
+            // One missed scan is bridged, a second is not.
+            precondition(SiteSweepRules.sweepAt(quarterly, step: step(45) + 1800, live: false)?.path == "p45")
+            precondition(SiteSweepRules.sweepAt(quarterly, step: step(45) + 1801, live: false) == nil)
+        }
+        test("a tilt scanned every five minutes keeps to ten, and a silence in it does not stretch that") {
+            for few in [scans, [at(0)], []] { precondition(SiteSweepRules.maxAge(few) == SiteSweepRules.maxAgeS) }
+            let broken = [at(0), at(5), at(10), at(50), at(55)]
+            precondition(SiteSweepRules.maxAge(broken) == SiteSweepRules.maxAgeS)
+            precondition(SiteSweepRules.sweepAt(broken, step: step(21), live: false) == nil)
+        }
+        test("no tilt's sweep is shown for longer than half an hour, however seldom it is scanned") {
+            precondition(SiteSweepRules.maxAge([at(0), at(25), at(50)]) == SiteSweepRules.longestAgeS)
+        }
+        test("a sweep listed twice under one minute does not shorten a tilt's cycle") {
+            precondition(SiteSweepRules.maxAge([at(0), at(0), at(15), at(15), at(30), at(30)]) == 1800)
+        }
+        test("shear is not offered at a tilt 0.2 degrees from the one it is listed for") {
+            let tilt = { (degrees: Double) in ListedTilt(elevationDeg: degrees, scans: []) }
+            let korpo = ListedSite(site: "fikor", network: "fi", lat: 60.1, lon: 21.6, reflectivity: [tilt(0.5), tilt(0.7)],
+                                   velocity: [tilt(0.5), tilt(0.7)], shear: [tilt(0.7)])
+            precondition(!SiteSweepRules.offered(korpo, SiteMode(site: "fikor", quantity: .velocity, elevation: 0.5)).contains(.shear))
+            precondition(SiteSweepRules.offered(korpo, SiteMode(site: "fikor", quantity: .velocity, elevation: 0.7)).contains(.shear))
+            // Denmark's lowest velocity tilt beside its lowest reflectivity.
+            precondition(SiteSweepRules.tiltNear([ListedTilt(elevationDeg: 0.648, scans: []), ListedTilt(elevationDeg: 2.4, scans: [])], 0.483)?
+                .elevationDeg == 0.648)
+        }
         test("the live step shows the newest sweep, whatever its stamp") {
             precondition(SiteSweepRules.sweepAt(scans, step: step(10), live: true)?.path == "p15")
         }

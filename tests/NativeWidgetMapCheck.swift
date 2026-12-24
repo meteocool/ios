@@ -106,6 +106,17 @@ enum NativeWidgetMapCheck {
             let changed = stride(from: 0, to: a.count, by: 4).filter { abs(Int(a[$0]) - Int(b[$0])) > 30 }.count
             if changed < rainImage.width * rainImage.height / 10 { failures.append("US radar must cover the New York snapshot") }
         } else { failures.append("US MapKit snapshots must render measured radar") }
+        // Barcelona's radar is Spain's; a backend without it draws France's there.
+        let barcelona = PreviewCard(latitude: 41.39, longitude: 2.17, zoom: 9.5, wide: false)
+        if let dry = await render("older-dry", at: barcelona), let rain = await render("older-rain", at: barcelona),
+           let dryImage = UIImage(data: dry.data)?.cgImage, let rainImage = UIImage(data: rain.data)?.cgImage {
+            let a = rgba(dryImage), b = rgba(rainImage)
+            let changed = stride(from: 0, to: a.count, by: 4).filter { abs(Int(a[$0]) - Int(b[$0])) > 30 }.count
+            if changed < rainImage.width * rainImage.height / 10 { failures.append("A backend without Spain's radar must have France's drawn over Barcelona") }
+        } else { failures.append("A backend without Spain's radar must still give Barcelona a map") }
+        if await render("older-silent", at: barcelona) != nil {
+            failures.append("Ground the backend has not been heard on must not produce a dry-looking map")
+        }
         print("Native MapKit snapshots: \(radarPixels) radar pixels, \(darkPixels) appearance pixels")
         return failures
     }
@@ -141,15 +152,19 @@ private final class WidgetRadarProtocol: URLProtocol, @unchecked Sendable {
             else if mode == "absent" { status = 404; data = Data() }
             else if mode == "zero" { data = Data() }
             else if mode == "corrupt" { data = Data("invalid PNG".utf8) }
-            else { data = Self.tile(rain: mode == "rain" || mode == "us-rain" || mode == "shared") }
+            else { data = Self.tile(rain: mode == "rain" || mode == "us-rain" || mode == "older-rain" || mode == "shared") }
+        } else if url.path.hasSuffix("/radar/coverage") {
+            if mode == "older-silent" { status = 503; data = Data() }
+            else { data = Self.olderCoverage }
         } else {
             let now = Int(Date().timeIntervalSince1970) / 300 * 300
             let frame = """
             {"processed_time":\(now),"tile_id":"unused","source":"observation",
              "values":{"tile_id":"fixture","encoding":"rvp6-u8"}}
             """
-            let us = mode.hasPrefix("us-") ? ",\"networks\":{\"us\":{\"\(now)\":\(frame)}}" : ""
-            data = Data("{\"server_time\":\(now),\"frames\":{\"\(now)\":\(frame)}\(us)}".utf8)
+            let network = mode.hasPrefix("us-") ? "us" : mode.hasPrefix("older-") ? "fr" : nil
+            let networks = network.map { ",\"networks\":{\"\($0)\":{\"\(now)\":\(frame)}}" } ?? ""
+            data = Data("{\"server_time\":\(now),\"frames\":{\"\(now)\":\(frame)}\(networks)}".utf8)
         }
         client?.urlProtocol(self, didReceive: HTTPURLResponse(url: url, statusCode: status, httpVersion: nil, headerFields: nil)!,
                             cacheStoragePolicy: .notAllowed)
@@ -157,6 +172,17 @@ private final class WidgetRadarProtocol: URLProtocol, @unchecked Sendable {
         client?.urlProtocolDidFinishLoading(self)
     }
     override func stopLoading() {}
+
+    /// The app's own coverage as a backend without Spain has it: the ground is France's.
+    private static let olderCoverage: Data = {
+        let url = Bundle.main.url(forResource: "radar-coverage", withExtension: "json")!
+        var document = try! JSONSerialization.jsonObject(with: Data(contentsOf: url)) as! [String: Any]
+        var domains = document["domains"] as! [String: [String: Any]]
+        let spain = domains.removeValue(forKey: "es")!
+        for key in ["exclusive", "dwd_hole"] { domains["fr"]![key] = (domains["fr"]![key] as! [Any]) + (spain[key] as! [Any]) }
+        document["domains"] = domains
+        return try! JSONSerialization.data(withJSONObject: document)
+    }()
 
     private static func tile(rain: Bool) -> Data {
         let values = Data(repeating: rain ? 135 : 0, count: 512 * 512)

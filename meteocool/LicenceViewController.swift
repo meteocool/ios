@@ -51,6 +51,18 @@ struct DataSource {
                    url: "https://www.smhi.se/data/om-smhis-data/villkor-for-anvandning"),
         DataSource(name: "© Norwegian Meteorological Institute (MET Norway)", detailKey: "source_met_norway",
                    url: "https://www.met.no/en/free-meteorological-data/Licensing-and-crediting"),
+        DataSource(name: "© HungaroMet", detailKey: "source_hungaromet",
+                   url: "https://creativecommons.org/licenses/by/4.0/"),
+        DataSource(name: "© Icelandic Meteorological Office (Veðurstofa Íslands)", detailKey: "source_imo",
+                   url: "https://en.vedur.is/about-imo/the-web/conditions"),
+        DataSource(name: "© Malta MET Office, Malta International Airport", detailKey: "source_malta_met",
+                   url: "https://creativecommons.org/licenses/by/4.0/"),
+        DataSource(name: "© GeoSphere Austria, Meteopress", detailKey: "source_geosphere",
+                   url: "https://data.hub.geosphere.at/en/dataset/radar_volumen_hochficht-v1-5min"),
+        DataSource(name: "© Administrația Națională de Meteorologie (ANM)", detailKey: "source_anm",
+                   url: "https://creativecommons.org/licenses/by/4.0/"),
+        DataSource(name: "© Agencia Estatal de Meteorología (AEMET)", detailKey: "source_aemet",
+                   url: "https://www.aemet.es/es/nota_legal"),
         // Public domain, so no ©. NOAA's terms ask that processed data not
         // pass for its own and that nothing suggest it endorses meteocool:
         // the details and the footer say both.
@@ -62,7 +74,7 @@ struct DataSource {
         // wording, so its sentence stays in English everywhere.
         DataSource(name: "Environment Canada", detailKey: "source_environment_canada",
                    url: "https://www.canada.ca/en/environment-climate-change.html"),
-        // Every network above but Germany's, the United States' and Canada's comes through it.
+        // Every network above but Germany's, Austria's, the United States' and Canada's comes through it.
         DataSource(name: "EUMETNET Open Radar Data", detailKey: "source_eumetnet",
                    url: "https://eumetnet.github.io/openradardata-documentation/"),
         DataSource(name: "© EUMETNET", detailKey: "source_stations",

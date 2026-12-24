@@ -91,10 +91,28 @@ struct ReadingParts: Equatable, Sendable {
 }
 
 enum SiteSweepRules {
-    /// A sweep this much older than the step it would be shown on is not shown: two cycles.
+    /// A sweep this much older than the step it would be shown on is not
+    /// shown: two cycles of the usual five minutes.
     static let maxAgeS: Double = 600
-    /// Two tilts this close are one: Meteo-France's lowest is 0.39 on one cycle and 0.4 on the next.
-    static let sameTiltDeg = 0.2
+    /// However seldom a radar scans a tilt, a sweep older than this is not
+    /// shown: two cycles of a quarter of an hour.
+    static let longestAgeS: Double = 1800
+    /// Two tilts this close are one: Meteo-France's lowest is 0.39 on one
+    /// cycle and 0.4 on the next. Two that are 0.2 apart are not: Korpo in
+    /// Finland scans 0.5 and 0.7.
+    static let sameTiltDeg = 0.18
+
+    /// How old a tilt's sweep may be on a step: two of the tilt's own cycles,
+    /// the middle one of the gaps between its scans, within `maxAgeS` and
+    /// `longestAgeS`. Dublin and Hungary scan their velocity every quarter of
+    /// an hour. The middle gap, so an hour a radar was silent does not count
+    /// as its cycle.
+    static func maxAge(_ scans: [ListedScan]) -> Double {
+        let times = scans.map(\.scannedS).filter(\.isFinite).sorted()
+        let gaps = zip(times.dropFirst(), times).map { $0 - $1 }.filter { $0 > 0 }.sorted()
+        guard !gaps.isEmpty else { return maxAgeS }
+        return min(max(2 * gaps[(gaps.count - 1) / 2], maxAgeS), longestAgeS)
+    }
 
     /// The listing a quantity is drawn from: SRV is the velocity sweep, less the storm's motion.
     static func listed(_ site: ListedSite, _ quantity: SiteQuantity) -> [ListedTilt] {
@@ -153,7 +171,7 @@ enum SiteSweepRules {
     }
 
     /// The sweep a timeline step shows: the newest scanned at or before it
-    /// and not older than `maxAgeS`, or nil. On the live step the newest
+    /// and not older than `maxAge`, or nil. On the live step the newest
     /// there is wins whatever its stamp: a site files a cycle whole, minutes
     /// after the composite's step.
     static func sweepAt(_ scans: [ListedScan], step: Double, live: Bool) -> ListedScan? {
@@ -168,7 +186,7 @@ enum SiteSweepRules {
             }
         }
         guard let best else { return nil }
-        if !live && step - bestAt > maxAgeS { return nil }
+        if !live && step - bestAt > maxAgeS && step - bestAt > maxAge(scans) { return nil }
         return best
     }
 
