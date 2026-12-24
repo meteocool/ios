@@ -95,3 +95,22 @@
 "Two hours" = "Twee uur";
 "The whole forecast" = "De hele verwachting";
 "live_activity_alert" = "Regen op komst";
+
+/* The storm heading for the phone: the storm Live Activity and the card over the map.
+   The app and RainActivity have the same words. */
+"storm_proximity_title_heading" = "Onweer komt op je af";
+"storm_proximity_title_near" = "Onweer trekt dichtbij langs";
+"storm_proximity_title_overhead" = "Onweer recht boven je";
+"storm_proximity_title_passing" = "Onweer trekt weg";
+"storm_proximity_title_passed" = "Het onweer is voorbijgetrokken";
+"storm_proximity_title_turned_away" = "Onweer komt niet meer op je af";
+"storm_proximity_title_died" = "Het onweer is uitgedoofd";
+"storm_proximity_any_minute" = "Elk moment";
+"storm_proximity_soon" = "Zo meteen";
+"storm_proximity_now" = "Nu";
+"storm_proximity_away" = "Ongeveer %@ km verderop";
+"storm_proximity_top" = "Top %@ km";
+"storm_proximity_hail" = "Hagel";
+"storm_proximity_strikes" = "Bliksem binnen 10 km, laatste 10 min: %@";
+"storm_proximity_stale" = "Geen recente gegevens";
+"storm_proximity_disclaimer" = "Radarschatting, geen officiële waarschuwing";

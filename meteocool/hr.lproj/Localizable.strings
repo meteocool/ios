@@ -410,3 +410,37 @@
 "carplay_through" = "Do %@";
 "carplay_updated" = "Radar ažuriran";
 "Open" = "Otvori";
+
+/* The storm heading for the phone: the storm Live Activity and the card over the map.
+   The app and RainActivity have the same words. */
+"storm_proximity_title_heading" = "Oluja ide prema tebi";
+"storm_proximity_title_near" = "Oluja prolazi u blizini";
+"storm_proximity_title_overhead" = "Oluja je iznad tebe";
+"storm_proximity_title_passing" = "Oluja se udaljava";
+"storm_proximity_title_passed" = "Oluja je prošla";
+"storm_proximity_title_turned_away" = "Oluja više ne ide prema tebi";
+"storm_proximity_title_died" = "Oluja se raspala";
+"storm_proximity_any_minute" = "Svakog trenutka";
+"storm_proximity_soon" = "Uskoro";
+"storm_proximity_now" = "Sada";
+"storm_proximity_away" = "Oko %@ km od tebe";
+"storm_proximity_top" = "Vrh %@ km";
+"storm_proximity_hail" = "Tuča";
+"storm_proximity_strikes" = "Munje unutar 10 km, zadnjih 10 min: %@";
+"storm_proximity_stale" = "Nema novijih podataka";
+"storm_proximity_disclaimer" = "Procjena radara, nije službeno upozorenje";
+
+/* The card over the map, its details, and the page that turns the mode on: the app's alone. */
+"storm_proximity_name" = "Oluja u blizini";
+"storm_proximity_hint" = "Prikazuje više o oluji";
+"storm_proximity_note_estimate" = "Ovo je procjena na temelju radara. Oluje ubrzavaju, usporavaju i skreću, pa vrijeme može odstupati za 10 minuta, ponekad i više.";
+"storm_proximity_note_fades" = "Otprilike svaka treća oluja raspadne se prije nego što stigne.";
+"storm_proximity_note_official" = "meteocool nije službena služba za upozorenja. Kod opasnog vremena prati upozorenja svoje nacionalne meteorološke službe.";
+"storm_proximity_onboarding_message" = "Kad oluja ide prema tebi, meteocool odbrojava do njezina dolaska, na karti i na zaključanom zaslonu.";
+"storm_proximity_onboarding_shows_title" = "Oluja na prvi pogled";
+"storm_proximity_onboarding_shows_text" = "Kada stiže, koliko će se približiti, njezina visina i tuča ondje gdje se mjere te munje unutar 10 km.";
+"storm_proximity_onboarding_pocket_title" = "I u džepu";
+"storm_proximity_onboarding_pocket_text" = "Za to upozorenja na kišu moraju biti uključena. Da bi te odbrojavanje pratilo i dok je aplikacija zatvorena, i lokacija mora biti uvijek dopuštena.";
+"storm_proximity_onboarding_server_title" = "Što poslužitelj čuva";
+"storm_proximity_onboarding_server_text" = "Upozorenja na kišu već šalju tvoju lokaciju na meteocool poslužitelj, koji je uspoređuje s olujama oko tebe. Poslužitelj čuva podatak o tome koja oluja ide prema tebi do otprilike sat vremena nakon što ona završi. Isključivanjem se to briše.";
+"storm_proximity_onboarding_estimate_title" = "Procjena, a ne upozorenje";

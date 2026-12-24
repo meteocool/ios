@@ -417,3 +417,37 @@
 /* On a rain notification: opens the app. */
 "Open" = "Otwórz";
 "Enable Push Notifications" = "Włącz powiadomienia push";
+
+/* The storm heading for the phone: the storm Live Activity and the card over the map.
+   The app and RainActivity have the same words. */
+"storm_proximity_title_heading" = "Burza zmierza w twoją stronę";
+"storm_proximity_title_near" = "Burza przejdzie w pobliżu";
+"storm_proximity_title_overhead" = "Burza nad tobą";
+"storm_proximity_title_passing" = "Burza się oddala";
+"storm_proximity_title_passed" = "Burza przeszła";
+"storm_proximity_title_turned_away" = "Burza już nie zmierza do ciebie";
+"storm_proximity_title_died" = "Burza zanikła";
+"storm_proximity_any_minute" = "Lada chwila";
+"storm_proximity_soon" = "Wkrótce";
+"storm_proximity_now" = "Teraz";
+"storm_proximity_away" = "Około %@ km stąd";
+"storm_proximity_top" = "Wierzchołek %@ km";
+"storm_proximity_hail" = "Grad";
+"storm_proximity_strikes" = "Wyładowania w promieniu 10 km, ostatnie 10 min: %@";
+"storm_proximity_stale" = "Brak nowych danych";
+"storm_proximity_disclaimer" = "Szacunek z radaru, nie oficjalne ostrzeżenie";
+
+/* The card over the map, its details, and the page that turns the mode on: the app's alone. */
+"storm_proximity_name" = "Burza w pobliżu";
+"storm_proximity_hint" = "Pokazuje więcej o burzy";
+"storm_proximity_note_estimate" = "To szacunek na podstawie radaru. Burze przyspieszają, zwalniają i skręcają, więc czas może się różnić o 10 minut, czasem o więcej.";
+"storm_proximity_note_fades" = "Mniej więcej co trzecia burza zanika, zanim nadejdzie.";
+"storm_proximity_note_official" = "meteocool nie jest oficjalną służbą ostrzegawczą. Przy groźnej pogodzie kieruj się ostrzeżeniami krajowej służby meteorologicznej.";
+"storm_proximity_onboarding_message" = "Gdy burza zmierza w twoją stronę, meteocool odlicza czas do jej nadejścia, na mapie i na ekranie blokady.";
+"storm_proximity_onboarding_shows_title" = "Burza na pierwszy rzut oka";
+"storm_proximity_onboarding_shows_text" = "Kiedy nadejdzie, jak blisko podejdzie, jej wysokość i grad tam, gdzie są mierzone, oraz wyładowania w promieniu 10 km.";
+"storm_proximity_onboarding_pocket_title" = "Także w kieszeni";
+"storm_proximity_onboarding_pocket_text" = "Wymaga włączonych ostrzeżeń przed deszczem. Aby odliczanie działało też przy zamkniętej aplikacji, potrzebny jest stały dostęp do lokalizacji.";
+"storm_proximity_onboarding_server_title" = "Co przechowuje serwer";
+"storm_proximity_onboarding_server_text" = "Ostrzeżenia przed deszczem już wysyłają twoją lokalizację na serwer meteocool, który porównuje ją z burzami wokół ciebie. Serwer przechowuje informację o tym, która burza zmierza w twoją stronę, jeszcze przez około godzinę po jej zakończeniu. Wyłączenie usuwa tę informację.";
+"storm_proximity_onboarding_estimate_title" = "Szacunek, nie ostrzeżenie";

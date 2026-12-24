@@ -415,3 +415,37 @@
 "carplay_through" = "Fram til %@";
 "carplay_updated" = "Veðursjá uppfærð";
 "Open" = "Opna";
+
+/* The storm heading for the phone: the storm Live Activity and the card over the map.
+   The app and RainActivity have the same words. */
+"storm_proximity_title_heading" = "Þrumuveður stefnir til þín";
+"storm_proximity_title_near" = "Þrumuveður fer hjá í grennd";
+"storm_proximity_title_overhead" = "Þrumuveður beint yfir þér";
+"storm_proximity_title_passing" = "Þrumuveðrið fjarlægist";
+"storm_proximity_title_passed" = "Þrumuveðrið er farið hjá";
+"storm_proximity_title_turned_away" = "Þrumuveðrið stefnir nú annað";
+"storm_proximity_title_died" = "Þrumuveðrið leystist upp";
+"storm_proximity_any_minute" = "Á hverri stundu";
+"storm_proximity_soon" = "Bráðum";
+"storm_proximity_now" = "Núna";
+"storm_proximity_away" = "Í um %@ km fjarlægð";
+"storm_proximity_top" = "Toppur %@ km";
+"storm_proximity_hail" = "Hagl";
+"storm_proximity_strikes" = "Eldingar innan 10 km, síðustu 10 mín.: %@";
+"storm_proximity_stale" = "Engin ný gögn";
+"storm_proximity_disclaimer" = "Mat út frá veðursjá, ekki opinber viðvörun";
+
+/* The card over the map, its details, and the page that turns the mode on: the app's alone. */
+"storm_proximity_name" = "Þrumuveður í grennd";
+"storm_proximity_hint" = "Sýnir meira um þrumuveðrið";
+"storm_proximity_note_estimate" = "Þetta er mat út frá veðursjá. Þrumuveður herða á sér, hægja á sér og beygja, svo tímanum getur skeikað um 10 mínútur, stundum meira.";
+"storm_proximity_note_fades" = "Um það bil þriðja hvert þrumuveður leysist upp áður en það kemur.";
+"storm_proximity_note_official" = "meteocool er ekki opinber viðvörunarþjónusta. Fylgstu með viðvörunum veðurstofunnar í þínu landi þegar von er á hættulegu veðri.";
+"storm_proximity_onboarding_message" = "Þegar þrumuveður stefnir til þín telur meteocool niður að komu þess, á kortinu og á lásskjánum.";
+"storm_proximity_onboarding_shows_title" = "Þrumuveðrið í hnotskurn";
+"storm_proximity_onboarding_shows_text" = "Hvenær það kemur, hve nálægt það kemur, hæð þess og hagl þar sem það er mælt, og eldingar innan 10 km.";
+"storm_proximity_onboarding_pocket_title" = "Líka í vasanum";
+"storm_proximity_onboarding_pocket_text" = "Það þarf að vera kveikt á regntilkynningum. Til að fylgja þér þegar appið er lokað þarf staðsetning líka að vera alltaf leyfð.";
+"storm_proximity_onboarding_server_title" = "Það sem netþjónninn geymir";
+"storm_proximity_onboarding_server_text" = "Regntilkynningar senda nú þegar staðsetningu þína til netþjóns meteocool, sem ber hana saman við þrumuveðrin í kringum þig. Netþjónninn geymir hvaða þrumuveður stefnir til þín þar til um klukkustund eftir að því lýkur. Þegar þú slekkur á þessu er því eytt.";
+"storm_proximity_onboarding_estimate_title" = "Mat, ekki viðvörun";

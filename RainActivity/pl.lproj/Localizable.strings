@@ -95,3 +95,22 @@
 "Two hours" = "Dwie godziny";
 "The whole forecast" = "Cała prognoza";
 "live_activity_alert" = "Nadciąga deszcz";
+
+/* The storm heading for the phone: the storm Live Activity and the card over the map.
+   The app and RainActivity have the same words. */
+"storm_proximity_title_heading" = "Burza zmierza w twoją stronę";
+"storm_proximity_title_near" = "Burza przejdzie w pobliżu";
+"storm_proximity_title_overhead" = "Burza nad tobą";
+"storm_proximity_title_passing" = "Burza się oddala";
+"storm_proximity_title_passed" = "Burza przeszła";
+"storm_proximity_title_turned_away" = "Burza już nie zmierza do ciebie";
+"storm_proximity_title_died" = "Burza zanikła";
+"storm_proximity_any_minute" = "Lada chwila";
+"storm_proximity_soon" = "Wkrótce";
+"storm_proximity_now" = "Teraz";
+"storm_proximity_away" = "Około %@ km stąd";
+"storm_proximity_top" = "Wierzchołek %@ km";
+"storm_proximity_hail" = "Grad";
+"storm_proximity_strikes" = "Wyładowania w promieniu 10 km, ostatnie 10 min: %@";
+"storm_proximity_stale" = "Brak nowych danych";
+"storm_proximity_disclaimer" = "Szacunek z radaru, nie oficjalne ostrzeżenie";

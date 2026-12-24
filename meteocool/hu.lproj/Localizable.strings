@@ -415,3 +415,37 @@
 "carplay_through" = "%@-ig";
 "carplay_updated" = "Radar frissítve";
 "Open" = "Megnyitás";
+
+/* The storm heading for the phone: the storm Live Activity and the card over the map.
+   The app and RainActivity have the same words. */
+"storm_proximity_title_heading" = "Zivatar tart feléd";
+"storm_proximity_title_near" = "Zivatar halad el a közeledben";
+"storm_proximity_title_overhead" = "Zivatar van feletted";
+"storm_proximity_title_passing" = "A zivatar távolodik";
+"storm_proximity_title_passed" = "A zivatar elvonult";
+"storm_proximity_title_turned_away" = "A zivatar már nem feléd tart";
+"storm_proximity_title_died" = "A zivatar feloszlott";
+"storm_proximity_any_minute" = "Bármelyik pillanatban";
+"storm_proximity_soon" = "Mindjárt";
+"storm_proximity_now" = "Most";
+"storm_proximity_away" = "Kb. %@ km-re";
+"storm_proximity_top" = "Teteje: %@ km";
+"storm_proximity_hail" = "Jégeső";
+"storm_proximity_strikes" = "Villámok 10 km-en belül, az elmúlt 10 percben: %@";
+"storm_proximity_stale" = "Nincs friss adat";
+"storm_proximity_disclaimer" = "Radaros becslés, nem hivatalos riasztás";
+
+/* The card over the map, its details, and the page that turns the mode on: the app's alone. */
+"storm_proximity_name" = "Zivatar a közelben";
+"storm_proximity_hint" = "Többet mutat a zivatarról";
+"storm_proximity_note_estimate" = "Ez radaron alapuló becslés. A zivatarok gyorsulnak, lassulnak és irányt váltanak, ezért az idő 10 perccel is eltérhet, néha többel.";
+"storm_proximity_note_fades" = "Nagyjából minden harmadik zivatar feloszlik, mielőtt megérkezne.";
+"storm_proximity_note_official" = "A meteocool nem hivatalos riasztási szolgálat. Veszélyes időjárás esetén kövesd az országod meteorológiai szolgálatának figyelmeztetéseit.";
+"storm_proximity_onboarding_message" = "Amikor zivatar tart feléd, a meteocool visszaszámol az érkezéséig a térképen és a zárolási képernyőn.";
+"storm_proximity_onboarding_shows_title" = "A zivatar egy pillantásra";
+"storm_proximity_onboarding_shows_text" = "Mikor érkezik, milyen közel jön, a magassága és a jégeső, ahol ezeket mérik, valamint a villámok 10 km-en belül.";
+"storm_proximity_onboarding_pocket_title" = "A zsebedben is";
+"storm_proximity_onboarding_pocket_text" = "Bekapcsolt esőriasztások kellenek hozzá. Hogy bezárt app mellett is kövessen, a helyhozzáférésnek is „Mindig” értéken kell állnia.";
+"storm_proximity_onboarding_server_title" = "Mit őriz meg a szerver";
+"storm_proximity_onboarding_server_text" = "Az esőriasztások már most is elküldik a tartózkodási helyedet a meteocool szerverére, amely összeveti a körülötted lévő zivatarokkal. A szerver a zivatar vége után még körülbelül egy óráig megőrzi, hogy melyik zivatar tartott feléd. Kikapcsoláskor ez törlődik.";
+"storm_proximity_onboarding_estimate_title" = "Becslés, nem riasztás";

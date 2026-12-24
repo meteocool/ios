@@ -95,3 +95,22 @@
 "Two hours" = "Dvě hodiny";
 "The whole forecast" = "Celá předpověď";
 "live_activity_alert" = "Blíží se déšť";
+
+/* The storm heading for the phone: the storm Live Activity and the card over the map.
+   The app and RainActivity have the same words. */
+"storm_proximity_title_heading" = "Bouřka míří k tobě";
+"storm_proximity_title_near" = "Bouřka projde poblíž";
+"storm_proximity_title_overhead" = "Bouřka je nad tebou";
+"storm_proximity_title_passing" = "Bouřka se vzdaluje";
+"storm_proximity_title_passed" = "Bouřka přešla";
+"storm_proximity_title_turned_away" = "Bouřka už k tobě nemíří";
+"storm_proximity_title_died" = "Bouřka se rozpadla";
+"storm_proximity_any_minute" = "Každou chvíli";
+"storm_proximity_soon" = "Brzy";
+"storm_proximity_now" = "Teď";
+"storm_proximity_away" = "Asi %@ km daleko";
+"storm_proximity_top" = "Vrchol %@ km";
+"storm_proximity_hail" = "Kroupy";
+"storm_proximity_strikes" = "Blesky do 10 km, posledních 10 min: %@";
+"storm_proximity_stale" = "Žádné nové údaje";
+"storm_proximity_disclaimer" = "Odhad z radaru, ne oficiální výstraha";

@@ -164,6 +164,10 @@ struct RainActivityLayoutCheck: App {
                 }
             }
         }
+        let storms = await StormActivityLayoutCheck.check(directory: directory, german: german, locale: locale,
+                                                          render: render) { recognize($0, language: language) }
+        results += storms.results
+        failures += storms.failures
         let report: [String: Any] = ["language": language, "results": results, "failures": failures]
         try! JSONSerialization.data(withJSONObject: report, options: [.prettyPrinted, .sortedKeys])
             .write(to: directory.appendingPathComponent("report.json"))

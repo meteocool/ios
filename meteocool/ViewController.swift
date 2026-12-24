@@ -76,6 +76,8 @@ class ViewController: UIViewController, WKUIDelegate, WKNavigationDelegate, WKSc
     /// The share button's blur disc before iOS 26. On iOS 26 it is one of the
     /// glass column's elements, hidden with the rest of it.
     private var shareButtonBackdrop: UIView?
+    /// The storm heading for the phone, over either map, while that mode is on.
+    private lazy var stormCard = StormCardHost(over: self)
     /// What hides the controls and the logo; see `setCovered`.
     private var covers = Set<Cover>()
     /// Whether the page's flight game is up: `AppDelegate` allows landscape
@@ -299,6 +301,7 @@ class ViewController: UIViewController, WKUIDelegate, WKNavigationDelegate, WKSc
             self?.loadStatusBackdrop?.isHidden = !visible
             self?.loadStatus.isHidden = !visible
         })
+        stormCard.covered = !covers.isEmpty
         applyMapSurface()
         if nativeMap == nil { loadMap() }
 
@@ -556,6 +559,7 @@ class ViewController: UIViewController, WKUIDelegate, WKNavigationDelegate, WKSc
     }
 
     @objc func willResignActive() {
+        SharedStormProximity.active = false
         linkPlacedView = false
         nativeMap?.player.leftForeground()
         if webviewReady { webView.evaluateJavaScript("window.leaveForeground?.();") }
@@ -574,6 +578,7 @@ class ViewController: UIViewController, WKUIDelegate, WKNavigationDelegate, WKSc
     }
 
     @objc func didBecomeActive(){
+        SharedStormProximity.active = true
         refreshStormLogBadge()
         if let location = backgroundLocation {
             backgroundLocation = nil
@@ -688,6 +693,7 @@ class ViewController: UIViewController, WKUIDelegate, WKNavigationDelegate, WKSc
                 map.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             ])
             nativeMap = map
+            stormCard.mapChanged()
             updateLayersBubble()
             // The native map has its own, by Apple's Legal link.
             dataLicencesButton.isHidden = true
@@ -706,8 +712,11 @@ class ViewController: UIViewController, WKUIDelegate, WKNavigationDelegate, WKSc
         } else if !native, let map = nativeMap {
             flyingOverNativeMap = false
             map.stop()
+            map.makeRoom(for: nil)
             map.removeFromSuperview()
             nativeMap = nil
+            stormCard.panelOpen = false
+            stormCard.mapChanged()
             updateLayersBubble()
             webView.isHidden = false
             clearCovers()
@@ -1016,6 +1025,7 @@ extension ViewController {
     private func refreshCovers() {
         setMapControlsHidden(!covers.isEmpty)
         setLogoHidden(!covers.isEmpty)
+        stormCard.covered = !covers.isEmpty
         let flying = covers.contains(.flight)
         if flying != Self.isFlying { setFlying(flying) }
     }
@@ -1725,6 +1735,10 @@ extension ViewController: NativeMapHost {
 
     func mapCovered(_ covered: Bool, by owner: String) {
         setCovered(.expandedSheet, covered)
+    }
+
+    func mapPanelOpen(_ open: Bool) {
+        stormCard.panelOpen = open
     }
 
     func openMeteoair() {

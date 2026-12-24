@@ -410,3 +410,37 @@
 "carplay_through" = "Klo %@ asti";
 "carplay_updated" = "Tutka päivitetty";
 "Open" = "Avaa";
+
+/* The storm heading for the phone: the storm Live Activity and the card over the map.
+   The app and RainActivity have the same words. */
+"storm_proximity_title_heading" = "Ukkonen lähestyy sinua";
+"storm_proximity_title_near" = "Ukkonen kulkee läheltä ohi";
+"storm_proximity_title_overhead" = "Ukkonen on yläpuolellasi";
+"storm_proximity_title_passing" = "Ukkonen loittonee";
+"storm_proximity_title_passed" = "Ukkonen on mennyt ohi";
+"storm_proximity_title_turned_away" = "Ukkonen ei enää lähesty sinua";
+"storm_proximity_title_died" = "Ukkonen on hiipunut";
+"storm_proximity_any_minute" = "Millä hetkellä hyvänsä";
+"storm_proximity_soon" = "Pian";
+"storm_proximity_now" = "Nyt";
+"storm_proximity_away" = "Noin %@ km:n päässä";
+"storm_proximity_top" = "Huippu %@ km";
+"storm_proximity_hail" = "Rakeita";
+"storm_proximity_strikes" = "Salamat 10 km:n säteellä, viimeiset 10 min: %@";
+"storm_proximity_stale" = "Ei tuoreita tietoja";
+"storm_proximity_disclaimer" = "Tutka-arvio, ei virallinen varoitus";
+
+/* The card over the map, its details, and the page that turns the mode on: the app's alone. */
+"storm_proximity_name" = "Ukkonen lähellä";
+"storm_proximity_hint" = "Näyttää lisää ukkosesta";
+"storm_proximity_note_estimate" = "Tämä on tutkaan perustuva arvio. Ukkoset kiihtyvät, hidastuvat ja kääntyvät, joten aika voi heittää 10 minuuttia, joskus enemmän.";
+"storm_proximity_note_fades" = "Noin joka kolmas ukkonen hiipuu ennen kuin se ehtii perille.";
+"storm_proximity_note_official" = "meteocool ei ole virallinen varoituspalvelu. Vaarallisella säällä noudata kansallisen sääpalvelusi varoituksia.";
+"storm_proximity_onboarding_message" = "Kun ukkonen lähestyy sinua, meteocool laskee aikaa sen saapumiseen kartalla ja lukitusnäytöllä.";
+"storm_proximity_onboarding_shows_title" = "Ukkonen yhdellä silmäyksellä";
+"storm_proximity_onboarding_shows_text" = "Milloin se saapuu, kuinka lähelle se tulee, sen korkeus ja rakeet siellä, missä ne mitataan, sekä salamat 10 km:n säteellä.";
+"storm_proximity_onboarding_pocket_title" = "Myös taskussa";
+"storm_proximity_onboarding_pocket_text" = "Se vaatii sadehälytykset päälle. Jotta se pysyy mukanasi apin ollessa suljettuna, myös sijainnin on oltava aina sallittu.";
+"storm_proximity_onboarding_server_title" = "Mitä palvelin säilyttää";
+"storm_proximity_onboarding_server_text" = "Sadehälytykset lähettävät jo sijaintisi meteocoolin palvelimelle, joka vertaa sitä ympärilläsi oleviin ukkosiin. Se säilyttää tiedon siitä, mikä ukkonen lähestyy sinua, noin tunnin ajan ukkosen päättymisen jälkeen. Kun laitat tämän pois päältä, tieto poistetaan.";
+"storm_proximity_onboarding_estimate_title" = "Arvio, ei varoitus";

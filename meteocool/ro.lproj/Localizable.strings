@@ -415,3 +415,37 @@
 "carplay_through" = "Până la %@";
 "carplay_updated" = "Radar actualizat";
 "Open" = "Deschide";
+
+/* The storm heading for the phone: the storm Live Activity and the card over the map.
+   The app and RainActivity have the same words. */
+"storm_proximity_title_heading" = "O furtună vine spre tine";
+"storm_proximity_title_near" = "O furtună trece prin apropiere";
+"storm_proximity_title_overhead" = "Furtună chiar deasupra ta";
+"storm_proximity_title_passing" = "Furtuna se îndepărtează";
+"storm_proximity_title_passed" = "Furtuna a trecut";
+"storm_proximity_title_turned_away" = "Furtuna nu mai vine spre tine";
+"storm_proximity_title_died" = "Furtuna s-a destrămat";
+"storm_proximity_any_minute" = "Din clipă în clipă";
+"storm_proximity_soon" = "În curând";
+"storm_proximity_now" = "Acum";
+"storm_proximity_away" = "La circa %@ km";
+"storm_proximity_top" = "Vârf %@ km";
+"storm_proximity_hail" = "Grindină";
+"storm_proximity_strikes" = "Fulgere pe o rază de 10 km, ultimele 10 min: %@";
+"storm_proximity_stale" = "Fără date recente";
+"storm_proximity_disclaimer" = "Estimare radar, nu o avertizare oficială";
+
+/* The card over the map, its details, and the page that turns the mode on: the app's alone. */
+"storm_proximity_name" = "Furtună în apropiere";
+"storm_proximity_hint" = "Arată mai multe despre furtună";
+"storm_proximity_note_estimate" = "Aceasta este o estimare pe baza datelor radar. Furtunile accelerează, încetinesc și își schimbă direcția, așa că ora poate fi greșită cu 10 minute, uneori cu mai mult.";
+"storm_proximity_note_fades" = "Cam una din trei furtuni se destramă înainte să ajungă.";
+"storm_proximity_note_official" = "meteocool nu este un serviciu oficial de avertizare. Pentru vreme severă, urmează avertizările serviciului meteorologic național.";
+"storm_proximity_onboarding_message" = "Când o furtună vine spre tine, meteocool numără invers până la sosirea ei, pe hartă și pe ecranul de blocare.";
+"storm_proximity_onboarding_shows_title" = "Furtuna dintr-o privire";
+"storm_proximity_onboarding_shows_text" = "Când ajunge, cât de aproape vine, înălțimea ei și grindina acolo unde sunt măsurate și fulgerele pe o rază de 10 km.";
+"storm_proximity_onboarding_pocket_title" = "Și în buzunar";
+"storm_proximity_onboarding_pocket_text" = "Este nevoie de alerte de ploaie activate. Ca să te urmeze și cu aplicația închisă, este nevoie și de acces permanent la localizare.";
+"storm_proximity_onboarding_server_title" = "Ce păstrează serverul";
+"storm_proximity_onboarding_server_text" = "Alertele de ploaie trimit deja localizarea ta către serverul meteocool, care o compară cu furtunile din jurul tău. Serverul păstrează ce furtună vine spre tine până la circa o oră după ce aceasta se termină. Dacă dezactivezi funcția, informația se șterge.";
+"storm_proximity_onboarding_estimate_title" = "O estimare, nu o avertizare";

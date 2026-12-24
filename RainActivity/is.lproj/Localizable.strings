@@ -95,3 +95,22 @@
 "Two hours" = "Tvær klukkustundir";
 "The whole forecast" = "Öll spáin";
 "live_activity_alert" = "Rigning á leiðinni";
+
+/* The storm heading for the phone: the storm Live Activity and the card over the map.
+   The app and RainActivity have the same words. */
+"storm_proximity_title_heading" = "Þrumuveður stefnir til þín";
+"storm_proximity_title_near" = "Þrumuveður fer hjá í grennd";
+"storm_proximity_title_overhead" = "Þrumuveður beint yfir þér";
+"storm_proximity_title_passing" = "Þrumuveðrið fjarlægist";
+"storm_proximity_title_passed" = "Þrumuveðrið er farið hjá";
+"storm_proximity_title_turned_away" = "Þrumuveðrið stefnir nú annað";
+"storm_proximity_title_died" = "Þrumuveðrið leystist upp";
+"storm_proximity_any_minute" = "Á hverri stundu";
+"storm_proximity_soon" = "Bráðum";
+"storm_proximity_now" = "Núna";
+"storm_proximity_away" = "Í um %@ km fjarlægð";
+"storm_proximity_top" = "Toppur %@ km";
+"storm_proximity_hail" = "Hagl";
+"storm_proximity_strikes" = "Eldingar innan 10 km, síðustu 10 mín.: %@";
+"storm_proximity_stale" = "Engin ný gögn";
+"storm_proximity_disclaimer" = "Mat út frá veðursjá, ekki opinber viðvörun";

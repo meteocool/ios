@@ -415,3 +415,37 @@
 "carplay_through" = "Bis %@";
 "carplay_updated" = "Radar aktualisiert";
 "Open" = "Öffnen";
+
+/* The storm heading for the phone: the storm Live Activity and the card over the map.
+   The app and RainActivity have the same words. */
+"storm_proximity_title_heading" = "Gewitter zieht auf dich zu";
+"storm_proximity_title_near" = "Gewitter zieht nah vorbei";
+"storm_proximity_title_overhead" = "Gewitter direkt über dir";
+"storm_proximity_title_passing" = "Gewitter zieht ab";
+"storm_proximity_title_passed" = "Das Gewitter ist vorbeigezogen";
+"storm_proximity_title_turned_away" = "Gewitter zieht nicht mehr zu dir";
+"storm_proximity_title_died" = "Das Gewitter hat sich aufgelöst";
+"storm_proximity_any_minute" = "Jeden Moment";
+"storm_proximity_soon" = "Gleich";
+"storm_proximity_now" = "Jetzt";
+"storm_proximity_away" = "Etwa %@ km entfernt";
+"storm_proximity_top" = "Obergrenze %@ km";
+"storm_proximity_hail" = "Hagel";
+"storm_proximity_strikes" = "Blitze im Umkreis von 10 km, letzte 10 Min.: %@";
+"storm_proximity_stale" = "Keine aktuellen Daten";
+"storm_proximity_disclaimer" = "Schätzung per Radar, keine amtliche Warnung";
+
+/* The card over the map, its details, and the page that turns the mode on: the app's alone. */
+"storm_proximity_name" = "Gewitter in der Nähe";
+"storm_proximity_hint" = "Zeigt mehr zum Gewitter";
+"storm_proximity_note_estimate" = "Das ist eine Schätzung per Radar. Gewitter werden schneller, langsamer oder drehen ab, deshalb kann die Zeit um 10 Minuten danebenliegen, manchmal um mehr.";
+"storm_proximity_note_fades" = "Etwa jedes dritte Gewitter löst sich auf, bevor es ankommt.";
+"storm_proximity_note_official" = "meteocool ist kein amtlicher Warndienst. Bei Unwetter gelten die Warnungen deines nationalen Wetterdienstes.";
+"storm_proximity_onboarding_message" = "Wenn ein Gewitter auf dich zuzieht, zählt meteocool die Zeit bis zu seiner Ankunft herunter, auf der Karte und auf dem Sperrbildschirm.";
+"storm_proximity_onboarding_shows_title" = "Das Gewitter auf einen Blick";
+"storm_proximity_onboarding_shows_text" = "Wann es ankommt, wie nah es kommt, seine Höhe und Hagel, wo sie gemessen werden, und die Blitze im Umkreis von 10 km.";
+"storm_proximity_onboarding_pocket_title" = "Auch in der Hosentasche";
+"storm_proximity_onboarding_pocket_text" = "Dafür müssen die Regenwarnungen an sein. Damit der Countdown dir auch bei geschlossener App folgt, muss außerdem der Standort immer erlaubt sein.";
+"storm_proximity_onboarding_server_title" = "Was der Server speichert";
+"storm_proximity_onboarding_server_text" = "Für die Regenwarnungen geht dein Standort schon an den meteocool-Server, der ihn mit den Gewittern um dich herum vergleicht. Welches Gewitter auf dich zuzieht, speichert er bis etwa eine Stunde nach dessen Ende. Beim Ausschalten wird das gelöscht.";
+"storm_proximity_onboarding_estimate_title" = "Eine Schätzung, keine Warnung";

@@ -414,3 +414,37 @@
 "carplay_through" = "Through %@";
 "carplay_updated" = "Radar updated";
 "Open" = "Open";
+
+/* The storm heading for the phone: the storm Live Activity and the card over the map.
+   The app and RainActivity have the same words. */
+"storm_proximity_title_heading" = "Storm heading for you";
+"storm_proximity_title_near" = "Storm passing nearby";
+"storm_proximity_title_overhead" = "Storm over you";
+"storm_proximity_title_passing" = "Storm moving away";
+"storm_proximity_title_passed" = "The storm has passed";
+"storm_proximity_title_turned_away" = "Storm no longer heading for you";
+"storm_proximity_title_died" = "The storm has faded";
+"storm_proximity_any_minute" = "Any minute now";
+"storm_proximity_soon" = "Soon";
+"storm_proximity_now" = "Now";
+"storm_proximity_away" = "About %@ km away";
+"storm_proximity_top" = "Top %@ km";
+"storm_proximity_hail" = "Hail";
+"storm_proximity_strikes" = "Lightning within 10 km, last 10 min: %@";
+"storm_proximity_stale" = "No recent update";
+"storm_proximity_disclaimer" = "Radar estimate, not an official warning";
+
+/* The card over the map, its details, and the page that turns the mode on: the app's alone. */
+"storm_proximity_name" = "Storm Proximity";
+"storm_proximity_hint" = "Shows more about the storm";
+"storm_proximity_note_estimate" = "This is an estimate from radar. Storms speed up, slow down and turn, so the time can be 10 minutes out, sometimes more.";
+"storm_proximity_note_fades" = "About one storm in three fades before it arrives.";
+"storm_proximity_note_official" = "meteocool is not an official warning service. For severe weather, follow your national weather service's warnings.";
+"storm_proximity_onboarding_message" = "When a storm is heading for you, meteocool counts down to its arrival, on the map and on your Lock Screen.";
+"storm_proximity_onboarding_shows_title" = "The Storm at a Glance";
+"storm_proximity_onboarding_shows_text" = "When it arrives, how close it comes, its height and hail where they are measured, and the lightning within 10 km.";
+"storm_proximity_onboarding_pocket_title" = "In Your Pocket Too";
+"storm_proximity_onboarding_pocket_text" = "It needs rain alerts on. To keep up with you while the app is closed, it also needs the location allowed always.";
+"storm_proximity_onboarding_server_title" = "What the Server Keeps";
+"storm_proximity_onboarding_server_text" = "Rain alerts already send your location to the meteocool server, which compares it with the storms around you. It keeps which storm is heading for you until about an hour after that storm is over. Turning this off deletes it.";
+"storm_proximity_onboarding_estimate_title" = "An Estimate, Not a Warning";

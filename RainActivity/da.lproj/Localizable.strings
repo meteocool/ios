@@ -95,3 +95,22 @@
 "Two hours" = "To timer";
 "The whole forecast" = "Hele prognosen";
 "live_activity_alert" = "Regn på vej";
+
+/* The storm heading for the phone: the storm Live Activity and the card over the map.
+   The app and RainActivity have the same words. */
+"storm_proximity_title_heading" = "Uvejr på vej mod dig";
+"storm_proximity_title_near" = "Uvejr passerer tæt på";
+"storm_proximity_title_overhead" = "Uvejr lige over dig";
+"storm_proximity_title_passing" = "Uvejret trækker væk";
+"storm_proximity_title_passed" = "Uvejret er passeret";
+"storm_proximity_title_turned_away" = "Uvejret er ikke længere på vej";
+"storm_proximity_title_died" = "Uvejret er gået i opløsning";
+"storm_proximity_any_minute" = "Når som helst nu";
+"storm_proximity_soon" = "Snart";
+"storm_proximity_now" = "Nu";
+"storm_proximity_away" = "Ca. %@ km væk";
+"storm_proximity_top" = "Top %@ km";
+"storm_proximity_hail" = "Hagl";
+"storm_proximity_strikes" = "Lyn inden for 10 km, seneste 10 min.: %@";
+"storm_proximity_stale" = "Ingen nye data";
+"storm_proximity_disclaimer" = "Radarskøn, ikke en officiel varsling";

@@ -155,6 +155,8 @@ protocol NativeMapHost: AnyObject {
     func presentOnTop(_ controller: UIViewController) -> Bool
     /// Hides the app's own controls while something of the map's covers them.
     func mapCovered(_ covered: Bool, by owner: String)
+    /// Whether the map has a panel in the top right corner, on a wide screen.
+    func mapPanelOpen(_ open: Bool)
     /// Opens the AR view at a storm, where it is offered.
     func openAR(_ target: StormTarget?)
     /// Opens the AR view with a marker on a place, where it is offered.

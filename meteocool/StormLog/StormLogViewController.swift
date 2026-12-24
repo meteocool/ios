@@ -125,7 +125,7 @@ final class StormLogViewController: UIViewController, UITableViewDataSource, UIT
     private var token: String? { Self.registeredToken }
 
     /// The token the phone registered with, this launch's or the last one stored.
-    private static var registeredToken: String? {
+    static var registeredToken: String? {
         #if DEBUG && targetEnvironment(simulator)
         // The loopback recorder's synthetic token, as `NotificationManager` registers with.
         if NetworkHelper.simulatorTestAPI != nil { return String(repeating: "a", count: 64) }

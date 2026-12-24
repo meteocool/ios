@@ -417,3 +417,37 @@
 /* On a rain notification: opens the app. */
 "Open" = "Otevřít";
 "Enable Push Notifications" = "Zapnout push oznámení";
+
+/* The storm heading for the phone: the storm Live Activity and the card over the map.
+   The app and RainActivity have the same words. */
+"storm_proximity_title_heading" = "Bouřka míří k tobě";
+"storm_proximity_title_near" = "Bouřka projde poblíž";
+"storm_proximity_title_overhead" = "Bouřka je nad tebou";
+"storm_proximity_title_passing" = "Bouřka se vzdaluje";
+"storm_proximity_title_passed" = "Bouřka přešla";
+"storm_proximity_title_turned_away" = "Bouřka už k tobě nemíří";
+"storm_proximity_title_died" = "Bouřka se rozpadla";
+"storm_proximity_any_minute" = "Každou chvíli";
+"storm_proximity_soon" = "Brzy";
+"storm_proximity_now" = "Teď";
+"storm_proximity_away" = "Asi %@ km daleko";
+"storm_proximity_top" = "Vrchol %@ km";
+"storm_proximity_hail" = "Kroupy";
+"storm_proximity_strikes" = "Blesky do 10 km, posledních 10 min: %@";
+"storm_proximity_stale" = "Žádné nové údaje";
+"storm_proximity_disclaimer" = "Odhad z radaru, ne oficiální výstraha";
+
+/* The card over the map, its details, and the page that turns the mode on: the app's alone. */
+"storm_proximity_name" = "Bouřka poblíž";
+"storm_proximity_hint" = "Zobrazí více o bouřce";
+"storm_proximity_note_estimate" = "Toto je odhad podle radaru. Bouřky zrychlují, zpomalují a mění směr, takže čas se může lišit o 10 minut, někdy i o víc.";
+"storm_proximity_note_fades" = "Asi každá třetí bouřka se rozpadne dřív, než dorazí.";
+"storm_proximity_note_official" = "meteocool není oficiální výstražná služba. Při nebezpečném počasí se řiď výstrahami své národní meteorologické služby.";
+"storm_proximity_onboarding_message" = "Když k tobě míří bouřka, meteocool odpočítává čas do jejího příchodu, na mapě i na uzamčené obrazovce.";
+"storm_proximity_onboarding_shows_title" = "Bouřka na první pohled";
+"storm_proximity_onboarding_shows_text" = "Kdy dorazí, jak blízko se dostane, její výška a kroupy tam, kde se měří, a blesky do 10 km.";
+"storm_proximity_onboarding_pocket_title" = "I v kapse";
+"storm_proximity_onboarding_pocket_text" = "Vyžaduje zapnutá upozornění na déšť. Aby s tebou odpočet držel krok i při zavřené aplikaci, musí být také poloha povolená vždy.";
+"storm_proximity_onboarding_server_title" = "Co server ukládá";
+"storm_proximity_onboarding_server_text" = "Upozornění na déšť už teď odesílají tvou polohu na server meteocool, který ji porovnává s bouřkami kolem tebe. Server uchovává údaj o tom, která bouřka k tobě míří, ještě asi hodinu po jejím konci. Vypnutím se tento údaj smaže.";
+"storm_proximity_onboarding_estimate_title" = "Odhad, ne výstraha";

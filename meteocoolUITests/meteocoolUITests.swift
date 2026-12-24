@@ -339,9 +339,9 @@ final class meteocoolUITests: XCTestCase {
     /// Relaunches against the loopback recorder and allows location and
     /// notifications during onboarding, which registers this device for rain
     /// alerts. Needs a simulator that was never asked: erase it first.
-    private func onboardGrantingPermissions() {
+    private func onboardGrantingPermissions(recorder: String = "http://127.0.0.1:18765/") {
         app.terminate()
-        app.launchEnvironment["MC_TEST_API_URL"] = "http://127.0.0.1:18765/"
+        app.launchEnvironment["MC_TEST_API_URL"] = recorder
         simulateLocation()
         app.launch()
         addUIInterruptionMonitor(withDescription: "Grant system permission") { alert in
@@ -1311,27 +1311,373 @@ final class meteocoolUITests: XCTestCase {
         screenshot("Storm log over the native map")
     }
 
+    // MARK: - Storm proximity mode
+
+    private var stormCard: XCUIElement { app.buttons["stormProximity.card"] }
+
+    /// Off, nothing is asked and nothing appears, storm or no storm. "Not
+    /// Now" leaves it off, "Turn On" brings the storm's card at once, and
+    /// switching it off takes the card away. The first registration is
+    /// another test's: `testStormProximitySwitchReachesAPI`.
+    @MainActor
+    func testStormProximityStaysOffUntilTurnedOn() async throws {
+        app.launchArguments += ["-pushNotification", "YES"]
+        let server = try await startStormLogRecorder(environment: ["MC_STORM_POLL": "1"])
+        try await putStorm(server, .approaching)
+        XCTAssertFalse(stormCard.waitForExistence(timeout: 4), "Nothing appears while the mode is off")
+        let whileOff = try await stormRequests(server)
+        XCTAssertEqual(whileOff, 0, "Off, the backend is not asked")
+
+        tap("map.settings")
+        let toggle = stormProximitySwitch()
+        XCTAssertEqual(toggle.value as? String, "0", "Off unless turned on")
+        toggle.tap()
+        let message = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'When a storm is heading for you'")).firstMatch
+        XCTAssertTrue(message.waitForExistence(timeout: 5), "Turning it on asks first")
+        screenshot("Storm proximity onboarding")
+        tap("Not Now")
+        XCTAssertTrue(waitUntil { toggle.exists && toggle.value as? String == "0" }, "Not Now leaves it off")
+        toggle.tap()
+        tap("Turn On")
+        XCTAssertTrue(waitUntil { toggle.exists && toggle.value as? String == "1" }, "Turned on")
+        screenshot("Storm proximity in Settings")
+        tap("Done")
+        XCTAssertTrue(stormCard.waitForExistence(timeout: 10), "Turned on, the storm's card appears")
+
+        tap("map.settings")
+        stormProximitySwitch().tap()
+        XCTAssertTrue(waitUntil { toggle.value as? String == "0" }, "It is switched off directly")
+        tap("Done")
+        XCTAssertTrue(stormCard.waitForNonExistence(timeout: 5), "Turned off, the card goes")
+        let afterwards = try await stormRequests(server)
+        try await Task.sleep(for: .seconds(3))
+        let later = try await stormRequests(server)
+        XCTAssertEqual(later, afterwards, "And the backend is asked no more")
+    }
+
+    /// The registration carries the mode once it is on, and the storm's Live
+    /// Activity tokens are offered; switched off, both are withdrawn. Needs
+    /// permissions really granted (`GRANTS` in scripts/test.sh).
+    @MainActor
+    func testStormProximitySwitchReachesAPI() async throws {
+        let server = recorder
+        do { try await resetRecorder(server) }
+        catch { throw XCTSkip("Start node tests/mobile-api-recorder.mjs and use a fresh simulator for permission grants") }
+        onboardGrantingPermissions(recorder: server.absoluteString)
+        let first = try await waitForBody(server, "/post_location") { _ in true }
+        XCTAssertEqual(first?["stormProximity"] as? Bool, false, "Off unless turned on")
+
+        tap("map.settings")
+        stormProximitySwitch().tap()
+        tap("Turn On")
+        let on = try await waitForBody(server, "/post_location") { $0["stormProximity"] as? Bool == true }
+        XCTAssertNotNil(on, "Turning it on must reach the server at once")
+        let offered = try await waitForBody(server, "/v3/mobile/storm_activity") { $0["enabled"] as? Bool == true }
+        XCTAssertEqual(offered?["token"] as? String, String(repeating: "a", count: 64), "The storm's Live Activity is offered")
+
+        stormProximitySwitch().tap()
+        let off = try await waitForBody(server, "/post_location") { $0["stormProximity"] as? Bool == false }
+        XCTAssertNotNil(off, "Turning it off must reach the server at once")
+        let withdrawn = try await waitForBody(server, "/v3/mobile/storm_activity") { $0["enabled"] as? Bool == false }
+        XCTAssertNotNil(withdrawn, "Its Live Activity is withdrawn")
+        XCTAssertTrue(withdrawn?["startToken"] is NSNull && withdrawn?["activityToken"] is NSNull, "\(withdrawn ?? [:])")
+    }
+
+    /// Production has none of it, with the mode still turned on from before:
+    /// no card, no switch, nothing asked, and a registration that says off.
+    /// So it is on the way there, and at a launch there.
+    @MainActor
+    func testStormProximityIsNotInProduction() async throws {
+        let server = recorder
+        do { try await resetRecorder(server) }
+        catch { throw XCTSkip("Start node tests/mobile-api-recorder.mjs and use a fresh simulator for permission grants") }
+        app.launchArguments += ["-stormProximityEnabled", "YES"]
+        app.launchEnvironment["MC_STORM_POLL"] = "1"
+        try await putStorm(server, .approaching)
+        onboardGrantingPermissions(recorder: server.absoluteString)
+        XCTAssertTrue(stormCard.waitForExistence(timeout: 20), "The card, in Experimental Features")
+        let on = try await waitForBody(server, "/post_location") { $0["stormProximity"] as? Bool == true }
+        XCTAssertNotNil(on)
+        let running = try await waitForBody(server, "/v3/mobile/storm_activity") { $0["enabled"] as? Bool == true }
+        XCTAssertNotNil(running)
+
+        /// Forgets the requests; the storm goes with them, and is put back.
+        func forget() async throws {
+            try await resetRecorder(server)
+            try await putStorm(server, .approaching)
+        }
+
+        /// Nothing of it from here on, whatever the recorder has.
+        func expectNothing(_ when: String) async throws {
+            XCTAssertTrue(stormCard.waitForNonExistence(timeout: 5), "No card \(when)")
+            let off = try await waitForBody(server, "/post_location") { $0["stormProximity"] as? Bool == false }
+            XCTAssertNotNil(off, "Registered without it \(when)")
+            try await forget()
+            XCTAssertFalse(stormCard.waitForExistence(timeout: 4), "Still no card \(when)")
+            let asked = try await stormRequests(server)
+            XCTAssertEqual(asked, 0, "The backend is not asked \(when)")
+            let offered = try await recorded(server).contains {
+                $0["path"] as? String == "/v3/mobile/storm_activity" && ($0["body"] as? [String: Any])?["enabled"] as? Bool == true
+            }
+            XCTAssertFalse(offered, "No activity is offered \(when)")
+            tap("map.settings")
+            let table = app.tables.firstMatch
+            XCTAssertTrue(table.waitForExistence(timeout: 10))
+            for _ in 0 ..< 4 {
+                XCTAssertFalse(app.switches["Storm Proximity"].exists, "No switch \(when)")
+                table.swipeUp(velocity: .slow)
+            }
+            tap("Done")
+        }
+
+        // Everything kept, but no argument that would hold the mode where it is.
+        app.terminate()
+        app.launchArguments.removeAll { ["--ui-test-reset", "-environment", "staging"].contains($0) }
+        try await forget()
+        app.launch()
+        try await expectNothing("at a launch in Production")
+        selectMode("Experimental Features")
+        XCTAssertTrue(stormCard.waitForExistence(timeout: 20), "Back where it is offered")
+        try await forget()
+        selectMode("Production")
+        try await expectNothing("after the switch to Production")
+    }
+
+    @MainActor
+    func testStormCardOverTheWebMap() async throws {
+        try await followStorm(nativeMap: false)
+    }
+
+    @MainActor
+    func testStormCardOverTheNativeMap() async throws {
+        try await followStorm(nativeMap: true)
+    }
+
+    /// A storm from its approach to its end: the card in each phase, clear of
+    /// the map's controls, and its details.
+    @MainActor
+    private func followStorm(nativeMap: Bool) async throws {
+        let map = nativeMap ? "native map" : "web map"
+        let server = try await startStormCard(nativeMap: nativeMap)
+        XCTAssertFalse(stormCard.waitForExistence(timeout: 3), "No storm, no card")
+
+        try await putStorm(server, .approaching)
+        try await expectCard("Storm heading for you", "in 12 minutes", "Expected around")
+        for control in ["map.logo", "map.alerts", "map.stormLog", "map.layers", "map.settings", "map.location"] {
+            let button = app.buttons[control]
+            XCTAssertTrue(button.isHittable, "\(control) is covered")
+            XCTAssertFalse(stormCard.frame.intersects(button.frame), "The card is over \(control)")
+        }
+        screenshot("Storm approaching, \(map)")
+
+        stormCard.tap()
+        let details = app.navigationBars["Storm Proximity"]
+        XCTAssertTrue(details.waitForExistence(timeout: 5), "A tap opens the details")
+        screenshot("Storm details, \(map)")
+        // At full height: the list has no rows for what is below its edge.
+        app.swipeUp()
+        for fact in ["About 9 km away", "Top 11.4 km", "Hail", "Lightning within 10 km, last 10 min: 14"] {
+            XCTAssertTrue(app.staticTexts[fact].waitForExistence(timeout: 5), "Missing: \(fact)")
+        }
+        XCTAssertFalse(app.staticTexts["Lightning can reach you here: get indoors now."].exists, "Strikes alone order nobody indoors")
+        let official = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'meteocool is not an official warning service'")).firstMatch
+        XCTAssertTrue(official.waitForExistence(timeout: 5), "What it is worth is said")
+        screenshot("Storm details, expanded, \(map)")
+        // The system's own button, which iOS 27 labels "close".
+        details.buttons.matching(NSPredicate(format: "label ==[c] 'close'")).firstMatch.tap()
+        XCTAssertTrue(details.waitForNonExistence(timeout: 5))
+
+        try await putStorm(server, .beside)
+        try await expectCard("Storm passing nearby", "in 15 minutes", "Passes about 3 km north of you")
+        screenshot("Storm passing beside, \(map)")
+        try await putStorm(server, .distant)
+        try await expectCard("Storm heading for you", "More than 20 minutes away")
+        XCTAssertFalse(stormCard.label.contains("in 2"), "No time is made up: \(stormCard.label)")
+        screenshot("Storm approaching without a time, \(map)")
+        try await putStorm(server, .due)
+        try await expectCard("Storm heading for you", "Any minute now")
+        screenshot("Storm due, \(map)")
+        try await putStorm(server, .overhead)
+        try await expectCard("Storm over you", "Lightning can strike anywhere around it")
+        screenshot("Storm overhead, \(map)")
+        try await putStorm(server, .passing)
+        try await expectCard("Storm moving away", "About 4 km north of you now")
+        screenshot("Storm moving away, \(map)")
+        for (outcome, title) in [("turned_away", "Storm no longer heading for you"), ("died", "The storm has faded"),
+                                 ("passed", "The storm has passed")] {
+            try await putStorm(server, .ended(outcome, title))
+            try await expectCard(title, "Lightning can still strike nearby")
+            screenshot("Storm ended, \(outcome), \(map)")
+        }
+        XCTAssertTrue(stormCard.waitForNonExistence(timeout: 75), "An ended storm's card goes away by itself")
+    }
+
+    /// Closed, the card stays away for that storm until it is overhead; an
+    /// old answer says that it is old.
+    @MainActor
+    func testStormCardClosesUntilTheStormIsHere() async throws {
+        let server = try await startStormCard(nativeMap: true)
+        try await putStorm(server, .approaching)
+        XCTAssertTrue(stormCard.waitForExistence(timeout: 10))
+        tap("stormProximity.close")
+        XCTAssertTrue(stormCard.waitForNonExistence(timeout: 5), "Closed")
+        try await putStorm(server, .beside)
+        XCTAssertFalse(stormCard.waitForExistence(timeout: 4), "It stays closed for this storm")
+        try await putStorm(server, .overhead)
+        try await expectCard("Storm over you")
+        tap("stormProximity.close")
+        XCTAssertTrue(stormCard.waitForNonExistence(timeout: 5))
+
+        try await putStorm(server, nil)
+        try await Task.sleep(for: .seconds(3))
+        var old = StormFixture.approaching
+        old.fields["seen"] = 16 * 60
+        try await putStorm(server, old)
+        try await expectCard("Storm heading for you", "No recent update")
+        screenshot("Storm out of date")
+        try await putStorm(server, nil)
+        XCTAssertTrue(stormCard.waitForNonExistence(timeout: 10), "No storm any more")
+    }
+
+    /// Dark, and at the largest text: the card keeps to its place, and the
+    /// details scroll to their end.
+    @MainActor
+    func testStormCardInDarkAndLargeText() async throws {
+        XCUIDevice.shared.appearance = .dark
+        addTeardownBlock { @MainActor in XCUIDevice.shared.appearance = .light }
+        let server = try await startStormCard(nativeMap: true)
+        try await putStorm(server, .approaching)
+        XCTAssertTrue(stormCard.waitForExistence(timeout: 10))
+        screenshot("Storm approaching, dark")
+        stormCard.tap()
+        XCTAssertTrue(app.navigationBars["Storm Proximity"].waitForExistence(timeout: 5))
+        screenshot("Storm details, dark")
+
+        app.terminate()
+        app.launchArguments += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
+        app.launch()
+        XCTAssertTrue(stormCard.waitForExistence(timeout: 20))
+        for control in ["map.logo", "map.stormLog", "map.layers", "map.settings"] {
+            XCTAssertFalse(stormCard.frame.intersects(app.buttons[control].frame), "The card is over \(control)")
+        }
+        screenshot("Storm approaching, largest text")
+        // An iPad turns; a phone's map stays upright.
+        XCUIDevice.shared.orientation = .landscapeLeft
+        try await Task.sleep(for: .seconds(1))
+        screenshot("Storm approaching, largest text, on its side")
+        XCUIDevice.shared.orientation = .portrait
+        try await Task.sleep(for: .seconds(1))
+        stormCard.tap()
+        XCTAssertTrue(app.navigationBars["Storm Proximity"].waitForExistence(timeout: 5))
+        screenshot("Storm details, largest text")
+        let official = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'meteocool is not an official warning service'")).firstMatch
+        for _ in 0 ..< 8 where !(official.exists && official.isHittable) { app.swipeUp() }
+        XCTAssertTrue(official.isHittable, "The details scroll to their last line")
+        screenshot("Storm details, largest text, the end")
+    }
+
+    /// A state for the recorder (`/storm-fixture`), its times counted from now.
+    private struct StormFixture {
+        var fields: [String: Any]
+
+        init(_ phase: String, _ title: String, _ detail: String, over: Bool = true, _ more: [String: Any] = [:]) {
+            fields = ["phase": phase, "over": over, "headline": ["title": title, "detail": detail]].merging(more) { $1 }
+        }
+
+        static let measured: [String: Any] = ["top": 11.4, "hail": true, "strikes": 14]
+        /// Twenty seconds over, so that it reads 12 while a test looks.
+        static let approaching = StormFixture("approaching", "Storm heading for you", "Expected around {at:arrival}",
+                                              measured.merging(["arrivesIn": 740, "away": 9]) { $1 })
+        static let beside = StormFixture("approaching", "Storm passing nearby", "Passes about 3 km north of you around {at:arrival}", over: false,
+                                         ["arrivesIn": 920, "away": 12, "km": 3, "side": "n", "strikes": 0])
+        static let distant = StormFixture("approaching", "Storm heading for you", "More than 20 minutes away", ["strikes": 0])
+        static let due = StormFixture("approaching", "Storm heading for you", "Any minute now", ["arrivesIn": 60, "away": 1, "strikes": 3])
+        static let overhead = StormFixture("overhead", "Storm over you", "Lightning can strike anywhere around it",
+                                           measured.merging(["away": 0]) { $1 })
+        static let passing = StormFixture("passing", "Storm moving away", "About 4 km north of you now", ["away": 4, "side": "n", "strikes": 6])
+        static func ended(_ outcome: String, _ title: String) -> StormFixture {
+            StormFixture("ended", title, "Lightning can still strike nearby", ["outcome": outcome, "strikes": 1])
+        }
+    }
+
+    private func putStorm(_ server: URL, _ storm: StormFixture?) async throws {
+        var request = URLRequest(url: server.appendingPathComponent("storm-fixture"))
+        request.httpMethod = "PUT"
+        request.httpBody = try storm.map { try JSONSerialization.data(withJSONObject: $0.fields) } ?? Data("null".utf8)
+        let (_, response) = try await URLSession.shared.data(for: request)
+        XCTAssertEqual((response as? HTTPURLResponse)?.statusCode, 200)
+    }
+
+    /// Relaunches with the mode on, asking the recorder every second.
+    @MainActor
+    private func startStormCard(nativeMap: Bool) async throws -> URL {
+        app.launchArguments += ["-pushNotification", "YES", "-stormProximityEnabled", "YES"]
+        return try await startStormLogRecorder(nativeMap: nativeMap, environment: ["MC_STORM_POLL": "1"])
+    }
+
+    /// Waits for the card to say all of `texts`, as VoiceOver reads it.
+    @MainActor
+    private func expectCard(_ texts: String..., file: StaticString = #filePath, line: UInt = #line) async throws {
+        XCTAssertTrue(stormCard.waitForExistence(timeout: 10), "No card for: \(texts)", file: file, line: line)
+        let card = stormCard
+        let said = waitUntil(timeout: 10) { card.exists && texts.allSatisfy { card.label.contains($0) } }
+        XCTAssertTrue(said, "\(texts) in: \(card.exists ? card.label : "no card")", file: file, line: line)
+    }
+
+    /// The mode's switch in Settings, scrolled to.
+    private func stormProximitySwitch() -> XCUIElement {
+        let toggle = app.switches["Storm Proximity"]
+        let table = app.tables.firstMatch
+        XCTAssertTrue(table.waitForExistence(timeout: 10))
+        for _ in 0 ..< 6 where !(toggle.exists && toggle.isHittable) { table.swipeUp(velocity: .slow) }
+        XCTAssertTrue(toggle.exists, "Settings has no Storm Proximity switch")
+        return toggle
+    }
+
+    private func recorded(_ server: URL) async throws -> [[String: Any]] {
+        let (data, _) = try await URLSession.shared.data(from: server.appendingPathComponent("requests"))
+        return (try JSONSerialization.jsonObject(with: data) as? [String: Any])?["requests"] as? [[String: Any]] ?? []
+    }
+
+    /// How often the backend was asked for the storm.
+    private func stormRequests(_ server: URL) async throws -> Int {
+        try await recorded(server).filter { $0["path"] as? String == "/v3/mobile/storm" }.count
+    }
+
+    /// The last body posted to `path`, once it is as wanted.
+    private func waitForBody(_ server: URL, _ path: String, _ wanted: ([String: Any]) -> Bool) async throws -> [String: Any]? {
+        for _ in 0 ..< 60 {
+            let last = try await recorded(server).last { $0["path"] as? String == path }?["body"] as? [String: Any]
+            if let last, wanted(last) { return last }
+            try await Task.sleep(for: .milliseconds(250))
+        }
+        return nil
+    }
+
     /// Relaunches against the loopback recorder, its log full again, past
     /// onboarding: on the web map, or on the native map, which skips it.
     @MainActor
-    private func startStormLogRecorder(nativeMap: Bool = false) async throws -> URL {
-        // Another recorder may hold the usual port: `TEST_RUNNER_MC_RECORDER_PORT` names this one's.
-        let port = ProcessInfo.processInfo.environment["MC_RECORDER_PORT"] ?? "18765"
-        let server = URL(string: "http://127.0.0.1:\(port)/")!
+    private func startStormLogRecorder(nativeMap: Bool = false, environment: [String: String] = [:]) async throws -> URL {
+        let server = recorder
         do { _ = try await URLSession.shared.data(from: server.appendingPathComponent("map/recover")) }
         catch { throw XCTSkip("Start node tests/mobile-api-recorder.mjs") }
         try await resetRecorder(server)
         app.terminate()
         if nativeMap {
             app.launchArguments.append("--native-map")
-            app.launchEnvironment = ["MC_TEST_API_URL": server.absoluteString]
+            app.launchEnvironment = environment.merging(["MC_TEST_API_URL": server.absoluteString]) { $1 }
             app.launch()
         } else {
-            app.launchEnvironment = ["MC_TEST_API_URL": server.absoluteString, "MC_TEST_MAP": "1"]
+            app.launchEnvironment = environment.merging(["MC_TEST_API_URL": server.absoluteString, "MC_TEST_MAP": "1"]) { $1 }
             app.launch()
             completeOnboardingWithoutPermissions()
         }
         return server
+    }
+
+    /// Another recorder may hold the usual port: `TEST_RUNNER_MC_RECORDER_PORT` names this one's.
+    private var recorder: URL {
+        URL(string: "http://127.0.0.1:\(ProcessInfo.processInfo.environment["MC_RECORDER_PORT"] ?? "18765")/")!
     }
 
     private func resetRecorder(_ server: URL) async throws {

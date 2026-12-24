@@ -214,6 +214,23 @@ function radarPreview() {
     chunk('IHDR', header), chunk('IDAT', deflateSync(Buffer.concat(rows))), chunk('IEND', Buffer.alloc(0))]);
 }
 
+// The storm heading for the phone (/v3/mobile/storm): none, until a test puts
+// one with PUT /storm-fixture, a state as the backend answers it but for its
+// times, which count from now. `arrivesIn` is seconds until it arrives, fixed
+// when it is put, so that it counts down; `seen` is how many seconds ago the
+// radar saw it, at every answer. Synthetic, like everything here.
+let stormFixture = null;
+function stormApproach() {
+  if (!stormFixture) return { storm: null };
+  const { arrivesIn, seen, putAt, ...storm } = stormFixture;
+  const at = arrivesIn == null ? null : putAt + arrivesIn;
+  return { storm: {
+    outcome: null, away: null, km: null, side: null, top: null, hail: null, strikes: null, ...storm, at,
+    observed: Math.floor(Date.now() / 1000) - (seen ?? 240),
+    headline: { ...storm.headline, times: at == null ? {} : { arrival: at } },
+  } };
+}
+
 http.createServer(async (request, response) => {
   response.setHeader('Content-Type', 'application/json');
   const path = request.url.split('?')[0];
@@ -244,6 +261,29 @@ http.createServer(async (request, response) => {
       response.end('{"success":true,"message":"3 entries deleted"}');
     } else {
       response.end(JSON.stringify(stormLog()));
+    }
+    return;
+  }
+  if (path === '/v3/mobile/storm' && request.method === 'GET') {
+    const token = request.headers['x-push-token'];
+    if (!token) {
+      response.writeHead(400).end('{"success":false}');
+      return;
+    }
+    requests.push({ path, method: request.method });
+    response.setHeader('Cache-Control', 'no-store');
+    response.end(JSON.stringify(token === 'a'.repeat(64) ? stormApproach() : { storm: null }));
+    return;
+  }
+  if (path === '/storm-fixture' && request.method === 'PUT') {
+    try {
+      let data = '';
+      for await (const chunk of request) data += chunk;
+      const storm = JSON.parse(data);
+      stormFixture = storm && { ...storm, putAt: Math.floor(Date.now() / 1000) };
+      response.end('{"success":true}');
+    } catch {
+      response.writeHead(400).end('{"success":false}');
     }
     return;
   }
@@ -329,10 +369,11 @@ http.createServer(async (request, response) => {
     requests.length = 0;
     registered = false;
     stormLogWiped = false;
+    stormFixture = null;
     response.end('{"success":true}');
     return;
   }
-  if (request.method !== 'POST' || !['/post_location', '/unregister', '/clear_notification', '/v3/mobile/live_activity'].includes(request.url)) {
+  if (request.method !== 'POST' || !['/post_location', '/unregister', '/clear_notification', '/v3/mobile/live_activity', '/v3/mobile/storm_activity'].includes(request.url)) {
     response.writeHead(404).end('{"success":false}');
     return;
   }

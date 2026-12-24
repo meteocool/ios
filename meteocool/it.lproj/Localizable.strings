@@ -417,3 +417,37 @@
 /* On a rain notification: opens the app. */
 "Open" = "Apri";
 "Enable Push Notifications" = "Attiva le notifiche push";
+
+/* The storm heading for the phone: the storm Live Activity and the card over the map.
+   The app and RainActivity have the same words. */
+"storm_proximity_title_heading" = "Temporale in arrivo verso di te";
+"storm_proximity_title_near" = "Un temporale passa vicino";
+"storm_proximity_title_overhead" = "Temporale sopra di te";
+"storm_proximity_title_passing" = "Il temporale si allontana";
+"storm_proximity_title_passed" = "Il temporale è passato";
+"storm_proximity_title_turned_away" = "Il temporale non viene più da te";
+"storm_proximity_title_died" = "Il temporale si è dissolto";
+"storm_proximity_any_minute" = "Da un momento all’altro";
+"storm_proximity_soon" = "A breve";
+"storm_proximity_now" = "Adesso";
+"storm_proximity_away" = "A circa %@ km";
+"storm_proximity_top" = "Sommità %@ km";
+"storm_proximity_hail" = "Grandine";
+"storm_proximity_strikes" = "Fulmini entro 10 km, ultimi 10 min: %@";
+"storm_proximity_stale" = "Nessun dato recente";
+"storm_proximity_disclaimer" = "Stima radar, non un’allerta ufficiale";
+
+/* The card over the map, its details, and the page that turns the mode on: the app's alone. */
+"storm_proximity_name" = "Temporale vicino";
+"storm_proximity_hint" = "Mostra di più sul temporale";
+"storm_proximity_note_estimate" = "Questa è una stima basata sul radar. I temporali accelerano, rallentano e cambiano direzione, quindi l’orario può essere sbagliato di 10 minuti, a volte di più.";
+"storm_proximity_note_fades" = "Circa un temporale su tre si dissolve prima di arrivare.";
+"storm_proximity_note_official" = "meteocool non è un servizio di allerta ufficiale. In caso di maltempo pericoloso, segui le allerte del tuo servizio meteorologico nazionale.";
+"storm_proximity_onboarding_message" = "Quando un temporale viene verso di te, meteocool fa il conto alla rovescia fino al suo arrivo, sulla mappa e nel blocco schermo.";
+"storm_proximity_onboarding_shows_title" = "Il temporale a colpo d’occhio";
+"storm_proximity_onboarding_shows_text" = "Quando arriva, quanto si avvicina, la sua altezza e la grandine dove vengono misurate, e i fulmini entro 10 km.";
+"storm_proximity_onboarding_pocket_title" = "Anche in tasca";
+"storm_proximity_onboarding_pocket_text" = "Richiede gli avvisi pioggia attivi. Per seguirti con l’app chiusa, richiede anche la posizione sempre consentita.";
+"storm_proximity_onboarding_server_title" = "Cosa conserva il server";
+"storm_proximity_onboarding_server_text" = "Gli avvisi pioggia inviano già la tua posizione al server meteocool, che la confronta con i temporali intorno a te. Il server conserva quale temporale viene verso di te fino a circa un’ora dopo la sua fine. Disattivando la funzione, questo dato viene eliminato.";
+"storm_proximity_onboarding_estimate_title" = "Una stima, non un’allerta";
