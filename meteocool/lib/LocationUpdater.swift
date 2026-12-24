@@ -31,6 +31,13 @@ import CoreLocation
     private var lastPostedLocation: CLLocation?
     /// A forced refresh found no APNs token yet (`refreshNotificationRegistration`).
     private var forcePending = false
+    /// A registration refresh asked Core Location for a fresh fix.
+    private var pendingRegistrationLocation = false
+    /// Tracks queued/in-flight registration posts so stationary fixes do not spam duplicates
+    /// and newer queued posts suppress stale expired-fix retries and fingerprint writes.
+    private var inFlightFingerprint: String?
+    private var latestQueuedFingerprint: String?
+    private var postGeneration = 0
     private var postTask: Task<Void, Never>?
 
     /// default accuracy for monitoring significant location changes
@@ -77,6 +84,7 @@ import CoreLocation
         if granted {
             startAccurateLocationUpdates()
         } else {
+            pendingRegistrationLocation = false
             locationManager.stopUpdatingLocation()
             lastPostedLocation = nil
             userDefaults?.set(false, forKey: "autoZoom")
@@ -106,7 +114,10 @@ import CoreLocation
     /// unless `force`d: every launch and wake asks.
     func refreshNotificationRegistration(force: Bool = false) {
         updateBackgroundMonitoring()
-        guard SharedNotificationManager.canRegister else { return }
+        guard SharedNotificationManager.canRegister else {
+            pendingRegistrationLocation = false
+            return
+        }
         let force = force || forcePending
         if !force, registrationIsCurrent { return }
         // Before APNs hands this launch its token nothing can be posted:
@@ -114,9 +125,11 @@ import CoreLocation
         // the fix asked for here.
         forcePending = force && SharedNotificationManager.getToken() == nil
         if let location = getCurrentLocation() {
+            pendingRegistrationLocation = false
             postLocation(location: location, pressure: -1)
         } else if authorizationStatus == .authorizedAlways || authorizationStatus == .authorizedWhenInUse {
             // The fix asked for is posted, though the phone has not moved since the last.
+            pendingRegistrationLocation = true
             lastPostedLocation = nil
             locationManager.requestLocation()
         }
@@ -228,13 +241,25 @@ import CoreLocation
         if authorizationStatus == .authorizedAlways || authorizationStatus == .authorizedWhenInUse,
            let location = locations.last, location.horizontalAccuracy >= 0,
            abs(location.timestamp.timeIntervalSinceNow) < 300 {
-            if SharedNotificationManager.canRegister,
-               RegistrationRules.shouldPost(location, after: lastPostedLocation, background: background) {
-                // Before the post, which may run at once and forget an unsent fix.
-                self.lastPostedLocation = location
-                // take pressure measurement and send json request
-                pressure.getPressure(completion: {
-                    pressure in self.postLocationDeferred(location: location, pressure: pressure)  })
+            pendingRegistrationLocation = false
+            if SharedNotificationManager.canRegister {
+                let shouldPost = RegistrationRules.shouldPost(location, after: lastPostedLocation, background: background)
+                let syncOnly: Bool
+                if shouldPost {
+                    syncOnly = false
+                } else {
+                    let fingerprint = currentFingerprint
+                    let alreadyPending = fingerprint != nil
+                        && (fingerprint == inFlightFingerprint || fingerprint == latestQueuedFingerprint)
+                    syncOnly = !registrationIsCurrent && !alreadyPending
+                }
+                if shouldPost || syncOnly {
+                    // Before the post, which may run at once and forget an unsent fix.
+                    self.lastPostedLocation = location
+                    // take pressure measurement and send json request
+                    pressure.getPressure(completion: {
+                        pressure in self.postLocationDeferred(location: location, pressure: pressure, syncOnly: syncOnly) })
+                }
             }
 
             UserDefaults.init(suiteName: "group.org.frcy.app.meteocool")?.setValue(location.coordinate.latitude, forKey: "lat")
@@ -258,14 +283,20 @@ import CoreLocation
 
     func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
         NSLog("CLLocationManager error: \(error)")
+        if pendingRegistrationLocation {
+            pendingRegistrationLocation = false
+            guard SharedNotificationManager.canRegister else { return }
+            recordRegistration(nil)
+            SharedNotificationManager.registrationSyncFailed()
+        }
     }
 
     // interface methods to the backend
-    func postLocationDeferred(location: CLLocation, pressure: Float) {
-        postLocation(location: location, pressure: pressure)
+    func postLocationDeferred(location: CLLocation, pressure: Float, syncOnly: Bool = false) {
+        postLocation(location: location, pressure: pressure, syncOnly: syncOnly)
     }
 
-    func postLocation(location: CLLocation, pressure: Float) {
+    func postLocation(location: CLLocation, pressure: Float, syncOnly: Bool = false) {
         guard SharedNotificationManager.canRegister,
               authorizationStatus == .authorizedAlways || authorizationStatus == .authorizedWhenInUse,
               location.horizontalAccuracy >= 0,
@@ -292,11 +323,24 @@ import CoreLocation
 
         let origin = NetworkHelper.apiURL
         let fingerprint = RegistrationRules.fingerprint(settings, origin: origin)
+        if syncOnly,
+           registrationIsCurrent || (fingerprint != nil && (fingerprint == inFlightFingerprint || fingerprint == latestQueuedFingerprint)) {
+            return
+        }
         // The backend holds this registration already: only its fix is new.
         let known = fingerprint != nil && fingerprint == userDefaults?.string(forKey: RegistrationRules.fingerprintKey)
         guard let request = NetworkHelper.createJSONPostRequest(dst: origin.appendingPathComponent("post_location").absoluteString, dictionary: locationDict) else {
             return
         }
+
+        // Clear synchronously before queueing so a rapid revert (e.g. 1 -> 4 -> 1)
+        // while an earlier request is in flight does not see the stale fingerprint
+        // and skip posting the reverted value.
+        if !known { recordRegistration(nil) }
+
+        postGeneration += 1
+        let generation = postGeneration
+        latestQueuedFingerprint = fingerprint
 
         let previous = postTask
         postTask = Task {
@@ -305,18 +349,40 @@ import CoreLocation
             // switch registers with the new API on its own.
             guard SharedNotificationManager.canRegister,
                   SharedNotificationManager.getToken() == tokenValue,
-                  NetworkHelper.apiURL == origin,
-                  abs(location.timestamp.timeIntervalSinceNow) < 300 else { return }
+                  NetworkHelper.apiURL == origin else {
+                if self.postGeneration == generation { self.latestQueuedFingerprint = nil }
+                return
+            }
+            if syncOnly && self.registrationIsCurrent {
+                if self.postGeneration == generation { self.latestQueuedFingerprint = nil }
+                return
+            }
+            guard abs(location.timestamp.timeIntervalSinceNow) < 300 else {
+                if self.postGeneration == generation {
+                    self.latestQueuedFingerprint = nil
+                    if !known && !self.pendingRegistrationLocation && !self.registrationIsCurrent {
+                        self.refreshNotificationRegistration()
+                    }
+                }
+                return
+            }
+            self.inFlightFingerprint = fingerprint
             SharedNotificationManager.registrationWillBegin(origin: origin)
             do {
                 let (data, response) = try await URLSession.meteocool.data(for: request)
                 let success = NetworkHelper.checkResponse(data: data, response: response, error: nil) != nil
                 if !success { self.lastPostedLocation = nil }
-                self.recordRegistration(success ? fingerprint : nil)
+                if self.inFlightFingerprint == fingerprint { self.inFlightFingerprint = nil }
+                if self.postGeneration == generation { self.latestQueuedFingerprint = nil }
+                if !success || self.postGeneration == generation || self.latestQueuedFingerprint == fingerprint {
+                    self.recordRegistration(success ? fingerprint : nil)
+                }
                 SharedNotificationManager.registrationFinished(success: success, origin: origin, token: tokenValue, at: location.coordinate,
                                                                known: known)
             } catch {
                 self.lastPostedLocation = nil
+                if self.inFlightFingerprint == fingerprint { self.inFlightFingerprint = nil }
+                if self.postGeneration == generation { self.latestQueuedFingerprint = nil }
                 self.recordRegistration(nil)
                 SharedNotificationManager.registrationFinished(success: false, origin: origin, token: tokenValue, at: location.coordinate,
                                                                known: known)
@@ -360,14 +426,19 @@ import CoreLocation
             ] as [String: Any]
     }
 
-    /// Whether the backend holds the registration that would be posted now.
+    /// Fingerprint for the registration that would be posted now.
     /// Before APNs hands this launch its token, the stored one stands in:
     /// it is the same unless APNs changed it, and `setToken` posts then.
+    private var currentFingerprint: String? {
+        guard let token = SharedNotificationManager.getToken() ?? userDefaults?.string(forKey: "pushToken") else { return nil }
+        return RegistrationRules.fingerprint(registrationSettings(token: token), origin: NetworkHelper.apiURL)
+    }
+
+    /// Whether the backend holds the registration that would be posted now.
     private var registrationIsCurrent: Bool {
-        guard let token = SharedNotificationManager.getToken() ?? userDefaults?.string(forKey: "pushToken") else { return false }
-        return RegistrationRules.isCurrent(RegistrationRules.fingerprint(registrationSettings(token: token), origin: NetworkHelper.apiURL),
-                                           stored: userDefaults?.string(forKey: RegistrationRules.fingerprintKey),
-                                           at: userDefaults?.object(forKey: RegistrationRules.atKey) as? Date, now: Date())
+        RegistrationRules.isCurrent(currentFingerprint,
+                                    stored: userDefaults?.string(forKey: RegistrationRules.fingerprintKey),
+                                    at: userDefaults?.object(forKey: RegistrationRules.atKey) as? Date, now: Date())
     }
 
     /// Notes the registration the backend accepted; nil forgets it.

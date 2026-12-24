@@ -226,6 +226,12 @@ import UserNotifications
         changed()
     }
 
+    func registrationSyncFailed() {
+        guard !syncFailed else { return }
+        syncFailed = true
+        changed()
+    }
+
     func clearNotifications() {
         Task { try? await UNUserNotificationCenter.current().setBadgeCount(0) }
         UNUserNotificationCenter.current().removeAllDeliveredNotifications()

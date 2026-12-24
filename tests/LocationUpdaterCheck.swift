@@ -14,10 +14,15 @@ import CoreLocation
     func unregister() {}
     func registrationWillBegin(origin: URL) {}
     var lastKnown: Bool?
+    var allowFailure = false
+    var lastSuccess: Bool?
+    var syncFailures = 0
     func registrationFinished(success: Bool, origin: URL, token: String, at coordinate: CLLocationCoordinate2D, known: Bool = false) {
-        precondition(success)
+        if !allowFailure { precondition(success) }
+        lastSuccess = success
         lastKnown = known
     }
+    func registrationSyncFailed() { syncFailures += 1 }
 }
 @MainActor let SharedNotificationManager = NotificationState()
 @MainActor final class WidgetsStub {
@@ -64,10 +69,13 @@ final class LocationManagerSpy: CLLocationManager {
 final class DelayedTransport: URLProtocol, @unchecked Sendable {
     static let lock = NSLock()
     nonisolated(unsafe) static var count = 0
+    nonisolated(unsafe) static var nextStatusCode = 200
     static var requests: Int { lock.withLock { count } }
     nonisolated(unsafe) private static var sent: [[String: Any]] = []
     /// The `stormLog` of every request so far, in order.
     static var stormLogs: [Bool?] { lock.withLock { sent.map { $0["stormLog"] as? Bool } } }
+    /// The `intensity` of every request so far, in order.
+    static var intensities: [Int?] { lock.withLock { sent.map { $0["intensity"] as? Int } } }
     private static func body(_ request: URLRequest) -> [String: Any] {
         var data = request.httpBody ?? Data()
         if let stream = request.httpBodyStream {
@@ -82,14 +90,18 @@ final class DelayedTransport: URLProtocol, @unchecked Sendable {
     override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
     override func startLoading() {
         let body = Self.body(request)
-        Self.lock.withLock {
+        let status = Self.lock.withLock { () -> Int in
             Self.count += 1
             Self.sent.append(body)
+            let code = Self.nextStatusCode
+            Self.nextStatusCode = 200
+            return code
         }
+        let responseBody = status == 200 ? #"{"success":true}"# : #"{"success":false}"#
         DispatchQueue.global().asyncAfter(deadline: .now() + 0.5) { [self] in
-            client?.urlProtocol(self, didReceive: HTTPURLResponse(url: request.url!, statusCode: 200,
+            client?.urlProtocol(self, didReceive: HTTPURLResponse(url: request.url!, statusCode: status,
                                 httpVersion: nil, headerFields: nil)!, cacheStoragePolicy: .notAllowed)
-            client?.urlProtocol(self, didLoad: Data(#"{"success":true}"#.utf8))
+            client?.urlProtocol(self, didLoad: Data(responseBody.utf8))
             client?.urlProtocolDidFinishLoading(self)
         }
     }
@@ -240,6 +252,138 @@ final class DelayedTransport: URLProtocol, @unchecked Sendable {
         updater.carPlayConnected = false
         try await Task.sleep(for: .seconds(0.8))
         precondition(DelayedTransport.requests == posted + 8, "A fix never sent must not make the next one a repeat")
-        print("CarPlay ownership, delayed queue, storm log switch, revoked location and registration skip checks passed")
+
+        // Notification settings registration sync regressions.
+        let savedIntensity = defaults.object(forKey: "intensityValue")
+        defer { defaults.set(savedIntensity, forKey: "intensityValue") }
+        SharedNotificationManager.canRegister = true
+        SharedNotificationManager.token = String(repeating: "a", count: 64)
+        let syncBase = DelayedTransport.requests
+
+        defaults.set(1, forKey: "intensityValue")
+        manager.fix = still
+        updater.refreshNotificationRegistration(force: true)
+        try await Task.sleep(for: .seconds(0.8))
+        precondition(DelayedTransport.requests == syncBase + 1 && DelayedTransport.intensities.last == 20,
+                     "Initial registration must send 20 dBZ")
+
+        // (a) Changing intensityValue to 4 (41 dBZ) with no cached fix requests one and posts 41 dBZ when a stationary fix arrives.
+        let requestedBefore = manager.requested
+        manager.fix = nil
+        defaults.set(4, forKey: "intensityValue")
+        updater.refreshNotificationRegistration()
+        precondition(manager.requested == requestedBefore + 1, "No cached fix must request a location")
+        updater.carPlayConnected = true
+        updater.locationManager(manager, didUpdateLocations: [again()])
+        updater.carPlayConnected = false
+        try await Task.sleep(for: .seconds(0.8))
+        precondition(DelayedTransport.requests == syncBase + 2 && DelayedTransport.intensities.last == 41,
+                     "Arriving stationary fix must post updated intensity 41 dBZ")
+
+        // (b) Stationary didUpdateLocations after changing intensityValue (with lastPostedLocation set) posts 41 dBZ.
+        defaults.set(1, forKey: "intensityValue")
+        manager.fix = still
+        updater.refreshNotificationRegistration()
+        try await Task.sleep(for: .seconds(0.8))
+        precondition(DelayedTransport.requests == syncBase + 3 && DelayedTransport.intensities.last == 20,
+                     "Re-registering at intensity 1 must send 20 dBZ")
+        defaults.set(4, forKey: "intensityValue")
+        updater.locationManager(manager, didUpdateLocations: [again()])
+        try await Task.sleep(for: .seconds(0.8))
+        precondition(DelayedTransport.requests == syncBase + 4 && DelayedTransport.intensities.last == 41,
+                     "Stationary fix after changing intensityValue must post 41 dBZ even with lastPostedLocation set")
+
+        // (c) didFailWithError while pendingRegistrationLocation is set clears fingerprint and calls registrationSyncFailed().
+        precondition(defaults.string(forKey: RegistrationRules.fingerprintKey) != nil,
+                     "Registration fingerprint must be stored before failed location fetch")
+        defaults.set(1, forKey: "intensityValue")
+        manager.fix = nil
+        let syncFailuresBefore = SharedNotificationManager.syncFailures
+        let requestedBeforeFail = manager.requested
+        updater.refreshNotificationRegistration()
+        precondition(manager.requested == requestedBeforeFail + 1, "Missing fix must request a location")
+        updater.locationManager(manager, didFailWithError: CLError(.locationUnknown))
+        precondition(defaults.string(forKey: RegistrationRules.fingerprintKey) == nil,
+                     "Failed pending registration location must clear fingerprint")
+        precondition(SharedNotificationManager.syncFailures == syncFailuresBefore + 1,
+                     "Failed pending registration location must call registrationSyncFailed()")
+        updater.locationManager(manager, didFailWithError: CLError(.locationUnknown))
+        precondition(SharedNotificationManager.syncFailures == syncFailuresBefore + 1,
+                     "Non-pending location error must not call registrationSyncFailed() again")
+
+        // (d) Changing intensityValue 1 -> 4 (HTTP 500) then reverting 4 -> 1 still posts 20 dBZ.
+        manager.fix = still
+        defaults.set(1, forKey: "intensityValue")
+        updater.refreshNotificationRegistration()
+        try await Task.sleep(for: .seconds(0.8))
+        precondition(DelayedTransport.requests == syncBase + 5 && DelayedTransport.intensities.last == 20,
+                     "Baseline registration at 20 dBZ must succeed")
+        SharedNotificationManager.allowFailure = true
+        DelayedTransport.lock.withLock { DelayedTransport.nextStatusCode = 500 }
+        defaults.set(4, forKey: "intensityValue")
+        updater.refreshNotificationRegistration()
+        try await Task.sleep(for: .seconds(0.8))
+        SharedNotificationManager.allowFailure = false
+        precondition(DelayedTransport.requests == syncBase + 6 && DelayedTransport.intensities.last == 41,
+                     "Failed update must have attempted 41 dBZ")
+        precondition(SharedNotificationManager.lastSuccess == false, "HTTP 500 must report failure")
+        precondition(defaults.string(forKey: RegistrationRules.fingerprintKey) == nil,
+                     "Failed update must leave fingerprint cleared")
+        defaults.set(1, forKey: "intensityValue")
+        updater.refreshNotificationRegistration()
+        try await Task.sleep(for: .seconds(0.8))
+        precondition(DelayedTransport.requests == syncBase + 7 && DelayedTransport.intensities.last == 20,
+                     "Reverting intensityValue 4 -> 1 after failed 1 -> 4 must still post 20 dBZ")
+
+        // (e) Rapid 1 -> 4 -> 1 revert while T0 is in flight must still send 20 dBZ last.
+        let revertBase = DelayedTransport.requests
+        updater.postLocation(location: again(), pressure: -1) // T0 (20 dBZ) in flight
+        defaults.set(4, forKey: "intensityValue")
+        updater.refreshNotificationRegistration() // T1 (41 dBZ) queued behind T0
+        defaults.set(1, forKey: "intensityValue")
+        updater.refreshNotificationRegistration() // T2 (20 dBZ) queued behind T1
+        try await Task.sleep(for: .seconds(2.1))
+        precondition(DelayedTransport.requests == revertBase + 3,
+                     "Rapid 1 -> 4 -> 1 revert while T0 is in flight must queue all 3 posts")
+        precondition(DelayedTransport.intensities.suffix(3) == [20, 41, 20],
+                     "Rapid 1 -> 4 -> 1 revert must finish with 20 dBZ")
+
+        // (f) Duplicate stationary fixes during an in-flight !registrationIsCurrent post must not flood post_location.
+        let dupBase = DelayedTransport.requests
+        updater.postLocation(location: again(), pressure: -1) // T1 (20 dBZ) in flight
+        defaults.set(4, forKey: "intensityValue")
+        for _ in 0..<5 {
+            updater.locationManager(manager, didUpdateLocations: [again()])
+        }
+        try await Task.sleep(for: .seconds(1.5))
+        precondition(DelayedTransport.requests == dupBase + 2 && DelayedTransport.intensities.suffix(2) == [20, 41],
+                     "Stationary fixes while a settings sync is already queued/in flight must not duplicate post_location")
+
+        // (g) didFailWithError after canRegister becomes false must not report a sync failure.
+        defaults.set(1, forKey: "intensityValue")
+        manager.fix = nil
+        let failuresBeforeDisabled = SharedNotificationManager.syncFailures
+        updater.refreshNotificationRegistration()
+        SharedNotificationManager.canRegister = false
+        updater.locationManager(manager, didFailWithError: CLError(.locationUnknown))
+        precondition(SharedNotificationManager.syncFailures == failuresBeforeDisabled,
+                     "Location failure after alerts are disabled must not call registrationSyncFailed()")
+        SharedNotificationManager.canRegister = true
+
+        // (h) Expired-fix retry must be skipped when a newer post T2 is already queued.
+        let expBase = DelayedTransport.requests
+        let reqBeforeExp = manager.requested
+        manager.fix = nil
+        updater.postLocation(location: fix(age: 0), pressure: -1) // T0 (20 dBZ) in flight
+        defaults.set(4, forKey: "intensityValue")
+        updater.postLocation(location: fix(age: 299.8), pressure: -1) // T1 expires behind T0
+        updater.postLocation(location: fix(age: 0), pressure: -1) // T2 newer fresh post
+        try await Task.sleep(for: .seconds(1.6))
+        precondition(manager.requested == reqBeforeExp,
+                     "Expired fix behind a newer queued post must not request a location")
+        precondition(DelayedTransport.requests == expBase + 2 && DelayedTransport.intensities.last == 41,
+                     "Newer queued post must still send 41 dBZ after skipping expired work")
+
+        print("CarPlay ownership, delayed queue, storm log switch, revoked location, registration skip and settings sync checks passed")
     }
 }

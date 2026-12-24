@@ -226,6 +226,19 @@ class SettingsViewController: UIViewController, UITableViewDelegate, UITableView
         stepperSliderCellTime?.setNeedsLayout()
     }
 
+    override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
+        guard userDefaults?.bool(forKey: "pushNotification") == true else { return }
+        if thresholdSliderLoad, stepperSliderCellThreshold.window != nil,
+           Int(stepperSliderCellThreshold.slider.value.rounded()) != userDefaults?.integer(forKey: "intensityValue") {
+            sliderCommitted(stepperSliderCellThreshold.slider)
+        }
+        if timeSliderLoad, stepperSliderCellTime.window != nil,
+           Int(stepperSliderCellTime.slider.value.rounded()) != userDefaults?.integer(forKey: "timeBeforeValue") {
+            sliderCommitted(stepperSliderCellTime.slider)
+        }
+    }
+
     //Return Back with Done
     @IBAction func doneSettings(_ sender: Any){
         self.dismiss(animated: true,completion:nil)
@@ -326,15 +339,10 @@ class SettingsViewController: UIViewController, UITableViewDelegate, UITableView
                     configure(stepperSliderViewThreshold, steps: intensity.count)
                     stepperSliderViewThreshold.tag = 5
                     stepperSliderViewThreshold.accessibilityLabel = dataPushNotification[indexPath.row]
-                    stepperSliderViewThreshold.value = Float(userDefaults?.integer(forKey: "intensityValue") ?? 1)
-                    
                     stepperSliderCellThreshold.stepperSliderInfoLabel.text = dataPushNotification[indexPath.row]
-                    stepperSliderCellThreshold.stepperSliderValueLabel.text = intensity[(userDefaults?.integer(forKey: "intensityValue"))!]
-                    
-                    stepperSliderViewThreshold.accessibilityValue = stepperSliderCellThreshold.stepperSliderValueLabel.text
-                    
                     thresholdSliderLoad = true
                 }
+                syncThresholdSlider()
                 return stepperSliderCellThreshold
             case 2: //Time before
                 if !timeSliderLoad{
@@ -343,15 +351,10 @@ class SettingsViewController: UIViewController, UITableViewDelegate, UITableView
                     configure(stepperSliderViewTime, steps: 9)
                     stepperSliderViewTime.tag = 9
                     stepperSliderViewTime.accessibilityLabel = dataPushNotification[indexPath.row]
-                    stepperSliderViewTime.value = Float(userDefaults?.integer(forKey: "timeBeforeValue") ?? 2)
-                    
                     stepperSliderCellTime.stepperSliderInfoLabel.text = dataPushNotification[indexPath.row]
-                    stepperSliderCellTime.stepperSliderValueLabel.text = String(((userDefaults?.integer(forKey: "timeBeforeValue"))!+1)*5) + " min"
-                    
-                    stepperSliderViewTime.accessibilityValue = stepperSliderCellTime.stepperSliderValueLabel.text
-                
                     timeSliderLoad = true
                 }
+                syncTimeSlider()
                 return stepperSliderCellTime
             case 3: //Mute
                 return muteCell()
@@ -594,6 +597,20 @@ class SettingsViewController: UIViewController, UITableViewDelegate, UITableView
         settingsTable.reloadData()
     }
 
+    private func syncThresholdSlider() {
+        guard thresholdSliderLoad, !stepperSliderCellThreshold.slider.isTracking else { return }
+        let index = min(max(userDefaults?.integer(forKey: "intensityValue") ?? 1, 0), intensity.count - 1)
+        stepperSliderCellThreshold.slider.value = Float(index)
+        updateSliderLabel(stepperSliderCellThreshold.slider)
+    }
+
+    private func syncTimeSlider() {
+        guard timeSliderLoad, !stepperSliderCellTime.slider.isTracking else { return }
+        let index = min(max(userDefaults?.integer(forKey: "timeBeforeValue") ?? 2, 0), 8)
+        stepperSliderCellTime.slider.value = Float(index)
+        updateSliderLabel(stepperSliderCellTime.slider)
+    }
+
     private func updateSliderLabel(_ sender: UISlider) {
         let index = Int(sender.value.rounded())
         switch sender.tag {
@@ -645,9 +662,7 @@ class SettingsViewController: UIViewController, UITableViewDelegate, UITableView
         let index = Int(sender.value)
         guard userDefaults?.integer(forKey: key) != index else { return }
         userDefaults?.set(index, forKey: key)
-        if let location = SharedLocationUpdater.getCurrentLocation() {
-            SharedLocationUpdater.postLocation(location: location, pressure: -1)
-        }
+        SharedLocationUpdater.refreshNotificationRegistration()
     }
 
     func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
@@ -670,6 +685,8 @@ class SettingsViewController: UIViewController, UITableViewDelegate, UITableView
     }
     
     @objc func reload(){
+        syncThresholdSlider()
+        syncTimeSlider()
         settingsTable.reloadData()
     }
     
