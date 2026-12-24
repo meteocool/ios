@@ -331,6 +331,37 @@
 "native_map_flash_bang_no_location" = "Þarf staðsetningu þína: kveiktu á staðsetningarhnappinum.";
 "native_map_flash_bang_show" = "Sýna á korti";
 "native_map_flash_bang_strike" = "Eldingin sem passaði";
+
+/* Ground reports: what someone says is falling where they are, beside the radar's own reading. */
+"native_map_report_title" = "Hvað fellur hér?";
+"native_map_report_nothing" = "Ekkert";
+"native_map_report_hail_size" = "Hversu stór eru stærstu höglin?";
+"native_map_report_hail_under" = "Undir 1 cm";
+"native_map_report_hail_over" = "5 cm eða meira";
+"native_map_report_hail_cm" = "%ld cm";
+"native_map_report_note_position" = "Nákvæm staðsetning þín er aðeins borin saman við veðursjána, ekki geymd. Svarið þitt er geymt með klukkustundinni og um 10 km svæði, ekki með því hver sendi það.";
+"native_map_report_note_shared" = "Aðrir gætu séð þetta á kortinu í allt að klukkustund, sem svæði, þegar nógu margir símar þar tilkynna það sama.";
+"native_map_report_sending" = "Ber saman við veðursjána…";
+"native_map_report_you" = "Þú";
+"native_map_report_radar" = "Veðursjá";
+"native_map_report_agrees" = "Þú og veðursjáin eruð sammála.";
+"native_map_report_radar_wetter" = "Veðursjáin mælir meira en nær til þín. Regn getur gufað upp á leiðinni niður og mæling er nokkurra mínútna gömul.";
+"native_map_report_radar_drier" = "Veðursjáin sér ekkert hér. Geisli hennar getur farið yfir það sem fellur úr lágum skýjum og mæling er nokkurra mínútna gömul.";
+"native_map_report_radar_nearby" = "Veðursjáin sér ekkert nákvæmlega hér en endurvarp innan 3 km. Vindur ber úrkomuna til hliðar og mæling er nokkurra mínútna gömul.";
+"native_map_report_other_kind" = "Veðursjáin telur þetta vera eitthvað annað. Hún mælir ofar og það sem nær til jarðar getur verið annað.";
+"native_map_report_strength_only" = "Veðursjáin mælir hversu ákaft það er, ekki hvað það er. Tilkynning þín bætir því við.";
+"native_map_report_no_reading" = "Engin veðursjármæling er til fyrir þennan stað núna og því ekkert til að bera saman við.";
+"native_map_report_change" = "Breyta svari";
+"native_map_report_imprecise" = "Staðsetning þín er of ónákvæm til samanburðar. Leyfðu nákvæma staðsetningu fyrir meteocool í Stillingum eða reyndu aftur eftir augnablik.";
+"native_map_report_offline" = "Engin tenging við meteocool. Tilkynningin var ekki send.";
+"native_map_report_refused" = "Ekki tókst að staðfesta þennan síma og því var tilkynningin ekki send. Reyndu aftur síðar.";
+"native_map_report_failed" = "Ekki tókst að senda tilkynninguna. Reyndu aftur síðar.";
+"native_map_report_limited" = "Þetta voru margar tilkynningar á stuttum tíma. Tími til næstu: %@.";
+"native_map_report_limited_later" = "Þetta voru margar tilkynningar á stuttum tíma. Reyndu aftur síðar.";
+"native_map_report_layer" = "Tilkynningar frá notendum";
+"native_map_report_area" = "Tilkynnt hér";
+"native_map_report_count" = "Tilkynningar: %ld";
+"native_map_report_area_note" = "Nýjasta: %@. Ekki er vitað hvar á svæðinu.";
 /* Storm log (StormLogViewController, StormLogDetailViewController) */
 "storm_log_title" = "Þrumudagbók";
 "storm_log_new" = "Ný þrumuveður";

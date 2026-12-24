@@ -36,6 +36,8 @@ xcrun swiftc meteocool/NativeMap/Maps/CloudMapRules.swift meteocool/NativeMap/Ra
 "$scratch/check-native-map-clouds"
 xcrun swiftc meteocool/NativeMap/Point/SectionRules.swift meteocool/NativeMap/Point/SectionReel.swift tests/NativeMapSectionCheck.swift -o "$scratch/check-native-map-section"
 "$scratch/check-native-map-section"
+xcrun swiftc meteocool/NativeMap/Reports/ReportRules.swift tests/GroundReportsCheck.swift -o "$scratch/check-ground-reports"
+"$scratch/check-ground-reports"
 "$scratch/check-native-map"
 xcrun swiftc meteocool/NativeMap/RadarWindow.swift meteocool/NativeMap/RadarFrames.swift meteocool/NativeMap/RadarPixels.swift meteocool/NativeMap/ColumnValues.swift meteocool/AR/Colormaps.swift meteocool/NativeMap/NativeMapLink.swift meteocool/NativeMap/Chrome/TimelinePhysics.swift tests/ArchiveCheck.swift -o "$scratch/check-archive"
 "$scratch/check-archive"

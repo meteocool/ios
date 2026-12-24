@@ -331,6 +331,37 @@
 "native_map_flash_bang_no_location" = "Are nevoie de localizare: activează butonul de localizare.";
 "native_map_flash_bang_show" = "Arată pe hartă";
 "native_map_flash_bang_strike" = "Fulgerul potrivit";
+
+/* Ground reports: what someone says is falling where they are, beside the radar's own reading. */
+"native_map_report_title" = "Ce cade aici acum?";
+"native_map_report_nothing" = "Nimic";
+"native_map_report_hail_size" = "Cât de mari sunt cele mai mari boabe de grindină?";
+"native_map_report_hail_under" = "Sub 1 cm";
+"native_map_report_hail_over" = "5 cm sau mai mult";
+"native_map_report_hail_cm" = "%ld cm";
+"native_map_report_note_position" = "Localizarea ta exactă este doar comparată cu radarul, nu este păstrată. Răspunsul tău este păstrat cu ora și o zonă de aproximativ 10 km, fără să se știe cine l-a trimis.";
+"native_map_report_note_shared" = "Ceilalți pot vedea raportul pe hartă timp de cel mult o oră, ca zonă, după ce destule telefoane raportează de acolo același lucru.";
+"native_map_report_sending" = "Se compară cu radarul…";
+"native_map_report_you" = "Tu";
+"native_map_report_radar" = "Radar";
+"native_map_report_agrees" = "Tu și radarul sunteți de acord.";
+"native_map_report_radar_wetter" = "Radarul măsoară mai mult decât ajunge la tine. Ploaia se poate evapora în cădere, iar o măsurătoare e veche de câteva minute.";
+"native_map_report_radar_drier" = "Radarul nu vede nimic aici. Fasciculul lui poate trece pe deasupra a ceea ce cade din nori joși, iar o măsurătoare e veche de câteva minute.";
+"native_map_report_radar_nearby" = "Radarul nu vede nimic chiar aici, dar vede un ecou la mai puțin de 3 km. Vântul duce în lateral ce cade, iar o măsurătoare e veche de câteva minute.";
+"native_map_report_other_kind" = "Radarul crede că e altceva. Măsoară mai sus, iar ce ajunge la sol poate fi diferit.";
+"native_map_report_strength_only" = "Radarul măsoară cât de puternic este, nu ce este. Raportul tău completează asta.";
+"native_map_report_no_reading" = "Acum nu există o măsurătoare radar pentru acest loc, deci nu e nimic de comparat.";
+"native_map_report_change" = "Schimbă răspunsul";
+"native_map_report_imprecise" = "Localizarea ta este prea aproximativă pentru comparație. Permite localizarea exactă pentru meteocool în Configurări sau încearcă din nou peste câteva clipe.";
+"native_map_report_offline" = "Nicio conexiune cu meteocool. Raportul nu a fost trimis.";
+"native_map_report_refused" = "Acest telefon nu a putut fi verificat, așa că raportul nu a fost trimis. Încearcă din nou mai târziu.";
+"native_map_report_failed" = "Raportul nu a putut fi trimis. Încearcă din nou mai târziu.";
+"native_map_report_limited" = "Au fost multe rapoarte în scurt timp. Următorul peste: %@.";
+"native_map_report_limited_later" = "Au fost multe rapoarte în scurt timp. Încearcă din nou mai târziu.";
+"native_map_report_layer" = "Rapoarte de la utilizatori";
+"native_map_report_area" = "Raportat aici";
+"native_map_report_count" = "Rapoarte: %ld";
+"native_map_report_area_note" = "Cel mai nou: %@. Nu se știe în ce loc din zonă.";
 /* Storm log (StormLogViewController, StormLogDetailViewController) */
 "storm_log_title" = "Jurnal de furtuni";
 "storm_log_new" = "Furtuni noi";

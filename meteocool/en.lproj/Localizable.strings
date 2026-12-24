@@ -330,6 +330,37 @@
 "native_map_flash_bang_no_location" = "Needs your location: turn on the location button.";
 "native_map_flash_bang_show" = "Show on Map";
 "native_map_flash_bang_strike" = "Matched strike";
+
+/* Ground reports: what someone says is falling where they are, beside the radar's own reading. */
+"native_map_report_title" = "What’s Falling Here?";
+"native_map_report_nothing" = "Nothing";
+"native_map_report_hail_size" = "How big are the largest hailstones?";
+"native_map_report_hail_under" = "Under 1 cm";
+"native_map_report_hail_over" = "5 cm or more";
+"native_map_report_hail_cm" = "%ld cm";
+"native_map_report_note_position" = "Your exact position is only compared with the radar, not kept. Your answer is kept with the hour and an area of about 10 km, not with who sent it.";
+"native_map_report_note_shared" = "Others may see it on the map for up to an hour, as an area, once enough phones there say the same.";
+"native_map_report_sending" = "Comparing with the radar…";
+"native_map_report_you" = "You";
+"native_map_report_radar" = "Radar";
+"native_map_report_agrees" = "You and the radar agree.";
+"native_map_report_radar_wetter" = "The radar measures more than reaches you. Rain can dry up on its way down, and a scan is a few minutes old.";
+"native_map_report_radar_drier" = "The radar sees nothing here. Its beam can pass over what falls from low clouds, and a scan is a few minutes old.";
+"native_map_report_radar_nearby" = "The radar sees nothing right here, but an echo within 3 km. Wind carries what falls sideways, and a scan is a few minutes old.";
+"native_map_report_other_kind" = "The radar takes it for something else. It measures higher up, and what reaches the ground can differ.";
+"native_map_report_strength_only" = "The radar measures how strong it is, not what it is. Your report fills that in.";
+"native_map_report_no_reading" = "No radar reading for this place right now, so there is nothing to compare with.";
+"native_map_report_change" = "Change Answer";
+"native_map_report_imprecise" = "Your position is too rough to compare. Allow the precise location for meteocool in Settings, or try again in a moment.";
+"native_map_report_offline" = "No connection to meteocool. The report was not sent.";
+"native_map_report_refused" = "This phone could not be verified, so the report was not sent. Try again later.";
+"native_map_report_failed" = "The report could not be sent. Try again later.";
+"native_map_report_limited" = "That was a lot of reports in a short time. Next one in: %@.";
+"native_map_report_limited_later" = "That was a lot of reports in a short time. Try again later.";
+"native_map_report_layer" = "Reports from People";
+"native_map_report_area" = "Reported Here";
+"native_map_report_count" = "Reports: %ld";
+"native_map_report_area_note" = "Newest: %@. Where in the area they were is not known.";
 /* Storm log (StormLogViewController, StormLogDetailViewController) */
 "storm_log_title" = "Storm Log";
 "storm_log_new" = "New Storms";

@@ -51,6 +51,7 @@ struct LayerSwitcherView: View {
                         toggle(CoreStrings.t("chrome.playback.cells"), .storms)
                         toggle(CoreStrings.t("chrome.playback.radar_sites"), .sites)
                         toggle(CoreStrings.t("chrome.playback.motion"), .motion)
+                        if MeteocoolEnvironment.current.hasExperimentalFeatures { toggle(ReportText.t("layer"), .reports) }
                     }
                     section(CoreStrings.t("settings.playback")) {
                         Toggle(CoreStrings.t("settings.playback_from_start"), isOn: fromStart)

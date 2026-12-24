@@ -330,6 +330,37 @@
 "native_map_flash_bang_no_location" = "Reikia tavo vietos: įjunk vietos mygtuką.";
 "native_map_flash_bang_show" = "Rodyti žemėlapyje";
 "native_map_flash_bang_strike" = "Rastas išlydis";
+
+/* Ground reports: what someone says is falling where they are, beside the radar's own reading. */
+"native_map_report_title" = "Kas čia dabar krinta?";
+"native_map_report_nothing" = "Nieko";
+"native_map_report_hail_size" = "Kokio dydžio didžiausi ledėkai?";
+"native_map_report_hail_under" = "Mažiau nei 1 cm";
+"native_map_report_hail_over" = "5 cm ar daugiau";
+"native_map_report_hail_cm" = "%ld cm";
+"native_map_report_note_position" = "Tiksli tavo vieta tik palyginama su radaru ir nesaugoma. Tavo atsakymas saugomas su valanda ir maždaug 10 km plotu, bet ne su tuo, kas jį atsiuntė.";
+"native_map_report_note_shared" = "Kiti gali tai matyti žemėlapyje iki valandos, kaip plotą, kai iš ten pakankamai telefonų praneš tą patį.";
+"native_map_report_sending" = "Lyginama su radaru…";
+"native_map_report_you" = "Tu";
+"native_map_report_radar" = "Radaras";
+"native_map_report_agrees" = "Tu ir radaras sutariate.";
+"native_map_report_radar_wetter" = "Radaras matuoja daugiau, nei pasiekia tave. Lietus gali išgaruoti krisdamas, o matavimas yra kelių minučių senumo.";
+"native_map_report_radar_drier" = "Radaras čia nieko nemato. Jo spindulys gali praeiti virš to, kas krinta iš žemų debesų, o matavimas yra kelių minučių senumo.";
+"native_map_report_radar_nearby" = "Tiesiai čia radaras nieko nemato, bet 3 km spinduliu yra aidas. Vėjas neša kritulius į šoną, o matavimas yra kelių minučių senumo.";
+"native_map_report_other_kind" = "Radaras tai laiko kuo kitu. Jis matuoja aukščiau, o žemę gali pasiekti kas kita.";
+"native_map_report_strength_only" = "Radaras matuoja, kiek stipru, o ne kas tai yra. Tavo pranešimas tai papildo.";
+"native_map_report_no_reading" = "Šiai vietai dabar nėra radaro matavimo, todėl nėra su kuo palyginti.";
+"native_map_report_change" = "Keisti atsakymą";
+"native_map_report_imprecise" = "Tavo vieta per daug netiksli palyginti. Leisk „meteocool“ tikslią vietą Nustatymuose arba po akimirkos bandyk dar kartą.";
+"native_map_report_offline" = "Nėra ryšio su „meteocool“. Pranešimas neišsiųstas.";
+"native_map_report_refused" = "Šio telefono nepavyko patvirtinti, todėl pranešimas neišsiųstas. Bandyk vėliau.";
+"native_map_report_failed" = "Pranešimo išsiųsti nepavyko. Bandyk vėliau.";
+"native_map_report_limited" = "Per trumpą laiką buvo daug pranešimų. Iki kito liko: %@.";
+"native_map_report_limited_later" = "Per trumpą laiką buvo daug pranešimų. Bandyk vėliau.";
+"native_map_report_layer" = "Žmonių pranešimai";
+"native_map_report_area" = "Pranešta čia";
+"native_map_report_count" = "Pranešimai: %ld";
+"native_map_report_area_note" = "Naujausias: %@. Kurioje ploto vietoje, nežinoma.";
 /* Storm log: list, entry, turning it on and off, sorting */
 "storm_log_title" = "Audrų dienoraštis";
 "storm_log_new" = "Naujos audros";

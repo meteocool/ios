@@ -214,6 +214,38 @@ function radarPreview() {
     chunk('IHDR', header), chunk('IDAT', deflateSync(Buffer.concat(rows))), chunk('IEND', Buffer.alloc(0))]);
 }
 
+// Ground reports (/v4/ground-reports), made up here: areas round Munich, one of
+// each size, and the radar's reading for what was sent. `/ground-reports/<how>`
+// has the next ones answered so: ok, limited, refused, failed, empty (no areas),
+// absent (a backend without them).
+let reportsAnswer = 'ok';
+function reportAreas() {
+  const newest_at = Math.floor(Date.now() / 1000) - 600;
+  const area = (south, west, size, ...answers) => ({
+    south, west, north: +(south + size).toFixed(1), east: +(west + size).toFixed(1), newest_at,
+    answers: answers.map(([falling, reports, hail_mm = null]) => ({ falling, reports, hail_mm })),
+  });
+  return { areas: reportsAnswer === 'empty' ? [] : [
+    area(48.1, 11.5, 0.1, ['hail', 3, 20], ['rain', 2]),
+    area(48.2, 11.7, 0.1, ['rain', 5]),
+    area(47.8, 11.6, 0.2, ['drizzle', 2]),
+    area(48.0, 11.2, 0.4, ['nothing', 4], ['drizzle', 2]),
+    area(48.4, 11.6, 0.4, ['snow', 3]),
+  ] };
+}
+function reportComparison({ falling, hail_mm }) {
+  const measured_at = Math.floor(Date.now() / 1000) - 250;
+  const reading = (dbz, text, kind) => ({ dbz, text, kind, measured_at });
+  if (hail_mm === 50) return { verdict: 'no_reading', radar: null };
+  return {
+    nothing: { verdict: 'radar_wetter', radar: reading(21.5, 'Light rain', 'rain') },
+    drizzle: { verdict: 'radar_drier', radar: reading(0, 'No precipitation', null) },
+    rain: { verdict: 'agrees', radar: reading(31.4, 'Moderate rain', 'rain') },
+    hail: { verdict: 'other_kind', radar: reading(48.2, 'Heavy rain', 'rain') },
+    snow: { verdict: 'strength_only', radar: reading(24.4, 'Light rain', null) },
+  }[falling];
+}
+
 http.createServer(async (request, response) => {
   response.setHeader('Content-Type', 'application/json');
   const path = request.url.split('?')[0];
@@ -245,6 +277,32 @@ http.createServer(async (request, response) => {
     } else {
       response.end(JSON.stringify(stormLog()));
     }
+    return;
+  }
+  if (path === '/v4/ground-reports' && request.method === 'GET') {
+    requests.push({ path: request.url, method: 'GET' });
+    if (reportsAnswer === 'absent') response.writeHead(404).end('{"detail":"Not Found"}');
+    else response.end(JSON.stringify(reportAreas()));
+    return;
+  }
+  if (path === '/v4/ground-reports' && request.method === 'POST') {
+    let data = '';
+    for await (const chunk of request) data += chunk;
+    let body;
+    try { body = JSON.parse(data); } catch { response.writeHead(422).end('{}'); return; }
+    // Whether it holds the token is recorded, not the token.
+    requests.push({ path: request.url, method: 'POST', body, tokenInHeaderAlone: request.headers['x-push-token'] === 'a'.repeat(64)
+      && !data.includes('a'.repeat(64)) });
+    if (reportsAnswer === 'limited') response.writeHead(429, { 'Retry-After': '290' }).end('{"detail":"too many"}');
+    else if (reportsAnswer === 'refused') response.writeHead(401).end('{"detail":"unknown token"}');
+    else if (reportsAnswer === 'failed') response.writeHead(503).end('{}');
+    else if (reportsAnswer === 'absent') response.writeHead(404).end('{"detail":"Not Found"}');
+    else response.end(JSON.stringify(reportComparison(body)));
+    return;
+  }
+  if (/^\/ground-reports\/(ok|limited|refused|failed|empty|absent)$/.test(path)) {
+    reportsAnswer = path.split('/')[2];
+    response.end('{"success":true}');
     return;
   }
   const storms = request.method === 'GET' ? stormData(path) : null;
@@ -329,6 +387,7 @@ http.createServer(async (request, response) => {
     requests.length = 0;
     registered = false;
     stormLogWiped = false;
+    reportsAnswer = 'ok';
     response.end('{"success":true}');
     return;
   }

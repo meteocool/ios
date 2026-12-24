@@ -330,6 +330,37 @@
 "native_map_flash_bang_no_location" = "Je locatie is nodig: zet de locatieknop aan.";
 "native_map_flash_bang_show" = "Toon op kaart";
 "native_map_flash_bang_strike" = "Gevonden inslag";
+
+/* Ground reports: what someone says is falling where they are, beside the radar's own reading. */
+"native_map_report_title" = "Wat valt hier nu?";
+"native_map_report_nothing" = "Niets";
+"native_map_report_hail_size" = "Hoe groot zijn de grootste hagelstenen?";
+"native_map_report_hail_under" = "Kleiner dan 1 cm";
+"native_map_report_hail_over" = "5 cm of meer";
+"native_map_report_hail_cm" = "%ld cm";
+"native_map_report_note_position" = "Je exacte locatie wordt alleen met de radar vergeleken, niet bewaard. Je antwoord wordt bewaard met het uur en een gebied van ongeveer 10 km, niet met wie het stuurde.";
+"native_map_report_note_shared" = "Anderen zien het misschien tot een uur op de kaart, als gebied, zodra genoeg telefoons daar hetzelfde melden.";
+"native_map_report_sending" = "Vergelijken met de radar…";
+"native_map_report_you" = "Jij";
+"native_map_report_radar" = "Radar";
+"native_map_report_agrees" = "Jij en de radar zijn het eens.";
+"native_map_report_radar_wetter" = "De radar meet meer dan jou bereikt. Regen kan onderweg naar beneden verdampen en een meting is een paar minuten oud.";
+"native_map_report_radar_drier" = "De radar ziet hier niets. De straal kan over neerslag uit lage wolken heen gaan en een meting is een paar minuten oud.";
+"native_map_report_radar_nearby" = "De radar ziet precies hier niets, maar wel een echo binnen 3 km. De wind voert neerslag opzij en een meting is een paar minuten oud.";
+"native_map_report_other_kind" = "De radar houdt het voor iets anders. Hij meet hoger, en wat de grond bereikt kan anders zijn.";
+"native_map_report_strength_only" = "De radar meet hoe sterk het is, niet wat het is. Jouw melding vult dat aan.";
+"native_map_report_no_reading" = "Er is nu geen radarmeting voor deze plek, dus er valt niets te vergelijken.";
+"native_map_report_change" = "Antwoord wijzigen";
+"native_map_report_imprecise" = "Je locatie is te onnauwkeurig om te vergelijken. Sta de exacte locatie voor meteocool toe in Instellingen of probeer het zo nog eens.";
+"native_map_report_offline" = "Geen verbinding met meteocool. De melding is niet verstuurd.";
+"native_map_report_refused" = "Deze telefoon kon niet worden geverifieerd, dus de melding is niet verstuurd. Probeer het later opnieuw.";
+"native_map_report_failed" = "De melding kon niet worden verstuurd. Probeer het later opnieuw.";
+"native_map_report_limited" = "Dat waren veel meldingen in korte tijd. Volgende over: %@.";
+"native_map_report_limited_later" = "Dat waren veel meldingen in korte tijd. Probeer het later opnieuw.";
+"native_map_report_layer" = "Meldingen van gebruikers";
+"native_map_report_area" = "Hier gemeld";
+"native_map_report_count" = "Meldingen: %ld";
+"native_map_report_area_note" = "Nieuwste: %@. Waar precies in het gebied is niet bekend.";
 /* Storm log: list, entry, turning it on and off, sorting */
 "storm_log_title" = "Onweerslogboek";
 "storm_log_new" = "Nieuw onweer";

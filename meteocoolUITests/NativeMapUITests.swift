@@ -1960,6 +1960,271 @@ final class NativeMapUITests: XCTestCase {
         screenshot("lightning map")
     }
 
+    /// Relaunches against the loopback recorder, past onboarding, at a held
+    /// position in Munich. The radar itself stays staging's.
+    @MainActor
+    private func launchForReports(link: String = "?latLonZ=48.14,11.58,9", production: Bool = false,
+                                  arguments: [String] = [], answering: String = "ok") async throws -> URL {
+        // Another recorder may hold the usual port: `TEST_RUNNER_MC_RECORDER_PORT` names this one's.
+        let port = ProcessInfo.processInfo.environment["MC_RECORDER_PORT"] ?? "18765"
+        let server = URL(string: "http://127.0.0.1:\(port)/")!
+        var reset = URLRequest(url: server.appendingPathComponent("requests"))
+        reset.httpMethod = "DELETE"
+        do { _ = try await URLSession.shared.data(for: reset) } catch { throw XCTSkip("Start node tests/mobile-api-recorder.mjs") }
+        _ = try await URLSession.shared.data(from: server.appendingPathComponent("ground-reports/\(answering)"))
+        app.launchEnvironment["MC_TEST_API_URL"] = server.absoluteString
+        app.launchEnvironment["MC_USER_LOCATION"] = "48.14,11.58"
+        launch(link: link, production: production, arguments: arguments)
+        waitForSeries()
+        return server
+    }
+
+    /// The ground reports requests the recorder saw, by method.
+    private func reportRequests(_ server: URL, _ method: String) async throws -> [[String: Any]] {
+        let (data, _) = try await URLSession.shared.data(from: server.appendingPathComponent("requests"))
+        let recorded = (try JSONSerialization.jsonObject(with: data) as? [String: Any])?["requests"] as? [[String: Any]] ?? []
+        return recorded.filter { ($0["path"] as? String)?.hasPrefix("/v4/ground-reports") == true && $0["method"] as? String == method }
+    }
+
+    /// One tap sends what is falling, the radar's reading comes back beside
+    /// it, and hail is asked its size.
+    @MainActor
+    func testAGroundReportIsComparedWithTheRadar() async throws {
+        let server = try await launchForReports()
+        let button = element("nativeMap.report")
+        XCTAssertTrue(button.waitForExistence(timeout: 10))
+        button.tap()
+        XCTAssertTrue(app.staticTexts["What’s Falling Here?"].waitForExistence(timeout: 5))
+        for answer in ["nothing", "drizzle", "rain", "hail", "snow"] {
+            XCTAssertTrue(app.buttons["nativeMap.report.\(answer)"].isHittable, answer)
+        }
+        assertOverTheTray("nativeMap.report.panel")
+        screenshot("ground report, asking")
+        app.buttons["nativeMap.report.rain"].tap()
+        XCTAssertTrue(app.staticTexts["You and the radar agree."].waitForExistence(timeout: 10))
+        XCTAssertTrue(element("nativeMap.report.you").label.contains("Rain"))
+        let radar = element("nativeMap.report.radar").label
+        XCTAssertTrue(radar.contains("Moderate rain") && radar.contains("31 dBZ"), radar)
+        assertOverTheTray("nativeMap.report.panel")
+        screenshot("ground report, compared")
+
+        app.buttons["nativeMap.report.change"].tap()
+        app.buttons["nativeMap.report.hail"].tap()
+        XCTAssertTrue(app.staticTexts["How big are the largest hailstones?"].waitForExistence(timeout: 5))
+        // A slip of the finger is taken back.
+        app.buttons["nativeMap.report.change"].tap()
+        XCTAssertTrue(app.buttons["nativeMap.report.rain"].waitForExistence(timeout: 5))
+        app.buttons["nativeMap.report.hail"].tap()
+        screenshot("ground report, hail's size")
+        app.buttons["nativeMap.report.hail20"].tap()
+        XCTAssertTrue(element("nativeMap.report.verdict").waitForExistence(timeout: 10))
+        XCTAssertTrue(element("nativeMap.report.you").label.contains("Hail, 2 cm"))
+        XCTAssertTrue(element("nativeMap.report.radar").label.contains("Heavy rain"))
+        assertOverTheTray("nativeMap.report.panel")
+        screenshot("ground report, another kind")
+
+        // A strength in words would name rain beside the snow.
+        app.buttons["nativeMap.report.change"].tap()
+        app.buttons["nativeMap.report.snow"].tap()
+        let verdict = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "how strong it is, not what it is")).firstMatch
+        XCTAssertTrue(verdict.waitForExistence(timeout: 10))
+        let strength = element("nativeMap.report.radar").label
+        XCTAssertTrue(strength.contains("24 dBZ") && !strength.contains("rain"), strength)
+        screenshot("ground report, the strength alone")
+
+        let sent = try await reportRequests(server, "POST")
+        XCTAssertEqual(sent.count, 3)
+        for request in sent {
+            XCTAssertEqual(request["path"] as? String, "/v4/ground-reports", "Nothing in the URL")
+            XCTAssertEqual(request["tokenInHeaderAlone"] as? Bool, true)
+        }
+        let hail = try XCTUnwrap(sent[1]["body"] as? [String: Any])
+        XCTAssertEqual(Set(hail.keys), ["lat", "lon", "accuracy", "falling", "hail_mm", "lang"])
+        XCTAssertEqual(hail["hail_mm"] as? Int, 20)
+        // The areas are asked for with no position.
+        let asked = try await reportRequests(server, "GET")
+        XCTAssertGreaterThanOrEqual(asked.count, 1)
+        XCTAssertTrue(asked.allSatisfy { $0["path"] as? String == "/v4/ground-reports" })
+
+        app.buttons["nativeMap.report.close"].firstMatch.tap()
+        XCTAssertTrue(element("nativeMap.report.panel").waitForNonExistence(timeout: 5))
+    }
+
+    /// A panel tall enough to reach the app's own controls puts them away, and brings them back.
+    @MainActor
+    func testATallReportPanelIsClearOfTheControls() async throws {
+        _ = try await launchForReports(arguments: ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"])
+        let button = element("nativeMap.report"), share = app.buttons["map.share.button"]
+        XCTAssertTrue(button.waitForExistence(timeout: 10))
+        XCTAssertTrue(share.isHittable)
+        button.tap()
+        let rain = app.buttons["nativeMap.report.rain"], close = app.buttons["nativeMap.report.close"].firstMatch
+        XCTAssertTrue(rain.waitForExistence(timeout: 5))
+        XCTAssertTrue(share.waitForNonExistence(timeout: 5))
+        XCTAssertTrue(close.isHittable)
+        screenshot("ground report, large text")
+        rain.tap()
+        XCTAssertTrue(element("nativeMap.report.verdict").waitForExistence(timeout: 10))
+        XCTAssertFalse(share.exists, "not back while the panel is up")
+        close.tap()
+        XCTAssertTrue(share.waitForExistence(timeout: 5))
+        XCTAssertTrue(button.isHittable)
+    }
+
+    /// A panel of the dock ends above the tray, once it has its height: measured too early, it spills over it.
+    @MainActor
+    private func assertOverTheTray(_ identifier: String, line: UInt = #line) {
+        let tray = element("nativeMap.player"), panel = element(identifier)
+        let deadline = Date().addingTimeInterval(3)
+        while panel.frame.maxY > tray.frame.minY, Date() < deadline { Thread.sleep(forTimeInterval: 0.2) }
+        XCTAssertLessThanOrEqual(panel.frame.maxY, tray.frame.minY, line: line)
+    }
+
+    /// What opens under the panel pushes it up to the controls, which go then.
+    @MainActor
+    func testAReportPanelPushedUpIsClearOfTheControls() async throws {
+        _ = try await launchForReports(link: "?latLonZ=48.14,11.9,9")
+        let button = element("nativeMap.report"), share = app.buttons["map.share.button"]
+        let radar = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Isen")).firstMatch
+        XCTAssertTrue(button.waitForExistence(timeout: 10))
+        XCTAssertTrue(radar.waitForExistence(timeout: 20))
+        button.tap()
+        let close = app.buttons["nativeMap.report.close"].firstMatch
+        XCTAssertTrue(close.waitForExistence(timeout: 5))
+        XCTAssertTrue(share.isHittable, "room for both")
+        radar.tap()
+        XCTAssertTrue(share.waitForNonExistence(timeout: 10))
+        XCTAssertTrue(close.isHittable)
+        screenshot("ground report, pushed up")
+        close.tap()
+        XCTAssertTrue(share.waitForExistence(timeout: 5))
+    }
+
+    /// What was not sent says why, and goes out again with one tap.
+    @MainActor
+    func testAGroundReportThatWasNotSentSaysWhy() async throws {
+        let server = try await launchForReports()
+        let button = element("nativeMap.report")
+        XCTAssertTrue(button.waitForExistence(timeout: 10))
+        button.tap()
+        let problem = element("nativeMap.report.problem")
+        for (how, words) in [("limited", "Next one in: 5 minutes"), ("refused", "could not be verified"), ("failed", "could not be sent")] {
+            _ = try await URLSession.shared.data(from: server.appendingPathComponent("ground-reports/\(how)"))
+            let again = app.buttons["nativeMap.report.retry"]
+            if again.exists { again.tap() } else { app.buttons["nativeMap.report.rain"].tap() }
+            let said = NSPredicate(format: "label CONTAINS %@", words)
+            XCTAssertTrue(app.staticTexts.matching(said).firstMatch.waitForExistence(timeout: 10), "\(how): \(problem.label)")
+            screenshot("ground report, \(how)")
+        }
+        _ = try await URLSession.shared.data(from: server.appendingPathComponent("ground-reports/ok"))
+        app.buttons["nativeMap.report.retry"].tap()
+        XCTAssertTrue(app.staticTexts["You and the radar agree."].waitForExistence(timeout: 10))
+    }
+
+    /// Others' reports as areas with a symbol each; a tap says what was
+    /// reported there, and the switch puts them away.
+    @MainActor
+    func testReportsFromPeopleAreAreasOnTheMap() async throws {
+        _ = try await launchForReports()
+        let hail = element("nativeMap.reports.hail")
+        XCTAssertTrue(hail.waitForExistence(timeout: 15))
+        XCTAssertTrue(hail.label.contains("Hail, 2 cm, Reports: 3"), hail.label)
+        screenshot("reports from people")
+        hail.tap()
+        XCTAssertTrue(element("nativeMap.report.said.hail").waitForExistence(timeout: 5))
+        XCTAssertTrue(element("nativeMap.report.said.rain").label.contains("Reports: 2"))
+        assertOverTheTray("nativeMap.report.card")
+        screenshot("reports from people, an area's card")
+        // One panel in the dock at a time.
+        element("nativeMap.report").tap()
+        XCTAssertTrue(app.buttons["nativeMap.report.rain"].waitForExistence(timeout: 5))
+        XCTAssertFalse(element("nativeMap.report.said.hail").exists)
+        element("nativeMap.flashBang").tap()
+        XCTAssertTrue(app.buttons["nativeMap.report.rain"].waitForNonExistence(timeout: 5))
+        element("nativeMap.flashBang").tap()
+
+        openLayers()
+        let toggle = app.switches["nativeMap.layers.reports"].firstMatch
+        for _ in 0 ..< 4 where !toggle.isHittable { element("nativeMap.layers").swipeUp() }
+        toggle.switches.firstMatch.tap()
+        XCTAssertTrue(waitForValue(toggle) { $0 == "0" })
+        element("nativeMap.layers.close").tap()
+        XCTAssertTrue(hail.waitForNonExistence(timeout: 5))
+        XCTAssertTrue(element("nativeMap.report").exists, "Reporting stays")
+    }
+
+    /// Neither in production, nor in a past window.
+    @MainActor
+    func testGroundReportsAreLiveAndExperimentalOnly() async throws {
+        let server = try await launchForReports(production: true)
+        XCTAssertFalse(element("nativeMap.report").exists)
+        XCTAssertFalse(element("nativeMap.reports.hail").exists)
+        openLayers()
+        XCTAssertFalse(app.switches["nativeMap.layers.reports"].exists)
+        let asked = try await reportRequests(server, "GET")
+        XCTAssertEqual(asked.count, 0, "Not even asked for")
+        _ = try await launchForReports(link: "?\(Self.pinnedWindow)&latLonZ=48.14,11.58,9")
+        XCTAssertFalse(element("nativeMap.report").exists)
+        XCTAssertFalse(element("nativeMap.reports.hail").exists)
+        XCTAssertTrue(element("nativeMap.flashBang").exists)
+    }
+
+    /// Back to Production with an area's card or the panel open: the areas,
+    /// the button and what was open go, and nothing more is asked for.
+    @MainActor
+    func testGroundReportsGoWithTheMode() async throws {
+        let server = try await launchForReports()
+        let hail = element("nativeMap.reports.hail"), button = element("nativeMap.report")
+        let card = element("nativeMap.report.card"), rain = app.buttons["nativeMap.report.rain"]
+        XCTAssertTrue(hail.waitForExistence(timeout: 15))
+        hail.tap()
+        XCTAssertTrue(card.waitForExistence(timeout: 5))
+        selectMode("Production")
+        for (name, part) in [("area", hail), ("card", card), ("button", button)] {
+            XCTAssertTrue(part.waitForNonExistence(timeout: 10), "The \(name) is gone")
+        }
+        let before = try await reportRequests(server, "GET").count
+        // Longer than the layer waits before it asks again on coming back.
+        XCUIDevice.shared.press(.home)
+        try await Task.sleep(for: .seconds(3))
+        app.activate()
+        try await Task.sleep(for: .seconds(3))
+        XCTAssertFalse(hail.exists)
+        let after = try await reportRequests(server, "GET").count
+        XCTAssertEqual(after, before, "Not asked for in Production")
+
+        selectMode("Experimental Features")
+        XCTAssertTrue(hail.waitForExistence(timeout: 15))
+        XCTAssertFalse(card.exists)
+        button.tap()
+        XCTAssertTrue(rain.waitForExistence(timeout: 5))
+        selectMode("Production")
+        XCTAssertTrue(rain.waitForNonExistence(timeout: 10), "The panel is gone")
+        XCTAssertFalse(button.exists)
+        XCTAssertFalse(hail.exists)
+        screenshot("ground reports, gone in production")
+    }
+
+    /// A backend with ground reports switched off answers 404: the map has no
+    /// areas and works on, and an answer given says it was not sent.
+    @MainActor
+    func testABackendWithoutGroundReports() async throws {
+        let server = try await launchForReports(answering: "absent")
+        let button = element("nativeMap.report")
+        XCTAssertTrue(button.waitForExistence(timeout: 10))
+        let asked = try await reportRequests(server, "GET").count
+        XCTAssertGreaterThan(asked, 0)
+        XCTAssertFalse(element("nativeMap.reports.hail").exists)
+        button.tap()
+        app.buttons["nativeMap.report.rain"].tap()
+        let said = NSPredicate(format: "label CONTAINS %@", "could not be sent")
+        XCTAssertTrue(app.staticTexts.matching(said).firstMatch.waitForExistence(timeout: 10))
+        screenshot("ground report, a backend without them")
+        button.tap()
+        XCTAssertTrue(app.buttons["nativeMap.report.retry"].waitForNonExistence(timeout: 5))
+        _ = try await URLSession.shared.data(from: server.appendingPathComponent("ground-reports/ok"))
+    }
+
     func testFlashToBangCountsTheThunder() {
         app.launchEnvironment["MC_USER_LOCATION"] = "48.14,11.58"
         launch(link: "?latLonZ=48.14,11.58,9")
@@ -2281,7 +2546,7 @@ final class NativeMapUITests: XCTestCase {
         XCTAssertFalse(app.switches["nativeMap.layers.mesocyclones"].exists)
         // Nor the lightning, which the storm key switches.
         XCTAssertFalse(app.switches["nativeMap.layers.lightning"].exists)
-        for layer in ["storms", "sites", "motion", "fromStart", "cells3d", "terrain3d"] {
+        for layer in ["storms", "sites", "motion", "reports", "fromStart", "cells3d", "terrain3d"] {
             let toggle = app.switches["nativeMap.layers.\(layer)"].firstMatch
             for _ in 0 ..< 4 where !toggle.isHittable { element("nativeMap.layers").swipeUp() }
             XCTAssertTrue(toggle.waitForExistence(timeout: 5), layer)
@@ -2736,7 +3001,7 @@ final class NativeMapUITests: XCTestCase {
         app.buttons["Done"].firstMatch.tap()
     }
 
-    /// The logbook, AR and flash to bang only in Experimental Features:
+    /// The logbook, AR, ground reports and flash to bang only in Experimental Features:
     /// hidden in production, there as soon as the mode is picked, with no
     /// restart, and gone again on the way back. The bell stays beside the
     /// logo, the logbook sits under it, and the status pill keeps clear of
@@ -2746,12 +3011,12 @@ final class NativeMapUITests: XCTestCase {
         launch(link: "?latLonZ=48.14,11.58,9", production: true)
         XCTAssertTrue(map.waitForExistence(timeout: 15))
         let logo = element("map.logo"), bell = app.buttons["map.alerts"], log = app.buttons["map.stormLog"]
-        let ar = app.buttons["map.ar"], flash = element("nativeMap.flashBang"), pill = element("nativeMap.pill")
+        let ar = app.buttons["map.ar"], flash = element("nativeMap.flashBang"), report = element("nativeMap.report"), pill = element("nativeMap.pill")
         XCTAssertTrue(bell.waitForExistence(timeout: 10))
         XCTAssertTrue(pill.waitForExistence(timeout: 15))
 
         func check(experimental: Bool, file: StaticString = #filePath, line: UInt = #line) {
-            for (name, control) in [("logbook", log), ("AR", ar), ("flash to bang", flash)] {
+            for (name, control) in [("logbook", log), ("AR", ar), ("flash to bang", flash), ("ground reports", report)] {
                 let settled = experimental ? control.waitForExistence(timeout: 10) : control.waitForNonExistence(timeout: 10)
                 XCTAssertTrue(settled, "\(name) \(experimental ? "shown" : "hidden")", file: file, line: line)
             }
@@ -2760,7 +3025,8 @@ final class NativeMapUITests: XCTestCase {
             if experimental {
                 XCTAssertGreaterThan(log.frame.minY, logo.frame.maxY, "The logbook under the logo", file: file, line: line)
                 XCTAssertLessThan(log.frame.minX, logo.frame.midX, "The logbook in the logo's column", file: file, line: line)
-                XCTAssertGreaterThanOrEqual(flash.frame.minY, log.frame.maxY, "Flash to bang under the logbook", file: file, line: line)
+                XCTAssertGreaterThanOrEqual(report.frame.minY, log.frame.maxY, "The ground report under the logbook", file: file, line: line)
+                XCTAssertGreaterThanOrEqual(flash.frame.minY, report.frame.maxY, "Flash to bang under that", file: file, line: line)
                 XCTAssertFalse(log.frame.intersects(pill.frame), "The logbook clear of the pill", file: file, line: line)
             }
             XCTAssertGreaterThanOrEqual(pill.frame.minX, bell.frame.maxX, "The pill keeps clear of the row", file: file, line: line)

@@ -331,6 +331,37 @@
 "native_map_flash_bang_no_location" = "Szüksége van a helyedre: kapcsold be a helygombot.";
 "native_map_flash_bang_show" = "Mutatás a térképen";
 "native_map_flash_bang_strike" = "Egyező villám";
+
+/* Ground reports: what someone says is falling where they are, beside the radar's own reading. */
+"native_map_report_title" = "Mi esik itt most?";
+"native_map_report_nothing" = "Semmi";
+"native_map_report_hail_size" = "Mekkorák a legnagyobb jégszemek?";
+"native_map_report_hail_under" = "1 cm alatt";
+"native_map_report_hail_over" = "5 cm vagy több";
+"native_map_report_hail_cm" = "%ld cm";
+"native_map_report_note_position" = "A pontos helyedet csak összevetjük a radarral, nem tároljuk. A válaszodat az órával és egy körülbelül 10 km-es területtel tároljuk, azt nem, hogy ki küldte.";
+"native_map_report_note_shared" = "Mások legfeljebb egy órán át láthatják a térképen, területként, ha onnan elég telefon jelenti ugyanazt.";
+"native_map_report_sending" = "Összevetés a radarral…";
+"native_map_report_you" = "Te";
+"native_map_report_radar" = "Radar";
+"native_map_report_agrees" = "Te és a radar egyetértetek.";
+"native_map_report_radar_wetter" = "A radar többet mér, mint ami hozzád leér. Az eső útközben elpárologhat, és egy mérés néhány perces.";
+"native_map_report_radar_drier" = "A radar itt semmit sem lát. A nyalábja elhaladhat az alacsony felhőkből hulló csapadék fölött, és egy mérés néhány perces.";
+"native_map_report_radar_nearby" = "A radar pontosan itt semmit sem lát, de 3 km-en belül van echó. A szél oldalra sodorja a csapadékot, és egy mérés néhány perces.";
+"native_map_report_other_kind" = "A radar másnak látja. Magasabban mér, és ami a talajra ér, más lehet.";
+"native_map_report_strength_only" = "A radar azt méri, milyen erős, nem azt, hogy mi az. A jelentésed ezt kiegészíti.";
+"native_map_report_no_reading" = "Erre a helyre most nincs radarmérés, így nincs mivel összevetni.";
+"native_map_report_change" = "Válasz módosítása";
+"native_map_report_imprecise" = "A helyed túl pontatlan az összevetéshez. Engedélyezd a meteocool számára a pontos helyet a Beállításokban, vagy próbáld újra kicsit később.";
+"native_map_report_offline" = "Nincs kapcsolat a meteocoollal. A jelentés nem lett elküldve.";
+"native_map_report_refused" = "Ezt a telefont nem sikerült ellenőrizni, ezért a jelentés nem lett elküldve. Próbáld újra később.";
+"native_map_report_failed" = "A jelentést nem sikerült elküldeni. Próbáld újra később.";
+"native_map_report_limited" = "Ez sok jelentés volt rövid idő alatt. A következőig: %@.";
+"native_map_report_limited_later" = "Ez sok jelentés volt rövid idő alatt. Próbáld újra később.";
+"native_map_report_layer" = "Felhasználók jelentései";
+"native_map_report_area" = "Itt jelentették";
+"native_map_report_count" = "Jelentések: %ld";
+"native_map_report_area_note" = "Legújabb: %@. Hogy a területen belül hol, nem ismert.";
 /* Storm log (StormLogViewController, StormLogDetailViewController) */
 "storm_log_title" = "Zivatarnapló";
 "storm_log_new" = "Új zivatarok";
