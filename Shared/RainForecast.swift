@@ -86,7 +86,7 @@ struct RainForecast: Codable, Hashable, Sendable {
         }
     }
 
-    /// What the rain alerts call anything heavier than `above` dBZ.
+    /// What the rain alerts call a dBZ at or above `above`.
     struct Word: Codable, Hashable, Sendable {
         var above: Double
         var text: String
@@ -174,7 +174,7 @@ struct RainForecast: Codable, Hashable, Sendable {
 
     /// The backend's words for `dbz`, if it sent any.
     func word(dbz: Double) -> String? {
-        words?.first { dbz > $0.above }?.text
+        words?.first { dbz >= $0.above }?.text
     }
 
     /// The rain the headline names: now while it rains, else as it arrives.
@@ -215,10 +215,10 @@ struct RainForecast: Codable, Hashable, Sendable {
     /// Where the words and the backend's hail alert start calling it hail.
     static let hailDBZ = 55.0
 
-    /// Index into `bands` for a reflectivity: the highest it is above,
+    /// Index into `bands` for a reflectivity: the highest it is at or above,
     /// drizzle for anything less.
     static func band(dbz: Double) -> Int {
-        bands.lastIndex { dbz > $0 } ?? 0
+        bands.lastIndex { dbz >= $0 } ?? 0
     }
 
     /// The forecast from `/v3/radar/timeseries`: `frames` keyed by unix

@@ -65,7 +65,18 @@ struct RainForecastCheck {
         // Trimming keeps the latest observation and moves the start.
         let trimmed = forecast(Array(repeating: 0, count: 49), observed: 25).trimmed(past: 6)
         precondition(trimmed.observed == 7 && trimmed.dbz.count == 31 && trimmed.start == 1_000_000_200 + 18 * 300)
-        precondition(RainForecast.band(dbz: 3) == 0 && RainForecast.band(dbz: 27) == 2 && RainForecast.band(dbz: 41) == 4 && RainForecast.band(dbz: 60) == 6)
+        precondition(RainForecast.band(dbz: 3) == 0 && RainForecast.band(dbz: 14) == 0 && RainForecast.band(dbz: 19.5) == 0 && RainForecast.band(dbz: 20) == 1 && RainForecast.band(dbz: 24.5) == 1 && RainForecast.band(dbz: 25) == 2 && RainForecast.band(dbz: 27) == 2 && RainForecast.band(dbz: 34.5) == 2 && RainForecast.band(dbz: 35) == 3 && RainForecast.band(dbz: 39.5) == 3 && RainForecast.band(dbz: 40) == 4 && RainForecast.band(dbz: 41) == 4 && RainForecast.band(dbz: 46.5) == 4 && RainForecast.band(dbz: 47) == 5 && RainForecast.band(dbz: 54.5) == 5 && RainForecast.band(dbz: 55) == 6 && RainForecast.band(dbz: 60) == 6)
+        var worded = forecast([0, 20], observed: 1)
+        worded.words = [
+            .init(above: 65.0, text: "Large hail"),
+            .init(above: 55.0, text: "Small hail"),
+            .init(above: 25.0, text: "Rain"),
+            .init(above: 20.0, text: "Light rain"),
+            .init(above: 14.0, text: "Drizzle"),
+            .init(above: 0.0, text: "Mist"),
+            .init(above: -10.0, text: "Light mist"),
+        ]
+        precondition(worded.word(dbz: -10.5) == nil && worded.word(dbz: -10.0) == "Light mist" && worded.word(dbz: 0.0) == "Mist" && worded.word(dbz: 14.0) == "Drizzle" && worded.word(dbz: 20.0) == "Light rain" && worded.word(dbz: 25.0) == "Rain" && worded.word(dbz: 55.0) == "Small hail" && worded.word(dbz: 65.0) == "Large hail")
         precondition(RadarPalette.colour(dbz: 0, palette: "classic") != nil && RadarPalette.colour(dbz: -20, palette: "classic") == nil)
 
         // The API's shape: unix-second keys, nulls for unpublished steps,
