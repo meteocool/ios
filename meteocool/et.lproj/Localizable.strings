@@ -188,6 +188,7 @@
 "source_stations" = "Ilmajaamad väljaspool Saksamaad, EUMETNETilt ja selle liikmesriikide ilmateenistustelt · CC BY 4.0, muudetud";
 "source_blitzortung" = "Välk · CC BY-SA 4.0, muudetud";
 "source_eumetsat" = "Satelliidipilved · Sisaldab muudetud EUMETSATi Meteosati andmeid, töödelnud KNMI (MTG-CPP) · CC BY 4.0";
+"source_noaa_goes" = "Satelliidipilved · Ameerika Ühendriigid (GOES-19) · avalik omand; meteocooli töödeldud, seega mitte NOAA algandmed";
 "source_openmeteo" = "Mudelite võrdlus · CC BY 4.0";
 "source_osm" = "Aluskaardi andmed · ODbL";
 "source_protomaps" = "Aluskaardi paanid";

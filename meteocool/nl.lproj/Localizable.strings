@@ -188,6 +188,7 @@
 "source_stations" = "Weerstations buiten Duitsland, van EUMETNET en de weerdiensten van zijn leden · CC BY 4.0, bewerkt";
 "source_blitzortung" = "Bliksem · CC BY-SA 4.0, bewerkt";
 "source_eumetsat" = "Satellietwolken · Bevat bewerkte Meteosat-gegevens van EUMETSAT, verwerkt door het KNMI (MTG-CPP) · CC BY 4.0";
+"source_noaa_goes" = "Satellietwolken · Verenigde Staten (GOES-19) · publiek domein; bewerkt door meteocool, dus niet de oorspronkelijke gegevens van NOAA";
 "source_openmeteo" = "Modelvergelijking · CC BY 4.0";
 "source_osm" = "Basiskaartgegevens · ODbL";
 "source_protomaps" = "Basiskaarttegels";

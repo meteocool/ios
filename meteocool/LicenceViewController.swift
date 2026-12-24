@@ -83,6 +83,9 @@ struct DataSource {
                    url: "https://www.blitzortung.org/en/contact.php"),
         DataSource(name: "EUMETSAT · KNMI", detailKey: "source_eumetsat",
                    url: "https://creativecommons.org/licenses/by/4.0/"),
+        // The clouds over the United States; public domain, as NOAA's radars above.
+        DataSource(name: "NOAA · GOES-19", detailKey: "source_noaa_goes",
+                   url: "https://www.weather.gov/disclaimer"),
         DataSource(name: "© Open-Meteo.com", detailKey: "source_openmeteo",
                    url: "https://open-meteo.com/en/licence"),
         DataSource(name: "© OpenStreetMap contributors", detailKey: "source_osm",

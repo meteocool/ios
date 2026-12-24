@@ -150,6 +150,9 @@ final class NativeMapView: UIView, MKMapViewDelegate, NativeMapContext, UIGestur
         model.site.$view
             .sink { [weak self] _ in DispatchQueue.main.async { self?.updateCredits() } }
             .store(in: &observers)
+        model.$cloudCredits.dropFirst()
+            .sink { [weak self] _ in DispatchQueue.main.async { self?.updateCredits() } }
+            .store(in: &observers)
     }
 
     @available(*, unavailable)
@@ -173,7 +176,7 @@ final class NativeMapView: UIView, MKMapViewDelegate, NativeMapContext, UIGestur
         }, hitsStorm: { [weak storms] point in storms?.hits(point) ?? false })
         // A tap on a mesocyclone opens the storm it turns in.
         let mesocyclones = MesocycloneMarks(openStorm: { [weak storms] at in storms?.openStorm(atMesocyclone: at) ?? false })
-        return [SectionFeature(), PrecipTypesMap(), LightningMap(), SnowOverlay(), LightningMarks(), mesocyclones, StationMarks(), sites, storms, CloudHints(),
+        return [SectionFeature(), PrecipTypesMap(), CloudsMap(), LightningMap(), SnowOverlay(), LightningMarks(), mesocyclones, StationMarks(), sites, storms, CloudHints(),
                 MotionArrows(), PointFeature(), FlashToBang(), RadarWash(), ThreeDMap()]
     }
 
@@ -401,7 +404,8 @@ final class NativeMapView: UIView, MKMapViewDelegate, NativeMapContext, UIGestur
     private func updateChromeVisibility() {
         let radar = model.capability == .radar && !model.trayHidden
         bottomChrome?.isHidden = !radar
-        otherChrome?.isHidden = !(model.capability == .lightning || model.capability == .precipitationTypes) || model.trayHidden
+        let other = model.capability == .lightning || model.capability == .precipitationTypes || model.capability == .clouds
+        otherChrome?.isHidden = !other || model.trayHidden
         // Its content changed while it was hidden: measured again now it shows.
         otherChrome?.invalidateIntrinsicContentSize()
         // The dock stays up on the lightning map for its histogram.
@@ -1155,6 +1159,8 @@ final class NativeMapView: UIView, MKMapViewDelegate, NativeMapContext, UIGestur
            let credit = RadarEngine.credit(network: network), !names.contains(credit) {
             names.append(credit)
         }
+        // The satellites' pictures in view, in the words each asks for.
+        if model.capability == .clouds { names += model.cloudCredits }
         if isOn(.lightning) || model.capability == .lightning { names.append("© Blitzortung.org (CC BY-SA 4.0)") }
         model.credits = names.joined(separator: ", ")
     }
