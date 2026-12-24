@@ -233,8 +233,7 @@ struct StatusCheck {
     static func recentNetworks(_ coverage: RadarCoverage, _ reach: RadarReach) {
         func washed(_ point: MKMapPoint) -> Bool { reach.radar.contains(CGPoint(x: point.x, y: point.y), using: .evenOdd) }
         let places: [String: [(name: String, lat: Double, lon: Double)]] = [
-            "hu": [("Budapest", 47.50, 19.04), ("Győr", 47.69, 17.63), ("Sopron", 47.68, 16.58), ("Szombathely", 47.23, 16.62),
-                   ("Miskolc", 48.10, 20.78), ("Salgótarján", 48.10, 19.80), ("Debrecen", 47.53, 21.63),
+            "hu": [("Szombathely", 47.23, 16.62), ("Szolnok", 47.17, 20.18), ("Kecskemét", 46.91, 19.69), ("Debrecen", 47.53, 21.63),
                    ("Szeged", 46.25, 20.15), ("Pécs", 46.07, 18.23), ("Siófok", 46.90, 18.05), ("Uzhhorod", 48.62, 22.30),
                    ("Maribor", 46.55, 15.65), ("Murska Sobota", 46.66, 16.17), ("Graz", 47.07, 15.44),
                    ("Subotica", 46.10, 19.67)],
@@ -244,13 +243,18 @@ struct StatusCheck {
                    ("Catania", 37.50, 15.09), ("Lampedusa", 35.50, 12.61)],
             "at": [("Linz", 48.31, 14.29), ("Wels", 48.16, 14.02), ("Steyr", 48.04, 14.42), ("Liezen", 47.57, 14.24)],
             "ro": [("Bucharest", 44.43, 26.10), ("Constanța", 44.18, 28.63), ("Iași", 47.16, 27.59),
-                   ("Timișoara", 45.75, 21.23), ("Oradea", 47.05, 21.93), ("Cluj-Napoca", 46.77, 23.59),
+                   ("Timișoara", 45.75, 21.23), ("Oradea", 47.05, 21.93), ("Berettyóújfalu", 47.22, 21.53), ("Cluj-Napoca", 46.77, 23.59),
                    ("Sibiu", 45.80, 24.15), ("Satu Mare", 47.79, 22.88), ("Belgrade", 44.79, 20.45), ("Sofia", 42.70, 23.32),
                    ("Ruse", 43.85, 25.97), ("Varna", 43.21, 27.91), ("Chișinău", 47.01, 28.86), ("Chernivtsi", 48.29, 25.94)],
             "es": [("Madrid", 40.42, -3.70), ("Seville", 37.39, -5.98), ("Málaga", 36.72, -4.42), ("Palma", 39.57, 2.65),
-                   ("Barcelona", 41.39, 2.17), ("Bilbao", 43.26, -2.93), ("Zaragoza", 41.65, -0.89),
+                   ("Barcelona", 41.39, 2.17), ("Bilbao", 43.26, -2.93), ("Vitoria", 42.85, -2.67), ("Zaragoza", 41.65, -0.89),
                    ("Valencia", 39.47, -0.38), ("A Coruña", 43.36, -8.41), ("Porto", 41.15, -8.61), ("Coimbra", 40.21, -8.43),
                    ("Faro", 37.02, -7.93), ("Tangier", 35.77, -5.80), ("Gibraltar", 36.14, -5.35), ("Oran", 35.70, -0.63)],
+            // Hungarian and Spanish ground that a neighbour's radar draws.
+            "sk": [("Budapest", 47.50, 19.04), ("Komárom", 47.74, 18.12), ("Tatabánya", 47.57, 18.40), ("Székesfehérvár", 47.19, 18.41),
+                   ("Győr", 47.69, 17.63), ("Sopron", 47.68, 16.58), ("Miskolc", 48.10, 20.78), ("Salgótarján", 48.10, 19.80)],
+            "hr": [("Barcs", 45.96, 17.46)],
+            "fr": [("San Sebastián", 43.32, -1.98), ("Pamplona", 42.81, -1.64), ("the Bay of Biscay", 43.80, -2.00)],
         ]
         for (code, named) in places {
             for place in named {
