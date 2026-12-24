@@ -330,6 +330,37 @@
 "native_map_flash_bang_no_location" = "Vajab sinu asukohta: lülita asukohanupp sisse.";
 "native_map_flash_bang_show" = "Näita kaardil";
 "native_map_flash_bang_strike" = "Leitud löök";
+
+/* Ground reports: what someone says is falling where they are, beside the radar's own reading. */
+"native_map_report_title" = "Mis siin praegu sajab?";
+"native_map_report_nothing" = "Mitte midagi";
+"native_map_report_hail_size" = "Kui suured on suurimad raheterad?";
+"native_map_report_hail_under" = "Alla 1 cm";
+"native_map_report_hail_over" = "5 cm või rohkem";
+"native_map_report_hail_cm" = "%ld cm";
+"native_map_report_note_position" = "Sinu täpset asukohta võrreldakse ainult radariga, seda ei salvestata. Sinu vastus salvestatakse koos tunni ja umbes 10 km suuruse alaga, mitte sellega, kes selle saatis.";
+"native_map_report_note_shared" = "Teised võivad näha seda kaardil kuni tunni jooksul alana, kui piisavalt palju telefone teatab sealt sama.";
+"native_map_report_sending" = "Võrdlen radariga…";
+"native_map_report_you" = "Sina";
+"native_map_report_radar" = "Radar";
+"native_map_report_agrees" = "Sina ja radar olete ühel nõul.";
+"native_map_report_radar_wetter" = "Radar mõõdab rohkem, kui sinuni jõuab. Vihm võib teel alla aurustuda ja mõõtmine on paar minutit vana.";
+"native_map_report_radar_drier" = "Radar ei näe siin midagi. Selle kiir võib minna üle selle, mis madalatest pilvedest sajab, ja mõõtmine on paar minutit vana.";
+"native_map_report_radar_nearby" = "Radar ei näe just siin midagi, kuid 3 km raadiuses on kaja. Tuul kannab sademeid kõrvale ja mõõtmine on paar minutit vana.";
+"native_map_report_other_kind" = "Radar peab seda millekski muuks. See mõõdab kõrgemal ja maapinnale võib jõuda midagi muud.";
+"native_map_report_strength_only" = "Radar mõõdab, kui tugev sadu on, mitte mis see on. Sinu teade täiendab seda.";
+"native_map_report_no_reading" = "Selle koha kohta praegu radarimõõtmist pole, seega pole millegagi võrrelda.";
+"native_map_report_change" = "Muuda vastust";
+"native_map_report_imprecise" = "Sinu asukoht on võrdlemiseks liiga ebatäpne. Luba meteocoolile seadetes täpne asukoht või proovi hetke pärast uuesti.";
+"native_map_report_offline" = "Ühendus meteocooliga puudub. Teadet ei saadetud.";
+"native_map_report_refused" = "Seda telefoni ei õnnestunud kinnitada, seega teadet ei saadetud. Proovi hiljem uuesti.";
+"native_map_report_failed" = "Teadet ei õnnestunud saata. Proovi hiljem uuesti.";
+"native_map_report_limited" = "Lühikese aja jooksul oli palju teateid. Järgmiseni: %@.";
+"native_map_report_limited_later" = "Lühikese aja jooksul oli palju teateid. Proovi hiljem uuesti.";
+"native_map_report_layer" = "Kasutajate teated";
+"native_map_report_area" = "Siin teatatud";
+"native_map_report_count" = "Teateid: %ld";
+"native_map_report_area_note" = "Uusim: %@. Kus täpselt alal, pole teada.";
 /* Storm log: list, entry, turning it on and off, sorting */
 "storm_log_title" = "Äikesepäevik";
 "storm_log_new" = "Uued äikesed";

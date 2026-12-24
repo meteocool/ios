@@ -222,6 +222,8 @@ import UserNotifications
     }
 
     func registrationFailed() {
+        // Asked for by a ground report, with no alert to miss.
+        guard enabled && authorized else { return }
         pushToken = nil
         syncFailed = true
         changed()
@@ -247,6 +249,12 @@ import UserNotifications
     }
 
     func setToken(token: String) {
+        // Asked for by a ground report while alerts are off: held for this
+        // launch, neither stored nor registered, so there is nothing to remove.
+        guard enabled && authorized else {
+            unregisteredToken = token
+            return
+        }
         pushToken = token
         defaults?.set(token, forKey: "pushToken")
         if canRegister {
@@ -257,6 +265,10 @@ import UserNotifications
     }
 
     func getToken() -> String? { pushToken }
+
+    private var unregisteredToken: String?
+    /// This launch's token, whether or not alerts are on (`GroundReports`).
+    var reportToken: String? { pushToken ?? unregisteredToken }
 
     private func changed() {
         NotificationCenter.default.post(name: NSNotification.Name("SettingsChanged"), object: nil)

@@ -46,6 +46,9 @@ final class FlashToBang: NativeMapFeature {
     private let medium = UIImpactFeedbackGenerator(style: .medium)
     private var observers = Set<AnyCancellable>()
 
+    /// The panel opened: another in its place is put away.
+    var onOpen: () -> Void = {}
+
     func attach(to map: NativeMapContext) {
         self.map = map
         map.mapView.register(MatchedStrikeView.self, forAnnotationViewWithReuseIdentifier: MatchedStrikeView.reuse)
@@ -54,12 +57,7 @@ final class FlashToBang: NativeMapFeature {
         state.close = { [weak self] in self?.close() }
         state.showStrike = { [weak self] in self?.showStrike() }
 
-        // Under the logo and the logbook, in the app's left column.
-        let button = map.addChrome(FlashToBangButton(state: state))
-        NSLayoutConstraint.activate([
-            button.leadingAnchor.constraint(equalTo: map.view.safeAreaLayoutGuide.leadingAnchor, constant: 12),
-            button.topAnchor.constraint(equalTo: map.view.safeAreaLayoutGuide.topAnchor, constant: NativeMapView.leftColumnTop),
-        ])
+        let button = map.addToLeftColumn(FlashToBangButton(state: state))
         button.isHidden = true
         self.button = button
         let panel = map.addToDock(FlashToBangPanel(state: state))
@@ -109,6 +107,7 @@ final class FlashToBang: NativeMapFeature {
     }
 
     private func open() {
+        onOpen()
         state.open = true
         strikes = [:]
         locate()
@@ -117,7 +116,8 @@ final class FlashToBang: NativeMapFeature {
         if let panel { UIAccessibility.post(notification: .screenChanged, argument: panel) }
     }
 
-    private func close() {
+    func close() {
+        guard state.open else { return }
         state.open = false
         state.session.reset()
         clock?.cancel()
@@ -332,7 +332,7 @@ private enum FlashText {
 
 // MARK: - Views
 
-/// The disc that opens the panel, under the logo and the logbook.
+/// The disc that opens the panel, in the left column.
 struct FlashToBangButton: View {
     @ObservedObject var state: FlashToBangState
 

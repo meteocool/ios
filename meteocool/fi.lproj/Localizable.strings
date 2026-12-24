@@ -330,6 +330,37 @@
 "native_map_flash_bang_no_location" = "Tarvitsee sijaintisi: kytke sijaintipainike päälle.";
 "native_map_flash_bang_show" = "Näytä kartalla";
 "native_map_flash_bang_strike" = "Löydetty isku";
+
+/* Ground reports: what someone says is falling where they are, beside the radar's own reading. */
+"native_map_report_title" = "Mitä täällä sataa?";
+"native_map_report_nothing" = "Ei mitään";
+"native_map_report_hail_size" = "Kuinka suuria suurimmat rakeet ovat?";
+"native_map_report_hail_under" = "Alle 1 cm";
+"native_map_report_hail_over" = "5 cm tai enemmän";
+"native_map_report_hail_cm" = "%ld cm";
+"native_map_report_note_position" = "Tarkkaa sijaintiasi vain verrataan tutkaan, sitä ei tallenneta. Vastauksesi tallennetaan tunnin ja noin 10 km:n alueen kanssa, ei sitä, kuka sen lähetti.";
+"native_map_report_note_shared" = "Muut voivat nähdä tämän kartalla enintään tunnin ajan alueena, kun riittävän moni puhelin ilmoittaa sieltä saman.";
+"native_map_report_sending" = "Verrataan tutkaan…";
+"native_map_report_you" = "Sinä";
+"native_map_report_radar" = "Tutka";
+"native_map_report_agrees" = "Sinä ja tutka olette samaa mieltä.";
+"native_map_report_radar_wetter" = "Tutka mittaa enemmän kuin sinulle asti tulee. Sade voi haihtua matkalla alas, ja mittaus on muutaman minuutin vanha.";
+"native_map_report_radar_drier" = "Tutka ei näe täällä mitään. Sen keila voi kulkea matalista pilvistä satavan yli, ja mittaus on muutaman minuutin vanha.";
+"native_map_report_radar_nearby" = "Tutka ei näe juuri tässä mitään, mutta 3 km:n säteellä on kaiku. Tuuli kuljettaa sadetta sivulle, ja mittaus on muutaman minuutin vanha.";
+"native_map_report_other_kind" = "Tutka pitää tätä jonain muuna. Se mittaa ylempää, ja maahan asti voi tulla jotain muuta.";
+"native_map_report_strength_only" = "Tutka mittaa, kuinka voimakasta sade on, ei mitä se on. Ilmoituksesi täydentää tämän.";
+"native_map_report_no_reading" = "Tästä paikasta ei ole juuri nyt tutkamittausta, joten vertailukohtaa ei ole.";
+"native_map_report_change" = "Muuta vastausta";
+"native_map_report_imprecise" = "Sijaintisi on liian epätarkka vertailuun. Salli meteocoolille tarkka sijainti Asetuksissa tai yritä hetken päästä uudelleen.";
+"native_map_report_offline" = "Ei yhteyttä meteocooliin. Ilmoitusta ei lähetetty.";
+"native_map_report_refused" = "Tätä puhelinta ei voitu vahvistaa, joten ilmoitusta ei lähetetty. Yritä myöhemmin uudelleen.";
+"native_map_report_failed" = "Ilmoitusta ei voitu lähettää. Yritä myöhemmin uudelleen.";
+"native_map_report_limited" = "Lyhyessä ajassa tuli monta ilmoitusta. Seuraavaan: %@.";
+"native_map_report_limited_later" = "Lyhyessä ajassa tuli monta ilmoitusta. Yritä myöhemmin uudelleen.";
+"native_map_report_layer" = "Käyttäjien ilmoitukset";
+"native_map_report_area" = "Täältä ilmoitettu";
+"native_map_report_count" = "Ilmoituksia: %ld";
+"native_map_report_area_note" = "Uusin: %@. Tarkka paikka alueella ei ole tiedossa.";
 /* Storm log: list, entry, turning it on and off, sorting */
 "storm_log_title" = "Ukkospäiväkirja";
 "storm_log_new" = "Uusia ukkosia";

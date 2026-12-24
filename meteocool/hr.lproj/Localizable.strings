@@ -330,6 +330,37 @@
 "native_map_flash_bang_no_location" = "Potrebna je tvoja lokacija: uključi gumb za lokaciju.";
 "native_map_flash_bang_show" = "Prikaži na karti";
 "native_map_flash_bang_strike" = "Pronađeni udar";
+
+/* Ground reports: what someone says is falling where they are, beside the radar's own reading. */
+"native_map_report_title" = "Što ovdje pada?";
+"native_map_report_nothing" = "Ništa";
+"native_map_report_hail_size" = "Kolika su najveća zrna tuče?";
+"native_map_report_hail_under" = "Manja od 1 cm";
+"native_map_report_hail_over" = "5 cm ili više";
+"native_map_report_hail_cm" = "%ld cm";
+"native_map_report_note_position" = "Tvoja se točna lokacija samo uspoređuje s radarom, ne sprema se. Tvoj se odgovor sprema sa satom i područjem od oko 10 km, ne s podatkom tko ga je poslao.";
+"native_map_report_note_shared" = "Drugi to mogu vidjeti na karti najviše sat vremena, kao područje, kad dovoljno telefona odande dojavi isto.";
+"native_map_report_sending" = "Uspoređuje se s radarom…";
+"native_map_report_you" = "Ti";
+"native_map_report_radar" = "Radar";
+"native_map_report_agrees" = "Ti i radar se slažete.";
+"native_map_report_radar_wetter" = "Radar mjeri više nego što stiže do tebe. Kiša može ispariti na putu dolje, a mjerenje je staro nekoliko minuta.";
+"native_map_report_radar_drier" = "Radar ovdje ne vidi ništa. Njegov snop može prijeći iznad onoga što pada iz niskih oblaka, a mjerenje je staro nekoliko minuta.";
+"native_map_report_radar_nearby" = "Radar točno ovdje ne vidi ništa, ali vidi odjek unutar 3 km. Vjetar nosi oborinu u stranu, a mjerenje je staro nekoliko minuta.";
+"native_map_report_other_kind" = "Radar to smatra nečim drugim. Mjeri na većoj visini, a do tla može stići nešto drugo.";
+"native_map_report_strength_only" = "Radar mjeri koliko je jako, a ne što je. Tvoja dojava to dopunjuje.";
+"native_map_report_no_reading" = "Za ovo mjesto trenutačno nema radarskog mjerenja, pa nema usporedbe.";
+"native_map_report_change" = "Promijeni odgovor";
+"native_map_report_imprecise" = "Tvoja lokacija nije dovoljno precizna za usporedbu. Dopusti preciznu lokaciju za meteocool u Postavkama ili pokušaj ponovno za koji trenutak.";
+"native_map_report_offline" = "Nema veze s meteocoolom. Dojava nije poslana.";
+"native_map_report_refused" = "Ovaj telefon nije bilo moguće potvrditi, pa dojava nije poslana. Pokušaj ponovno kasnije.";
+"native_map_report_failed" = "Dojavu nije bilo moguće poslati. Pokušaj ponovno kasnije.";
+"native_map_report_limited" = "To je bilo mnogo dojava u kratkom vremenu. Do sljedeće: %@.";
+"native_map_report_limited_later" = "To je bilo mnogo dojava u kratkom vremenu. Pokušaj ponovno kasnije.";
+"native_map_report_layer" = "Dojave korisnika";
+"native_map_report_area" = "Dojavljeno ovdje";
+"native_map_report_count" = "Dojave: %ld";
+"native_map_report_area_note" = "Najnovija: %@. Gdje točno u području, nije poznato.";
 /* Storm log: list, entry, turning it on and off, sorting */
 "storm_log_title" = "Dnevnik oluja";
 "storm_log_new" = "Nove oluje";

@@ -330,6 +330,37 @@
 "native_map_flash_bang_no_location" = "Potřebuje tvou polohu: zapni tlačítko polohy.";
 "native_map_flash_bang_show" = "Zobrazit na mapě";
 "native_map_flash_bang_strike" = "Odpovídající blesk";
+
+/* Ground reports: what someone says is falling where they are, beside the radar's own reading. */
+"native_map_report_title" = "Co tu právě padá?";
+"native_map_report_nothing" = "Nic";
+"native_map_report_hail_size" = "Jak velké jsou největší kroupy?";
+"native_map_report_hail_under" = "Pod 1 cm";
+"native_map_report_hail_over" = "5 cm nebo víc";
+"native_map_report_hail_cm" = "%ld cm";
+"native_map_report_note_position" = "Tvoje přesná poloha se jen porovná s radarem, neukládá se. Tvoje odpověď se ukládá s hodinou a oblastí asi 10 km, ne s tím, kdo ji poslal.";
+"native_map_report_note_shared" = "Ostatní to mohou vidět až hodinu na mapě jako oblast, jakmile odtamtud dost telefonů nahlásí totéž.";
+"native_map_report_sending" = "Porovnává se s radarem…";
+"native_map_report_you" = "Ty";
+"native_map_report_radar" = "Radar";
+"native_map_report_agrees" = "Ty a radar se shodujete.";
+"native_map_report_radar_wetter" = "Radar měří víc, než k tobě dopadne. Déšť se může cestou dolů vypařit a měření je pár minut staré.";
+"native_map_report_radar_drier" = "Radar tu nic nevidí. Jeho paprsek může přejít nad tím, co padá z nízkých mraků, a měření je pár minut staré.";
+"native_map_report_radar_nearby" = "Přímo tady radar nic nevidí, ale do 3 km odraz je. Vítr odnáší padající srážky stranou a měření je pár minut staré.";
+"native_map_report_other_kind" = "Radar to má za něco jiného. Měří výš a na zem může dopadat něco jiného.";
+"native_map_report_strength_only" = "Radar měří, jak je to silné, ne co to je. Tvoje hlášení to doplní.";
+"native_map_report_no_reading" = "Pro toto místo teď není žádné radarové měření, není tedy s čím porovnávat.";
+"native_map_report_change" = "Změnit odpověď";
+"native_map_report_imprecise" = "Tvoje poloha je na porovnání příliš nepřesná. Povol pro meteocool v Nastavení přesnou polohu, nebo to za chvíli zkus znovu.";
+"native_map_report_offline" = "Žádné spojení s meteocool. Hlášení se neodeslalo.";
+"native_map_report_refused" = "Tento telefon se nepodařilo ověřit, hlášení se proto neodeslalo. Zkus to později.";
+"native_map_report_failed" = "Hlášení se nepodařilo odeslat. Zkus to později.";
+"native_map_report_limited" = "To bylo hodně hlášení za krátkou dobu. Do dalšího: %@.";
+"native_map_report_limited_later" = "To bylo hodně hlášení za krátkou dobu. Zkus to později.";
+"native_map_report_layer" = "Hlášení od lidí";
+"native_map_report_area" = "Hlášeno zde";
+"native_map_report_count" = "Hlášení: %ld";
+"native_map_report_area_note" = "Nejnovější: %@. Kde přesně v oblasti, není známo.";
 /* Storm log (StormLogViewController, StormLogDetailViewController) */
 "storm_log_title" = "Deník bouřek";
 "storm_log_new" = "Nové bouřky";

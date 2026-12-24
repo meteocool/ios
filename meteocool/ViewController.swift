@@ -436,6 +436,8 @@ class ViewController: UIViewController, WKUIDelegate, WKNavigationDelegate, WKSc
         }
         // A sheet of the map's would stay over the flight.
         if presentedViewController != nil { dismiss(animated: false) }
+        // Nor would a panel of its dock's find the controls put away on the way back.
+        nativeMap.model.sheetOpened.send("flight")
         flyingOverNativeMap = true
         nativeMap.stop()
         view.insertSubview(webView, aboveSubview: nativeMap)

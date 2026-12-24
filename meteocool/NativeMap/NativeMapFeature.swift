@@ -42,6 +42,10 @@ protocol NativeMapContext: AnyObject {
     /// (`SwipeDock`); the caller shows and hides it with `isHidden`.
     @discardableResult
     func addToDock<Content: View>(_ content: Content) -> UIView
+    /// Hosts a SwiftUI disc in the app's left column, under the logo and the
+    /// logbook and under those added before it; it closes up round a hidden one.
+    @discardableResult
+    func addToLeftColumn<Content: View>(_ content: Content) -> UIView
     /// Switches between core's maps (`lm.setTarget`).
     func setCapability(_ capability: NativeMapModel.Capability)
     /// A link's query, handed to every part as a link opening the map is
@@ -90,6 +94,8 @@ protocol NativeMapFeature: AnyObject {
     func settingsDidChange()
     /// The map was put away or the app went to the background.
     func stop()
+    /// The dock or the map's own view was laid out anew: a panel there may stand elsewhere.
+    func dockDidLayout()
     /// Another of core's maps is shown (`NativeMapModel.capability`).
     func capabilityDidChange(_ capability: NativeMapModel.Capability)
     /// A past window was opened, or left for live (nil). A `wake` follows,
@@ -124,6 +130,7 @@ extension NativeMapFeature {
     func socketEvent(_ name: String, _ data: Data) {}
     func settingsDidChange() {}
     func stop() {}
+    func dockDidLayout() {}
     func capabilityDidChange(_ capability: NativeMapModel.Capability) {}
     func windowDidChange(_ window: RadarWindow?) {}
     func open(_ link: [String: String]) -> Bool { false }
@@ -172,7 +179,7 @@ protocol NativeMapHost: AnyObject {
 
 /// The layer switches the native map stores (`nativeMap.<rawValue>`).
 enum NativeMapLayer: String, CaseIterable {
-    case lightning, mesocyclones, storms, snow, cells3d, terrain3d, sites, stations, motion
+    case lightning, mesocyclones, storms, snow, cells3d, terrain3d, sites, stations, motion, reports
 
     /// Whether it is on before the user has chosen: as core's settings
     /// (`layer3dCells`, `layerStations` and `layerMotion` off, the rest on).
@@ -180,8 +187,9 @@ enum NativeMapLayer: String, CaseIterable {
 
     /// Whether a past window draws it (core's `NO_PAST`): not the
     /// mesocyclones, of which DWD keeps no series; not the rain's motion
-    /// arrows, the newest motion field alone. Their switches are greyed in
+    /// arrows, the newest motion field alone; nor what people report, which is
+    /// kept for an hour. Their switches are greyed in
     /// a window, kept for live. The radars' marks are listed as they were
     /// at the window's step.
-    var hasPast: Bool { self != .motion && self != .mesocyclones }
+    var hasPast: Bool { self != .motion && self != .mesocyclones && self != .reports }
 }

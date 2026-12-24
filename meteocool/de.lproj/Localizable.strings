@@ -331,6 +331,37 @@
 "native_map_flash_bang_no_location" = "Braucht deinen Standort: Schalte die Standort-Taste ein.";
 "native_map_flash_bang_show" = "Auf der Karte zeigen";
 "native_map_flash_bang_strike" = "Gefundener Einschlag";
+
+/* Ground reports: what someone says is falling where they are, beside the radar's own reading. */
+"native_map_report_title" = "Was fällt hier gerade?";
+"native_map_report_nothing" = "Nichts";
+"native_map_report_hail_size" = "Wie groß sind die größten Hagelkörner?";
+"native_map_report_hail_under" = "Unter 1 cm";
+"native_map_report_hail_over" = "5 cm oder mehr";
+"native_map_report_hail_cm" = "%ld cm";
+"native_map_report_note_position" = "Dein genauer Standort wird nur mit dem Radar verglichen, nicht gespeichert. Deine Antwort wird mit der Stunde und einem Gebiet von etwa 10 km gespeichert, nicht damit, von wem sie kommt.";
+"native_map_report_note_shared" = "Andere sehen es vielleicht bis zu eine Stunde lang auf der Karte, als Gebiet, sobald genügend Handys dort dasselbe melden.";
+"native_map_report_sending" = "Vergleiche mit dem Radar …";
+"native_map_report_you" = "Du";
+"native_map_report_radar" = "Radar";
+"native_map_report_agrees" = "Du und das Radar seid euch einig.";
+"native_map_report_radar_wetter" = "Das Radar misst mehr, als bei dir ankommt. Regen kann auf dem Weg nach unten verdunsten, und eine Messung ist ein paar Minuten alt.";
+"native_map_report_radar_drier" = "Das Radar sieht hier nichts. Sein Strahl kann über das hinweggehen, was aus tiefen Wolken fällt, und eine Messung ist ein paar Minuten alt.";
+"native_map_report_radar_nearby" = "Das Radar sieht genau hier nichts, aber ein Echo im Umkreis von 3 km. Wind trägt zur Seite, was fällt, und eine Messung ist ein paar Minuten alt.";
+"native_map_report_other_kind" = "Das Radar hält es für etwas anderes. Es misst weiter oben, und am Boden kann etwas anderes ankommen.";
+"native_map_report_strength_only" = "Das Radar misst, wie stark es ist, nicht was es ist. Deine Meldung ergänzt das.";
+"native_map_report_no_reading" = "Für diesen Ort gibt es gerade keine Radarmessung, also nichts zum Vergleichen.";
+"native_map_report_change" = "Antwort ändern";
+"native_map_report_imprecise" = "Dein Standort ist zu ungenau zum Vergleichen. Erlaube meteocool in den Einstellungen den genauen Standort oder versuche es gleich noch einmal.";
+"native_map_report_offline" = "Keine Verbindung zu meteocool. Die Meldung wurde nicht gesendet.";
+"native_map_report_refused" = "Dieses Handy konnte nicht bestätigt werden, deshalb wurde die Meldung nicht gesendet. Versuche es später noch einmal.";
+"native_map_report_failed" = "Die Meldung konnte nicht gesendet werden. Versuche es später noch einmal.";
+"native_map_report_limited" = "Das waren viele Meldungen in kurzer Zeit. Die nächste geht in: %@.";
+"native_map_report_limited_later" = "Das waren viele Meldungen in kurzer Zeit. Versuche es später noch einmal.";
+"native_map_report_layer" = "Meldungen von Nutzern";
+"native_map_report_area" = "Hier gemeldet";
+"native_map_report_count" = "Meldungen: %ld";
+"native_map_report_area_note" = "Neueste: %@. Wo genau im Gebiet, ist nicht bekannt.";
 /* Storm log (StormLogViewController, StormLogDetailViewController) */
 "storm_log_title" = "Gewittertagebuch";
 "storm_log_new" = "Neue Gewitter";

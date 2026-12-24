@@ -40,6 +40,8 @@ final class NativeMapView: UIView, MKMapViewDelegate, NativeMapContext, UIGestur
     private let socket: RadarSocket
     private(set) var features: [NativeMapFeature] = []
     private var chrome: [UIView] = []
+    /// The discs under the logo and the logbook (`addToLeftColumn`).
+    private let leftColumn = UIStackView()
     /// Data Licenses' line, on Apple's Legal link's (`layoutSubviews`).
     private var licencesLine: NSLayoutConstraint?
     private var bottomChrome: UIView?
@@ -58,6 +60,7 @@ final class NativeMapView: UIView, MKMapViewDelegate, NativeMapContext, UIGestur
     /// strips, then the parts' bars (a storm's hint), each hidden while it
     /// has nothing to say; the stations' picker over them all.
     private let dock = PassthroughStack()
+    private var dockMoving = false
     /// Kept at the top of the dock: the stations' picker, which says how the
     /// map is read, over the strips and hints about the map (core's
     /// `StationPicker.svelte`).
@@ -185,8 +188,13 @@ final class NativeMapView: UIView, MKMapViewDelegate, NativeMapContext, UIGestur
         }, hitsStorm: { [weak storms] point in storms?.hits(point) ?? false })
         // A tap on a mesocyclone opens the storm it turns in.
         let mesocyclones = MesocycloneMarks(openStorm: { [weak storms] at in storms?.openStorm(atMesocyclone: at) ?? false })
+        // One of the three at a time in the dock.
+        let reports = ReportsLayer(), groundReports = GroundReports(), flash = FlashToBang()
+        reports.onOpen = { [weak groundReports, weak flash] in groundReports?.close(); flash?.close() }
+        groundReports.onOpen = { [weak reports, weak flash] in reports?.closeCard(); flash?.close() }
+        flash.onOpen = { [weak reports, weak groundReports] in reports?.closeCard(); groundReports?.close() }
         return [SectionFeature(), PrecipTypesMap(), CloudsMap(), LightningMap(), SnowOverlay(), LightningMarks(), mesocyclones, StationMarks(), sites, storms, CloudHints(),
-                MotionArrows(), PointFeature(), FlashToBang(), RadarWash(), ThreeDMap()]
+                MotionArrows(), reports, PointFeature(), groundReports, flash, RadarWash(), ThreeDMap()]
     }
 
     /// Adds a part; it is attached at once.
@@ -276,6 +284,7 @@ final class NativeMapView: UIView, MKMapViewDelegate, NativeMapContext, UIGestur
         dock.axis = .vertical
         dock.spacing = ChromeTheme.gutter
         dock.translatesAutoresizingMaskIntoConstraints = false
+        dock.onLayout = { [weak self] in self?.dockMoved() }
         addSubview(dock)
         NSLayoutConstraint.activate([
             dock.leadingAnchor.constraint(equalTo: safeAreaLayoutGuide.leadingAnchor),
@@ -429,7 +438,7 @@ final class NativeMapView: UIView, MKMapViewDelegate, NativeMapContext, UIGestur
     static let topLineHeight: CGFloat = 12 + 52
 
     /// Where the app's left column has room under the logo and the logbook
-    /// (the Experimental Features mode's, as the flash-to-bang disc is): 12 pt
+    /// (the Experimental Features mode's, as the discs of `addToLeftColumn` are): 12 pt
     /// in from the top, then two 52 pt discs with 10 pt after each.
     static let leftColumnTop: CGFloat = 12 + 2 * (52 + 10)
 
@@ -785,6 +794,26 @@ final class NativeMapView: UIView, MKMapViewDelegate, NativeMapContext, UIGestur
         return host.view
     }
 
+    @discardableResult
+    func addToLeftColumn<Content: View>(_ content: Content) -> UIView {
+        if leftColumn.superview == nil {
+            leftColumn.axis = .vertical
+            leftColumn.spacing = 10
+            leftColumn.translatesAutoresizingMaskIntoConstraints = false
+            // Under the dock: a tall panel covers the discs, not they it.
+            insertSubview(leftColumn, belowSubview: dock)
+            NSLayoutConstraint.activate([
+                leftColumn.leadingAnchor.constraint(equalTo: safeAreaLayoutGuide.leadingAnchor, constant: 12),
+                leftColumn.topAnchor.constraint(equalTo: safeAreaLayoutGuide.topAnchor, constant: Self.leftColumnTop),
+            ])
+        }
+        let host = UIHostingController(rootView: content.chromeTypeSize())
+        host.view.backgroundColor = .clear
+        host.sizingOptions = .intrinsicContentSize
+        leftColumn.addArrangedSubview(host.view)
+        return host.view
+    }
+
     private func configureGestures() {
         let press = UILongPressGestureRecognizer(target: self, action: #selector(longPressed(_:)))
         press.delegate = self
@@ -824,8 +853,20 @@ final class NativeMapView: UIView, MKMapViewDelegate, NativeMapContext, UIGestur
         _ = features.first { $0.didTap(at: coordinate, point: point) }
     }
 
+    /// Told after the layout pass, and once for all of its layouts.
+    private func dockMoved() {
+        guard !dockMoving else { return }
+        dockMoving = true
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+            self.dockMoving = false
+            self.features.forEach { $0.dockDidLayout() }
+        }
+    }
+
     override func layoutSubviews() {
         super.layoutSubviews()
+        dockMoved()
         if abs(chromeState.width - bounds.width) > 0.5 { chromeState.width = bounds.width }
         // Keep Apple's logo and legal link, and Data Licenses across from
         // them, clear of the controls at the bottom.
@@ -1538,6 +1579,13 @@ private final class WeakView {
 }
 
 private final class PassthroughStack: UIStackView {
+    var onLayout: () -> Void = {}
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        onLayout()
+    }
+
     override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
         let hit = super.hitTest(point, with: event)
         return hit === self ? nil : hit

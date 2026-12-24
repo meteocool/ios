@@ -330,6 +330,37 @@
 "native_map_flash_bang_no_location" = "Krever posisjonen din: Slå på posisjonsknappen.";
 "native_map_flash_bang_show" = "Vis på kartet";
 "native_map_flash_bang_strike" = "Funnet nedslag";
+
+/* Ground reports: what someone says is falling where they are, beside the radar's own reading. */
+"native_map_report_title" = "Hva faller her nå?";
+"native_map_report_nothing" = "Ingenting";
+"native_map_report_hail_size" = "Hvor store er de største haglene?";
+"native_map_report_hail_under" = "Under 1 cm";
+"native_map_report_hail_over" = "5 cm eller mer";
+"native_map_report_hail_cm" = "%ld cm";
+"native_map_report_note_position" = "Den nøyaktige posisjonen din sammenlignes bare med radaren og lagres ikke. Svaret ditt lagres med timen og et område på omtrent 10 km, ikke med hvem som sendte det.";
+"native_map_report_note_shared" = "Andre kan kanskje se det på kartet i opptil en time, som et område, når nok telefoner der melder det samme.";
+"native_map_report_sending" = "Sammenligner med radaren…";
+"native_map_report_you" = "Du";
+"native_map_report_radar" = "Radar";
+"native_map_report_agrees" = "Du og radaren er enige.";
+"native_map_report_radar_wetter" = "Radaren måler mer enn det som når deg. Regn kan fordampe på vei ned, og en måling er noen minutter gammel.";
+"native_map_report_radar_drier" = "Radaren ser ingenting her. Strålen kan gå over det som faller fra lave skyer, og en måling er noen minutter gammel.";
+"native_map_report_radar_nearby" = "Radaren ser ingenting akkurat her, men et ekko innen 3 km. Vinden fører det som faller, til siden, og en måling er noen minutter gammel.";
+"native_map_report_other_kind" = "Radaren tar det for noe annet. Den måler høyere oppe, og det som når bakken, kan være noe annet.";
+"native_map_report_strength_only" = "Radaren måler hvor kraftig det er, ikke hva det er. Det forteller meldingen din.";
+"native_map_report_no_reading" = "Det finnes ingen radarmåling for dette stedet akkurat nå, så det er ingenting å sammenligne med.";
+"native_map_report_change" = "Endre svar";
+"native_map_report_imprecise" = "Posisjonen din er for unøyaktig til å sammenligne. Tillat nøyaktig posisjon for meteocool i Innstillinger, eller prøv igjen om litt.";
+"native_map_report_offline" = "Ingen forbindelse med meteocool. Meldingen ble ikke sendt.";
+"native_map_report_refused" = "Denne telefonen kunne ikke bekreftes, så meldingen ble ikke sendt. Prøv igjen senere.";
+"native_map_report_failed" = "Meldingen kunne ikke sendes. Prøv igjen senere.";
+"native_map_report_limited" = "Det var mange meldinger på kort tid. Neste om: %@.";
+"native_map_report_limited_later" = "Det var mange meldinger på kort tid. Prøv igjen senere.";
+"native_map_report_layer" = "Meldinger fra brukere";
+"native_map_report_area" = "Meldt her";
+"native_map_report_count" = "Meldinger: %ld";
+"native_map_report_area_note" = "Nyeste: %@. Hvor i området er ikke kjent.";
 /* Storm log: list, entry, turning it on and off, sorting */
 "storm_log_title" = "Tordenværslogg";
 "storm_log_new" = "Nye tordenvær";

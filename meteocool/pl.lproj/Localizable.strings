@@ -330,6 +330,37 @@
 "native_map_flash_bang_no_location" = "Potrzebna jest twoja lokalizacja: włącz przycisk lokalizacji.";
 "native_map_flash_bang_show" = "Pokaż na mapie";
 "native_map_flash_bang_strike" = "Dopasowane wyładowanie";
+
+/* Ground reports: what someone says is falling where they are, beside the radar's own reading. */
+"native_map_report_title" = "Co tu teraz pada?";
+"native_map_report_nothing" = "Nic";
+"native_map_report_hail_size" = "Jak duże są największe gradziny?";
+"native_map_report_hail_under" = "Poniżej 1 cm";
+"native_map_report_hail_over" = "5 cm lub więcej";
+"native_map_report_hail_cm" = "%ld cm";
+"native_map_report_note_position" = "Twoja dokładna lokalizacja jest tylko porównywana z radarem, nie jest zapisywana. Twoja odpowiedź jest zapisywana z godziną i obszarem około 10 km, bez informacji, kto ją wysłał.";
+"native_map_report_note_shared" = "Inni mogą zobaczyć to na mapie przez maksymalnie godzinę, jako obszar, gdy wystarczająco dużo telefonów zgłosi stamtąd to samo.";
+"native_map_report_sending" = "Porównywanie z radarem…";
+"native_map_report_you" = "Ty";
+"native_map_report_radar" = "Radar";
+"native_map_report_agrees" = "Ty i radar jesteście zgodni.";
+"native_map_report_radar_wetter" = "Radar mierzy więcej, niż dociera do ciebie. Deszcz może wyparować po drodze, a pomiar ma kilka minut.";
+"native_map_report_radar_drier" = "Radar nic tu nie widzi. Jego wiązka może przejść nad tym, co pada z niskich chmur, a pomiar ma kilka minut.";
+"native_map_report_radar_nearby" = "Dokładnie tutaj radar nic nie widzi, ale w promieniu 3 km jest echo. Wiatr znosi opad na bok, a pomiar ma kilka minut.";
+"native_map_report_other_kind" = "Radar uznaje to za coś innego. Mierzy wyżej, a do ziemi może docierać coś innego.";
+"native_map_report_strength_only" = "Radar mierzy, jak mocno pada, a nie co pada. Twoje zgłoszenie to uzupełnia.";
+"native_map_report_no_reading" = "Dla tego miejsca nie ma teraz pomiaru radarowego, więc nie ma z czym porównać.";
+"native_map_report_change" = "Zmień odpowiedź";
+"native_map_report_imprecise" = "Twoja lokalizacja jest zbyt niedokładna, by ją porównać. Zezwól meteocool na dokładną lokalizację w Ustawieniach lub spróbuj ponownie za chwilę.";
+"native_map_report_offline" = "Brak połączenia z meteocool. Zgłoszenie nie zostało wysłane.";
+"native_map_report_refused" = "Nie udało się zweryfikować tego telefonu, więc zgłoszenie nie zostało wysłane. Spróbuj ponownie później.";
+"native_map_report_failed" = "Nie udało się wysłać zgłoszenia. Spróbuj ponownie później.";
+"native_map_report_limited" = "To było dużo zgłoszeń w krótkim czasie. Do następnego: %@.";
+"native_map_report_limited_later" = "To było dużo zgłoszeń w krótkim czasie. Spróbuj ponownie później.";
+"native_map_report_layer" = "Zgłoszenia użytkowników";
+"native_map_report_area" = "Zgłoszono tutaj";
+"native_map_report_count" = "Zgłoszenia: %ld";
+"native_map_report_area_note" = "Najnowsze: %@. Gdzie dokładnie w obszarze, nie wiadomo.";
 /* Storm log (StormLogViewController, StormLogDetailViewController) */
 "storm_log_title" = "Dziennik burz";
 "storm_log_new" = "Nowe burze";
