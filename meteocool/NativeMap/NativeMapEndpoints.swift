@@ -78,6 +78,13 @@ struct NativeMapEndpoints: Equatable, Sendable {
         return at.map { query(url, ["at": String($0)]) } ?? url
     }
 
+    /// The satellites' newest picture of the clouds, a frame for each area;
+    /// with `at`, as seen at or before it (404 where there is none).
+    func cloudCover(at: Int?) -> URL {
+        let url = api.appendingPathComponent("v3/radar/cloudcover")
+        return at.map { query(url, ["at": String($0)]) } ?? url
+    }
+
     private func query(_ url: URL, _ items: [String: String]) -> URL {
         var components = URLComponents(url: url, resolvingAgainstBaseURL: false)!
         components.queryItems = items.sorted { $0.key < $1.key }.map { URLQueryItem(name: $0.key, value: $0.value) }

@@ -182,6 +182,7 @@
 "source_stations" = "Meteorološke postaje izvan Njemačke, od EUMETNET-a i meteoroloških službi njegovih članica · CC BY 4.0, izmijenjeno";
 "source_blitzortung" = "Munje · CC BY-SA 4.0, izmijenjeno";
 "source_eumetsat" = "Satelitski oblaci · Sadrži izmijenjene podatke Meteosat EUMETSAT-a, obradio KNMI (MTG-CPP) · CC BY 4.0";
+"source_noaa_goes" = "Satelitski oblaci · SAD (GOES-19) · javno dobro; obradio meteocool, stoga to nisu izvorni podaci NOAA-e";
 "source_openmeteo" = "Usporedba modela · CC BY 4.0";
 "source_osm" = "Podaci podloge karte · ODbL";
 "source_protomaps" = "Pločice podloge karte";

@@ -182,6 +182,7 @@
 "source_stations" = "Værstasjoner utenfor Tyskland, fra EUMETNET og medlemmenes værtjenester · CC BY 4.0, bearbeidet";
 "source_blitzortung" = "Lyn · CC BY-SA 4.0, bearbeidet";
 "source_eumetsat" = "Satellittskyer · Inneholder bearbeidede Meteosat-data fra EUMETSAT, behandlet av KNMI (MTG-CPP) · CC BY 4.0";
+"source_noaa_goes" = "Satellittskyer · USA (GOES-19) · allemannseie; bearbeidet av meteocool og derfor ikke NOAAs originale data";
 "source_openmeteo" = "Modellsammenligning · CC BY 4.0";
 "source_osm" = "Kartdata for bakgrunnskart · ODbL";
 "source_protomaps" = "Kartfliser for bakgrunnskart";

@@ -38,6 +38,7 @@ struct LayerSwitcherView: View {
             Tile(map: nil, label: "✈️ meteoair"),
             Tile(map: .precipitationTypes, label: "💧 " + CoreStrings.t("precipitation_types")),
             Tile(map: .lightning, label: "⚡️ " + CoreStrings.t("lightning")),
+            Tile(map: .clouds, label: "☁️ " + CoreStrings.t("clouds")),
         ]
     }
 

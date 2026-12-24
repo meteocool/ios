@@ -16,13 +16,15 @@ import Foundation
 @MainActor
 final class NativeMapModel: ObservableObject {
     /// core's maps (`lm.currentCap`): the radar, the lightning map, the
-    /// precipitation types, the 3D storms.
+    /// precipitation types, the 3D storms, the clouds.
     enum Capability: String, CaseIterable {
         case radar
         case lightning
         /// As core names it in a link (`layer=precipTypes`).
         case precipitationTypes = "precipTypes"
         case cells3d
+        /// What a satellite saw of the clouds (`layer=clouds`).
+        case clouds
     }
 
     @Published var capability: Capability = .radar
@@ -91,6 +93,11 @@ final class NativeMapModel: ObservableObject {
     /// How the 3D map draws its storms (core's `cloudStyle`, the
     /// `layer3dStyle` setting; `CloudStyle`).
     @Published var cloudStyle = CloudStyle.default
+    /// What the clouds map colours the clouds by (core's `cloudMapProduct`):
+    /// their kind until picked otherwise, each visit.
+    @Published var cloudProduct = CloudMap.Product.type
+    /// Whom the clouds map's pictures in view are from.
+    @Published var cloudCredits: [String] = []
     /// The radar is behind (core's `radarStale`): dimmed, "Out of date".
     @Published var stale = false
     /// A toast at the top (core's `reportToast`), gone after a while.

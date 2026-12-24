@@ -183,6 +183,7 @@
 "source_stations" = "Väderstationer utanför Tyskland, från EUMETNET och dess medlemmars vädertjänster · CC BY 4.0, bearbetad";
 "source_blitzortung" = "Blixtar · CC BY-SA 4.0, bearbetad";
 "source_eumetsat" = "Satellitmoln · Innehåller bearbetade Meteosat-data från EUMETSAT, behandlade av KNMI (MTG-CPP) · CC BY 4.0";
+"source_noaa_goes" = "Satellitmoln · USA (GOES-19) · allmän egendom; bearbetad av meteocool och därför inte NOAA:s originaldata";
 "source_openmeteo" = "Modelljämförelse · CC BY 4.0";
 "source_osm" = "Kartdata för bakgrundskartan · ODbL";
 "source_protomaps" = "Kartplattor för bakgrundskartan";
