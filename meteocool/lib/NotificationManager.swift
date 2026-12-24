@@ -177,6 +177,7 @@ import UserNotifications
         if success {
             registrationWillBegin(origin: origin)
             SharedLiveActivities.sync(force: !known)
+            SharedStormProximity.registered(known: known)
         }
         // Remove the new registration if alerts were turned off, or the
         // deployment changed, while the POST was running.

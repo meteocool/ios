@@ -45,6 +45,12 @@ final class NativeMapView: UIView, MKMapViewDelegate, NativeMapContext, UIGestur
     private var bottomChrome: UIView?
     private var stripsChrome: UIView?
     private var otherChrome: UIView?
+    /// What the app's own card under the top line shares its place with (`makeRoom`).
+    private weak var pillChrome: UIView?
+    private weak var backFrom3DChrome: UIView?
+    private weak var toastChrome: UIView?
+    private var cardRoom: [NSLayoutConstraint] = []
+    private var cardUnderBack: NSLayoutConstraint?
     /// The dock stands on the radar's tray, or on another map's bar.
     private var dockOnTray: NSLayoutConstraint?
     private var dockOnOther: NSLayoutConstraint?
@@ -146,6 +152,9 @@ final class NativeMapView: UIView, MKMapViewDelegate, NativeMapContext, UIGestur
         }
         model.$covers
             .sink { [weak self] covers in self?.host?.mapCovered(!covers.isEmpty, by: "nativeMap") }
+            .store(in: &observers)
+        model.$panels
+            .sink { [weak self] panels in self?.host?.mapPanelOpen(!panels.isEmpty) }
             .store(in: &observers)
         model.site.$view
             .sink { [weak self] _ in DispatchQueue.main.async { self?.updateCredits() } }
@@ -336,6 +345,7 @@ final class NativeMapView: UIView, MKMapViewDelegate, NativeMapContext, UIGestur
             pillHost.view?.invalidateIntrinsicContentSize()
         })
         pillHost.view = pill
+        pillChrome = pill
         // Centred, unless the logo's row of discs on the left reaches it on a
         // narrow phone: then it keeps to their right (`logoRowWidth`), and
         // left of the buttons on the right (a past window's tab, which is
@@ -361,6 +371,7 @@ final class NativeMapView: UIView, MKMapViewDelegate, NativeMapContext, UIGestur
         // middle: the line itself is the status pill's.
         let backFrom3D = addChrome(BackFrom3D(model: model, back: { [weak self] in self?.backFrom3D() }))
         backFrom3D.isHidden = true
+        backFrom3DChrome = backFrom3D
         NSLayoutConstraint.activate([
             backFrom3D.centerXAnchor.constraint(equalTo: centerXAnchor),
             backFrom3D.topAnchor.constraint(equalTo: safeAreaLayoutGuide.topAnchor, constant: Self.topLineHeight + ChromeTheme.gutter),
@@ -368,8 +379,9 @@ final class NativeMapView: UIView, MKMapViewDelegate, NativeMapContext, UIGestur
         model.$detour.map { $0 != nil }.combineLatest(model.$capability.map { $0 == .cells3d })
             .map { $0 && $1 }
             .removeDuplicates()
-            .sink { [weak backFrom3D] shown in
+            .sink { [weak self, weak backFrom3D] shown in
                 DispatchQueue.main.async {
+                    self?.cardUnderBack?.isActive = shown
                     backFrom3D?.isHidden = !shown
                     backFrom3D?.invalidateIntrinsicContentSize()
                 }
@@ -377,12 +389,34 @@ final class NativeMapView: UIView, MKMapViewDelegate, NativeMapContext, UIGestur
             .store(in: &observers)
 
         let toast = addChrome(ToastHost(model: model, state: chromeState))
+        toastChrome = toast
+        // Under the top line: the pill, or a window's tab and the pill under
+        // it. Lower while the app has a card there (`makeRoom`).
+        let toastTop = toast.topAnchor.constraint(equalTo: pill.bottomAnchor, constant: ChromeTheme.gutter)
+        toastTop.priority = .defaultHigh
         NSLayoutConstraint.activate([
             toast.centerXAnchor.constraint(equalTo: centerXAnchor),
             toast.widthAnchor.constraint(lessThanOrEqualTo: widthAnchor, constant: -120),
-            // Under the top line: the pill, or a window's tab and the pill under it.
-            toast.topAnchor.constraint(equalTo: pill.bottomAnchor, constant: ChromeTheme.gutter),
+            toastTop,
         ])
+    }
+
+    /// The app's own card under the top line (the storm heading for the
+    /// phone), or nil once it is away. It keeps under the pill and the way
+    /// back from the 3D map, and the toasts keep under it.
+    func makeRoom(for card: UIView?) {
+        NSLayoutConstraint.deactivate(cardRoom + [cardUnderBack].compactMap { $0 })
+        cardRoom = []
+        cardUnderBack = nil
+        guard let card, let pillChrome, let backFrom3DChrome, let toastChrome else { return }
+        cardRoom = [
+            card.topAnchor.constraint(greaterThanOrEqualTo: pillChrome.bottomAnchor, constant: ChromeTheme.gutter),
+            toastChrome.topAnchor.constraint(greaterThanOrEqualTo: card.bottomAnchor, constant: ChromeTheme.gutter),
+        ]
+        NSLayoutConstraint.activate(cardRoom)
+        let underBack = card.topAnchor.constraint(greaterThanOrEqualTo: backFrom3DChrome.bottomAnchor, constant: ChromeTheme.gutter)
+        underBack.isActive = !backFrom3DChrome.isHidden
+        cardUnderBack = underBack
     }
 
     /// How far the app's row of discs beside the logo reaches in from the

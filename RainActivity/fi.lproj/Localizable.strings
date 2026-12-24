@@ -95,3 +95,22 @@
 "Two hours" = "Kaksi tuntia";
 "The whole forecast" = "Koko ennuste";
 "live_activity_alert" = "Sadetta tulossa";
+
+/* The storm heading for the phone: the storm Live Activity and the card over the map.
+   The app and RainActivity have the same words. */
+"storm_proximity_title_heading" = "Ukkonen lähestyy sinua";
+"storm_proximity_title_near" = "Ukkonen kulkee läheltä ohi";
+"storm_proximity_title_overhead" = "Ukkonen on yläpuolellasi";
+"storm_proximity_title_passing" = "Ukkonen loittonee";
+"storm_proximity_title_passed" = "Ukkonen on mennyt ohi";
+"storm_proximity_title_turned_away" = "Ukkonen ei enää lähesty sinua";
+"storm_proximity_title_died" = "Ukkonen on hiipunut";
+"storm_proximity_any_minute" = "Millä hetkellä hyvänsä";
+"storm_proximity_soon" = "Pian";
+"storm_proximity_now" = "Nyt";
+"storm_proximity_away" = "Noin %@ km:n päässä";
+"storm_proximity_top" = "Huippu %@ km";
+"storm_proximity_hail" = "Rakeita";
+"storm_proximity_strikes" = "Salamat 10 km:n säteellä, viimeiset 10 min: %@";
+"storm_proximity_stale" = "Ei tuoreita tietoja";
+"storm_proximity_disclaimer" = "Tutka-arvio, ei virallinen varoitus";

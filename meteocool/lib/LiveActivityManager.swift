@@ -20,26 +20,26 @@ import UIKit
     private var observed: Set<String> = []
     private var startToken: String?
     private var activityTokens: [String: String] = [:]
-    /// The last body the backend accepted, kept across launches: each cold
-    /// launch or wake (a push, a location) used to send the same tokens
-    /// again. Sent again after `RegistrationRules.refreshInterval` anyway,
-    /// and with `force` after every registration.
-    private var synced: Data? {
-        get {
-            guard RegistrationRules.isRecent(defaults?.object(forKey: "liveActivitySyncedAt") as? Date, now: Date()) else { return nil }
-            return defaults?.data(forKey: "liveActivitySynced")
-        }
-        set {
-            defaults?.set(newValue, forKey: "liveActivitySynced")
-            defaults?.set(newValue == nil ? nil : Date(), forKey: "liveActivitySyncedAt")
-        }
+    /// The rain's tokens, on their way to the backend.
+    private lazy var tokens = ActivityTokenSync(path: "v3/mobile/live_activity", syncedKey: "liveActivitySynced") { [weak self] device in
+        guard let self else { return nil }
+        let on = enabled, running = activities
+        let activityToken = running.compactMap { activityTokens[$0.id] ?? $0.pushToken.map { LiveActivityManager.hex($0) } }.first
+        // One runs whose token has not come yet, as at a launch. `null` would
+        // say it was swiped away; the token's arrival syncs.
+        if on, !running.isEmpty, activityToken == nil { return nil }
+        let start = startToken ?? Activity<RainActivityAttributes>.pushToStartToken.map { LiveActivityManager.hex($0) }
+        guard ActivityTokenSync.maySend(enabled: on, startToken: start) else { return nil }
+        let body: [String: Any] = [
+            "token": device,
+            "enabled": on,
+            "startToken": on ? start ?? NSNull() : NSNull(),
+            "activityToken": activityToken ?? NSNull(),
+        ]
+        return body
     }
-    private var attemptedSync: Data?
-    private var syncing = false
-    private var syncPending = false
-    private var forcePending = false
-    private var syncRetry: Task<Void, Never>?
-    private var syncRetries = 0
+    /// The storm's activity, a type of its own; this passes it the events both follow.
+    private(set) lazy var storm = StormActivityManager { [weak self] in self?.enabled == true }
     private var refreshing: Task<Void, Never>?
     private var lastRefresh: Date?
 
@@ -70,7 +70,7 @@ import UIKit
         Task {
             for await token in Activity<RainActivityAttributes>.pushToStartTokenUpdates {
                 startToken = Self.hex(token)
-                sync()
+                tokens.sync()
             }
         }
         Task {
@@ -85,6 +85,7 @@ import UIKit
         }
         Activity<RainActivityAttributes>.activities.forEach { observe($0, arrivedNow: false) }
         dismissEnded()
+        storm.start()
     }
 
     /// Follows one activity's token and end. An activity the backend started
@@ -98,7 +99,7 @@ import UIKit
         Task {
             for await token in activity.pushTokenUpdates {
                 activityTokens[id] = Self.hex(token)
-                sync()
+                tokens.sync()
             }
         }
         Task {
@@ -107,7 +108,7 @@ import UIKit
                 // away for the rest of the rain.
                 activityTokens[id] = nil
                 observed.remove(id)
-                sync()
+                tokens.sync()
                 if state == .ended { dismissEnded() }
                 break
             }
@@ -130,95 +131,38 @@ import UIKit
     /// Called when the setting, rain alerts or the system switch change.
     func settingChanged() {
         if !enabled { endAll(immediately: true) }
-        sync()
+        tokens.sync()
         refresh(force: true)
+        storm.settingChanged()
     }
+
+    /// Called when the user turns storm proximity mode on or off.
+    func stormModeChanged() { storm.settingChanged() }
 
     @objc private func environmentChanged() {
         // The activities show the old deployment's rain, and that deployment
         // forgets their tokens with the push registration.
         endAll(immediately: true)
         activityTokens.removeAll()
-        synced = nil
-        sync()
+        tokens.forget()
+        tokens.sync()
+        storm.environmentChanged()
     }
 
     @objc private func applicationBecameActive() {
         dismissEnded()
-        syncRetries = 0
-        sync()
+        tokens.resume()
+        storm.applicationBecameActive()
     }
 
     // MARK: - Backend
 
     /// Sends the tokens to the backend when they changed since the last
-    /// successful send. Needs the device's APNs token, which names the
-    /// registration; sent again when a registration finishes, because the
-    /// backend answers 404 for a device it does not know yet.
-    ///
-    /// `force` sends them anyway: after a registration, which may be a new
-    /// record on the backend (after an unregister, say) that has none of them.
-    /// Skipping that send left the backend without a start token, so it fell
-    /// back to plain notifications until the app was relaunched.
+    /// successful send, or anyway with `force`: after a registration
+    /// (`ActivityTokenSync`). The rain's, and the storm's while its mode is on.
     func sync(force: Bool = false) {
-        syncRetry?.cancel()
-        syncRetry = nil
-        guard SharedNotificationManager.enabled, let device = SharedNotificationManager.getToken() else { return }
-        if force { syncRetries = 0 }
-        if syncing {
-            syncPending = true
-            forcePending = forcePending || force
-            return
-        }
-        let on = enabled
-        let body: [String: Any] = [
-            "token": device,
-            "enabled": on,
-            "startToken": on ? startToken ?? NSNull() : NSNull(),
-            "activityToken": activities.compactMap { activityTokens[$0.id] }.first ?? NSNull(),
-        ]
-        guard let json = try? JSONSerialization.data(withJSONObject: body, options: .sortedKeys), force || json != synced,
-              let request = NetworkHelper.createJSONPostRequest(
-                dst: NetworkHelper.apiURL.appendingPathComponent("v3/mobile/live_activity").absoluteString, dictionary: body) else { return }
-        if json != attemptedSync { syncRetries = 0 }
-        attemptedSync = json
-        syncing = true
-        Task {
-            defer {
-                syncing = false
-                if syncPending {
-                    let force = forcePending
-                    syncPending = false
-                    forcePending = false
-                    sync(force: force)
-                }
-            }
-            let result = try? await URLSession.meteocool.data(for: request)
-            let status = (result?.1 as? HTTPURLResponse)?.statusCode
-            guard let status, (200..<300).contains(status) else {
-                // A previous success may belong to a registration that was recreated.
-                synced = nil
-                // Tokens are not secret, but they are not logged either.
-                NSLog("Live Activity tokens not accepted")
-                if status == nil || status == 408 || status == 429 || (status ?? 0) >= 500 {
-                    retrySync()
-                }
-                return
-            }
-            synced = json
-            syncRetries = 0
-        }
-    }
-
-    private func retrySync() {
-        guard SharedNotificationManager.enabled, syncRetries < 3 else { return }
-        let delay = 1 << syncRetries
-        syncRetries += 1
-        syncRetry = Task {
-            do { try await Task.sleep(for: .seconds(delay)) } catch { return }
-            syncRetry = nil
-            sync()
-        }
+        tokens.sync(force: force)
+        storm.sync(force: force)
     }
 
     // MARK: - Radar image

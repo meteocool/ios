@@ -417,3 +417,37 @@
 /* On a rain notification: opens the app. */
 "Open" = "Ouvrir";
 "Enable Push Notifications" = "Activer les notifications push";
+
+/* The storm heading for the phone: the storm Live Activity and the card over the map.
+   The app and RainActivity have the same words. */
+"storm_proximity_title_heading" = "Un orage se dirige vers vous";
+"storm_proximity_title_near" = "Un orage passe à proximité";
+"storm_proximity_title_overhead" = "Orage au-dessus de vous";
+"storm_proximity_title_passing" = "L’orage s’éloigne";
+"storm_proximity_title_passed" = "L’orage est passé";
+"storm_proximity_title_turned_away" = "L’orage ne vient plus vers vous";
+"storm_proximity_title_died" = "L’orage s’est dissipé";
+"storm_proximity_any_minute" = "D’un instant à l’autre";
+"storm_proximity_soon" = "Bientôt";
+"storm_proximity_now" = "Maintenant";
+"storm_proximity_away" = "À environ %@ km";
+"storm_proximity_top" = "Sommet %@ km";
+"storm_proximity_hail" = "Grêle";
+"storm_proximity_strikes" = "Foudre à moins de 10 km, 10 dernières min : %@";
+"storm_proximity_stale" = "Pas de données récentes";
+"storm_proximity_disclaimer" = "Estimation radar, pas une alerte officielle";
+
+/* The card over the map, its details, and the page that turns the mode on: the app's alone. */
+"storm_proximity_name" = "Orage à proximité";
+"storm_proximity_hint" = "Affiche plus de détails sur l’orage";
+"storm_proximity_note_estimate" = "Ceci est une estimation d’après le radar. Les orages accélèrent, ralentissent et changent de direction : l’heure peut donc être fausse de 10 minutes, parfois plus.";
+"storm_proximity_note_fades" = "Environ un orage sur trois se dissipe avant d’arriver.";
+"storm_proximity_note_official" = "meteocool n’est pas un service d’alerte officiel. En cas de phénomène dangereux, suivez les avertissements de votre service météorologique national.";
+"storm_proximity_onboarding_message" = "Lorsqu’un orage se dirige vers vous, meteocool affiche un compte à rebours jusqu’à son arrivée, sur la carte et sur l’écran verrouillé.";
+"storm_proximity_onboarding_shows_title" = "L’orage en un coup d’œil";
+"storm_proximity_onboarding_shows_text" = "Quand il arrive, à quelle distance il passe, sa hauteur et la grêle là où elles sont mesurées, et la foudre à moins de 10 km.";
+"storm_proximity_onboarding_pocket_title" = "Dans votre poche aussi";
+"storm_proximity_onboarding_pocket_text" = "Les alertes pluie doivent être activées. Pour vous suivre quand l’app est fermée, la localisation doit aussi être toujours autorisée.";
+"storm_proximity_onboarding_server_title" = "Ce que le serveur conserve";
+"storm_proximity_onboarding_server_text" = "Les alertes pluie envoient déjà votre position au serveur meteocool, qui la compare aux orages autour de vous. Il garde en mémoire quel orage se dirige vers vous, jusqu’à environ une heure après la fin de celui-ci. La désactivation supprime cette information.";
+"storm_proximity_onboarding_estimate_title" = "Une estimation, pas une alerte";

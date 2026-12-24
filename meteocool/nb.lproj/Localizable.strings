@@ -410,3 +410,37 @@
 "carplay_through" = "Fram til %@";
 "carplay_updated" = "Radar oppdatert";
 "Open" = "Åpne";
+
+/* The storm heading for the phone: the storm Live Activity and the card over the map.
+   The app and RainActivity have the same words. */
+"storm_proximity_title_heading" = "Tordenvær på vei mot deg";
+"storm_proximity_title_near" = "Tordenvær passerer i nærheten";
+"storm_proximity_title_overhead" = "Tordenvær rett over deg";
+"storm_proximity_title_passing" = "Tordenværet trekker bort";
+"storm_proximity_title_passed" = "Tordenværet har passert";
+"storm_proximity_title_turned_away" = "Tordenvær ikke lenger på vei hit";
+"storm_proximity_title_died" = "Tordenværet har løst seg opp";
+"storm_proximity_any_minute" = "Når som helst nå";
+"storm_proximity_soon" = "Snart";
+"storm_proximity_now" = "Nå";
+"storm_proximity_away" = "Ca. %@ km unna";
+"storm_proximity_top" = "Topp %@ km";
+"storm_proximity_hail" = "Hagl";
+"storm_proximity_strikes" = "Lyn innen 10 km, siste 10 min: %@";
+"storm_proximity_stale" = "Ingen nye data";
+"storm_proximity_disclaimer" = "Radaranslag, ikke et offisielt farevarsel";
+
+/* The card over the map, its details, and the page that turns the mode on: the app's alone. */
+"storm_proximity_name" = "Tordenvær i nærheten";
+"storm_proximity_hint" = "Viser mer om tordenværet";
+"storm_proximity_note_estimate" = "Dette er et anslag ut fra radar. Tordenvær øker farten, sakker av og svinger, så tiden kan bomme med 10 minutter, noen ganger mer.";
+"storm_proximity_note_fades" = "Omtrent hvert tredje tordenvær løser seg opp før det kommer fram.";
+"storm_proximity_note_official" = "meteocool er ikke en offisiell varslingstjeneste. Følg farevarslene fra din nasjonale værtjeneste ved farlig vær.";
+"storm_proximity_onboarding_message" = "Når et tordenvær er på vei mot deg, teller meteocool ned til det er her, på kartet og på låseskjermen.";
+"storm_proximity_onboarding_shows_title" = "Tordenværet med ett blikk";
+"storm_proximity_onboarding_shows_text" = "Når det kommer, hvor nær det kommer, høyden og hagl der det måles, og lynene innen 10 km.";
+"storm_proximity_onboarding_pocket_title" = "Også i lomma";
+"storm_proximity_onboarding_pocket_text" = "Det krever at regnvarsling er på. For å følge med deg mens appen er lukket, må posisjonen også alltid være tillatt.";
+"storm_proximity_onboarding_server_title" = "Hva serveren lagrer";
+"storm_proximity_onboarding_server_text" = "Regnvarsling sender allerede posisjonen din til meteocool-serveren, som sammenligner den med tordenværene rundt deg. Den lagrer hvilket tordenvær som er på vei mot deg, til omtrent en time etter at det er over. Når du slår dette av, slettes det.";
+"storm_proximity_onboarding_estimate_title" = "Et anslag, ikke et farevarsel";

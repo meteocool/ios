@@ -410,3 +410,37 @@
 "carplay_through" = "Frem til %@";
 "carplay_updated" = "Radar opdateret";
 "Open" = "Åbn";
+
+/* The storm heading for the phone: the storm Live Activity and the card over the map.
+   The app and RainActivity have the same words. */
+"storm_proximity_title_heading" = "Uvejr på vej mod dig";
+"storm_proximity_title_near" = "Uvejr passerer tæt på";
+"storm_proximity_title_overhead" = "Uvejr lige over dig";
+"storm_proximity_title_passing" = "Uvejret trækker væk";
+"storm_proximity_title_passed" = "Uvejret er passeret";
+"storm_proximity_title_turned_away" = "Uvejret er ikke længere på vej";
+"storm_proximity_title_died" = "Uvejret er gået i opløsning";
+"storm_proximity_any_minute" = "Når som helst nu";
+"storm_proximity_soon" = "Snart";
+"storm_proximity_now" = "Nu";
+"storm_proximity_away" = "Ca. %@ km væk";
+"storm_proximity_top" = "Top %@ km";
+"storm_proximity_hail" = "Hagl";
+"storm_proximity_strikes" = "Lyn inden for 10 km, seneste 10 min.: %@";
+"storm_proximity_stale" = "Ingen nye data";
+"storm_proximity_disclaimer" = "Radarskøn, ikke en officiel varsling";
+
+/* The card over the map, its details, and the page that turns the mode on: the app's alone. */
+"storm_proximity_name" = "Uvejr i nærheden";
+"storm_proximity_hint" = "Viser mere om uvejret";
+"storm_proximity_note_estimate" = "Det er et skøn ud fra radar. Uvejr tager fart, bliver langsommere og drejer, så tiden kan være 10 minutter ved siden af, nogle gange mere.";
+"storm_proximity_note_fades" = "Omkring hvert tredje uvejr går i opløsning, før det når frem.";
+"storm_proximity_note_official" = "meteocool er ikke en officiel varslingstjeneste. Følg din nationale vejrtjenestes varsler ved farligt vejr.";
+"storm_proximity_onboarding_message" = "Når et uvejr er på vej mod dig, tæller meteocool ned, til det er her, på kortet og på låseskærmen.";
+"storm_proximity_onboarding_shows_title" = "Uvejret med ét blik";
+"storm_proximity_onboarding_shows_text" = "Hvornår det når frem, hvor tæt det kommer, dets højde og hagl, hvor det måles, og lynene inden for 10 km.";
+"storm_proximity_onboarding_pocket_title" = "Også i lommen";
+"storm_proximity_onboarding_pocket_text" = "Det kræver, at regnvarsler er slået til. For at følge med dig, mens appen er lukket, skal placeringen også altid være tilladt.";
+"storm_proximity_onboarding_server_title" = "Hvad serveren gemmer";
+"storm_proximity_onboarding_server_text" = "Regnvarsler sender allerede din placering til meteocool-serveren, som sammenligner den med uvejrene omkring dig. Den gemmer, hvilket uvejr der er på vej mod dig, indtil cirka en time efter at det er ovre. Når du slår det fra, slettes det.";
+"storm_proximity_onboarding_estimate_title" = "Et skøn, ikke en varsling";

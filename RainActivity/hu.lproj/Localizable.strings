@@ -95,3 +95,22 @@
 "Two hours" = "Két óra";
 "The whole forecast" = "A teljes előrejelzés";
 "live_activity_alert" = "Közeledik az eső";
+
+/* The storm heading for the phone: the storm Live Activity and the card over the map.
+   The app and RainActivity have the same words. */
+"storm_proximity_title_heading" = "Zivatar tart feléd";
+"storm_proximity_title_near" = "Zivatar halad el a közeledben";
+"storm_proximity_title_overhead" = "Zivatar van feletted";
+"storm_proximity_title_passing" = "A zivatar távolodik";
+"storm_proximity_title_passed" = "A zivatar elvonult";
+"storm_proximity_title_turned_away" = "A zivatar már nem feléd tart";
+"storm_proximity_title_died" = "A zivatar feloszlott";
+"storm_proximity_any_minute" = "Bármelyik pillanatban";
+"storm_proximity_soon" = "Mindjárt";
+"storm_proximity_now" = "Most";
+"storm_proximity_away" = "Kb. %@ km-re";
+"storm_proximity_top" = "Teteje: %@ km";
+"storm_proximity_hail" = "Jégeső";
+"storm_proximity_strikes" = "Villámok 10 km-en belül, az elmúlt 10 percben: %@";
+"storm_proximity_stale" = "Nincs friss adat";
+"storm_proximity_disclaimer" = "Radaros becslés, nem hivatalos riasztás";

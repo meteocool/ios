@@ -31,6 +31,8 @@ import CoreLocation
 @MainActor let SharedWidgets = WidgetsStub()
 @MainActor final class LiveActivitiesStub {
     @discardableResult func refresh(force: Bool = false) -> Task<Void, Never>? { nil }
+    var stormModeChanges = 0
+    func stormModeChanged() { stormModeChanges += 1 }
 }
 @MainActor let SharedLiveActivities = LiveActivitiesStub()
 @MainActor enum LocationPermissionWarning {
@@ -76,6 +78,8 @@ final class DelayedTransport: URLProtocol, @unchecked Sendable {
     static var stormLogs: [Bool?] { lock.withLock { sent.map { $0["stormLog"] as? Bool } } }
     /// The `intensity` of every request so far, in order.
     static var intensities: [Int?] { lock.withLock { sent.map { $0["intensity"] as? Int } } }
+    /// And its `stormProximity`.
+    static var stormProximities: [Bool?] { lock.withLock { sent.map { $0["stormProximity"] as? Bool } } }
     private static func body(_ request: URLRequest) -> [String: Any] {
         var data = request.httpBody ?? Data()
         if let stream = request.httpBodyStream {
@@ -141,12 +145,15 @@ final class DelayedTransport: URLProtocol, @unchecked Sendable {
         let environment = MeteocoolEnvironment.current
         defer { MeteocoolEnvironment.select(environment) }
         MeteocoolEnvironment.select(.staging)
-        let consent = [StormLogRules.enabledKey, StormLogRules.wipePendingKey]
+        let consent = [StormLogRules.enabledKey, StormLogRules.wipePendingKey, StormApproachRules.enabledKey]
         let consented = consent.map { defaults.object(forKey: $0) }
         defer {
             for (key, value) in zip(consent, consented) { defaults.set(value, forKey: key) }
         }
+        defaults.removeObject(forKey: StormApproachRules.enabledKey)
         manager.fix = fix(age: 0)
+        // What a run of this check that failed left as accepted.
+        defaults.removeObject(forKey: RegistrationRules.fingerprintKey)
         StormLogConsent.set(true, updater: updater)
         precondition(defaults.bool(forKey: StormLogRules.wipePendingKey), "Turning it on wipes what was logged before")
         StormLogConsent.set(false, updater: updater)
@@ -154,13 +161,24 @@ final class DelayedTransport: URLProtocol, @unchecked Sendable {
         try await Task.sleep(for: .seconds(1.4))
         precondition(DelayedTransport.stormLogs.suffix(2) == [true, false], "Switching the storm log must register at once")
 
+        // So does switching storm proximity mode, off until it is turned on.
+        precondition(DelayedTransport.stormProximities.last == false, "Storm proximity mode is off unless turned on")
+        StormProximityConsent.set(true, updater: updater)
+        precondition(defaults.bool(forKey: "stormProximityEnabled"))
+        StormProximityConsent.set(false, updater: updater)
+        precondition(SharedLiveActivities.stormModeChanges == 2, "The storm's Live Activity must hear of each switch")
+        try await Task.sleep(for: .seconds(1.4))
+        precondition(DelayedTransport.stormProximities.suffix(2) == [true, false], "Switching storm proximity mode must register at once")
+
         // Elsewhere the log cannot be seen or turned off, so it is never sent as on.
         for other in [MeteocoolEnvironment.app] {
             defaults.set(true, forKey: StormLogRules.enabledKey)
+            defaults.set(true, forKey: StormApproachRules.enabledKey)
             MeteocoolEnvironment.select(other)
             updater.refreshNotificationRegistration()
             try await Task.sleep(for: .seconds(0.8))
             precondition(DelayedTransport.stormLogs.last == false, "The storm log is off outside Experimental Features")
+            precondition(DelayedTransport.stormProximities.last == false, "Storm proximity mode is off outside Experimental Features")
         }
         MeteocoolEnvironment.select(.staging)
 
@@ -384,6 +402,6 @@ final class DelayedTransport: URLProtocol, @unchecked Sendable {
         precondition(DelayedTransport.requests == expBase + 2 && DelayedTransport.intensities.last == 41,
                      "Newer queued post must still send 41 dBZ after skipping expired work")
 
-        print("CarPlay ownership, delayed queue, storm log switch, revoked location, registration skip and settings sync checks passed")
+        print("CarPlay ownership, delayed queue, storm log and storm proximity switches, revoked location, registration skip and settings sync checks passed")
     }
 }

@@ -410,3 +410,37 @@
 "carplay_through" = "Tot %@";
 "carplay_updated" = "Radar bijgewerkt";
 "Open" = "Open";
+
+/* The storm heading for the phone: the storm Live Activity and the card over the map.
+   The app and RainActivity have the same words. */
+"storm_proximity_title_heading" = "Onweer komt op je af";
+"storm_proximity_title_near" = "Onweer trekt dichtbij langs";
+"storm_proximity_title_overhead" = "Onweer recht boven je";
+"storm_proximity_title_passing" = "Onweer trekt weg";
+"storm_proximity_title_passed" = "Het onweer is voorbijgetrokken";
+"storm_proximity_title_turned_away" = "Onweer komt niet meer op je af";
+"storm_proximity_title_died" = "Het onweer is uitgedoofd";
+"storm_proximity_any_minute" = "Elk moment";
+"storm_proximity_soon" = "Zo meteen";
+"storm_proximity_now" = "Nu";
+"storm_proximity_away" = "Ongeveer %@ km verderop";
+"storm_proximity_top" = "Top %@ km";
+"storm_proximity_hail" = "Hagel";
+"storm_proximity_strikes" = "Bliksem binnen 10 km, laatste 10 min: %@";
+"storm_proximity_stale" = "Geen recente gegevens";
+"storm_proximity_disclaimer" = "Radarschatting, geen officiële waarschuwing";
+
+/* The card over the map, its details, and the page that turns the mode on: the app's alone. */
+"storm_proximity_name" = "Onweer in de buurt";
+"storm_proximity_hint" = "Toont meer over het onweer";
+"storm_proximity_note_estimate" = "Dit is een schatting op basis van radar. Onweer versnelt, vertraagt en draait, dus de tijd kan er 10 minuten naast zitten, soms meer.";
+"storm_proximity_note_fades" = "Ongeveer één op de drie onweersbuien dooft uit voordat ze er is.";
+"storm_proximity_note_official" = "meteocool is geen officiële waarschuwingsdienst. Volg bij gevaarlijk weer de waarschuwingen van je nationale weerdienst.";
+"storm_proximity_onboarding_message" = "Als er onweer op je afkomt, telt meteocool af tot het er is, op de kaart en op je toegangsscherm.";
+"storm_proximity_onboarding_shows_title" = "Het onweer in één oogopslag";
+"storm_proximity_onboarding_shows_text" = "Wanneer het er is, hoe dichtbij het komt, de hoogte en hagel waar die worden gemeten, en de bliksem binnen 10 km.";
+"storm_proximity_onboarding_pocket_title" = "Ook in je broekzak";
+"storm_proximity_onboarding_pocket_text" = "Daarvoor moeten regenmeldingen aanstaan. Om je te volgen terwijl de app gesloten is, moet ook de locatie altijd zijn toegestaan.";
+"storm_proximity_onboarding_server_title" = "Wat de server bewaart";
+"storm_proximity_onboarding_server_text" = "Regenmeldingen sturen je locatie al naar de meteocool-server, die deze vergelijkt met het onweer om je heen. De server bewaart welk onweer op je afkomt tot ongeveer een uur nadat het voorbij is. Als je dit uitzet, wordt dat verwijderd.";
+"storm_proximity_onboarding_estimate_title" = "Een schatting, geen waarschuwing";

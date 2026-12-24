@@ -95,3 +95,22 @@
 "Two hours" = "Dva sata";
 "The whole forecast" = "Cijela prognoza";
 "live_activity_alert" = "Stiže kiša";
+
+/* The storm heading for the phone: the storm Live Activity and the card over the map.
+   The app and RainActivity have the same words. */
+"storm_proximity_title_heading" = "Oluja ide prema tebi";
+"storm_proximity_title_near" = "Oluja prolazi u blizini";
+"storm_proximity_title_overhead" = "Oluja je iznad tebe";
+"storm_proximity_title_passing" = "Oluja se udaljava";
+"storm_proximity_title_passed" = "Oluja je prošla";
+"storm_proximity_title_turned_away" = "Oluja više ne ide prema tebi";
+"storm_proximity_title_died" = "Oluja se raspala";
+"storm_proximity_any_minute" = "Svakog trenutka";
+"storm_proximity_soon" = "Uskoro";
+"storm_proximity_now" = "Sada";
+"storm_proximity_away" = "Oko %@ km od tebe";
+"storm_proximity_top" = "Vrh %@ km";
+"storm_proximity_hail" = "Tuča";
+"storm_proximity_strikes" = "Munje unutar 10 km, zadnjih 10 min: %@";
+"storm_proximity_stale" = "Nema novijih podataka";
+"storm_proximity_disclaimer" = "Procjena radara, nije službeno upozorenje";

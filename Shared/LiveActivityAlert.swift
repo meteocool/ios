@@ -26,10 +26,30 @@ enum LiveActivityAlert {
     static func record(_ state: RainForecast, activityID: String, received: Date = Date(),
                        defaults: UserDefaults? = UserDefaults(suiteName: AlertHistory.groupID),
                        file: URL = AlertHistory.file) -> Bool {
+        record(activityID: activityID, received: received, defaults: defaults, file: file) {
+            state.alertText(at: received)
+                ?? (NSLocalizedString("live_activity_alert", value: "Rain on the way", comment: "past alert from a Live Activity"), "")
+        }
+    }
+
+    /// The same for the storm heading for the phone. One first seen once it
+    /// is over is no alert any more.
+    @discardableResult
+    static func record(_ storm: StormApproach, activityID: String, received: Date = Date(),
+                       defaults: UserDefaults? = UserDefaults(suiteName: AlertHistory.groupID),
+                       file: URL = AlertHistory.file) -> Bool {
+        guard StormApproachRules.phase(storm) != .ended else { return false }
+        return record(activityID: activityID, received: received, defaults: defaults, file: file) {
+            let text = StormApproachRules.text(storm, at: received)
+            return (text.title, text.detail ?? "")
+        }
+    }
+
+    private static func record(activityID: String, received: Date, defaults: UserDefaults?, file: URL,
+                               words: () -> (title: String, body: String)) -> Bool {
         var recorded = defaults?.stringArray(forKey: recordedKey) ?? []
         guard !recorded.contains(activityID) else { return false }
-        let words = state.alertText(at: received)
-            ?? (NSLocalizedString("live_activity_alert", value: "Rain on the way", comment: "past alert from a Live Activity"), "")
+        let words = words()
         AlertHistory.add([ReceivedAlert(title: words.title, body: words.body, received: received,
                                         request: ReceivedAlert.liveActivity(activityID))], now: received, to: file)
         recorded.append(activityID)

@@ -69,6 +69,7 @@ final class MapDrawer: NSObject, UISheetPresentationControllerDelegate {
             UIView.animate(withDuration: 0.2) { host.view.alpha = 1 }
             panelHost = host
             panel = host.view
+            map.model.panels.insert(owner)
             return
         }
         let root = AnyView(content
@@ -116,6 +117,7 @@ final class MapDrawer: NSObject, UISheetPresentationControllerDelegate {
         if let panel {
             self.panel = nil
             panelHost = nil
+            map?.model.panels.remove(owner)
             UIView.animate(withDuration: 0.15, animations: { panel.alpha = 0 }) { _ in panel.removeFromSuperview() }
         }
     }

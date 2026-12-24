@@ -95,3 +95,22 @@
 "Two hours" = "Zwei Stunden";
 "The whole forecast" = "Die ganze Vorhersage";
 "live_activity_alert" = "Regen im Anmarsch";
+
+/* The storm heading for the phone: the storm Live Activity and the card over the map.
+   The app and RainActivity have the same words. */
+"storm_proximity_title_heading" = "Gewitter zieht auf dich zu";
+"storm_proximity_title_near" = "Gewitter zieht nah vorbei";
+"storm_proximity_title_overhead" = "Gewitter direkt über dir";
+"storm_proximity_title_passing" = "Gewitter zieht ab";
+"storm_proximity_title_passed" = "Das Gewitter ist vorbeigezogen";
+"storm_proximity_title_turned_away" = "Gewitter zieht nicht mehr zu dir";
+"storm_proximity_title_died" = "Das Gewitter hat sich aufgelöst";
+"storm_proximity_any_minute" = "Jeden Moment";
+"storm_proximity_soon" = "Gleich";
+"storm_proximity_now" = "Jetzt";
+"storm_proximity_away" = "Etwa %@ km entfernt";
+"storm_proximity_top" = "Obergrenze %@ km";
+"storm_proximity_hail" = "Hagel";
+"storm_proximity_strikes" = "Blitze im Umkreis von 10 km, letzte 10 Min.: %@";
+"storm_proximity_stale" = "Keine aktuellen Daten";
+"storm_proximity_disclaimer" = "Schätzung per Radar, keine amtliche Warnung";

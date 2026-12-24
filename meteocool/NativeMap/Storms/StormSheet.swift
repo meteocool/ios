@@ -214,11 +214,13 @@ final class StormSheet: NSObject, UISheetPresentationControllerDelegate {
         view.alpha = 0
         UIView.animate(withDuration: 0.2) { view.alpha = 1 }
         panel = view
+        map.model.panels.insert("stormSheet")
     }
 
     private func removePanel() {
         guard let panel else { return }
         self.panel = nil
+        map?.model.panels.remove("stormSheet")
         UIView.animate(withDuration: 0.15, animations: { panel.alpha = 0 }) { _ in panel.removeFromSuperview() }
     }
 

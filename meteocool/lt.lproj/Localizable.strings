@@ -410,3 +410,37 @@
 "carplay_through" = "Iki %@";
 "carplay_updated" = "Radaras atnaujintas";
 "Open" = "Atidaryti";
+
+/* The storm heading for the phone: the storm Live Activity and the card over the map.
+   The app and RainActivity have the same words. */
+"storm_proximity_title_heading" = "Audra artėja prie tavęs";
+"storm_proximity_title_near" = "Audra praslinks netoliese";
+"storm_proximity_title_overhead" = "Audra virš tavęs";
+"storm_proximity_title_passing" = "Audra tolsta";
+"storm_proximity_title_passed" = "Audra praslinko";
+"storm_proximity_title_turned_away" = "Audra nebeartėja prie tavęs";
+"storm_proximity_title_died" = "Audra išsisklaidė";
+"storm_proximity_any_minute" = "Bet kurią minutę";
+"storm_proximity_soon" = "Netrukus";
+"storm_proximity_now" = "Dabar";
+"storm_proximity_away" = "Maždaug už %@ km";
+"storm_proximity_top" = "Viršūnė %@ km";
+"storm_proximity_hail" = "Kruša";
+"storm_proximity_strikes" = "Žaibai 10 km spinduliu, pastarosios 10 min.: %@";
+"storm_proximity_stale" = "Naujų duomenų nėra";
+"storm_proximity_disclaimer" = "Radaro įvertis, ne oficialus perspėjimas";
+
+/* The card over the map, its details, and the page that turns the mode on: the app's alone. */
+"storm_proximity_name" = "Audra netoliese";
+"storm_proximity_hint" = "Rodo daugiau apie audrą";
+"storm_proximity_note_estimate" = "Tai įvertis pagal radarą. Audros greitėja, lėtėja ir keičia kryptį, todėl laikas gali skirtis 10 minučių, kartais ir daugiau.";
+"storm_proximity_note_fades" = "Maždaug kas trečia audra išsisklaido dar neatėjusi.";
+"storm_proximity_note_official" = "meteocool nėra oficiali perspėjimų tarnyba. Esant pavojingiems orams vadovaukis savo nacionalinės meteorologijos tarnybos perspėjimais.";
+"storm_proximity_onboarding_message" = "Kai prie tavęs artėja audra, meteocool žemėlapyje ir užrakinimo ekrane skaičiuoja laiką iki jos atėjimo.";
+"storm_proximity_onboarding_shows_title" = "Audra vienu žvilgsniu";
+"storm_proximity_onboarding_shows_text" = "Kada ji ateis, kaip arti priartės, jos aukštis ir kruša ten, kur jie matuojami, ir žaibai 10 km spinduliu.";
+"storm_proximity_onboarding_pocket_title" = "Ir kišenėje";
+"storm_proximity_onboarding_pocket_text" = "Tam reikia įjungtų įspėjimų apie lietų. Kad sektų tave ir uždarius programėlę, vieta taip pat turi būti visada leidžiama.";
+"storm_proximity_onboarding_server_title" = "Ką saugo serveris";
+"storm_proximity_onboarding_server_text" = "Įspėjimai apie lietų jau siunčia tavo vietą į meteocool serverį, kuris ją palygina su aplinkinėmis audromis. Jis saugo, kuri audra artėja prie tavęs, maždaug iki valandos po jos pabaigos. Išjungus tai ištrinama.";
+"storm_proximity_onboarding_estimate_title" = "Įvertis, o ne perspėjimas";

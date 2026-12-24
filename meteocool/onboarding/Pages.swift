@@ -67,6 +67,27 @@ import Foundation
             action: action)
     }
 
+    /// Asked when storm proximity mode is switched on in Settings. Says what
+    /// it does, what the server keeps for it, and what its times are worth.
+    static func stormProximity(action: @escaping OnboardingAction) -> OnboardingPage {
+        func words(_ key: String) -> String { NSLocalizedString("storm_proximity_" + key, comment: "Storm proximity onboarding") }
+        return OnboardingPage(
+            artwork: .symbol("cloud.bolt.fill"),
+            title: words("name"),
+            message: words("onboarding_message"),
+            features: [
+                OnboardingFeature(symbol: "timer", title: words("onboarding_shows_title"), detail: words("onboarding_shows_text")),
+                OnboardingFeature(symbol: "location.fill", title: words("onboarding_pocket_title"), detail: words("onboarding_pocket_text")),
+                OnboardingFeature(symbol: "server.rack", title: words("onboarding_server_title"), detail: words("onboarding_server_text")),
+                OnboardingFeature(symbol: "exclamationmark.triangle.fill", title: words("onboarding_estimate_title"),
+                                  detail: words("note_estimate") + " " + words("note_fades")),
+            ],
+            footnote: words("note_official"),
+            primaryTitle: NSLocalizedString("storm_log_turn_on", comment: "Storm proximity onboarding"),
+            secondaryTitle: NSLocalizedString("Not Now", comment: "Skip a permission"),
+            action: action)
+    }
+
     static func notifications(action: @escaping OnboardingAction) -> OnboardingPage {
         OnboardingPage(
             artwork: .symbol("bell.badge.fill"),

@@ -27,6 +27,19 @@ enum LiveActivityAlertCheck {
         precondition(LiveActivityAlert.record(RainForecast(start: 1_000_000_200, interval: 300, dbz: [0], observed: 1, threshold: 20),
                                               activityID: "A2", received: came, defaults: defaults, file: file)
                      && AlertHistory.load(from: file).first?.title == "Rain on the way", "no headline: the plain words")
+
+        // The storm's activity, the same way.
+        AlertHistory.clear(file)
+        var storm = StormApproach(phase: "approaching", over: true, observed: 1_000_000_000,
+                                  headline: .init(title: "Storm heading for you", detail: "Here {in:arrival}, by radar",
+                                                  times: ["arrival": 1_000_000_200 + 15 * 60]))
+        precondition(LiveActivityAlert.record(storm, activityID: "S1", received: came, defaults: defaults, file: file))
+        precondition(!LiveActivityAlert.record(storm, activityID: "S1", received: came, defaults: defaults, file: file))
+        let storms = AlertHistory.load(from: file)
+        precondition(storms.count == 1 && storms[0].title == "Storm heading for you" && storms[0].body.hasPrefix("Here in 15"), "\(storms)")
+        storm.phase = "ended"
+        precondition(!LiveActivityAlert.record(storm, activityID: "S2", received: came, defaults: defaults, file: file),
+                     "first seen when it is over: no alert")
         print("LiveActivityAlertCheck passed")
     }
 }

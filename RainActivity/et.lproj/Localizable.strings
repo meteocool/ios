@@ -95,3 +95,22 @@
 "Two hours" = "Kaks tundi";
 "The whole forecast" = "Kogu prognoos";
 "live_activity_alert" = "Vihm on tulemas";
+
+/* The storm heading for the phone: the storm Live Activity and the card over the map.
+   The app and RainActivity have the same words. */
+"storm_proximity_title_heading" = "Äike liigub sinu poole";
+"storm_proximity_title_near" = "Äike möödub lähedalt";
+"storm_proximity_title_overhead" = "Äike on sinu kohal";
+"storm_proximity_title_passing" = "Äike liigub eemale";
+"storm_proximity_title_passed" = "Äike on möödunud";
+"storm_proximity_title_turned_away" = "Äike ei liigu enam sinu poole";
+"storm_proximity_title_died" = "Äike on hajunud";
+"storm_proximity_any_minute" = "Iga hetk";
+"storm_proximity_soon" = "Varsti";
+"storm_proximity_now" = "Praegu";
+"storm_proximity_away" = "Umbes %@ km kaugusel";
+"storm_proximity_top" = "Ülapiir %@ km";
+"storm_proximity_hail" = "Rahe";
+"storm_proximity_strikes" = "Välgud 10 km raadiuses, viimased 10 min: %@";
+"storm_proximity_stale" = "Värskeid andmeid pole";
+"storm_proximity_disclaimer" = "Radari hinnang, mitte ametlik hoiatus";

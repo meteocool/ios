@@ -423,6 +423,8 @@ import CoreLocation
             // can be seen and turned off; elsewhere it counts as off.
             "stormLog": MeteocoolEnvironment.current.hasExperimentalFeatures
                 && userDefaults?.bool(forKey: StormLogRules.enabledKey) == true,
+            // The same for storm proximity mode (StormProximityConsent).
+            "stormProximity": StormApproachRules.isOn(userDefaults, experimental: MeteocoolEnvironment.current.hasExperimentalFeatures),
             ] as [String: Any]
     }
 

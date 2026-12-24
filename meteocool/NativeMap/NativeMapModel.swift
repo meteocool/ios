@@ -51,6 +51,8 @@ final class NativeMapModel: ObservableObject {
     /// Something the map put over the controls, by owner; the controls hide
     /// while any is set.
     @Published var covers = Set<String>()
+    /// The panels in the top right corner of a wide screen, by owner.
+    @Published var panels = Set<String>()
     /// The tray is out of the way (a storm's sheet is up).
     @Published var trayHidden = false
     /// The model comparison is open (`modelCompareAt`).

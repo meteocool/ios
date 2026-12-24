@@ -20,10 +20,11 @@ cat RainActivity/RainActivityWidget.swift tests/RainActivityLayoutCheck.swift > 
 sdk="$(xcrun --sdk iphonesimulator --show-sdk-path)"
 xcrun --sdk iphonesimulator swiftc -parse-as-library -swift-version 6 -sdk "$sdk" \
     -target arm64-apple-ios18.0-simulator \
-    meteocool/NativeMap/{RadarFrames,RadarWindow,RadarCoverage,RadarPixels,RadarTileStore,RadarCompositor,NativeMapEndpoints}.swift \
+    meteocool/NativeMap/{RadarFrames,RadarWindow,RadarCoverage,RadarPixels,ColumnValues,PreviewTileRules,PlaybackRules,RadarTileStore,RadarCompositor,NativeMapEndpoints,Point/SectionRules}.swift \
     Shared/*.swift meteocool/AR/Colormaps.swift \
     meteocool/lib/Environment.swift meteocool/lib/NetworkHelper.swift \
-    RainActivity/RainChart.swift RainActivity/Widgets/*.swift "$scratch/Check.swift" \
+    RainActivity/RainChart.swift RainActivity/StormActivityWidget.swift RainActivity/Widgets/*.swift \
+    tests/StormActivityLayoutCheck.swift "$scratch/Check.swift" \
     -o "$app/ActivityLayoutCheck"
 cat > "$app/Info.plist" <<'PLIST'
 <?xml version="1.0" encoding="UTF-8"?>

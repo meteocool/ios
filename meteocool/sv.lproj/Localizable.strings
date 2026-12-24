@@ -410,3 +410,37 @@
 "carplay_through" = "Fram till %@";
 "carplay_updated" = "Radarn uppdaterad";
 "Open" = "Öppna";
+
+/* The storm heading for the phone: the storm Live Activity and the card over the map.
+   The app and RainActivity have the same words. */
+"storm_proximity_title_heading" = "Åskväder på väg mot dig";
+"storm_proximity_title_near" = "Åskväder passerar nära";
+"storm_proximity_title_overhead" = "Åskväder rakt över dig";
+"storm_proximity_title_passing" = "Åskvädret drar bort";
+"storm_proximity_title_passed" = "Åskvädret har passerat";
+"storm_proximity_title_turned_away" = "Åskvädret kommer inte längre hit";
+"storm_proximity_title_died" = "Åskvädret har dött ut";
+"storm_proximity_any_minute" = "När som helst nu";
+"storm_proximity_soon" = "Snart";
+"storm_proximity_now" = "Nu";
+"storm_proximity_away" = "Cirka %@ km bort";
+"storm_proximity_top" = "Topp %@ km";
+"storm_proximity_hail" = "Hagel";
+"storm_proximity_strikes" = "Blixtar inom 10 km, senaste 10 min: %@";
+"storm_proximity_stale" = "Inga nya data";
+"storm_proximity_disclaimer" = "Radaruppskattning, ingen officiell varning";
+
+/* The card over the map, its details, and the page that turns the mode on: the app's alone. */
+"storm_proximity_name" = "Åskväder i närheten";
+"storm_proximity_hint" = "Visar mer om åskvädret";
+"storm_proximity_note_estimate" = "Det här är en uppskattning från radar. Åskväder ökar farten, saktar in och svänger, så tiden kan slå fel med 10 minuter, ibland mer.";
+"storm_proximity_note_fades" = "Ungefär vart tredje åskväder dör ut innan det kommer fram.";
+"storm_proximity_note_official" = "meteocool är ingen officiell varningstjänst. Följ din nationella vädertjänsts varningar vid farligt väder.";
+"storm_proximity_onboarding_message" = "När ett åskväder är på väg mot dig räknar meteocool ner tills det är här, på kartan och på låsskärmen.";
+"storm_proximity_onboarding_shows_title" = "Åskvädret i korthet";
+"storm_proximity_onboarding_shows_text" = "När det kommer, hur nära det kommer, dess höjd och hagel där de mäts, och blixtarna inom 10 km.";
+"storm_proximity_onboarding_pocket_title" = "Även i fickan";
+"storm_proximity_onboarding_pocket_text" = "Det kräver att regnvarningar är på. För att följa med dig när appen är stängd måste platsen också alltid vara tillåten.";
+"storm_proximity_onboarding_server_title" = "Vad servern sparar";
+"storm_proximity_onboarding_server_text" = "Regnvarningar skickar redan din plats till meteocool-servern, som jämför den med åskvädren omkring dig. Den sparar vilket åskväder som är på väg mot dig till ungefär en timme efter att det är över. När du stänger av det här raderas det.";
+"storm_proximity_onboarding_estimate_title" = "En uppskattning, ingen varning";

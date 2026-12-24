@@ -44,3 +44,22 @@
 "widget_rain_minutes" = "Rain ahead";
 "widget_minutes %lld" = "%lld min";
 "live_activity_alert" = "Rain on the way";
+
+/* The storm heading for the phone: the storm Live Activity and the card over the map.
+   The app and RainActivity have the same words. */
+"storm_proximity_title_heading" = "Storm heading for you";
+"storm_proximity_title_near" = "Storm passing nearby";
+"storm_proximity_title_overhead" = "Storm over you";
+"storm_proximity_title_passing" = "Storm moving away";
+"storm_proximity_title_passed" = "The storm has passed";
+"storm_proximity_title_turned_away" = "Storm no longer heading for you";
+"storm_proximity_title_died" = "The storm has faded";
+"storm_proximity_any_minute" = "Any minute now";
+"storm_proximity_soon" = "Soon";
+"storm_proximity_now" = "Now";
+"storm_proximity_away" = "About %@ km away";
+"storm_proximity_top" = "Top %@ km";
+"storm_proximity_hail" = "Hail";
+"storm_proximity_strikes" = "Lightning within 10 km, last 10 min: %@";
+"storm_proximity_stale" = "No recent update";
+"storm_proximity_disclaimer" = "Radar estimate, not an official warning";

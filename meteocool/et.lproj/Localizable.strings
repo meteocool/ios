@@ -410,3 +410,37 @@
 "carplay_through" = "Kuni %@";
 "carplay_updated" = "Radar uuendatud";
 "Open" = "Ava";
+
+/* The storm heading for the phone: the storm Live Activity and the card over the map.
+   The app and RainActivity have the same words. */
+"storm_proximity_title_heading" = "Äike liigub sinu poole";
+"storm_proximity_title_near" = "Äike möödub lähedalt";
+"storm_proximity_title_overhead" = "Äike on sinu kohal";
+"storm_proximity_title_passing" = "Äike liigub eemale";
+"storm_proximity_title_passed" = "Äike on möödunud";
+"storm_proximity_title_turned_away" = "Äike ei liigu enam sinu poole";
+"storm_proximity_title_died" = "Äike on hajunud";
+"storm_proximity_any_minute" = "Iga hetk";
+"storm_proximity_soon" = "Varsti";
+"storm_proximity_now" = "Praegu";
+"storm_proximity_away" = "Umbes %@ km kaugusel";
+"storm_proximity_top" = "Ülapiir %@ km";
+"storm_proximity_hail" = "Rahe";
+"storm_proximity_strikes" = "Välgud 10 km raadiuses, viimased 10 min: %@";
+"storm_proximity_stale" = "Värskeid andmeid pole";
+"storm_proximity_disclaimer" = "Radari hinnang, mitte ametlik hoiatus";
+
+/* The card over the map, its details, and the page that turns the mode on: the app's alone. */
+"storm_proximity_name" = "Äike läheduses";
+"storm_proximity_hint" = "Näitab äikese kohta rohkem";
+"storm_proximity_note_estimate" = "See on radari põhjal tehtud hinnang. Äike kiireneb, aeglustub ja pöördub, seega võib aeg eksida 10 minutit, mõnikord rohkem.";
+"storm_proximity_note_fades" = "Umbes iga kolmas äike hajub enne kohalejõudmist.";
+"storm_proximity_note_official" = "meteocool ei ole ametlik hoiatusteenus. Ohtliku ilma korral järgi oma riikliku ilmateenistuse hoiatusi.";
+"storm_proximity_onboarding_message" = "Kui äike liigub sinu poole, loendab meteocool kaardil ja lukustuskuval aega selle saabumiseni.";
+"storm_proximity_onboarding_shows_title" = "Äike ühe pilguga";
+"storm_proximity_onboarding_shows_text" = "Millal see saabub, kui lähedale jõuab, selle kõrgus ja rahe seal, kus neid mõõdetakse, ning välgud 10 km raadiuses.";
+"storm_proximity_onboarding_pocket_title" = "Ka taskus";
+"storm_proximity_onboarding_pocket_text" = "Selleks peavad vihmahoiatused olema sees. Et see järgiks sind ka siis, kui rakendus on suletud, peab ka asukoht olema alati lubatud.";
+"storm_proximity_onboarding_server_title" = "Mida server hoiab";
+"storm_proximity_onboarding_server_text" = "Vihmahoiatused saadavad sinu asukoha juba meteocooli serverisse, mis võrdleb seda ümbruskonna äikestega. Server hoiab alles, milline äike sinu poole liigub, kuni umbes tund pärast selle lõppu. Väljalülitamisel see kustutatakse.";
+"storm_proximity_onboarding_estimate_title" = "Hinnang, mitte hoiatus";

@@ -142,7 +142,9 @@ class SettingsViewController: UIViewController, UITableViewDelegate, UITableView
     /// Rows after the Live Activity preview image.
     private var dataNotificationStyle = [
         NSLocalizedString("live_activity", comment: "dataPushNotification"),
-        NSLocalizedString("Show Meteorological Details", comment: "dataPushNotification")
+        NSLocalizedString("Show Meteorological Details", comment: "dataPushNotification"),
+        // Last: left out where it is not offered.
+        NSLocalizedString("storm_proximity_name", comment: "settings")
     ]
 
     /// The Live Activity as the App Store shows it, and how it behaves, above its switch.
@@ -268,7 +270,8 @@ class SettingsViewController: UIViewController, UITableViewDelegate, UITableView
                 return 1
             }
         case 1: //Notification style, only with notifications on
-            return notificationStyleShown ? 1 + dataNotificationStyle.count : 0
+            let offered = MeteocoolEnvironment.current.hasExperimentalFeatures ? dataNotificationStyle.count : dataNotificationStyle.count - 1
+            return notificationStyleShown ? 1 + offered : 0
         case 2: //Map View
             return dataMapView.count
         case 3: //About
@@ -395,7 +398,12 @@ class SettingsViewController: UIViewController, UITableViewDelegate, UITableView
             let title = dataNotificationStyle[indexPath.row - 1]
             switcherCell.switcherInfoLabel.text = title
             switcherCell.switcher.accessibilityLabel = title
-            switcherCell.switcher.setOn(indexPath.row == 1 ? SharedLiveActivities.preferred : userDefaults?.bool(forKey: "withDBZ") ?? false, animated: false)
+            let on = switch indexPath.row {
+            case 1: SharedLiveActivities.preferred
+            case 3: StormProximityConsent.isOn
+            default: userDefaults?.bool(forKey: "withDBZ") ?? false
+            }
+            switcherCell.switcher.setOn(on, animated: false)
             switcherCell.switcher.tag = Int(String(indexPath.section)+String(indexPath.row))!
             switcherCell.switcher.addTarget(self, action: #selector(switchChanged(_:)), for: .valueChanged)
             return switcherCell
@@ -591,6 +599,9 @@ class SettingsViewController: UIViewController, UITableViewDelegate, UITableView
         case 11:
             userDefaults?.set(sender.isOn, forKey: "liveActivity")
             SharedLiveActivities.settingChanged()
+        case 13:
+            // On only through the page that says what it does and sends; the switch goes back until then.
+            if sender.isOn { askForStormProximity() } else { StormProximityConsent.set(false) }
         default:
             assertionFailure("Unknown settings switch")
         }
@@ -609,6 +620,18 @@ class SettingsViewController: UIViewController, UITableViewDelegate, UITableView
         let index = min(max(userDefaults?.integer(forKey: "timeBeforeValue") ?? 2, 0), 8)
         stepperSliderCellTime.slider.value = Float(index)
         updateSliderLabel(stepperSliderCellTime.slider)
+    }
+
+    private func askForStormProximity() {
+        let page = Pages.stormProximity { done in
+            StormProximityConsent.set(true)
+            // To follow the phone in the pocket: asks only where iOS has not asked before.
+            SharedLocationUpdater.requestBackgroundAuthorization()
+            done(true, nil)
+        }
+        present(OnboardingViewController(pages: [page]) { [weak self] in
+            self?.settingsTable.reloadData()
+        }, animated: true)
     }
 
     private func updateSliderLabel(_ sender: UISlider) {

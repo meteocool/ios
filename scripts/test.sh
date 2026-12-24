@@ -31,6 +31,8 @@ GRANTS=(
     meteocoolUITests/meteocoolUITests/testLiveActivitySettingReachesAPI
     meteocoolUITests/meteocoolUITests/testMutedAlertsReachAPI
     meteocoolUITests/meteocoolUITests/testNotificationPreferencesReachAPI
+    meteocoolUITests/meteocoolUITests/testStormProximityIsNotInProduction
+    meteocoolUITests/meteocoolUITests/testStormProximitySwitchReachesAPI
 )
 
 step "Testing $SCHEME"

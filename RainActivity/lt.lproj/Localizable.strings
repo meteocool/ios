@@ -95,3 +95,22 @@
 "Two hours" = "Dvi valandos";
 "The whole forecast" = "Visa prognozė";
 "live_activity_alert" = "Artėja lietus";
+
+/* The storm heading for the phone: the storm Live Activity and the card over the map.
+   The app and RainActivity have the same words. */
+"storm_proximity_title_heading" = "Audra artėja prie tavęs";
+"storm_proximity_title_near" = "Audra praslinks netoliese";
+"storm_proximity_title_overhead" = "Audra virš tavęs";
+"storm_proximity_title_passing" = "Audra tolsta";
+"storm_proximity_title_passed" = "Audra praslinko";
+"storm_proximity_title_turned_away" = "Audra nebeartėja prie tavęs";
+"storm_proximity_title_died" = "Audra išsisklaidė";
+"storm_proximity_any_minute" = "Bet kurią minutę";
+"storm_proximity_soon" = "Netrukus";
+"storm_proximity_now" = "Dabar";
+"storm_proximity_away" = "Maždaug už %@ km";
+"storm_proximity_top" = "Viršūnė %@ km";
+"storm_proximity_hail" = "Kruša";
+"storm_proximity_strikes" = "Žaibai 10 km spinduliu, pastarosios 10 min.: %@";
+"storm_proximity_stale" = "Naujų duomenų nėra";
+"storm_proximity_disclaimer" = "Radaro įvertis, ne oficialus perspėjimas";

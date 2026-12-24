@@ -95,3 +95,22 @@
 "Two hours" = "Două ore";
 "The whole forecast" = "Toată prognoza";
 "live_activity_alert" = "Vine ploaia";
+
+/* The storm heading for the phone: the storm Live Activity and the card over the map.
+   The app and RainActivity have the same words. */
+"storm_proximity_title_heading" = "O furtună vine spre tine";
+"storm_proximity_title_near" = "O furtună trece prin apropiere";
+"storm_proximity_title_overhead" = "Furtună chiar deasupra ta";
+"storm_proximity_title_passing" = "Furtuna se îndepărtează";
+"storm_proximity_title_passed" = "Furtuna a trecut";
+"storm_proximity_title_turned_away" = "Furtuna nu mai vine spre tine";
+"storm_proximity_title_died" = "Furtuna s-a destrămat";
+"storm_proximity_any_minute" = "Din clipă în clipă";
+"storm_proximity_soon" = "În curând";
+"storm_proximity_now" = "Acum";
+"storm_proximity_away" = "La circa %@ km";
+"storm_proximity_top" = "Vârf %@ km";
+"storm_proximity_hail" = "Grindină";
+"storm_proximity_strikes" = "Fulgere pe o rază de 10 km, ultimele 10 min: %@";
+"storm_proximity_stale" = "Fără date recente";
+"storm_proximity_disclaimer" = "Estimare radar, nu o avertizare oficială";

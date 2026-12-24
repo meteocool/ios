@@ -95,3 +95,22 @@
 "Two hours" = "To timer";
 "The whole forecast" = "Hele varselet";
 "live_activity_alert" = "Regn på vei";
+
+/* The storm heading for the phone: the storm Live Activity and the card over the map.
+   The app and RainActivity have the same words. */
+"storm_proximity_title_heading" = "Tordenvær på vei mot deg";
+"storm_proximity_title_near" = "Tordenvær passerer i nærheten";
+"storm_proximity_title_overhead" = "Tordenvær rett over deg";
+"storm_proximity_title_passing" = "Tordenværet trekker bort";
+"storm_proximity_title_passed" = "Tordenværet har passert";
+"storm_proximity_title_turned_away" = "Tordenvær ikke lenger på vei hit";
+"storm_proximity_title_died" = "Tordenværet har løst seg opp";
+"storm_proximity_any_minute" = "Når som helst nå";
+"storm_proximity_soon" = "Snart";
+"storm_proximity_now" = "Nå";
+"storm_proximity_away" = "Ca. %@ km unna";
+"storm_proximity_top" = "Topp %@ km";
+"storm_proximity_hail" = "Hagl";
+"storm_proximity_strikes" = "Lyn innen 10 km, siste 10 min: %@";
+"storm_proximity_stale" = "Ingen nye data";
+"storm_proximity_disclaimer" = "Radaranslag, ikke et offisielt farevarsel";

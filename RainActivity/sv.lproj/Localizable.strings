@@ -95,3 +95,22 @@
 "Two hours" = "Två timmar";
 "The whole forecast" = "Hela prognosen";
 "live_activity_alert" = "Regn på väg";
+
+/* The storm heading for the phone: the storm Live Activity and the card over the map.
+   The app and RainActivity have the same words. */
+"storm_proximity_title_heading" = "Åskväder på väg mot dig";
+"storm_proximity_title_near" = "Åskväder passerar nära";
+"storm_proximity_title_overhead" = "Åskväder rakt över dig";
+"storm_proximity_title_passing" = "Åskvädret drar bort";
+"storm_proximity_title_passed" = "Åskvädret har passerat";
+"storm_proximity_title_turned_away" = "Åskvädret kommer inte längre hit";
+"storm_proximity_title_died" = "Åskvädret har dött ut";
+"storm_proximity_any_minute" = "När som helst nu";
+"storm_proximity_soon" = "Snart";
+"storm_proximity_now" = "Nu";
+"storm_proximity_away" = "Cirka %@ km bort";
+"storm_proximity_top" = "Topp %@ km";
+"storm_proximity_hail" = "Hagel";
+"storm_proximity_strikes" = "Blixtar inom 10 km, senaste 10 min: %@";
+"storm_proximity_stale" = "Inga nya data";
+"storm_proximity_disclaimer" = "Radaruppskattning, ingen officiell varning";

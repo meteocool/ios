@@ -415,3 +415,37 @@
 "carplay_through" = "Hasta las %@";
 "carplay_updated" = "Radar actualizado";
 "Open" = "Abrir";
+
+/* The storm heading for the phone: the storm Live Activity and the card over the map.
+   The app and RainActivity have the same words. */
+"storm_proximity_title_heading" = "Una tormenta viene hacia ti";
+"storm_proximity_title_near" = "Una tormenta pasa cerca";
+"storm_proximity_title_overhead" = "Tormenta justo encima de ti";
+"storm_proximity_title_passing" = "La tormenta se aleja";
+"storm_proximity_title_passed" = "La tormenta ha pasado";
+"storm_proximity_title_turned_away" = "La tormenta ya no viene hacia ti";
+"storm_proximity_title_died" = "La tormenta se ha disipado";
+"storm_proximity_any_minute" = "En cualquier momento";
+"storm_proximity_soon" = "Pronto";
+"storm_proximity_now" = "Ahora";
+"storm_proximity_away" = "A unos %@ km";
+"storm_proximity_top" = "Tope %@ km";
+"storm_proximity_hail" = "Granizo";
+"storm_proximity_strikes" = "Rayos a menos de 10 km, últimos 10 min: %@";
+"storm_proximity_stale" = "Sin datos recientes";
+"storm_proximity_disclaimer" = "Estimación por radar, no es un aviso oficial";
+
+/* The card over the map, its details, and the page that turns the mode on: the app's alone. */
+"storm_proximity_name" = "Tormenta cerca";
+"storm_proximity_hint" = "Muestra más sobre la tormenta";
+"storm_proximity_note_estimate" = "Esto es una estimación a partir del radar. Las tormentas aceleran, frenan y giran, así que la hora puede variar 10 minutos, a veces más.";
+"storm_proximity_note_fades" = "Más o menos una de cada tres tormentas se disipa antes de llegar.";
+"storm_proximity_note_official" = "meteocool no es un servicio oficial de avisos. Ante fenómenos adversos, sigue los avisos de tu servicio meteorológico nacional.";
+"storm_proximity_onboarding_message" = "Cuando una tormenta viene hacia ti, meteocool hace la cuenta atrás hasta su llegada, en el mapa y en la pantalla bloqueada.";
+"storm_proximity_onboarding_shows_title" = "La tormenta de un vistazo";
+"storm_proximity_onboarding_shows_text" = "Cuándo llega, cuánto se acerca, su altura y el granizo donde se miden, y los rayos a menos de 10 km.";
+"storm_proximity_onboarding_pocket_title" = "También en el bolsillo";
+"storm_proximity_onboarding_pocket_text" = "Necesita los avisos de lluvia activados. Para seguirte con la app cerrada, también necesita la ubicación permitida siempre.";
+"storm_proximity_onboarding_server_title" = "Qué guarda el servidor";
+"storm_proximity_onboarding_server_text" = "Los avisos de lluvia ya envían tu ubicación al servidor de meteocool, que la compara con las tormentas a tu alrededor. El servidor guarda qué tormenta viene hacia ti hasta más o menos una hora después de que termine. Al desactivar esta función, ese dato se elimina.";
+"storm_proximity_onboarding_estimate_title" = "Una estimación, no un aviso";
