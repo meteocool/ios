@@ -1090,7 +1090,7 @@ extension ViewController {
         glassLogo?.isHidden = hidden
         stormLogBackdrop?.isHidden = hidden || !MeteocoolEnvironment.current.hasExperimentalFeatures
         updateStormLogDot()
-        alertsBackdrop?.isHidden = hidden
+        alertsBackdrop?.isHidden = hidden || !MeteocoolEnvironment.current.hasExperimentalFeatures
     }
 
 }
@@ -1327,10 +1327,11 @@ extension ViewController {
         ])
     }
 
-    /// Shows the storm log's disc in the Experimental Features mode only.
-    fileprivate func refreshStormLogButton() {
+    /// Shows the storm log's disc and the bell in the Experimental Features mode only.
+    fileprivate func refreshLogoDiscs() {
         let shown = MeteocoolEnvironment.current.hasExperimentalFeatures
         stormLogBackdrop?.isHidden = !shown || !covers.isEmpty
+        alertsBackdrop?.isHidden = !shown || !covers.isEmpty
         updateStormLogDot()
         refreshStormLogBadge()
     }
@@ -1362,7 +1363,8 @@ extension ViewController {
     }
 
     /// The bell, opening the alerts this phone received. The list marks the
-    /// new ones; the bell itself has no dot (the logbook does).
+    /// new ones; the bell itself has no dot (the logbook does). In the
+    /// Experimental Features mode only; alerts are kept in every mode.
     fileprivate func configureAlertsButton() {
         alertsButton.accessibilityLabel = NSLocalizedString("past_alerts_title", value: "Past Alerts", comment: "")
         alertsButton.accessibilityIdentifier = "map.alerts"
@@ -1371,6 +1373,7 @@ extension ViewController {
     }
 
     func openPastAlerts() {
+        guard MeteocoolEnvironment.current.hasExperimentalFeatures else { return }
         present(UINavigationController(rootViewController: PastAlertsViewController()), animated: true)
     }
 }
@@ -1433,11 +1436,11 @@ extension ViewController {
         setARButtonVisible(arAvailable)
     }
 
-    /// The controls of the Experimental Features mode: the storm log's pill
-    /// and the AR button. The native map shows and hides its own.
+    /// The controls of the Experimental Features mode: the storm log's disc,
+    /// the bell and the AR button. The native map shows and hides its own.
     fileprivate func refreshExperimentalFeatures() {
         refreshARButton()
-        refreshStormLogButton()
+        refreshLogoDiscs()
     }
 
     /// The mode switched: its controls come and go at once. The page learns

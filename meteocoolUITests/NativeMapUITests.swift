@@ -3001,9 +3001,9 @@ final class NativeMapUITests: XCTestCase {
         app.buttons["Done"].firstMatch.tap()
     }
 
-    /// The logbook, AR, ground reports and flash to bang only in Experimental Features:
+    /// The logbook, the bell, AR, ground reports and flash to bang only in Experimental Features:
     /// hidden in production, there as soon as the mode is picked, with no
-    /// restart, and gone again on the way back. The bell stays beside the
+    /// restart, and gone again on the way back. The bell is beside the
     /// logo, the logbook sits under it, and the status pill keeps clear of
     /// both.
     func testExperimentalFeaturesComeAndGoWithTheMode() {
@@ -3012,24 +3012,24 @@ final class NativeMapUITests: XCTestCase {
         XCTAssertTrue(map.waitForExistence(timeout: 15))
         let logo = element("map.logo"), bell = app.buttons["map.alerts"], log = app.buttons["map.stormLog"]
         let ar = app.buttons["map.ar"], flash = element("nativeMap.flashBang"), report = element("nativeMap.report"), pill = element("nativeMap.pill")
-        XCTAssertTrue(bell.waitForExistence(timeout: 10))
+        XCTAssertTrue(logo.waitForExistence(timeout: 10))
         XCTAssertTrue(pill.waitForExistence(timeout: 15))
 
         func check(experimental: Bool, file: StaticString = #filePath, line: UInt = #line) {
-            for (name, control) in [("logbook", log), ("AR", ar), ("flash to bang", flash), ("ground reports", report)] {
+            for (name, control) in [("logbook", log), ("bell", bell), ("AR", ar), ("flash to bang", flash), ("ground reports", report)] {
                 let settled = experimental ? control.waitForExistence(timeout: 10) : control.waitForNonExistence(timeout: 10)
                 XCTAssertTrue(settled, "\(name) \(experimental ? "shown" : "hidden")", file: file, line: line)
             }
-            XCTAssertTrue(bell.isHittable, file: file, line: line)
-            XCTAssertLessThan(bell.frame.minX - logo.frame.maxX, 20, "The bell beside the logo", file: file, line: line)
             if experimental {
+                XCTAssertTrue(bell.isHittable, file: file, line: line)
+                XCTAssertLessThan(bell.frame.minX - logo.frame.maxX, 20, "The bell beside the logo", file: file, line: line)
                 XCTAssertGreaterThan(log.frame.minY, logo.frame.maxY, "The logbook under the logo", file: file, line: line)
                 XCTAssertLessThan(log.frame.minX, logo.frame.midX, "The logbook in the logo's column", file: file, line: line)
                 XCTAssertGreaterThanOrEqual(report.frame.minY, log.frame.maxY, "The ground report under the logbook", file: file, line: line)
                 XCTAssertGreaterThanOrEqual(flash.frame.minY, report.frame.maxY, "Flash to bang under that", file: file, line: line)
                 XCTAssertFalse(log.frame.intersects(pill.frame), "The logbook clear of the pill", file: file, line: line)
             }
-            XCTAssertGreaterThanOrEqual(pill.frame.minX, bell.frame.maxX, "The pill keeps clear of the row", file: file, line: line)
+            XCTAssertGreaterThanOrEqual(pill.frame.minX, (experimental ? bell : logo).frame.maxX, "The pill keeps clear of the row", file: file, line: line)
         }
 
         check(experimental: false)

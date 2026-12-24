@@ -1140,10 +1140,10 @@ final class meteocoolUITests: XCTestCase {
         tap("Done")
     }
 
-    /// The logbook and AR on the web map only in Experimental Features:
-    /// hidden in production, there as soon as the mode is picked, with no
-    /// restart, and gone again on the way back. The bell stays beside the
-    /// logo, the logbook under it.
+    /// The logbook, the bell and AR on the web map only in Experimental
+    /// Features: hidden in production, there as soon as the mode is picked,
+    /// with no restart, and gone again on the way back. The bell is beside
+    /// the logo, the logbook under it.
     func testExperimentalControlsFollowTheMode() {
         app.terminate()
         app.launchArguments.removeAll { $0 == "-environment" || $0 == "staging" }
@@ -1151,16 +1151,16 @@ final class meteocoolUITests: XCTestCase {
         completeOnboardingWithoutPermissions()
         let logo = app.buttons["map.logo"], bell = app.buttons["map.alerts"]
         let log = app.buttons["map.stormLog"], ar = app.buttons["map.ar"]
-        XCTAssertTrue(bell.waitForExistence(timeout: 10))
+        XCTAssertTrue(logo.waitForExistence(timeout: 10))
 
         func check(experimental: Bool, file: StaticString = #filePath, line: UInt = #line) {
-            for (name, control) in [("logbook", log), ("AR", ar)] {
+            for (name, control) in [("logbook", log), ("bell", bell), ("AR", ar)] {
                 let settled = experimental ? control.waitForExistence(timeout: 5) : control.waitForNonExistence(timeout: 5)
                 XCTAssertTrue(settled, "\(name) \(experimental ? "shown" : "hidden")", file: file, line: line)
             }
-            XCTAssertTrue(bell.isHittable, file: file, line: line)
-            XCTAssertLessThan(bell.frame.minX - logo.frame.maxX, 20, "The bell beside the logo", file: file, line: line)
             if experimental {
+                XCTAssertTrue(bell.isHittable, file: file, line: line)
+                XCTAssertLessThan(bell.frame.minX - logo.frame.maxX, 20, "The bell beside the logo", file: file, line: line)
                 XCTAssertGreaterThan(log.frame.minY, logo.frame.maxY, "The logbook under the logo", file: file, line: line)
             }
         }

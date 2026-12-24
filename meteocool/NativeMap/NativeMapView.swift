@@ -430,7 +430,8 @@ final class NativeMapView: UIView, MKMapViewDelegate, NativeMapContext, UIGestur
 
     /// How far the app's row of discs beside the logo reaches in from the
     /// safe area, with a gutter after it: 12 pt in, then the logo and the
-    /// bell, 52 pt each with 8 pt after each. The logbook is under the logo.
+    /// bell (the Experimental Features mode's), 52 pt each with 8 pt after
+    /// each. The logbook is under the logo.
     static let logoRowWidth: CGFloat = 12 + 2 * (52 + 8) + ChromeTheme.gutter
 
     /// Where the top line ends: 12 pt in from the top, then the logo's
