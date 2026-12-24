@@ -55,7 +55,7 @@ enum MapLink {
         }
         guard let components = URLComponents(url: url, resolvingAgainstBaseURL: false),
               components.scheme == "https", components.port == nil,
-              let host = components.host, MeteocoolEnvironment.isWebHost(host) else { return nil }
+              let host = components.host, MeteocoolEnvironment.isLinkHost(host) else { return nil }
         let query = components.percentEncodedQuery ?? ""
         // The 3D map's own page (core's `lib/map3dPath.ts`): a link there
         // that names no map is a link to the 3D one, the page alone too.
@@ -78,7 +78,7 @@ enum MapLink {
     static func flight(opening url: URL) -> String? {
         guard let components = URLComponents(url: url, resolvingAgainstBaseURL: false),
               components.scheme == "https", components.port == nil,
-              let host = components.host, MeteocoolEnvironment.isWebHost(host),
+              let host = components.host, MeteocoolEnvironment.isLinkHost(host),
               ["/meteoair.html", "/meteoair"].contains(components.path.lowercased()) else { return nil }
         return components.percentEncodedQuery ?? ""
     }

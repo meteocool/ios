@@ -7,6 +7,11 @@
 	<key>com.apple.developer.associated-domains</key>
 	<array>
 		<string>applinks:app.meteocool.com</string>
+		<string>applinks:next.meteocool.com</string>
+		<string>applinks:meteocool.com</string>
+		<string>applinks:www.meteocool.com</string>
+		<string>applinks:meteocool.de</string>
+		<string>applinks:www.meteocool.de</string>
 	</array>
 	<key>com.apple.security.application-groups</key>
 	<array>

@@ -307,11 +307,16 @@ enum ARCheck {
             == "?layer=cells3d&cell=2026100612340000012345&shared=20261006T1234Z")
         precondition(opening("https://APP.meteocool.com/?latLonZ=48.1,11.5,9") == "?latLonZ=48.1,11.5,9")
         precondition(opening("https://next.meteocool.com/?layer=radar") == "?layer=radar")
+        for host in ["meteocool.com", "www.meteocool.com", "meteocool.de", "www.meteocool.de", "WWW.Meteocool.de"] {
+            precondition(opening("https://\(host)/?layer=radar") == "?layer=radar", host)
+        }
+        precondition(!MeteocoolEnvironment.isWebHost("meteocool.com"), "A link's host, not one the map loads from")
         precondition(opening("https://demo.meteocool.com?layer=radar") == "?layer=radar", "The retired demo's links open on the live weather")
         precondition(opening("https://app.meteocool.com/?q=%3Cscript%3E") == "?q=%3Cscript%3E", "Stays percent-encoded")
         for link in ["https://app.meteocool.com/", "https://app.meteocool.com/?", "https://app.meteocool.com/ios.html?layer=radar",
                      "https://app.meteocool.com/post_location?x=1", "http://app.meteocool.com/?layer=radar",
-                     "https://app.meteocool.com:8443/?layer=radar", "https://meteocool.com/?layer=radar",
+                     "https://app.meteocool.com:8443/?layer=radar", "https://meteocool.com/", "https://meteocool.com/privacy.html?layer=radar",
+                     "https://meteocool.de.evil.example/?layer=radar", "https://evil.meteocool.de/?layer=radar",
                      "https://app.meteocool.com.evil.example/?layer=radar", "https://evil.example/?layer=radar"] {
             precondition(opening(link) == nil, link)
         }
