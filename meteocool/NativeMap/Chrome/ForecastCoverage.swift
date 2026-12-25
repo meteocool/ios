@@ -20,7 +20,7 @@ enum ForecastCoverage {
         let bottom = MKMapPoint(CLLocationCoordinate2D(latitude: -85, longitude: 0)).y
         let minY = max(visible.minY, top), maxY = min(visible.maxY, bottom)
         guard maxY > minY else { return 1 }
-        let paths = domains.compactMap { radar.coverage.domains[$0]?.exclusive }
+        let grounds = domains.compactMap { radar.coverage.domains[$0] }
         var uncovered = 0
         for i in 0 ..< samples {
             for j in 0 ..< samples {
@@ -28,7 +28,10 @@ enum ForecastCoverage {
                                     y: minY + (maxY - minY) * (Double(j) + 0.5) / Double(samples))
                 // The DWD wash fills where DWD does not reach.
                 let dwd = !reach.dwd.contains(point, using: .evenOdd)
-                if !dwd, !paths.contains(where: { $0.contains(point, using: .evenOdd) }) { uncovered += 1 }
+                // Each box first: a path walks its whole outline, wherever the point is.
+                if !dwd, !grounds.contains(where: {
+                    $0.exclusiveBounds.contains(MKMapPoint(x: point.x, y: point.y)) && $0.exclusive.contains(point, using: .evenOdd)
+                }) { uncovered += 1 }
             }
         }
         return Double(uncovered) / Double(samples * samples)
