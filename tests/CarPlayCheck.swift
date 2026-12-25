@@ -76,7 +76,8 @@ final class CarPlayTransport: URLProtocol, @unchecked Sendable {
         let url = CarPlayTransport.lock.withLock { CarPlayTransport.received! }
         let query = URLComponents(url: url, resolvingAgainstBaseURL: false)!.queryItems!
         precondition(url.path == "/v3/radar/timeseries" && query.contains(URLQueryItem(name: "lat", value: "48.1400"))
-                     && query.contains(URLQueryItem(name: "lon", value: "11.5800")), "The forecast must be requested at the car's location")
+                     && query.contains(URLQueryItem(name: "lon", value: "11.5800"))
+                     && query.contains(URLQueryItem(name: "tiles", value: "false")), "The forecast must be requested at the car's location, without the map's tiles")
 
         CarPlayTransport.lock.withLock { CarPlayTransport.status = 503 }
         let failed = await CarPlayRainStatus.load(at: location, now: now)

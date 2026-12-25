@@ -84,6 +84,8 @@ enum WidgetStore {
         components?.queryItems = [
             URLQueryItem(name: "lat", value: String(format: "%.4f", location.coordinate.latitude)),
             URLQueryItem(name: "lon", value: String(format: "%.4f", location.coordinate.longitude)),
+            // The chart alone, without the map's tiles.
+            URLQueryItem(name: "tiles", value: "false"),
         ] + wording.queryItems
         guard let url = components?.url else { return nil }
         var request = URLRequest(url: url)

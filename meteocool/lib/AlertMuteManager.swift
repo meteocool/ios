@@ -96,6 +96,7 @@ import CoreLocation
             URLQueryItem(name: "lat", value: String(format: "%.4f", coordinate.latitude)),
             URLQueryItem(name: "lon", value: String(format: "%.4f", coordinate.longitude)),
             URLQueryItem(name: "threshold", value: String(format: "%g", threshold)),
+            URLQueryItem(name: "tiles", value: "false"),
         ]
         guard let url = components?.url else { return nil }
         var request = URLRequest(url: url)

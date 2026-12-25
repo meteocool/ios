@@ -37,6 +37,7 @@ import Foundation
             URLQueryItem(name: "lon", value: String(format: "%.4f", location.coordinate.longitude)),
             URLQueryItem(name: "threshold", value: String(format: "%g", settings.threshold)),
             URLQueryItem(name: "lang", value: AlertLanguage.current),
+            URLQueryItem(name: "tiles", value: "false"),
         ]
         guard let url = components?.url else { return unavailable }
         var request = URLRequest(url: url)
