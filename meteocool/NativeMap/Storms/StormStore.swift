@@ -377,6 +377,17 @@ final class StormStore: ObservableObject {
 
     func offerVolumes(_ volumes: [RadarVolume]) {
         offered = volumes
+        // The one selected, or its cell's own, replaced at its path: the panel draws what is there now.
+        if let held = selection?.volume, let now = volumes.first(where: { $0.path == held.path }),
+           StormEntry.isReplaced(held.edition, by: now.edition) {
+            selection?.volume = now
+        }
+        if let held = selection?.cell?.volume, let now = volumes.first(where: { $0.path == held.path }),
+           StormEntry.isReplaced(held.edition, by: now.edition) {
+            // What the panel says of it too: a late radar is why it was built again.
+            selection?.cell?.volume = CellVolume(path: now.path, coverage: now.coverage, sites: now.sites, bytes: now.bytes, tier: now.tier,
+                                                 scannedAt: now.scannedAt, oldestScanAt: now.oldestScanAt, version: now.version)
+        }
         attachVolume()
     }
 

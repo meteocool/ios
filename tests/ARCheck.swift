@@ -12,7 +12,7 @@ import simd
 @main
 enum ARCheck {
     @MainActor
-    static func main() throws {
+    static func main() async throws {
         try volumes()
         try tiles()
         geodesy()
@@ -24,14 +24,65 @@ enum ARCheck {
         try marking()
         try shaders()
         try scanHistory()
+        try await replaced()
         print("AR checks passed")
+    }
+
+    // MARK: A volume replaced at its path
+
+    /// Answers every request with `body`, 500 for none.
+    final class Bucket: URLProtocol {
+        nonisolated(unsafe) static var body: Data?
+        nonisolated(unsafe) static var asked = 0
+        override class func canInit(with request: URLRequest) -> Bool { true }
+        override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
+        override func stopLoading() {}
+        override func startLoading() {
+            Self.asked += 1
+            let answer = HTTPURLResponse(url: request.url!, statusCode: Self.body == nil ? 500 : 200, httpVersion: nil, headerFields: nil)!
+            client?.urlProtocol(self, didReceive: answer, cacheStoragePolicy: .notAllowed)
+            client?.urlProtocol(self, didLoad: Self.body ?? Data())
+            client?.urlProtocolDidFinishLoading(self)
+        }
+    }
+
+    /// A scan built again puts its volumes at the same paths: a list that says
+    /// so has the volume fetched again, the old one drawn until it has come.
+    @MainActor
+    static func replaced() async throws {
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [Bucket.self]
+        let feed = StormFeed(session: URLSession(configuration: configuration))
+        let path = "meteoradar/volumes/20261004T020500/de-T100054500355.mcvx"
+        /// Takes the next list in: `asked` requests by now, and a volume of `dbz` drawn.
+        func expect(_ dbz: Double, _ edition: String, asked: Int, _ why: String) async throws {
+            let json = #"{"volumes":[{"code":"T100054500355","lon":11.58,"lat":48,"path":"\#(path)"\#(edition)}]}"#
+            feed.ingest(try JSONDecoder.snake.decode(VolumeIndex.self, from: Data(json.utf8)))
+            feed.reconcile()
+            for _ in 0 ..< 200 where Bucket.asked < asked { try await Task.sleep(for: .milliseconds(10)) }
+            try await Task.sleep(for: .milliseconds(200))
+            precondition(Bucket.asked == asked, "\(why): \(Bucket.asked) requests, not \(asked)")
+            precondition(feed.volumes[path]?.maxDbz == dbz, why)
+        }
+        Bucket.body = syntheticVolume()
+        try await expect(50, #","version":"a","bytes":10"#, asked: 1, "the first list")
+        Bucket.body = syntheticVolume(dbz: 40)
+        try await expect(50, #","version":"a","bytes":10"#, asked: 1, "nothing replaced, nothing fetched")
+        try await expect(50, "", asked: 1, "a list that does not say replaces nothing")
+        let revision = feed.revision
+        try await expect(40, #","version":"b","bytes":10"#, asked: 2, "another version is fetched and drawn")
+        precondition(feed.revision > revision, "and the map places its storms again")
+        Bucket.body = syntheticVolume(dbz: 30)
+        try await expect(30, #","bytes":11"#, asked: 3, "so is another size, from a backend without versions")
+        Bucket.body = nil
+        try await expect(30, #","bytes":12"#, asked: 4, "one that will not come leaves the old one drawn")
     }
 
     // MARK: Volume
 
     /// A box with one storm in it: a column of 50 dBZ, 6 km across, from the
     /// floor to 9 km, in clear but well-seen air; no beam above 14 km.
-    static func syntheticVolume(nx: Int = 40, ny: Int = 40, nz: Int = 32) -> Data {
+    static func syntheticVolume(nx: Int = 40, ny: Int = 40, nz: Int = 32, dbz strong: Double = 50) -> Data {
         let header: [String: Any] = [
             "code": "G4800011580", "reference_time": "2026-10-04T02:05:00+00:00",
             "lon": 11.58, "lat": 48.0, "nx": nx, "ny": ny, "nz": nz,
@@ -50,7 +101,7 @@ enum ARCheck {
                     let i = ((z * ny + y) * nx + x) * 2
                     let dx = Double(x) + 0.5 - Double(nx) / 2, dy = Double(y) + 0.5 - Double(ny) / 2
                     let inside = dx * dx + dy * dy <= 9 && Double(z) * 0.5 < 9
-                    let dbz = inside ? 50.0 : -10.0
+                    let dbz = inside ? strong : -10.0
                     voxels[i] = UInt8((dbz + 32) * 2)
                     voxels[i + 1] = Double(z) * 0.5 < 14 ? 255 : 0
                 }

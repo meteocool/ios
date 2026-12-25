@@ -79,6 +79,9 @@ struct StormVolume: Sendable {
     let header: Header
     /// Interleaved `[dBZ, confidence]` bytes, ready for a `.rg8Unorm` 3D texture.
     let voxels: Data
+    /// Which contents of its path this is, as the list named them when it was
+    /// fetched; see `StormEntry.edition`.
+    var edition: String?
 
     /// The box's size in metres.
     let extentM: SIMD3<Double>

@@ -35,6 +35,17 @@ struct StormEntry: Decodable, Sendable, Equatable {
     /// A zoom-9 tile for a map zoomed out, listed only with `?coarse=true`,
     /// which this view does not ask for.
     let coarse: Bool?
+    /// Changes when the volume is replaced at its path; nil from an older backend.
+    var version: String?
+
+    /// Which contents of its path is listed: its version, or its size from a
+    /// backend that gives none. A scan built again puts its volumes at the
+    /// same paths, so a path alone does not say what is there. Nil when the
+    /// list says neither, which replaces nothing.
+    var edition: String? { version ?? bytes.map(String.init) }
+
+    /// Whether what is held of the path is no longer what the list has there.
+    static func isReplaced(_ held: String?, by edition: String?) -> Bool { edition != nil && edition != held }
 
     /// Whether the radars saw it well enough to cut open.
     var openable: Bool { (tier ?? 2) >= 2 }
@@ -241,7 +252,10 @@ final class StormFeed {
     /// the fine tiles inside them for storms far away (see `drawUnit`).
     private(set) var coarse: [[Int]: StormEntry] = [:] { didSet { if coarse != oldValue { revision &+= 1 } } }
     private(set) var volumes: [String: StormVolume] = [:] {
-        didSet { if volumes.count != oldValue.count || volumes.keys.contains(where: { oldValue[$0] == nil }) { revision &+= 1 } }
+        didSet {
+            if volumes.count != oldValue.count
+                || volumes.contains(where: { path, volume in oldValue[path] == nil || oldValue[path]?.edition != volume.edition }) { revision &+= 1 }
+        }
     }
     private(set) var cellsByPath: [String: TrackedCell] = [:] {
         didSet { if cellsByPath.mapValues({ $0.code + ($0.t ?? "") }) != oldValue.mapValues({ $0.code + ($0.t ?? "") }) { revision &+= 1 } }
@@ -628,7 +642,11 @@ final class StormFeed {
         for path in volumes.keys where !listed.contains(path) { volumes[path] = nil }
 
         let now = Date()
-        for entry in next + wanted where volumes[entry.path] == nil && !inflight.contains(entry.path) {
+        // One replaced at its path is fetched too, and stays drawn until it
+        // has come. As the incoming list has it, where both name it.
+        let nextPaths = Set(next.map(\.path))
+        for entry in next + wanted.filter({ !nextPaths.contains($0.path) }) where !inflight.contains(entry.path) {
+            if let held = volumes[entry.path], !StormEntry.isReplaced(held.edition, by: entry.edition) { continue }
             if let after = retryAfter[entry.path], after > now { continue }
             // Four at a time, as core's VOLUME_FETCHES.
             guard inflight.count < 4 else { break }
@@ -682,7 +700,8 @@ final class StormFeed {
             guard let self else { return }
             self.inflight.remove(entry.path)
             switch result {
-            case .success(let volume):
+            case .success(var volume):
+                volume.edition = entry.edition
                 self.volumes[entry.path] = volume
                 self.retryAfter[entry.path] = nil
             case .failure(let error) where error is VolumeGone:

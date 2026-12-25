@@ -21,10 +21,15 @@ struct ListedScan: Decodable, Equatable, Sendable {
     let path: String
     var nyquistMs: Double?
     var dealiased: Bool?
+    var bytes: Int?
 
     enum CodingKeys: String, CodingKey {
-        case scannedAt = "scanned_at", startedAt = "started_at", path, nyquistMs = "nyquist_m_s", dealiased
+        case scannedAt = "scanned_at", startedAt = "started_at", path, nyquistMs = "nyquist_m_s", dealiased, bytes
     }
+
+    /// The sweep by its path and size: a scan's shear is replaced at its path
+    /// once its reflectivity has come.
+    var file: String { "\(path) \(bytes ?? 0)" }
 
     /// `scannedAt` in unix seconds; -infinity when it does not parse.
     var scannedS: Double { SiteSweepRules.seconds(scannedAt) ?? -.infinity }

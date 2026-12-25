@@ -900,7 +900,7 @@ final class ThreeDMapView: UIView, MTKViewDelegate, UIGestureRecognizerDelegate 
                                                    lat: peak.lat, referenceTime: peak.referenceTime ?? peak.scannedAt ?? "",
                                                    network: peak.network ?? "de", scannedAt: peak.scannedAt, bytes: peak.bytes,
                                                    tier: peak.tier ?? 2, system: peak.system, peakDbz: peak.peakDbz,
-                                                   areaKm2: peak.areaKm2)
+                                                   areaKm2: peak.areaKm2, version: peak.version)
         }
     }
 

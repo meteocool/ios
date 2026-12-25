@@ -229,6 +229,9 @@ struct NativeMapSitesCheck {
             precondition(site.site == "deoft" && site.velocity == nil)
             precondition(SiteSweepRules.listed(site, .velocity).isEmpty && SiteSweepRules.listed(site, .reflectivity).count == 1)
             precondition(site.reflectivity![0].scans[0].scannedS == SiteSweepRules.seconds("2026-10-11T01:35:00+00:00"))
+            // The same path at another size is another sweep: a scan's shear is replaced in place.
+            let replaced = try! JSONDecoder().decode(SweepListing.self, from: Data(json.replacingOccurrences(of: "60000", with: "60001").utf8))
+            precondition(replaced.sites![0].reflectivity![0].scans[0].file != site.reflectivity![0].scans[0].file)
         }
     }
 

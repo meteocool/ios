@@ -406,9 +406,9 @@ struct StormDetailsView: View {
     // MARK: Inside
 
     /// The volume behind the storm: the cell's own, else the box picked for it.
-    private var volumeInfo: (path: String, sites: [String], coverage: Double?, tier: Int)? {
-        if let volume = track?.volume { return (volume.path, volume.sites, volume.coverage, volume.tier) }
-        if let volume = selection?.volume { return (volume.path, volume.sites, volume.coverage, volume.tier) }
+    private var volumeInfo: (path: String, edition: String?, sites: [String], coverage: Double?, tier: Int)? {
+        if let volume = track?.volume { return (volume.path, volume.edition, volume.sites, volume.coverage, volume.tier) }
+        if let volume = selection?.volume { return (volume.path, volume.edition, volume.sites, volume.coverage, volume.tier) }
         return nil
     }
 
@@ -442,10 +442,10 @@ struct StormDetailsView: View {
                         .padding(.top, 14)
                 }
                 heading(title: "CAPPI", aside: CoreStrings.t("storm.volume.cappi_aside"))
-                volumeBody(info.path, height: 262) { StormCappi(volume: $0, palette: palette) }
+                volumeBody(info.path, info.edition, height: 262) { StormCappi(volume: $0, palette: palette) }
             } else {
                 heading("storm.section.inside", aside: CoreStrings.t("storm.section.inside_aside"))
-                volumeBody(info.path, height: 200) { volume in
+                volumeBody(info.path, info.edition, height: 200) { volume in
                     StormCutaway(volume: volume, palette: palette, headingDeg: selection.flatMap(StormSelect.headingOf), cut: cut)
                 }
                 if loader.volume != nil {
@@ -469,7 +469,7 @@ struct StormDetailsView: View {
     }
 
     @ViewBuilder
-    private func volumeBody(_ path: String, height: CGFloat, @ViewBuilder content: @escaping (StormVolume) -> some View) -> some View {
+    private func volumeBody(_ path: String, _ edition: String?, height: CGFloat, @ViewBuilder content: @escaping (StormVolume) -> some View) -> some View {
         Group {
             if let volume = loader.volume {
                 content(volume)
@@ -487,12 +487,12 @@ struct StormDetailsView: View {
             }
         }
         .frame(height: height)
-        .onAppear { loader.load(path) }
-        .onChange(of: path) { _, next in loader.load(next) }
+        .onAppear { loader.load(path, edition: edition) }
+        .onChange(of: [path, edition]) { loader.load(path, edition: edition) }
     }
 
     @ViewBuilder
-    private func radars(_ info: (path: String, sites: [String], coverage: Double?, tier: Int)) -> some View {
+    private func radars(_ info: (path: String, edition: String?, sites: [String], coverage: Double?, tier: Int)) -> some View {
         let position = selection.flatMap(StormSelect.positionOf)
         let radars = position.map { RadarSites.contributions(info.sites, lat: $0.lat, lon: $0.lon) }
             ?? info.sites.map { RadarSites.Contribution(code: $0, name: $0.uppercased(), distanceKm: nil, lowestBeamKm: nil, site: nil) }

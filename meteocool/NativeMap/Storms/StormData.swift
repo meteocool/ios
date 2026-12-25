@@ -193,6 +193,11 @@ struct CellVolume: Equatable, Sendable {
     var tier = 2
     var scannedAt: String?
     var oldestScanAt: String?
+    /// Changes when the volume is replaced at its path; nil from an older backend.
+    var version: String?
+
+    /// As `StormEntry.edition`.
+    var edition: String? { version ?? bytes.map(String.init) }
 }
 
 /// A KONRAD3D track (`TrackProperties`, core's `CellTrackProperties`).
@@ -291,6 +296,11 @@ struct RadarVolume: Equatable, Sendable {
     var peakDbz: Double?
     var areaKm2: Double?
     var seedDbz: Double?
+    /// Changes when the volume is replaced at its path; nil from an older backend.
+    var version: String?
+
+    /// As `StormEntry.edition`.
+    var edition: String? { version ?? bytes.map(String.init) }
 }
 
 // MARK: - Decoding
@@ -531,6 +541,7 @@ extension CellVolume: Decodable {
         coverage = try c.value("coverage")
         sites = c.optional("sites") ?? []
         bytes = c.optional("bytes")
+        version = c.optional("version")
         tier = c.optional("tier") ?? 2
         scannedAt = c.optional("scannedAt")
         oldestScanAt = c.optional("oldestScanAt")
@@ -648,6 +659,7 @@ extension RadarVolume: Decodable {
         oldestScanAt = c.optional("oldestScanAt")
         sites = c.optional("sites") ?? []
         bytes = c.optional("bytes")
+        version = c.optional("version")
         tier = c.optional("tier") ?? 2
         system = c.optional("system")
         feature = c.optional("feature")

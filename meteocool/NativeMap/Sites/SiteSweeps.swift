@@ -458,16 +458,8 @@ final class SiteSweeps: NativeMapFeature {
             loading.dealiaser = state.view?.dealiaser
             state.view = loading
         }
-        load(scan.path) { [weak self] sweep in
+        let draw = { [weak self] (sweep: Sweep) in
             guard let self, generation == self.generation, let state = self.state, let mode = state.mode else { return }
-            guard let sweep else {
-                self.shown = nil
-                self.show(nil)
-                var failed = base.with(status: .failed)
-                failed.scannedAt = scan.scannedAt
-                state.view = failed
-                return
-            }
             self.shown = (scan, sweep)
             let geometry = sweep.header.geometry
             self.reach = (geometry, SweepGeometryRules.reachM(geometry))
@@ -487,7 +479,19 @@ final class SiteSweeps: NativeMapFeature {
                                        dealiased: view.dealiased, dealiaser: view.dealiaser, srv: self.srv,
                                        stormMoves: view.stormMoves, stormName: view.stormName)
             // The next few, so a step forward finds its sweep already here.
-            for next in SiteSweepRules.ahead(of: tilt.scans, shown: scan) { self.load(next.path) { _ in } }
+            for next in SiteSweepRules.ahead(of: tilt.scans, shown: scan) { self.load(next) { _ in } }
+        }
+        // The scan drawn, replaced at its path or asked for as SRV: not kept waiting for the new file.
+        if let shown, shown.scan.path == scan.path, sweeps[scan.file] == nil { draw(shown.sweep) }
+        load(scan) { [weak self] sweep in
+            if let sweep { return draw(sweep) }
+            // Replaced, and the new file would not come: the one drawn is still that scan's.
+            guard let self, generation == self.generation, let state = self.state, self.shown?.scan.path != scan.path else { return }
+            self.shown = nil
+            self.show(nil)
+            var failed = base.with(status: .failed)
+            failed.scannedAt = scan.scannedAt
+            state.view = failed
         }
     }
 
@@ -565,26 +569,27 @@ final class SiteSweeps: NativeMapFeature {
 
     /// One sweep, from the ones held or the bucket; the least recently used
     /// is let go past `kept`. nil when it could not be had.
-    private func load(_ path: String, _ done: @escaping (Sweep?) -> Void) {
-        if let held = sweeps[path] {
-            used.removeAll { $0 == path }
-            used.append(path)
+    private func load(_ scan: ListedScan, _ done: @escaping (Sweep?) -> Void) {
+        let file = scan.file
+        if let held = sweeps[file] {
+            used.removeAll { $0 == file }
+            used.append(file)
             done(held)
             return
         }
-        if loading[path] != nil {
-            loading[path]?.append(done)
+        if loading[file] != nil {
+            loading[file]?.append(done)
             return
         }
         guard let map else { return done(nil) }
-        loading[path] = [done]
-        map.fetch(map.endpoints.tiles.appendingPathComponent(path)) { [weak self] data, _ in
+        loading[file] = [done]
+        map.fetch(map.endpoints.tiles.appendingPathComponent(scan.path)) { [weak self] data, _ in
             guard let self else { return }
             let sweep = data.flatMap { try? Sweep.decode($0) }
-            let waiting = self.loading.removeValue(forKey: path) ?? []
+            let waiting = self.loading.removeValue(forKey: file) ?? []
             if let sweep {
-                self.sweeps[path] = sweep
-                self.used.append(path)
+                self.sweeps[file] = sweep
+                self.used.append(file)
                 while self.used.count > Self.kept { self.sweeps[self.used.removeFirst()] = nil }
             }
             for done in waiting { done(sweep) }

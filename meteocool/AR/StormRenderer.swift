@@ -108,6 +108,8 @@ final class StormRenderer {
     private var rampPalette: String?
     private var volumeTextures: [String: MTLTexture] = [:]
     private var aloftTextures: [String: MTLTexture] = [:]
+    /// Which edition of each path those are of (`StormVolume.edition`).
+    private var uploaded: [String: String?] = [:]
     private var offscreen: MTLTexture?
     private var layers: MTLTexture?
     /// Whether storms are drawn near to far with the layer limit
@@ -226,7 +228,16 @@ final class StormRenderer {
         rampPalette = palette
     }
 
-    private func texture(for storm: Storm) -> MTLTexture? {
+    /// Lets go of a storm's textures when its volume was replaced at its path.
+    private func dropReplaced(_ storm: Storm) {
+        if let edition = uploaded[storm.path], edition == storm.volume.edition { return }
+        uploaded[storm.path] = .some(storm.volume.edition)
+        volumeTextures[storm.path] = nil
+        aloftTextures[storm.path] = nil
+    }
+
+    func texture(for storm: Storm) -> MTLTexture? {
+        dropReplaced(storm)
         if let existing = volumeTextures[storm.path] { return existing }
         let header = storm.volume.header
         let descriptor = MTLTextureDescriptor()
@@ -247,6 +258,7 @@ final class StormRenderer {
     }
 
     private func aloftTexture(for storm: Storm) -> MTLTexture? {
+        dropReplaced(storm)
         if let held = aloftTextures[storm.path] { return held }
         let header = storm.volume.header
         let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .r8Unorm, width: header.nx, height: header.ny, mipmapped: false)
@@ -265,6 +277,7 @@ final class StormRenderer {
     func retain(only paths: Set<String>) {
         for path in volumeTextures.keys where !paths.contains(path) { volumeTextures[path] = nil }
         for path in aloftTextures.keys where !paths.contains(path) { aloftTextures[path] = nil }
+        for path in uploaded.keys where !paths.contains(path) { uploaded[path] = nil }
     }
 
     // MARK: Drawing

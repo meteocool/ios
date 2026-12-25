@@ -20,31 +20,59 @@ final class VolumeLoader: ObservableObject {
     @Published private(set) var volume: StormVolume?
     @Published private(set) var failed = false
     private var path: String?
+    /// Which contents of the path are on show or on their way (`StormEntry.edition`).
+    private var edition: String?
+    private let session: URLSession
+
+    init(session: URLSession = .meteocool) { self.session = session }
+
+    /// Shows what came for `path`; false when that was nothing and the volume
+    /// it was to replace is still on show.
+    private func take(_ decoded: StormVolume?, _ path: String, _ edition: String?) -> Bool {
+        guard self.path == path, self.edition == edition else { return true }
+        if decoded == nil, volume != nil { return false }
+        volume = decoded
+        failed = decoded == nil
+        return true
+    }
+
+    private func askAgain(_ path: String, _ edition: String?) {
+        guard self.path == path, self.edition == edition else { return }
+        self.edition = volume?.edition
+        load(path, edition: edition)
+    }
 
     /// The same volume once more, after it failed to arrive.
     func retry() {
         guard let path else { return }
         self.path = nil
-        load(path)
+        load(path, edition: edition)
     }
 
-    func load(_ path: String) {
-        guard path != self.path else { return }
+    /// The same path again is another volume only when the list says so, and
+    /// then the one on show stays until the new one is here.
+    func load(_ path: String, edition: String?) {
+        let replaces = path == self.path
+        guard !replaces || StormEntry.isReplaced(self.edition, by: edition) else { return }
         self.path = path
-        volume = nil
+        self.edition = edition
+        if !replaces {
+            volume = nil
+        }
         failed = false
         guard let url = URL(string: path, relativeTo: NetworkHelper.assetURL) else { failed = true; return }
-        Task { [weak self] in
+        Task { [weak self, session] in
             var request = URLRequest(url: url)
             request.timeoutInterval = 30
-            let decoded: StormVolume? = await {
-                guard let (data, response) = try? await URLSession.meteocool.data(for: request),
+            var decoded: StormVolume? = await {
+                guard let (data, response) = try? await session.data(for: request),
                       (response as? HTTPURLResponse)?.statusCode == 200 else { return nil }
                 return await Task.detached(priority: .userInitiated) { try? StormVolume.decode(data) }.value
             }()
-            guard let self, self.path == path else { return }
-            self.volume = decoded
-            self.failed = decoded == nil
+            decoded?.edition = edition
+            guard self?.take(decoded, path, edition) == false else { return }
+            try? await Task.sleep(for: .seconds(20))
+            self?.askAgain(path, edition)
         }
     }
 }
