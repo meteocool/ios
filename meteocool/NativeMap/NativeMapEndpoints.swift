@@ -95,7 +95,8 @@ struct NativeMapEndpoints: Equatable, Sendable {
     /// alone, with each tilt's newest sweeps (site mode). A sweep itself is
     /// fetched from `tiles` by its `path`. With `at` (a past window's step),
     /// as they were listed then.
-    func sweeps(bbox: String, at: Int? = nil) -> URL { sweeps(["bbox": bbox], at: at) }
+    /// The radars in view, brief: each quantity's lowest tilt and newest sweep alone, a fortieth of the answer.
+    func sweeps(bbox: String, at: Int? = nil) -> URL { sweeps(["bbox": bbox, "brief": "true"], at: at) }
     func sweeps(site: String, at: Int? = nil) -> URL { sweeps(["site": site], at: at) }
 
     private func sweeps(_ items: [String: String], at: Int?) -> URL {

@@ -12,7 +12,7 @@ import UIKit
 
 /// A radar on the map, the way into site mode.
 final class RadarSiteAnnotation: NSObject, MKAnnotation {
-    let site: ListedSite
+    var site: ListedSite
     @objc dynamic var coordinate: CLLocationCoordinate2D
     var open = false
 

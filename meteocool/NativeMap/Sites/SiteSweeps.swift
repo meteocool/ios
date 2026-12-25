@@ -115,6 +115,10 @@ final class SiteSweeps: NativeMapFeature {
     private var marks: [String: RadarSiteAnnotation] = [:]
     /// The open site as `/sweeps?site=` last answered, newer than the viewport's listing.
     private var openSite: ListedSite?
+    /// The open site's own listing is not in: `openSite` is the marks' (`brief`), or none.
+    private var brief = false
+    /// How many of the open sites' own listings are on their way.
+    private var asking = 0
     private var shown: (scan: ListedScan, sweep: Sweep)?
     /// The open site's last sweep drawn, kept through a step with none: how far it reaches.
     private var reach: (geometry: SweepGeometry, groundM: Double)?
@@ -224,8 +228,9 @@ final class SiteSweeps: NativeMapFeature {
         guard step != self.step else { return }
         self.step = step
         redraw()
-        // A window's sites and tilts are listed as they were at its step.
-        guard step.window != nil else { return }
+        // A window's sites and tilts are listed as they were at its step; a
+        // listing that could not be had is asked for again.
+        guard step.window != nil || (brief && asking == 0) else { return }
         updateMarks()
         if let code = state?.mode?.site {
             refreshOpenSite(code) { [weak self] in self?.redraw() }
@@ -326,12 +331,19 @@ final class SiteSweeps: NativeMapFeature {
     private func setSites(_ sites: [ListedSite]) {
         guard let map else { return }
         let wanted = Dictionary(sites.map { ($0.site, $0) }) { first, _ in first }
-        let gone = marks.filter { wanted[$0.key] != $0.value.site }
+        // A mark stands where it stood, whatever its radar has scanned since.
+        let gone = marks.filter { code, mark in
+            wanted[code].map { $0.lat != mark.site.lat || $0.lon != mark.site.lon } ?? true
+        }
         map.mapView.removeAnnotations(Array(gone.values))
         for code in gone.keys { marks[code] = nil }
         let open = state?.mode?.site
         var added: [RadarSiteAnnotation] = []
-        for (code, site) in wanted where marks[code] == nil {
+        for (code, site) in wanted {
+            if let mark = marks[code] {
+                mark.site = site
+                continue
+            }
             let mark = RadarSiteAnnotation(site)
             mark.open = code == open
             marks[code] = mark
@@ -382,6 +394,7 @@ final class SiteSweeps: NativeMapFeature {
         markOpen(mode?.site)
         guard let mode else {
             openSite = nil
+            brief = false
             shown = nil
             reach = nil
             sweeps = [:]
@@ -395,27 +408,31 @@ final class SiteSweeps: NativeMapFeature {
         }
         if openSite?.site != mode.site {
             openSite = marks[mode.site]?.site
+            brief = true
             shown = nil
             reach = nil
             sweeps = [:]
             used = []
-            redraw()
             refreshOpenSite(mode.site) { [weak self] in self?.redraw() }
-        } else {
-            redraw()
+        } else if brief, asking == 0 {
+            refreshOpenSite(mode.site) { [weak self] in self?.redraw() }
         }
+        redraw()
     }
 
     private func refreshOpenSite(_ code: String, then: @escaping () -> Void) {
         guard let map else { return }
         let at = map.windowStep
+        asking += 1
         map.fetch(map.endpoints.sweeps(site: code, at: at)) { [weak self] data, _ in
             guard let self else { return }
+            self.asking -= 1
             // Not over a later step's: the reader may have moved on meanwhile.
             if let data, let listing = try? JSONDecoder().decode(SweepListing.self, from: data),
                let site = listing.sites?.first(where: { $0.site == code }), self.state?.mode?.site == code,
                at == self.map?.windowStep {
                 self.openSite = site
+                self.brief = false
             }
             then()
         }
@@ -426,14 +443,16 @@ final class SiteSweeps: NativeMapFeature {
     /// Draws what the step on screen should show of the open site, fetching it if need be.
     private func redraw() {
         guard let state, let mode = state.mode, let site = openSite else { return }
-        let settled = SiteSweepRules.settled(site, mode)
+        let settled = brief ? mode : SiteSweepRules.settled(site, mode)
         if settled != mode { state.mode = settled; return }
         generation += 1
         let generation = generation
         let tilts = SiteSweepRules.listed(site, mode.quantity)
         let tilt = SiteSweepRules.tiltNear(tilts, mode.elevation)
-        // The timeline keeps to the steps this tilt has a sweep for.
-        if let player = map?.player, let latest = player.timeline.now {
+        // The timeline keeps to the steps this tilt has a sweep for, which the marks' listing does not say.
+        if brief {
+            if asking == 0 { map?.player.only = nil }
+        } else if let player = map?.player, let latest = player.timeline.now {
             let only = Set(SiteSweepRules.stepsWithSweep(tilt?.scans ?? [], steps: player.timeline.steps, latest: latest))
             if player.only != only { player.only = only }
         }
@@ -442,11 +461,21 @@ final class SiteSweeps: NativeMapFeature {
         let base = SiteSweepView(site: site, tilts: offered(site, mode), hasVelocity: !SiteSweepRules.listed(site, .velocity).isEmpty,
                                  status: .loading, srv: srv, stormMoves: motion() != nil,
                                  stormName: stormName())
-        guard let scan, let tilt else {
+        let unknown = brief && !SiteSweepRules.briefHolds(mode, tilt: tilt, scan: scan)
+        // The radar's own listing is on its way, and says which. Until then
+        // nothing of another step, tilt or radar stands in for it.
+        if unknown, asking > 0 {
             shown = nil
             show(nil)
             clearRings()
-            state.view = base.with(status: .none)
+            state.view = nil
+            return
+        }
+        guard let scan, let tilt, !unknown else {
+            shown = nil
+            show(nil)
+            clearRings()
+            state.view = base.with(status: unknown ? .failed : .none)
             return
         }
         if shown?.scan.path != scan.path {

@@ -175,6 +175,15 @@ enum SiteSweepRules {
         return tilts.min { $0.elevationDeg < $1.elevationDeg }
     }
 
+    /// Whether a tilt and its scan, picked from a listing asked for `brief`,
+    /// are what the radar's own listing would have picked. The brief one has
+    /// the lowest tilt and its newest sweep alone: it cannot say there is no
+    /// sweep, and at a higher tilt it would draw the wrong one.
+    static func briefHolds(_ mode: SiteMode, tilt: ListedTilt?, scan: ListedScan?) -> Bool {
+        guard let tilt, scan != nil else { return false }
+        return mode.elevation <= tilt.elevationDeg + sameTiltDeg
+    }
+
     /// The sweep a timeline step shows: the newest scanned at or before it
     /// and not older than `maxAge`, or nil. On the live step the newest
     /// there is wins whatever its stamp: a site files a cycle whole, minutes

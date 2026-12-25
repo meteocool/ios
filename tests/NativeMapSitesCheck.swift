@@ -218,6 +218,15 @@ struct NativeMapSitesCheck {
             // A tilt or sweep alone means nothing.
             precondition(SiteSweepRules.fromLink(radar: nil, sweep: "velocity", tilt: "1.5") == nil)
         }
+        test("the marks' listing draws the lowest tilt's newest sweep, and nothing it cannot know") {
+            let scan = ListedScan(scannedAt: "2026-10-11T01:35:00Z", path: "DBZH.mcsw")
+            let lowest = ListedTilt(elevationDeg: 0.5, scans: [scan])
+            func mode(_ elevation: Double) -> SiteMode { SiteMode(site: "deasb", quantity: .reflectivity, elevation: elevation) }
+            precondition(SiteSweepRules.briefHolds(mode(0.5), tilt: lowest, scan: scan))
+            precondition(SiteSweepRules.briefHolds(mode(0), tilt: lowest, scan: scan), "a link with no tilt says 0 for the lowest")
+            precondition(!SiteSweepRules.briefHolds(mode(2.5), tilt: lowest, scan: scan), "a higher tilt is not the lowest")
+            precondition(!SiteSweepRules.briefHolds(mode(0.5), tilt: lowest, scan: nil), "an earlier step's sweep is not listed")
+        }
         test("the listing decodes as /sweeps answers it") {
             let json = """
             {"sites":[{"site":"deoft","network":"de","lat":49.98,"lon":8.71,"newest":"2026-10-11T01:35:00Z",
