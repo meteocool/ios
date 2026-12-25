@@ -109,8 +109,12 @@ final class RadarCompositor: @unchecked Sendable {
     }
 
     func setCoverage(_ coverage: RadarCoverage) {
-        lock.withLock { self.coverage = coverage }
-        clear()
+        let changed = lock.withLock {
+            guard self.coverage != coverage else { return false }
+            self.coverage = coverage
+            return true
+        }
+        if changed { clear() }
     }
 
     /// Forgets every picture: the palette or the ground changed.

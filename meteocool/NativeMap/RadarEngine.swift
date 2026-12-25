@@ -180,6 +180,10 @@ final class RadarEngine {
         // Another backend may have other networks: until it says so, the app's own ground.
         coverageTask?.cancel()
         coverageTask = nil
+        // Pictures without a tile the last backend lacked may be whole here.
+        compositor.clear()
+        renderer?.setNeedsDisplay()
+        schedulePrepare()
         adopt(.bundled())
         if running { wake() }
     }
@@ -434,8 +438,11 @@ final class RadarEngine {
     }
 
     private func adopt(_ next: RadarCoverage) {
+        let same = next == coverage
         let moved = next.absent != coverage.absent
+        // Also when it is the same ground: it may be `confirmed` now.
         coverage = next
+        guard !same else { return }
         compositor.setCoverage(next)
         if let step = player.step { display(frame(for: step)) }
         renderer?.setNeedsDisplay()

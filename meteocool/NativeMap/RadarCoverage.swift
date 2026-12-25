@@ -15,7 +15,7 @@ import MapKit
 /// `exclusive` is where a network's own composite is drawn; `dwdHole` is
 /// what DWD's composite gives up to it. Rings are EPSG:3857 metres in the
 /// document, the same projection as MapKit's map points up to scale.
-struct RadarCoverage: @unchecked Sendable {
+struct RadarCoverage: @unchecked Sendable, Equatable {
     struct Domain {
         let exclusive: CGPath
         let exclusiveBounds: MKMapRect
@@ -31,6 +31,14 @@ struct RadarCoverage: @unchecked Sendable {
     /// Those of `recentNetworks` the document does not have: a backend older
     /// than the app draws their neighbours there.
     let absent: [String]
+
+    /// The same ground, whether or not the backend has `confirmed` it.
+    static func == (lhs: RadarCoverage, rhs: RadarCoverage) -> Bool {
+        lhs.domains.count == rhs.domains.count && lhs.domains.allSatisfy { code, domain in
+            guard let other = rhs.domains[code] else { return false }
+            return domain.exclusive == other.exclusive && domain.dwdHole == other.dwdHole
+        }
+    }
 
     /// The networks a backend may not have yet (core's `RECENT_NETWORKS`,
     /// `layers/ground.ts`). A code leaves this list once every backend

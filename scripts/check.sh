@@ -66,3 +66,5 @@ xcrun swiftc meteocool/NativeMap/RadarPixels.swift meteocool/NativeMap/ColumnVal
 "$scratch/check-radar-pixels"
 xcrun swiftc meteocool/NativeMap/RadarFrames.swift meteocool/NativeMap/RadarWindow.swift meteocool/NativeMap/RadarPixels.swift meteocool/NativeMap/ColumnValues.swift meteocool/NativeMap/MotionArrowRules.swift meteocool/NativeMap/PlaybackRules.swift meteocool/NativeMap/FrameSwitchRules.swift meteocool/NativeMap/PreviewTileRules.swift meteocool/AR/Colormaps.swift tests/NativeMapRadarCheck.swift -o "$scratch/check-native-map-radar"
 "$scratch/check-native-map-radar"
+xcrun swiftc meteocool/NativeMap/{RadarCompositor,RadarTileStore,RadarCoverage,RadarFrames,RadarWindow,RadarPixels,ColumnValues,PreviewTileRules,PlaybackRules}.swift Shared/UserAgent.swift meteocool/AR/Colormaps.swift tests/RadarCompositorCheck.swift -o "$scratch/check-radar-compositor"
+"$scratch/check-radar-compositor" meteocool/NativeMap/radar-coverage.json
