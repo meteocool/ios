@@ -23,7 +23,7 @@ struct PlaceRain: Identifiable {
 
     func advanced(to date: Date) -> PlaceRain {
         PlaceRain(id: id, name: name, isCurrent: isCurrent, location: location,
-                  forecast: forecast.flatMap { date < $0.end ? $0.advanced(to: date) : nil }, fetched: fetched)
+                  forecast: forecast?.shown(at: date), fetched: fetched)
     }
 
     func withoutForecast() -> PlaceRain {
@@ -74,7 +74,9 @@ enum RainTimeline {
         let current = environment == nil || environment == MeteocoolEnvironment.stored(in: WidgetStore.defaults)
         let places = current ? places : places.map { $0.withoutForecast() }
         let map = current ? map : nil
-        let ends = places.compactMap { $0.forecast?.end }.filter { $0 > now }
+        // Also when a dry one gets too old to say so, however late WidgetKit asks again.
+        let ends = places.compactMap(\.forecast)
+            .flatMap { [$0.end, min($0.end, $0.now.addingTimeInterval(RainForecast.dryExpiry))] }.filter { $0 > now }
         let dates = dates(from: now, spacing: spacing, count: count).filter { $0 <= (ends.max() ?? now) }
         return Set(dates + ends).sorted().map { date in
             let advanced = places.map { $0.advanced(to: date) }

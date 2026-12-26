@@ -25,7 +25,8 @@ extension AlertMute {
         guard length == .rain else { return self }
         switch forecast.phase {
         case .dry:
-            return nil
+            // A forecast that ends before the muted rain comes says nothing about it.
+            return !rainBegan && forecast.date(at: forecast.dbz.count) < until ? self : nil
         case .raining:
             return Self.rain(forecast)
         case .approaching:

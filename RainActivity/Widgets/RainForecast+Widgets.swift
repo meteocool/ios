@@ -21,6 +21,14 @@ extension RainForecast {
         return moved
     }
 
+    /// The forecast as a widget shows it at `date`: none past its end, and
+    /// none that says dry from radar older than `dryExpiry`.
+    func shown(at date: Date) -> RainForecast? {
+        guard date < end else { return nil }
+        let moved = advanced(to: date)
+        return moved.phase == .dry && date >= now.addingTimeInterval(Self.dryExpiry) ? nil : moved
+    }
+
     /// The last step before now and at most `past` more before it, as
     /// `trimmed(past:)` keeps them, and at most `ahead` steps from now on.
     func window(past: Int, ahead: Int) -> RainForecast {
@@ -31,8 +39,6 @@ extension RainForecast {
 
     /// Empty slots beyond the available forecast do not extend its lifetime.
     var end: Date { date(at: endIndex) }
-
-    private var endIndex: Int { (dbz.lastIndex { $0 != nil } ?? -1) + 1 }
 
     /// Minutes of rain at or above the threshold in the next `steps` steps.
     func rainMinutes(ahead steps: Int) -> Int {

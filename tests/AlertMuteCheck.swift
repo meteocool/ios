@@ -16,7 +16,7 @@ enum AlertMuteCheck {
     static let start = 1_793_200_000
 
     /// Five-minute steps from `start`; the first three observed, so "now" is the third.
-    static func forecast(_ dbz: [Double]) -> RainForecast {
+    static func forecast(_ dbz: [Double?]) -> RainForecast {
         RainForecast(start: start, interval: 300, dbz: dbz, observed: 3, threshold: 20)
     }
 
@@ -62,6 +62,20 @@ enum AlertMuteCheck {
         check(endless?.following(raining)?.until == at(5), "an open end moves to the rain's end once the forecast shows it")
         check(endless?.following(raining)?.openEnded == false, "and is no longer open")
         check(day.following(coming) == day && week.following(raining) == week, "day and week mutes ignore the rain")
+
+        // Missing radar is not dry: with no known forecast the mute stays as it is.
+        func known(_ dbz: [Double?], at date: Date = at(3)) -> RainForecast? { forecast(dbz).known(at: date) }
+        check(known(Array(repeating: nil, count: 10)) == nil, "no values, no forecast")
+        check(known([30, 30, 30, nil, nil, nil]) == nil, "nothing forecast")
+        check(known([30, 30, 30, 30, nil, 0, 0]) == nil, "a value missing on the way")
+        check(known([0, 0, nil, 0, 0, 0]) == nil, "nor one missing now")
+        check(known([nil, nil, 0, 0, 0, 0]) != nil, "one missing in the past does not matter")
+        let cut = known([30, 30, 30, 30, 30, nil, nil, nil]).flatMap(AlertMute.rain)
+        check(cut?.openEnded == true && cut?.until == at(5), "rain up to where the values end has no known end")
+
+        let hours = Array(repeating: 0.0, count: 30)
+        check(known(hours, at: at(15).addingTimeInterval(-1)) != nil && known(hours, at: at(15)) == nil, "radar an hour old is not known")
+        check(next?.following(forecast([0, 0, 0, 0])) == next, "a dry forecast that ends before the muted rain does not lift it")
 
         // Stored in the app group.
         let suite = "AlertMuteCheck-\(UUID().uuidString)"

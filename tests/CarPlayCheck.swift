@@ -60,7 +60,12 @@ final class CarPlayTransport: URLProtocol, @unchecked Sendable {
         let approaching = CarPlayRainStatus.items(data: try response([0, 0, 0, 20, 0, 0]), threshold: 20, now: now)
         precondition(approaching.first?.title == "Rain approaching", "Future rain must be distinguished from rain now")
 
-        let unknown = [try response([nil, nil, nil, nil]), try response([0, 0, nil, 0]),
+        let short = CarPlayRainStatus.items(data: try response([0, 0, 0, 0, nil, nil]), threshold: 20, now: now)
+        precondition(short.first?.title == "No rain expected"
+                     && short.first?.detail?.contains(now.addingTimeInterval(300).formatted(date: .omitted, time: .shortened)) == true,
+                     "Empty steps past the forecast's end only shorten what it covers")
+
+        let unknown = [try response([nil, nil, nil, nil]), try response([0, 0, nil, 0]), try response([0, 0, nil, nil]),
                        try response([0, 0, 0, 0], observed: 0), try response([0, 0, 0, 0], age: 2000),
                        try response([0, 0, 0, 0], age: -2000), Data("{}".utf8)]
         for data in unknown {

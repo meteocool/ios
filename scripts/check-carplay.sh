@@ -8,7 +8,8 @@ trap 'rm -rf "$scratch"' EXIT
 app="$scratch/CarPlayCheck.app"
 mkdir -p "$app/en.lproj" "$app/nl.lproj"
 cp meteocool/en.lproj/Localizable.strings "$app/en.lproj/"
-cp meteocool/nl.lproj/Localizable.strings "$app/nl.lproj/"
+# A language without these words: the app then speaks English.
+: > "$app/nl.lproj/Localizable.strings"
 cat > "$app/Info.plist" <<'PLIST'
 <?xml version="1.0" encoding="UTF-8"?>
 <plist version="1.0"><dict>

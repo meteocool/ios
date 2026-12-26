@@ -69,6 +69,13 @@ struct RadarMapLayoutCheck: App {
         precondition(partialTimeline.last!.date == Date(timeIntervalSince1970: TimeInterval(now + 900))
                      && partialTimeline.last!.main!.forecast == nil,
                      "The timeline must expire at the last available reading")
+        let dry = RainForecast(start: now, interval: 300, dbz: Array(repeating: 0, count: 26), observed: 2, threshold: 20)
+        let hour = dry.now.addingTimeInterval(3600)
+        let dryTimeline = RainTimeline.entries(places: [PlaceRain(id: "dry", name: "Dry", isCurrent: false, location: location,
+                                                                  forecast: dry, fetched: Date())], map: nil, now: dry.now)
+        precondition(dryTimeline.contains { $0.date == hour && $0.main!.problem == .noData }
+                     && dryTimeline.allSatisfy { ($0.main!.problem == nil) == ($0.date < hour) },
+                     "A widget WidgetKit does not refresh must stop saying dry after an hour")
         let partialRenderer = ImageRenderer(content: PlaceRow(place: partialTimeline.first!.main!, range: .nextHour)
             .frame(width: 330, height: 80).background(.white))
         let partialImage = partialRenderer.uiImage!

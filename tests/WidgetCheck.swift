@@ -42,6 +42,15 @@ struct WidgetCheck {
         let later = forecast.advanced(to: forecast.date(at: 5))
         precondition(later.phase == .raining(end: later.date(at: 7)), "\(later.phase)")
 
+        // Old radar cannot say that it stays dry, but rain it saw coming still shows.
+        let dry = RainForecast(start: start, interval: 300, dbz: Array(repeating: 0, count: 26), observed: 2, threshold: 20)
+        precondition(dry.shown(at: dry.now.addingTimeInterval(3599))?.phase == .dry)
+        precondition(dry.shown(at: dry.now.addingTimeInterval(3600)) == nil, "Dry from radar an hour old")
+        var late = dry
+        late.dbz[20] = 30
+        precondition(late.shown(at: late.now.addingTimeInterval(3600))?.phase == .approaching(arrival: late.date(at: 20), end: late.date(at: 21)))
+        precondition(late.shown(at: late.end) == nil)
+
         // The window keeps the last past step, `past` more before it, and
         // `ahead` steps from now.
         let window = forecast.advanced(to: forecast.date(at: 4)).window(past: 1, ahead: 3)

@@ -119,6 +119,24 @@ struct RainForecast: Codable, Hashable, Sendable {
         return max(value, 0)
     }
 
+    /// Radar this old no longer says that a place stays dry: new rain may have formed since.
+    static let dryExpiry: TimeInterval = 3600
+
+    /// One past the last step with a value.
+    var endIndex: Int { (dbz.lastIndex { $0 != nil } ?? -1) + 1 }
+
+    /// The forecast up to its last value, for where missing radar must not read
+    /// as dry: the backend fills the chart past its horizon with empty steps.
+    /// Nil with no forecast, with a value missing between now and that end, or
+    /// from radar older than `dryExpiry` at `date`.
+    func known(at date: Date = Date()) -> RainForecast? {
+        var known = self
+        known.dbz = Array(dbz.prefix(endIndex))
+        guard date < now.addingTimeInterval(Self.dryExpiry), observed > 0, observed < known.dbz.count,
+              known.dbz[nowIndex...].allSatisfy({ $0?.isFinite == true }) else { return nil }
+        return known
+    }
+
     enum Phase: Equatable {
         /// Rain at or above the threshold arrives at `arrival`.
         case approaching(arrival: Date, end: Date?)

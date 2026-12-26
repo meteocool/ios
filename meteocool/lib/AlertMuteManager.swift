@@ -62,8 +62,10 @@ import CoreLocation
             background = .invalid
         }
         Task {
-            if let forecast = await forecast() {
-                lastFollowed = Date()
+            let forecast = await forecast()
+            // Also without one, which would otherwise be asked for with every location.
+            lastFollowed = Date()
+            if let forecast {
                 // Unless the user changed the mute meanwhile.
                 let next = mute.following(forecast)
                 if current == mute, next != mute { set(next) }
@@ -103,7 +105,8 @@ import CoreLocation
         request.timeoutInterval = 12
         guard let (data, response) = try? await URLSession.meteocool.data(for: request),
               (response as? HTTPURLResponse)?.statusCode == 200 else { return nil }
-        return RainForecast.fromTimeseries(data, threshold: threshold)
+        // Missing or old radar is no forecast, not a dry one: that would lift the mute.
+        return RainForecast.fromTimeseries(data, threshold: threshold)?.known()
     }
 
     /// The last location the app saw, for when there is no fresh one.

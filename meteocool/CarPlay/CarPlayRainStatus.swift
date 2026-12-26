@@ -51,13 +51,11 @@ import Foundation
     }
 
     static func items(data: Data, threshold: Double, now: Date) -> [CPInformationItem] {
-        guard let forecast = RainForecast.fromTimeseries(data, threshold: threshold),
-              forecast.observed > 0, forecast.observed < forecast.dbz.count else { return unavailable }
+        guard let forecast = RainForecast.fromTimeseries(data, threshold: threshold)?.known(at: now) else { return unavailable }
         let observed = forecast.date(at: forecast.nowIndex)
         guard observed <= now.addingTimeInterval(60),
               !ConnectionRules.outdated(newestObservation: Int(observed.timeIntervalSince1970), period: forecast.interval,
-                                        now: Int(now.timeIntervalSince1970)),
-              forecast.dbz[forecast.nowIndex...].allSatisfy({ $0?.isFinite == true }) else { return unavailable }
+                                        now: Int(now.timeIntervalSince1970)) else { return unavailable }
         let title: String
         let detail: String
         switch forecast.phase {
