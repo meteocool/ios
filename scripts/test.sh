@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run the UI test suite on a simulator. Arguments go to xcodebuild, as
+# Run the hosted unit tests and the UI tests on a simulator. Arguments go to xcodebuild, as
 # -only-testing:meteocoolUITests/NativeMapUITests/testX does.
 source "$(dirname "$0")/_common.sh"
 

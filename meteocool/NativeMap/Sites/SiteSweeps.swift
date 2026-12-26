@@ -113,12 +113,15 @@ final class SiteSweeps: NativeMapFeature {
     private let hitsStorm: (CGPoint) -> Bool
 
     private var marks: [String: RadarSiteAnnotation] = [:]
-    /// The open site as `/sweeps?site=` last answered, newer than the viewport's listing.
+    /// The open site as `/sweeps?site=` last answered, newer than the viewport's
+    /// listing; until then the marks' own, or one that names nothing.
     private var openSite: ListedSite?
-    /// The open site's own listing is not in: `openSite` is the marks' (`brief`), or none.
+    /// The open site's own listing is not in: `openSite` is the marks' (`brief`), or names nothing.
     private var brief = false
-    /// How many of the open sites' own listings are on their way.
-    private var asking = 0
+    /// The last request for the open site's own listing, and the last one answered or given up.
+    private var asked = 0
+    private var answered = 0
+    private var asking: Bool { answered < asked }
     private var shown: (scan: ListedScan, sweep: Sweep)?
     /// The open site's last sweep drawn, kept through a step with none: how far it reaches.
     private var reach: (geometry: SweepGeometry, groundM: Double)?
@@ -227,18 +230,19 @@ final class SiteSweeps: NativeMapFeature {
     func stepDidChange(_ step: RadarStep) {
         guard step != self.step else { return }
         self.step = step
+        // A window's sites and tilts are listed as they were at its step.
+        if step.window != nil { relist() }
         redraw()
-        // A window's sites and tilts are listed as they were at its step; a
-        // listing that could not be had is asked for again.
-        guard step.window != nil || (brief && asking == 0) else { return }
-        updateMarks()
-        if let code = state?.mode?.site {
-            refreshOpenSite(code) { [weak self] in self?.redraw() }
-        }
+        // A listing that could not be had is asked for again.
+        if step.window == nil, brief, !asking { relist() }
     }
 
     func wake() {
         listedBox = nil
+        relist()
+    }
+
+    private func relist() {
         updateMarks()
         if let code = state?.mode?.site {
             refreshOpenSite(code) { [weak self] in self?.redraw() }
@@ -253,8 +257,19 @@ final class SiteSweeps: NativeMapFeature {
         refreshOpenSite(code) { [weak self] in self?.redraw() }
     }
 
-    /// The wake that follows lists the sites again, for the window's step or now.
+    /// Lets go of what was listed for the other time, which would be drawn as
+    /// this one's newest. The wake that follows lists the sites again, for the
+    /// window's step or now.
     func windowDidChange(_ window: RadarWindow?) {
+        for mark in marks.values {
+            mark.site = ListedSite(site: mark.site.site, network: mark.site.network, lat: mark.site.lat, lon: mark.site.lon)
+        }
+        if let code = state?.mode?.site {
+            openSite = unlisted(code)
+            brief = true
+            answered = asked
+            takeDown()
+        }
         updateMarks()
     }
 
@@ -323,7 +338,7 @@ final class SiteSweeps: NativeMapFeature {
                   let listing = try? JSONDecoder().decode(SweepListing.self, from: data) else { return }
             var sites = listing.sites ?? []
             // The open site stays listed while the reader pans away from it.
-            if let open = self.openSite, !sites.contains(where: { $0.site == open.site }) { sites.append(open) }
+            if let open = self.openSite, open.newest != nil, !sites.contains(where: { $0.site == open.site }) { sites.append(open) }
             self.setSites(sites)
         }
     }
@@ -395,26 +410,25 @@ final class SiteSweeps: NativeMapFeature {
         guard let mode else {
             openSite = nil
             brief = false
-            shown = nil
+            answered = asked
             reach = nil
             sweeps = [:]
             used = []
-            generation += 1
-            show(nil)
-            clearRings()
-            state?.view = nil
+            takeDown()
             map.player.only = nil
             return
         }
         if openSite?.site != mode.site {
-            openSite = marks[mode.site]?.site
+            openSite = marks[mode.site]?.site ?? unlisted(mode.site)
             brief = true
-            shown = nil
+            answered = asked
+            // The last radar's sweep is not this one's, nor is when it was scanned.
+            takeDown()
             reach = nil
             sweeps = [:]
             used = []
             refreshOpenSite(mode.site) { [weak self] in self?.redraw() }
-        } else if brief, asking == 0 {
+        } else if brief, !asking {
             refreshOpenSite(mode.site) { [weak self] in self?.redraw() }
         }
         redraw()
@@ -423,19 +437,37 @@ final class SiteSweeps: NativeMapFeature {
     private func refreshOpenSite(_ code: String, then: @escaping () -> Void) {
         guard let map else { return }
         let at = map.windowStep
-        asking += 1
+        asked += 1
+        let asked = asked
         map.fetch(map.endpoints.sweeps(site: code, at: at)) { [weak self] data, _ in
-            guard let self else { return }
-            self.asking -= 1
-            // Not over a later step's: the reader may have moved on meanwhile.
+            // Not over a later request's answer, which may name a file replaced since; a later failure names none.
+            guard let self, asked > self.answered || (self.brief && at == self.map?.windowStep), self.state?.mode?.site == code else { return }
+            self.answered = max(self.answered, asked)
+            // Nor over a later step's: the reader may have moved on meanwhile.
+            // With none in yet, another step's of the same window will do.
             if let data, let listing = try? JSONDecoder().decode(SweepListing.self, from: data),
-               let site = listing.sites?.first(where: { $0.site == code }), self.state?.mode?.site == code,
-               at == self.map?.windowStep {
-                self.openSite = site
+               at == self.map?.windowStep || self.brief {
+                // A radar the answer leaves out has scanned nothing lately: that is known, not failed.
+                self.openSite = listing.sites?.first { $0.site == code } ?? self.openSite
                 self.brief = false
             }
             then()
         }
+    }
+
+    /// A radar as nothing has listed it.
+    private func unlisted(_ code: String) -> ListedSite {
+        let place = RadarSites.site(code)
+        return ListedSite(site: code, network: RadarSites.countryOf(code), lat: place?.lat ?? 0, lon: place?.lon ?? 0)
+    }
+
+    /// Takes the sweep off the map, and what the tray says of it; one on its way is not drawn.
+    private func takeDown() {
+        generation += 1
+        shown = nil
+        show(nil)
+        clearRings()
+        state?.view = nil
     }
 
     // MARK: - Drawing
@@ -449,12 +481,15 @@ final class SiteSweeps: NativeMapFeature {
         let generation = generation
         let tilts = SiteSweepRules.listed(site, mode.quantity)
         let tilt = SiteSweepRules.tiltNear(tilts, mode.elevation)
-        // The timeline keeps to the steps this tilt has a sweep for, which the marks' listing does not say.
-        if brief {
-            if asking == 0 { map?.player.only = nil }
+        // The timeline keeps to the steps this tilt has a sweep for, which the marks' listing does not say,
+        // nor a window's, listed for one step, of those after it (core's `sweepSteps`).
+        if step.window != nil {
+            map?.player.only = nil
+        } else if brief {
+            if !asking { map?.player.only = nil }
         } else if let player = map?.player, let latest = player.timeline.now {
             let only = Set(SiteSweepRules.stepsWithSweep(tilt?.scans ?? [], steps: player.timeline.steps, latest: latest))
-            if player.only != only { player.only = only }
+            if player.only != (only.isEmpty ? nil : only) { player.only = only.isEmpty ? nil : only }
         }
         let live = step.isLive || step.time == nil
         let scan = tilt.flatMap { SiteSweepRules.sweepAt($0.scans, step: Double(step.time ?? 0), live: live) }
@@ -464,18 +499,11 @@ final class SiteSweeps: NativeMapFeature {
         let unknown = brief && !SiteSweepRules.briefHolds(mode, tilt: tilt, scan: scan)
         // The radar's own listing is on its way, and says which. Until then
         // nothing of another step, tilt or radar stands in for it.
-        if unknown, asking > 0 {
-            shown = nil
-            show(nil)
-            clearRings()
-            state.view = nil
-            return
-        }
+        if unknown, asking { return takeDown() }
         guard let scan, let tilt, !unknown else {
-            shown = nil
-            show(nil)
-            clearRings()
-            state.view = base.with(status: unknown ? .failed : .none)
+            takeDown()
+            // In a window the listing in hand may be another step's, which does not say there is none.
+            state.view = base.with(status: unknown ? .failed : asking && step.window != nil ? .loading : .none)
             return
         }
         if shown?.scan.path != scan.path {

@@ -225,6 +225,7 @@ struct NativeMapSitesCheck {
             precondition(SiteSweepRules.briefHolds(mode(0.5), tilt: lowest, scan: scan))
             precondition(SiteSweepRules.briefHolds(mode(0), tilt: lowest, scan: scan), "a link with no tilt says 0 for the lowest")
             precondition(!SiteSweepRules.briefHolds(mode(2.5), tilt: lowest, scan: scan), "a higher tilt is not the lowest")
+            precondition(!SiteSweepRules.briefHolds(mode(0.7), tilt: lowest, scan: scan), "Korpo scans 0.5 and 0.7")
             precondition(!SiteSweepRules.briefHolds(mode(0.5), tilt: lowest, scan: nil), "an earlier step's sweep is not listed")
         }
         test("the listing decodes as /sweeps answers it") {

@@ -31,6 +31,7 @@ ahead most of the time; a sync ports what it has gained since the last one.
    - rules (`src/lib/*.ts`) go into a `*Rules.swift` with no app
      dependencies, rule for rule, and core's `scripts/tests/*.test.ts` into
      `tests/*Check.swift`, compiled and run by `scripts/check.sh`;
+     what needs the app's own classes gets a hosted test in `meteocoolTests/`;
    - a component (`*.svelte`) becomes a SwiftUI view that keeps core's
      behaviour and wording and follows the design notes below;
    - a layer (`src/layers/`, `src/caps/`) becomes a `NativeMapFeature`

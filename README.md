@@ -42,7 +42,7 @@ Everything builds headless, without opening Xcode:
 ```sh
 ./scripts/build.sh     # fast unsigned simulator build
 ./scripts/run.sh       # build, boot a simulator, install and launch
-./scripts/test.sh      # UI tests
+./scripts/test.sh      # hosted unit tests and UI tests
 ./scripts/device.sh    # signed build installed on a connected iPhone
 ./scripts/release.sh   # archive + export a signed App Store .ipa
 ```

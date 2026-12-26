@@ -93,6 +93,7 @@ targets:
       - target: RainActivity
     scheme:
       testTargets:
+        - meteocoolTests
         - meteocoolUITests
       gatherCoverageData: false
 
@@ -169,6 +170,22 @@ targets:
       - sdk: AppIntents.framework
       - sdk: MapKit.framework
       - sdk: CoreLocation.framework
+
+  # What needs the app's own classes, but no screen or network; the rules
+  # without app dependencies are checked by scripts/check.sh.
+  meteocoolTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: meteocoolTests
+        excludes:
+          - "**/.DS_Store"
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(BUNDLE_PREFIX).meteocoolTests
+        GENERATE_INFOPLIST_FILE: YES
+    dependencies:
+      - target: meteocool
 
   meteocoolUITests:
     type: bundle.ui-testing
