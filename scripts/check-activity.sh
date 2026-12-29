@@ -9,7 +9,7 @@ mkdir -p "$output"
 output="$(cd "$output" && pwd)"
 udid="${MC_SIMULATOR_UDID:-$(xcrun simctl list devices booted --json | node -e 'let s=""; process.stdin.on("data", c => s += c); process.stdin.on("end", () => console.log(Object.values(JSON.parse(s).devices).flat().find(d => d.name.startsWith("iPhone"))?.udid ?? ""));')}"
 if [ -z "$udid" ]; then
-    udid="$(xcrun simctl list devices available | rg 'iPhone ' | tail -1 | rg -o '[0-9A-F-]{36}')"
+    udid="$(xcrun simctl list devices available | grep -F 'iPhone ' | tail -1 | grep -Eo '[0-9A-F-]{36}')"
     xcrun simctl boot "$udid"
 fi
 trap 'xcrun simctl uninstall "$udid" org.meteocool.activity-layout-check >/dev/null 2>&1 || true; rm -rf "$scratch"' EXIT
