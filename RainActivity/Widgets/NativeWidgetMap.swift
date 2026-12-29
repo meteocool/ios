@@ -117,7 +117,7 @@ enum NativeWidgetMap {
     /// asked, and nil when it does not say.
     private static func coverage(of series: RadarSeries, in visible: MKMapRect, endpoints: NativeMapEndpoints,
                                  session: URLSession, deadline: Date) async -> RadarCoverage? {
-        let bundled = RadarCoverage.bundled()
+        let bundled = RadarCoverage.bundled
         let unheard = RadarCoverage.recentNetworks.contains { code in
             series.networks?[code]?.isEmpty ?? true && bundled.domains[code]?.exclusiveBounds.intersects(visible) == true
         }

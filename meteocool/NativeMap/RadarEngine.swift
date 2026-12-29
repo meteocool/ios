@@ -108,7 +108,7 @@ final class RadarEngine {
         self.endpoints = endpoints
         player = RadarPlayer()
         store = RadarTileStore(base: endpoints.tiles, palette: palette)
-        let coverage = RadarCoverage.bundled()
+        let coverage = RadarCoverage.bundled
         self.coverage = coverage
         compositor = RadarCompositor(store: store, coverage: coverage)
         scene = RadarScene(compositor: compositor)
@@ -184,7 +184,7 @@ final class RadarEngine {
         compositor.clear()
         renderer?.setNeedsDisplay()
         schedulePrepare()
-        adopt(.bundled())
+        adopt(.bundled)
         if running { wake() }
     }
 

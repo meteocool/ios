@@ -129,11 +129,11 @@ struct RadarCoverage: @unchecked Sendable, Equatable {
 
     /// The copy of core's `spec/coverage.json` built into the app, for before
     /// the API has answered.
-    static func bundled() -> RadarCoverage {
+    static let bundled: RadarCoverage = {
         guard let url = Bundle.main.url(forResource: "radar-coverage", withExtension: "json"),
               let data = try? Data(contentsOf: url) else { return .empty }
         return RadarCoverage(json: data) ?? .empty
-    }
+    }()
 
     /// Half the Web Mercator world's width, in metres.
     private static let halfWorld = 20037508.342789244
