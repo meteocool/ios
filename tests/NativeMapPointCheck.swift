@@ -248,7 +248,7 @@ struct NativeMapPointCheck {
         precondition(daily.hasPrefix("https://api.open-meteo.com/v1/forecast?latitude=48.137&longitude=11.575&daily=weather_code,"))
         precondition(daily.contains("models=ecmwf_ifs,gfs_seamless,") && daily.contains("&forecast_days=7&timezone=auto&wind_speed_unit=kmh"))
         let hourly = OpenMeteo.hourlyURL(latitude: 48.137, longitude: 11.575, variable: "precipitation").absoluteString
-        precondition(hourly.contains("hourly=precipitation&models=") && !hourly.contains("wind_speed_unit"))
+        precondition(hourly.contains("hourly=precipitation&models=") && hourly.contains("&forecast_hours=168&") && !hourly.contains("wind_speed_unit"))
         precondition(OpenMeteo.hourlyKey(latitude: 48.1374, longitude: 11.5751, variable: "precipitation", models: ["a", "b"])
             == "48.137|11.575|precipitation|7|a,b")
         precondition(OpenMeteo.failure(status: 429, body: Data("Too many".utf8)).message == "open-meteo 429: Too many")
@@ -286,6 +286,8 @@ struct NativeMapPointCheck {
         precondition(series.times == [Date(timeIntervalSince1970: 1792454400 - 3600), Date(timeIntervalSince1970: 1792454400)])
         precondition(series.series["icon_d2"]! == [nil, 1.2])
         precondition(OpenMeteo.hourly(Data("{}".utf8), variable: "precipitation") == nil)
+        precondition(OpenMeteo.hourly(Data(#"{"hourly":{"time":[],"precipitation_ecmwf_ifs":[1]}}"#.utf8), variable: "precipitation") == nil)
+        precondition(OpenMeteo.hourly(Data(#"{"hourly":{"time":["2026-11-01T12:00"],"precipitation_ecmwf_ifs":[null]}}"#.utf8), variable: "precipitation") == nil)
     }
 
     // MARK: Outlook (core's outlook.test.ts)
@@ -357,6 +359,10 @@ struct NativeMapPointCheck {
         var utc = Calendar(identifier: .gregorian)
         utc.timeZone = TimeZone(identifier: "UTC")!
         precondition(Outlook.strip(nil, now: t0).title == .asking)
+        precondition(Outlook.strip(series(["a": Array(repeating: 0, count: 48)]), now: t0).title == .asking)
+        var partial = [Double?](repeating: 0, count: 168)
+        partial[2] = nil
+        precondition(Outlook.strip(series(["a": partial]), now: t0).title == .asking)
         let dry = Outlook.strip(series(["a": Array(repeating: 0, count: 168), "b": Array(repeating: 0, count: 168)]), now: t0,
                                 calendar: utc)
         precondition(dry.title == .dryWeek && dry.hours == 168 && dry.from == 0)

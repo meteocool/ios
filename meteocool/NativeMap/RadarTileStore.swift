@@ -88,7 +88,9 @@ final class RadarTileStore: @unchecked Sendable {
     private var missing = Set<RadarTileKey>()
     private var pending: [RadarTileKey: Int] = [:]
     /// What is being fetched, with the priority it was asked for at.
-    private var running: [RadarTileKey: Int] = [:]
+    private var running: [RadarTileKey: (priority: Int, task: URLSessionDataTask)] = [:]
+    private var generation = 0
+    private var paused = false
     /// Asked for later than this priority waits while anything at it is
     /// still to come (`PlaybackRules.nextToFetch`); nil holds nothing.
     private var holdBehind: Int?
@@ -126,7 +128,7 @@ final class RadarTileStore: @unchecked Sendable {
 
     /// Already loaded values only; the stations' default never fetches weather.
     func loadedValues(_ key: RadarTileKey) -> GreyPNG.Image? {
-        guard let png = pngs.object(forKey: cacheName(key, palette: false)) else { return nil }
+        guard let png = lock.withLock({ pngs.object(forKey: cacheName(key, palette: false)) }) else { return nil }
         return GreyPNG.decode(png as Data)
     }
 
@@ -141,12 +143,29 @@ final class RadarTileStore: @unchecked Sendable {
         if changed { images.removeAllObjects() }
     }
 
+    private func cancelRequests() {
+        generation += 1
+        pending.removeAll()
+        for request in running.values { request.task.cancel() }
+        running.removeAll()
+        holdBehind = nil
+    }
+
+    func setPaused(_ paused: Bool) {
+        lock.withLock {
+            self.paused = paused
+            if paused { cancelRequests() }
+        }
+    }
+
     func setBase(_ url: URL) {
         lock.withLock {
             guard url != base else { return }
+            cancelRequests()
             base = url
-            pending.removeAll()
             missing.removeAll()
+            images.removeAllObjects()
+            pngs.removeAllObjects()
         }
     }
 
@@ -161,18 +180,24 @@ final class RadarTileStore: @unchecked Sendable {
 
     /// The tile as it can be drawn now, without waiting for the network.
     func lookup(_ key: RadarTileKey) -> Lookup {
-        let (name, lut, isMissing) = lock.withLock { (cacheName(key), table(key.encoding), missing.contains(key)) }
+        let (name, lut, isMissing, png, version) = lock.withLock {
+            (cacheName(key), table(key.encoding), missing.contains(key), pngs.object(forKey: cacheName(key, palette: false)), generation)
+        }
         if isMissing { return .empty }
         if let box = images.object(forKey: name) { return box.image.map(Lookup.image) ?? .empty }
-        guard let png = pngs.object(forKey: cacheName(key, palette: false)) else { return .pending }
-        let image = GreyPNG.decode(png as Data).flatMap(lut.colour)
-        images.setObject(ImageBox(image), forKey: name, cost: image == nil ? 1 : (image!.bytesPerRow * image!.height))
+        guard let png, let decoded = GreyPNG.decode(png as Data) else { return .pending }
+        let image = lut.colour(decoded)
+        lock.withLock {
+            guard version == generation else { return }
+            images.setObject(ImageBox(image), forKey: name, cost: image.map { $0.bytesPerRow * $0.height } ?? 1)
+        }
         return image.map(Lookup.image) ?? .empty
     }
 
     /// Fetches what is missing of `keys`, sooner for a lower `priority`.
     func request(_ keys: [RadarTileKey], priority: Int) {
         lock.withLock {
+            guard !paused else { return }
             for key in keys where !missing.contains(key) && running[key] == nil {
                 guard pngs.object(forKey: cacheName(key, palette: false)) == nil else { continue }
                 pending[key] = min(pending[key] ?? .max, priority)
@@ -187,6 +212,7 @@ final class RadarTileStore: @unchecked Sendable {
     /// to fetch: the steps' tiles behind the previews'.
     func replacePlan(_ plan: [RadarTileKey: Int], holdBehind: Int? = nil) {
         lock.withLock {
+            guard !paused else { return }
             self.holdBehind = holdBehind
             pending = plan.filter { key, _ in
                 !missing.contains(key) && running[key] == nil && pngs.object(forKey: cacheName(key, palette: false)) == nil
@@ -196,40 +222,42 @@ final class RadarTileStore: @unchecked Sendable {
     }
 
     private func pump() {
-        let next: [(RadarTileKey, URL)] = lock.withLock {
-            var picked: [(RadarTileKey, URL)] = []
-            while running.count < Self.concurrency,
-                  let key = PlaybackRules.nextToFetch(pending, running: running.values, holdBehind: holdBehind) {
-                running[key] = pending.removeValue(forKey: key)
-                picked.append((key, key.url(base: base)))
+        lock.withLock {
+            while !paused, running.count < Self.concurrency,
+                  let key = PlaybackRules.nextToFetch(pending, running: running.values.map(\.priority), holdBehind: holdBehind),
+                  let priority = pending.removeValue(forKey: key) {
+                let request = URLRequest(url: key.url(base: base), cachePolicy: .returnCacheDataElseLoad)
+                let version = generation
+                let task = session.dataTask(with: request) { [weak self] data, response, error in
+                    let status = (response as? HTTPURLResponse)?.statusCode
+                    let absent = status == 404 || status == 403
+                    let png = status == 200 && error == nil ? data : nil
+                    let valid = png.flatMap(GreyPNG.decode) != nil
+                    if status == 200, !valid { self?.session.configuration.urlCache?.removeCachedResponse(for: request) }
+                    self?.finished(key, version: version, data: valid ? png : nil, absent: absent)
+                }
+                running[key] = (priority, task)
+                task.resume()
             }
-            return picked
-        }
-        for (key, url) in next {
-            let task = session.dataTask(with: url) { [weak self] data, response, error in
-                self?.finished(key, data: data, status: (response as? HTTPURLResponse)?.statusCode, failed: error != nil)
-            }
-            task.resume()
         }
     }
 
-    private func finished(_ key: RadarTileKey, data: Data?, status: Int?, failed: Bool) {
-        var notify = false
-        lock.withLock {
+    private func finished(_ key: RadarTileKey, version: Int, data: Data?, absent: Bool) {
+        let current = lock.withLock {
+            guard version == generation else { return false }
             running[key] = nil
-            if let status, status == 404 || status == 403 {
-                // Not published: a tile with nothing in it.
+            if absent {
                 if missing.count > 20_000 { missing.removeAll() }
                 missing.insert(key)
-                notify = true
-            } else if !failed, status == 200, let data {
+            } else if let data {
                 pngs.setObject(data as NSData, forKey: cacheName(key, palette: false), cost: data.count)
-                notify = true
             }
+            return true
         }
+        guard current else { return }
         pump()
-        onOutcome?(notify)
-        guard notify else { return }
+        onOutcome?(absent || data != nil)
+        guard absent || data != nil else { return }
         DispatchQueue.main.async { [weak self] in
             MainActor.assumeIsolated { self?.onTile?(key) }
         }

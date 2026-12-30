@@ -207,6 +207,7 @@ final class StationMarks: NativeMapFeature {
     private var loadingAhead = Set<Int>()
     private var ahead: [Int] = []
     private var drawnChoice: StationChoice?
+    private var drawnAt: Int?
     private var marks: [String: StationAnnotation] = [:]
     private var shown = false
     private var stale = false
@@ -263,11 +264,12 @@ final class StationMarks: NativeMapFeature {
     func windowDidChange(_ window: RadarWindow?) {
         at = nil
         scrub?.invalidate()
+        clear()
     }
 
     func tick() {
-        // A past window's observations do not change.
-        if shown, map?.model.window == nil, Date().timeIntervalSince(lastFetch) >= StationRules.refreshSeconds { fetch() }
+        if shown, !asking, map?.model.window == nil || state?.answered == false,
+           Date().timeIntervalSince(lastFetch) >= StationRules.refreshSeconds { fetch() }
     }
 
     /// The frame on screen: greyed at once on a forecast frame; asked about
@@ -379,6 +381,7 @@ final class StationMarks: NativeMapFeature {
         let choice = map.model.stations.choice
         let scope = "\(map.endpoints.data)|\(choice.rawValue)"
         if answerScope != scope {
+            clear()
             answerScope = scope
             answerEpoch += 1
             answers = StationAnswers()
@@ -386,6 +389,7 @@ final class StationMarks: NativeMapFeature {
             ahead = []
         }
         let askedAt = at.map(StationAnswers<[ObservedStation]>.measured)
+        if drawnAt != askedAt { clear() }
         generation += 1
         let generation = generation
         lastFetch = Date()
@@ -403,13 +407,7 @@ final class StationMarks: NativeMapFeature {
         map.fetch(components.url!) { [weak self] data, status in
             guard let self, generation == self.generation, self.shown else { return }
             self.asking = false
-            // None served (a 404) is an empty overlay; anything else keeps
-            // what is drawn, unless it was drawn for another choice.
-            let answer = data.flatMap(ObservedStation.decode) ?? (status == 404 || self.drawnChoice != choice ? [] : nil)
-            guard let answer else {
-                self.resolvePending()
-                return
-            }
+            guard let answer = data.flatMap(ObservedStation.decode) ?? (status == 404 ? [] : nil) else { return }
             self.answers.put(askedAt, answer: answer, asked: Date().timeIntervalSince1970)
             self.publish(answer, choice: choice)
             self.preload()
@@ -419,6 +417,7 @@ final class StationMarks: NativeMapFeature {
     private func publish(_ answer: [ObservedStation], choice: StationChoice) {
         stations = answer
         drawnChoice = choice
+        drawnAt = at.map(StationAnswers<[ObservedStation]>.measured)
         draw()
         let newest = answer.compactMap { StationHistory.seconds($0.observedAt) }.max()
         state?.observedAt = newest.map { Date(timeIntervalSince1970: $0) }
@@ -512,6 +511,7 @@ final class StationMarks: NativeMapFeature {
         marks = [:]
         stations = []
         drawnChoice = nil
+        drawnAt = nil
         state?.observedAt = nil
         state?.answered = false
     }

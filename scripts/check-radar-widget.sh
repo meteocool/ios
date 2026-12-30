@@ -4,16 +4,31 @@ set -euo pipefail
 export DEVELOPER_DIR="${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}"
 cd "$(dirname "$0")/.."
 scratch="$(mktemp -d)"
+booted=""
+installed=""
+lock=""
+cleanup() {
+    if [ -n "$installed" ]; then xcrun simctl uninstall "$installed" org.meteocool.radar-widget-check || true; fi
+    if [ -n "$booted" ]; then xcrun simctl shutdown "$booted" || true; fi
+    if [ -n "$lock" ]; then rm -f "$lock"; fi
+    rm -rf "$scratch"
+}
+trap cleanup EXIT
 output="${1:-$(mktemp -d /tmp/meteocool-radar-widget.XXXXXX)}"
 mkdir -p "$output"
 output="$(cd "$output" && pwd)"
 udid="${MC_SIMULATOR_UDID:-$(xcrun simctl list devices booted --json | node -e 'let s=""; process.stdin.on("data", c => s += c); process.stdin.on("end", () => console.log(Object.values(JSON.parse(s).devices).flat().find(d => d.name.startsWith("iPhone"))?.udid ?? ""));')}"
 if [ -z "$udid" ]; then
     udid="$(xcrun simctl list devices available | grep -F 'iPhone ' | tail -1 | grep -Eo '[0-9A-F-]{36}')"
-    xcrun simctl boot "$udid"
 fi
-trap 'xcrun simctl uninstall "$udid" org.meteocool.radar-widget-check >/dev/null 2>&1 || true; rm -rf "$scratch"' EXIT
-xcrun simctl bootstatus "$udid" -b >/dev/null
+candidate="$(getconf DARWIN_USER_TEMP_DIR)meteocool-widget-$udid.lock"
+shlock -p "$$" -f "$candidate" || { echo "Another widget check owns $udid" >&2; exit 1; }
+lock="$candidate"
+if ! xcrun simctl list devices booted | grep -q "$udid"; then
+    xcrun simctl boot "$udid"
+    booted="$udid"
+fi
+xcrun simctl bootstatus "$udid" >/dev/null
 app="$scratch/RadarWidgetCheck.app"
 mkdir -p "$app"
 sdk="$(xcrun --sdk iphonesimulator --show-sdk-path)"
@@ -39,6 +54,7 @@ PLIST
 cp meteocool/NativeMap/radar-coverage.json "$app/"
 cp -R RainActivity/en.lproj RainActivity/de.lproj "$app/"
 xcrun simctl install "$udid" "$app"
+installed="$udid"
 native_args=()
 if [ "${MC_NATIVE_WIDGET_CHECK:-0}" = 1 ]; then native_args=(--native); fi
 if [ "${MC_NATIVE_WIDGET_CHECK:-0}" = only ]; then native_args=(--native --native-only); fi

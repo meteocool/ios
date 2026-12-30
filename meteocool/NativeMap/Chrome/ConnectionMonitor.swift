@@ -26,9 +26,10 @@ final class NetworkLog: @unchecked Sendable {
 
     func started() { lock.withLock { inFlight += 1 } }
 
-    func finished(_ record: RequestRecord) {
+    func finished(_ record: RequestRecord?) {
         lock.withLock {
             inFlight = max(0, inFlight - 1)
+            guard let record else { return }
             records.append(record)
             if records.count > 2000 { records.removeFirst(records.count - 2000) }
         }

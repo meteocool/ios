@@ -24,6 +24,7 @@ final class StormSheet: NSObject, UISheetPresentationControllerDelegate {
     private var panel: UIView?
     private var panelHeight: NSLayoutConstraint?
     private var panelOn3d: Bool?
+    private var panelDark: Bool?
     private var observers = Set<AnyCancellable>()
 
     /// The sheet's two heights (`CellSheet.svelte`): 40 % of the screen, and
@@ -194,11 +195,12 @@ final class StormSheet: NSObject, UISheetPresentationControllerDelegate {
         // storm by height where the flat map's cuts it open.
         let on3d = map.model.capability == .cells3d
         if let panel {
-            guard panelOn3d != on3d else { return }
+            guard panelOn3d != on3d || panelDark != map.model.isDark else { return }
             panel.removeFromSuperview()
             self.panel = nil
         }
         panelOn3d = on3d
+        panelDark = map.model.isDark
         let view = map.addChrome(StormPanel(details: details(wide: true), dark: map.model.isDark))
         view.accessibilityIdentifier = "nativeMap.storm.panel"
         let height = view.heightAnchor.constraint(lessThanOrEqualTo: map.view.safeAreaLayoutGuide.heightAnchor, constant: -24)
@@ -308,7 +310,7 @@ struct StormHintBar: View {
             Color.clear.frame(height: 54)
             if let selection = store.selection {
                 TimelineView(.periodic(from: .now, by: 15)) { context in
-                    bar(selection, now: context.date.timeIntervalSince1970 * 1000)
+                    bar(selection, now: store.at ?? context.date.timeIntervalSince1970 * 1000)
                 }
             }
         }

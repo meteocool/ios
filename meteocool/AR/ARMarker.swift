@@ -61,7 +61,7 @@ extension StormScene {
     func mark(_ point: CGPoint, pose: CameraPose, targets: [(storm: PlacedStorm, group: StormGroup)]) -> ARMarker? {
         let (origin, direction) = pose.ray(through: point)
         let hit: (SIMD3<Float>, ARMarker.Source)
-        if let (_, t) = firstEcho(origin: origin, direction: direction, targets: targets) {
+        if let (_, t) = firstEcho(point, pose: pose, targets: targets) {
             hit = (origin + direction * t, .echo)
         } else {
             let earth = frame.groundSphere()

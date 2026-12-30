@@ -882,11 +882,12 @@ final class NativeMapUITests: XCTestCase {
         let failed = element("nativeMap.compare.error")
         XCTAssertTrue(failed.waitForExistence(timeout: 20))
         XCTAssertTrue(element("nativeMap.compare.title").exists)
+        let spread = element("nativeMap.compare.spreadError")
+        XCTAssertTrue(spread.waitForExistence(timeout: 10), "The hourly panel remains available when the days fail")
         screenshot("model comparison failed")
+        for _ in 0 ..< 4 where !failed.buttons["Retry"].isHittable { element("nativeMap.compare").swipeUp() }
         failed.buttons["Retry"].tap()
         XCTAssertTrue(failed.waitForNonExistence(timeout: 30), "The days, asked again")
-        let spread = element("nativeMap.compare.spreadError")
-        XCTAssertTrue(spread.waitForExistence(timeout: 10))
         for _ in 0 ..< 4 where !spread.buttons["Retry"].isHittable { element("nativeMap.compare").swipeUp() }
         spread.buttons["Retry"].tap()
         XCTAssertTrue(spread.waitForNonExistence(timeout: 30), "The spread, asked again")

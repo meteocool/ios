@@ -125,7 +125,8 @@ struct CellModelView: View {
         // Built on appearing, and again for another cell or palette. Not in a
         // `.task`, which a UIKit-presented sheet's panel never started.
         .onAppear(perform: build)
-        .onChange(of: "\(input.code)|\(palette)") { _, _ in build() }
+        .onChange(of: input) { _, _ in build() }
+        .onChange(of: palette) { _, _ in build() }
         .accessibilityElement()
         .accessibilityLabel(CoreStrings.t("storm.model_aria"))
         .accessibilityAdjustableAction { direction in

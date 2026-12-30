@@ -20,6 +20,7 @@ final class RadarEngine {
     private(set) var coverage: RadarCoverage
     /// Called after a step was put on screen.
     var onStep: ((Int) -> Void)?
+    var onDisplay: (() -> Void)?
     /// Called when the series was loaded again.
     var onSeries: ((RadarSeries) -> Void)?
     /// Called when the backend turned out to have other networks than were
@@ -54,29 +55,41 @@ final class RadarEngine {
     var product = RadarProduct.hx {
         didSet {
             guard product != oldValue else { return }
-            if requestedProducts != seriesProducts { load() } else { compose() }
+            if requestedProducts != seriesProducts || player.loading { load() } else { compose() }
         }
     }
     private var seriesProducts: [String] = []
     /// The point the series' readings are for: the user's position or a
     /// long-pressed point (that wins, as in core).
-    var point: CLLocationCoordinate2D? {
-        didSet {
-            // A window has no readings: no point to load again for.
-            guard let point, window == nil else { return }
-            // Against the series held, or the one on its way: a stream of
-            // location fixes must not cancel the first request over and over.
-            if (seriesPoint ?? requestedPoint).map({ CLLocation(latitude: $0.latitude, longitude: $0.longitude)
-                .distance(from: CLLocation(latitude: point.latitude, longitude: point.longitude)) > 2000 }) ?? true {
-                load()
-            }
+    private(set) var point: CLLocationCoordinate2D?
+
+    func updateLocation(_ location: CLLocationCoordinate2D?) {
+        guard let location else {
+            if point != nil { selectPoint(nil) }
+            return
         }
+        point = location
+        guard window == nil else { return }
+        if let reference = requestedPoint ?? seriesPoint,
+           CLLocation(latitude: reference.latitude, longitude: reference.longitude)
+            .distance(from: CLLocation(latitude: location.latitude, longitude: location.longitude)) <= 2000 { return }
+        player.loading = true
+        load()
     }
+
+    func selectPoint(_ point: CLLocationCoordinate2D?) {
+        self.point = point
+        guard window == nil else { return }
+        player.loading = true
+        load()
+    }
+
     private(set) var series: RadarSeries?
     /// The past window shown, nil live; and the one the series held is of.
     private(set) var window: RadarWindow?
     private var seriesWindow: RadarWindow?
     private var seriesTask: URLSessionDataTask?
+    private var requestID = 0
     private(set) var seriesLoaded = Date.distantPast
     private var seriesPoint: CLLocationCoordinate2D?
     /// The point of the request on its way.
@@ -145,6 +158,7 @@ final class RadarEngine {
 
     func start() {
         running = true
+        store.setPaused(false)
     }
 
     func stop() {
@@ -154,12 +168,22 @@ final class RadarEngine {
         refreshTimer = nil
         refreshAt = nil
         seriesRetry?.invalidate()
+        requestID += 1
         seriesTask?.cancel()
-        // Up to 1,200 tiles may wait to be fetched and drawn for a map nobody sees.
-        store.replacePlan([:])
+        seriesTask = nil
+        holdTimer?.invalidate()
+        holdTimer = nil
+        restTimer?.invalidate()
+        restTimer = nil
+        heldFrame = nil
+        heldIndex = nil
+        scene.rested = true
+        store.setPaused(true)
+        compositor.stop()
     }
 
     func wake() {
+        guard running else { return }
         load()
         loadCoverage()
     }
@@ -318,6 +342,7 @@ final class RadarEngine {
     }
 
     func load() {
+        guard running else { return }
         let point = self.point
         let network = servedNetwork
         let products = requestedProducts
@@ -330,6 +355,8 @@ final class RadarEngine {
         if let seriesTask, seriesTask.state == .running, seriesTask.originalRequest?.url == url { return }
         seriesTask?.cancel()
         seriesRetry?.invalidate()
+        requestID += 1
+        let id = requestID
         seriesLoaded = Date()
         requestedPoint = point
         requestedNetwork = network
@@ -341,7 +368,7 @@ final class RadarEngine {
             let series = Self.forTests(status == 200 ? data.flatMap { try? RadarSeries.decode($0) } : nil)
             let cancelled = (error as? URLError)?.code == .cancelled
             Task { @MainActor in
-                guard let self, !cancelled, window == self.window else { return }
+                guard let self, self.running, !cancelled, id == self.requestID, window == self.window else { return }
                 if series == nil, let window, let status, (400 ..< 500).contains(status) {
                     // The archive does not have it: no use asking again.
                     self.onWindowRefused?(window)
@@ -526,6 +553,7 @@ final class RadarEngine {
     /// steps it only passed over are not in the way of the one it stopped
     /// on, nor of the previews still coming.
     private func rest(_ frame: RadarFrameRef) {
+        guard running else { return }
         restTimer?.invalidate()
         restTimer = nil
         let left = restLeft(frame)
@@ -552,6 +580,7 @@ final class RadarEngine {
         holdTimer = nil
         shownTiles = Set(frame.layers.map(\.tileId))
         if scene.show(frame) { renderer?.setNeedsDisplay() }
+        onDisplay?()
     }
 
     /// The step on screen (the newest when there is none yet) as one
@@ -632,6 +661,7 @@ final class RadarEngine {
     /// Pictures were put together: a held step may be ready now, and the
     /// one asked for no longer waiting for its preview.
     private func prepared() {
+        guard running else { return }
         if let held = heldFrame, isReady(held) || isPreviewed(held) { display(held) }
         if !scene.rested { rest(heldFrame ?? scene.frames.current) }
         updatePreloaded()
@@ -679,6 +709,7 @@ final class RadarEngine {
 
     /// Puts the pictures of the steps coming up together ahead of time.
     private func prepareAhead() {
+        guard running else { return }
         let steps = player.timeline.steps
         guard !steps.isEmpty, let mapView, mapView.bounds.width > 0 else { return }
         let start = heldIndex ?? player.index
@@ -708,7 +739,7 @@ final class RadarEngine {
 
     /// Several arrivals in a row prepare once.
     private func schedulePrepare() {
-        guard !prepareScheduled else { return }
+        guard running, !prepareScheduled else { return }
         prepareScheduled = true
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { [weak self] in
             MainActor.assumeIsolated {
@@ -719,6 +750,7 @@ final class RadarEngine {
     }
 
     private func tileArrived(_ key: RadarTileKey) {
+        guard running else { return }
         schedulePrepare()
         guard shownTiles.contains(key.tileId) else { return }
         renderer?.setNeedsDisplay(key.mapRect)

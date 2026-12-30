@@ -163,7 +163,9 @@ enum SiteSweepRules {
             result.elevation = tilt.elevationDeg
             return result
         }
-        return mode
+        var result = mode
+        if let tilt = tiltNear(listed(site, mode.quantity), mode.elevation) { result.elevation = tilt.elevationDeg }
+        return result
     }
 
     /// The tilt nearest an elevation, within `sameTiltDeg`; else the lowest,
@@ -186,8 +188,7 @@ enum SiteSweepRules {
 
     /// The sweep a timeline step shows: the newest scanned at or before it
     /// and not older than `maxAge`, or nil. On the live step the newest
-    /// there is wins whatever its stamp: a site files a cycle whole, minutes
-    /// after the composite's step.
+    /// available scan wins for up to the site's 30-minute listing lifetime.
     static func sweepAt(_ scans: [ListedScan], step: Double, live: Bool) -> ListedScan? {
         var best: ListedScan?
         var bestAt = -Double.infinity
@@ -199,7 +200,7 @@ enum SiteSweepRules {
                 bestAt = at
             }
         }
-        guard let best else { return nil }
+        guard let best, !live || step - bestAt <= longestAgeS else { return nil }
         if !live && step - bestAt > maxAgeS && step - bestAt > maxAge(scans) { return nil }
         return best
     }
@@ -388,7 +389,13 @@ struct Sweep: Sendable {
             throw Failure.notASweep
         }
         let bins = Array(bytes[(12 + length)...])
-        let wanted = header.nrays * header.nbins
+        let (wanted, overflow) = header.nrays.multipliedReportingOverflow(by: header.nbins)
+        guard header.nrays > 0, header.nbins > 0, !overflow,
+              (0...360).contains(header.azimuth0Deg), header.azimuthStepDeg > 0, header.azimuthStepDeg <= 360,
+              header.rangeStepM > 0,
+              header.rangeStartM >= 0, header.rangeStartM + header.rangeStepM * Double(header.nbins) <= 1_000_000,
+              (-90...90).contains(header.elevationDeg),
+              (-90...90).contains(header.lat), (-180...180).contains(header.lon) else { throw Failure.notASweep }
         guard bins.count == wanted else { throw Failure.size(bins.count, wanted: wanted) }
         return Sweep(header: header, bins: bins)
     }
@@ -512,9 +519,9 @@ enum SweepGeometryRules {
         let (groundM, azimuthDeg) = fromSite(lon: sweep.lon, lat: sweep.lat, lon: lon, lat: lat)
         let (slantM, heightM) = alongBeam(groundM, sweep.elevationDeg)
         guard slantM.isFinite, slantM >= 0 else { return nil }
-        let bin = Int(((slantM - sweep.rangeStartM) / sweep.rangeStepM).rounded(.down))
-        guard bin >= 0, bin < sweep.nbins else { return nil }
-        let steps = Int(((azimuthDeg - sweep.azimuth0Deg) / sweep.azimuthStepDeg + 0.5).rounded(.down))
+        guard let bin = Int(exactly: ((slantM - sweep.rangeStartM) / sweep.rangeStepM).rounded(.down)),
+              bin >= 0, bin < sweep.nbins, sweep.nrays > 0,
+              let steps = Int(exactly: ((azimuthDeg - sweep.azimuth0Deg) / sweep.azimuthStepDeg + 0.5).rounded(.down)) else { return nil }
         let ray = ((steps % sweep.nrays) + sweep.nrays) % sweep.nrays
         return BinAt(ray: ray, bin: bin,
                      azimuthDeg: (sweep.azimuth0Deg + Double(ray) * sweep.azimuthStepDeg).truncatingRemainder(dividingBy: 360),
@@ -524,13 +531,8 @@ enum SweepGeometryRules {
     /// How far a sweep's last bin reaches over the ground.
     static func reachM(_ sweep: SweepGeometry) -> Double {
         let slant = sweep.rangeStartM + Double(sweep.nbins) * sweep.rangeStepM
-        var low = 0.0
-        var high = slant
-        for _ in 0 ..< 40 {
-            let mid = (low + high) / 2
-            if alongBeam(mid, sweep.elevationDeg).slantM < slant { low = mid } else { high = mid }
-        }
-        return low
+        let theta = sweep.elevationDeg * rad
+        return effectiveRadiusM * atan2(slant * cos(theta), effectiveRadiusM + slant * sin(theta))
     }
 
     /// The rings of beam height a tilt is drawn with: every whole kilometre
@@ -539,7 +541,8 @@ enum SweepGeometryRules {
         let reach = reachM(sweep)
         var rings: [(heightM: Double, groundM: Double)] = []
         var height = max(stepM, (sweep.heightM / stepM).rounded(.up) * stepM)
-        while true {
+        let slant = sweep.rangeStartM + Double(sweep.nbins) * sweep.rangeStepM
+        while height - sweep.heightM <= slant, height + stepM > height {
             let groundM = groundAtHeight(height - sweep.heightM, sweep.elevationDeg)
             if !(groundM > 0) || groundM > reach { break }
             rings.append((height, groundM))

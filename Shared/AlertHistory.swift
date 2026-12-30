@@ -74,7 +74,7 @@ struct ReceivedAlert: Codable, Hashable, Identifiable, Sendable {
             return request == other.request
         }
         return abs(received.timeIntervalSince(other.received)) < 120
-            && (request == other.request || (title == other.title && body == other.body))
+            && (request == other.request || (thread == other.thread && title == other.title && body == other.body))
     }
 }
 

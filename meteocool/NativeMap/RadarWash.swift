@@ -52,16 +52,16 @@ final class RadarWash: NativeMapFeature {
 
     func attach(to map: NativeMapContext) {
         self.map = map
+        map.radar.onDisplay = { [weak self] in
+            guard let self, let map = self.map else { return }
+            self.forecast = map.player.step.map(map.player.timeline.isForecast) ?? false
+            self.update()
+        }
         update()
     }
 
     func renderer(for overlay: MKOverlay) -> MKOverlayRenderer? {
         overlay === self.overlay ? RadarWashRenderer(overlay: overlay) : nil
-    }
-
-    func stepDidChange(_ step: RadarStep) {
-        forecast = step.isForecast
-        update()
     }
 
     func settingsDidChange() { update() }

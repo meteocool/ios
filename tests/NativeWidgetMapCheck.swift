@@ -93,6 +93,8 @@ enum NativeWidgetMapCheck {
                 || offDark > dark.width * dark.height / 100 {
                 failures.append("Shared light and dark maps must match the ones drawn alone")
             }
+        } else {
+            failures.append("Shared map images must both decode")
         }
         if await render("failure") != nil { failures.append("A failed radar tile must not produce a dry-looking map") }
         if await render("corrupt") != nil { failures.append("An invalid radar tile must not produce a dry-looking map") }

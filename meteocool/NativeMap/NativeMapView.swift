@@ -473,7 +473,7 @@ final class NativeMapView: UIView, MKMapViewDelegate, NativeMapContext, UIGestur
     /// (core's `returnToCurrentPosition`).
     func clearPoint() {
         model.point = nil
-        if let location = model.userLocation { radar.point = location.coordinate }
+        radar.selectPoint(model.userLocation?.coordinate)
         updateTitle()
     }
 
@@ -1248,9 +1248,9 @@ final class NativeMapView: UIView, MKMapViewDelegate, NativeMapContext, UIGestur
     func fetch(_ url: URL, _ handler: @escaping @MainActor (Data?, Int?) -> Void) {
         let started = Date()
         NetworkLog.shared.started()
-        URLSession.meteocool.dataTask(with: url) { data, response, _ in
+        URLSession.meteocool.dataTask(with: url) { data, response, error in
             let status = (response as? HTTPURLResponse)?.statusCode
-            NetworkLog.shared.finished(RequestRecord(service: NetworkLog.service(of: url), endpoint: url.path, time: Date(),
+            NetworkLog.shared.finished((error as? URLError)?.code == .cancelled ? nil : RequestRecord(service: NetworkLog.service(of: url), endpoint: url.path, time: Date(),
                                                      status: status, duration: Date().timeIntervalSince(started),
                                                      bytes: data?.count ?? 0, cached: false))
             let body = status.map { (200 ..< 300).contains($0) } == true ? data : nil
@@ -1317,6 +1317,7 @@ final class NativeMapView: UIView, MKMapViewDelegate, NativeMapContext, UIGestur
         let location = heldLocation ?? location
         mapView.showsUserLocation = started && location != nil && heldLocation == nil
         model.userLocation = location
+        if model.point == nil { radar.updateLocation(location?.coordinate) }
         guard let location else { return }
         if focus {
             let level: Double? = zoom ? Self.locationZoom(accuracy: location.horizontalAccuracy) : nil
@@ -1329,8 +1330,6 @@ final class NativeMapView: UIView, MKMapViewDelegate, NativeMapContext, UIGestur
             // The 3D map, where it is the map shown, flies its own camera.
             _ = features.first { $0.lookAt(location.coordinate, zoom: level) }
         }
-        // The readings are for a long-pressed point while there is one.
-        if model.point == nil { radar.point = location.coordinate }
     }
 
     /// The zoom the location button zooms in to: closer the better the fix.

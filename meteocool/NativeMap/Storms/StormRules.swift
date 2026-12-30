@@ -24,9 +24,9 @@ enum StormRules {
 
     /// Minutes up to an hour, then hours: "59 min", "1 h", "2 h 7 min".
     static func duration(_ minutes: Double, _ t: StormTranslate) -> String {
-        if minutes < 60 { return t("storm.duration.min", ["m": Int(StormDrawing.jsRound(minutes))]) }
-        let hours = Int((minutes / 60).rounded(.down))
-        let rest = Int(StormDrawing.jsRound(minutes.truncatingRemainder(dividingBy: 60)))
+        guard let total = Int(exactly: StormDrawing.jsRound(minutes)) else { return "–" }
+        if minutes < 60 { return t("storm.duration.min", ["m": total]) }
+        let hours = total / 60, rest = total % 60
         return rest != 0 ? t("storm.duration.h_min", ["h": hours, "m": rest]) : t("storm.duration.h", ["h": hours])
     }
 
@@ -340,7 +340,7 @@ enum StormRules {
     /// first seen and code), so the order is the family's, not the route in.
     static func familyLayout(_ lineage: Lineage, known: [String: TrackProperties], nowMs: Double,
                              clock: (String) -> String, t: StormTranslate) -> FamilyLayout? {
-        guard lineage.nodes.count >= 2 else { return nil }
+        guard lineage.nodes.count >= 2, lineage.nodes.allSatisfy({ StormTime.ms($0.firstSeen).isFinite }) else { return nil }
         let codes = lineage.nodes.map(\.code)
         var parents: [String: [String]] = [:]
         for edge in lineage.edges { parents[edge.to, default: []].append(edge.from) }

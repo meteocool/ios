@@ -130,6 +130,7 @@ final class LightningMarks: NativeMapFeature {
     private var archive: ArchiveStrikeLoader?
     /// The window's step on screen, nil live.
     private var archiveStep: Int?
+    private var generation = 0
 
     func attach(to map: NativeMapContext) {
         self.map = map
@@ -144,6 +145,9 @@ final class LightningMarks: NativeMapFeature {
     }
 
     func windowDidChange(_ window: RadarWindow?) {
+        generation += 1
+        batchTimer?.invalidate()
+        batchTimer = nil
         archive?.clear()
         archiveStep = nil
         strikes = [:]
@@ -176,8 +180,11 @@ final class LightningMarks: NativeMapFeature {
     func wake() {
         // Live only: a past window's come with its steps.
         guard let map, map.model.window == nil else { return }
+        generation += 1
+        let request = generation
         map.fetch(map.endpoints.lightning) { [weak self] data, _ in
-            if let data { self?.load(data) }
+            guard let self, request == self.generation, self.map?.model.window == nil, let data else { return }
+            self.load(data)
         }
     }
 
@@ -206,15 +213,15 @@ final class LightningMarks: NativeMapFeature {
         guard batchTimer == nil else { return }
         batchTimer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: false) { [weak self] _ in
             Task { @MainActor in
-                self?.batchTimer = nil
-                self?.publish()
+                guard let self, self.map?.model.window == nil else { return }
+                self.batchTimer = nil
+                self.publish()
             }
         }
     }
 
     private func insert(_ wire: Wire) {
-        guard wire.time.isFinite else { return }
-        let id = Int(wire.time.rounded())
+        guard let id = Int(exactly: wire.time.rounded()) else { return }
         guard strikes[id] == nil else { return }
         strikes[id] = LightningOverlay.Strike(point: MKMapPoint(WebMercator.coordinate(x: wire.lon, y: wire.lat)),
                                               time: Date(timeIntervalSince1970: Double(id) / 1000))

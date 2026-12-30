@@ -11,15 +11,13 @@ EXPORT_PATH="$BUILD_DIR/Export"
 
 step "Pre-flight"
 preflight
+regenerate
 TEAM_ID="$(xcodebuild -project "$PROJECT" -scheme "$SCHEME" -configuration Release \
-    -showBuildSettings 2>/dev/null | awk -F' = ' '/ DEVELOPMENT_TEAM =/ {print $2; exit}')"
+    -showBuildSettings 2>/dev/null | awk -F' = ' '/ DEVELOPMENT_TEAM =/ && !seen++ {print $2}')"
 [ -n "$TEAM_ID" ] || fail "DEVELOPMENT_TEAM is unset — set it in Config/Base.xcconfig or Local.xcconfig"
 info "signing with team $TEAM_ID"
 security find-identity -v -p codesigning | grep -q "Apple Distribution\|iPhone Distribution" || \
     info "warning: no Apple Distribution identity in the login keychain; export may fail"
-
-step "Regenerating project"
-xcodegen generate
 
 rm -rf "$BUILD_DIR/$APP_NAME.xcarchive" "$EXPORT_PATH"
 mkdir -p "$BUILD_DIR"

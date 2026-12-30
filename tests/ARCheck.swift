@@ -128,9 +128,9 @@ enum ARCheck {
 
         // A ray along x at a quarter of the box's height meets the column at
         // the voxel its edge falls in, 3 km from the centre: x = 0.425.
-        let hit = volume.firstHit(origin: SIMD3(-0.5, 0.5, 0.25), direction: SIMD3(1, 0, 0), low: 20)
+        let hit = volume.firstHit(origin: SIMD3(-0.5, 0.5, 0.25), direction: SIMD3(1, 0, 0), uniforms: VolumeUniforms(), within: .infinity)
         precondition(hit.map { abs($0 - 0.925) < 0.015 } == true, "hit \(String(describing: hit))")
-        precondition(volume.firstHit(origin: SIMD3(-0.5, 0.1, 0.25), direction: SIMD3(1, 0, 0), low: 20) == nil)
+        precondition(volume.firstHit(origin: SIMD3(-0.5, 0.1, 0.25), direction: SIMD3(1, 0, 0), uniforms: VolumeUniforms(), within: .infinity) == nil)
 
         // The same bytes gzipped, as a fixture on disk would be.
         let deflated = try (raw as NSData).compressed(using: .zlib) as Data
@@ -203,8 +203,8 @@ enum ARCheck {
         precondition(tile.echoTopM == 2_000, "tile top \(String(describing: tile.echoTopM))")
         precondition(tile.textureBytes == 12 * 12 * 8 * 2)
         // A ray through the apron alone finds nothing; one through the column does.
-        precondition(tile.firstHit(origin: SIMD3(0.04, 0.54, -1), direction: SIMD3(0, 0, 1), low: 20) == nil)
-        precondition(tile.firstHit(origin: SIMD3(0.5, 0.5, -1), direction: SIMD3(0, 0, 1), low: 20) != nil)
+        precondition(tile.firstHit(origin: SIMD3(0.04, 0.54, -1), direction: SIMD3(0, 0, 1), uniforms: VolumeUniforms(), within: .infinity) == nil)
+        precondition(tile.firstHit(origin: SIMD3(0.5, 0.5, -1), direction: SIMD3(0, 0, 1), uniforms: VolumeUniforms(), within: .infinity) != nil)
 
         // Two tiles of one storm and a box from before tiles: two storms.
         func entry(_ json: String) throws -> StormEntry { try JSONDecoder.snake.decode(StormEntry.self, from: Data(json.utf8)) }
@@ -446,6 +446,19 @@ enum ARCheck {
         precondition(group.key == entry.path && group.reference.entry.code == "G1")
         precondition(scene.pick(centre, pose: pose, groups: [group])?.key == entry.path)
         precondition(scene.pick(CGPoint(x: 20, y: 300), pose: pose, groups: [group]) == nil)
+
+        func hits(_ dbz: Double, stretch: Double = 1, pitch: Float = 5) -> Bool {
+            let cloud = scene.place(entry, volume: try! StormVolume.decode(syntheticVolume(dbz: dbz)), cell: nil)
+            let target = scene.groups([cloud])[0]
+            return scene.pick(CGPoint(x: 200, y: 300), pose: lookingNorth(pitch: pitch), targets: [(cloud, target)],
+                              stretch: simd_double4x4(diagonal: SIMD4(1, stretch, 1, 1))) != nil
+        }
+        scene.mode = .shells
+        precondition(!hits(40), "Between shells")
+        precondition(hits(35), "On the lowest shell")
+        scene.mode = .live
+        precondition(hits(22), "A weak cloud is visible")
+        precondition(!hits(35, pitch: 20) && hits(35, stretch: 2, pitch: 20))
 
         // The cut for Slice faces the viewer: its normal points back at them.
         scene.mode = .slice

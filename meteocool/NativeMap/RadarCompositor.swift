@@ -24,12 +24,21 @@ struct RadarFrameRef: Sendable, Equatable {
 
     init(layers: [RadarLayer], coverage: RadarCoverage) {
         self.layers = layers
-        key = layers.map { "\($0.key):\($0.tileId)" }.joined(separator: ",")
+        key = layers.map { layer in
+            let clip: String
+            switch layer.clip {
+            case .whole: clip = "whole"
+            case .exclusive(let code): clip = code
+            case .allNetworks: clip = "all"
+            case .dwd(let holes): clip = "dwd-" + holes.sorted().joined(separator: "-")
+            }
+            return "\(layer.key):\(layer.bucket):\(layer.tileId):\(layer.encoding):\(layer.maxZoom):\(clip)"
+        }.joined(separator: ",")
         bounds = layers.reduce(MKMapRect.null) { $0.union(coverage.bounds(of: $1.clip)) }
         deepest = layers.map(\.maxZoom).max() ?? RadarLayer.minZoom
     }
 
-    static func == (a: RadarFrameRef, b: RadarFrameRef) -> Bool { a.key == b.key }
+    static func == (a: RadarFrameRef, b: RadarFrameRef) -> Bool { a.key == b.key && MKMapRectEqualToRect(a.bounds, b.bounds) }
 
     /// The tile zoom its picture is put together at for MapKit's `zoom`:
     /// past its deepest tiles, those are drawn larger.
@@ -80,6 +89,7 @@ final class RadarCompositor: @unchecked Sendable {
     }()
     private var building = Set<String>()
     private var generation = 0
+    private var cacheRevision = 0
     /// The steps' coarse previews, for the map in view, under `lock`.
     private var previews = PreviewStore<Preview>(capacity: previewBytes)
     private var previewGeneration = 0
@@ -117,10 +127,24 @@ final class RadarCompositor: @unchecked Sendable {
         if changed { clear() }
     }
 
+    func stop() {
+        queue.cancelAllOperations()
+        previewQueue.cancelAllOperations()
+        urgent.cancelAllOperations()
+        lock.withLock {
+            building.removeAll()
+            generation += 1
+            previewGeneration += 1
+        }
+    }
+
     /// Forgets every picture: the palette or the ground changed.
     func clear() {
         pictures.removeAllObjects()
-        lock.withLock { previews.clear() }
+        lock.withLock {
+            cacheRevision += 1
+            previews.clear()
+        }
     }
 
     /// The picture as already put together; nothing is fetched or drawn.
@@ -272,7 +296,10 @@ final class RadarCompositor: @unchecked Sendable {
         MKMapRect(x: box[0], y: -box[3], width: box[2] - box[0], height: box[3] - box[1])
     }
 
-    private func previewName(_ frame: RadarFrameRef) -> String { "\(store.paletteName)|\(frame.key)" }
+    private func previewName(_ frame: RadarFrameRef) -> String {
+        let revision = lock.withLock { cacheRevision }
+        return "\(revision)|\(store.paletteName)|\(frame.key)"
+    }
 
     /// The pieces a step's preview has for `view` at MapKit's `zoom`: of each
     /// tile `PreviewTileRules.zooms` up, the part the view needs; none where
@@ -378,7 +405,7 @@ final class RadarCompositor: @unchecked Sendable {
     }
 
     private func name(_ frame: RadarFrameRef, _ z: Int, _ x: Int, _ y: Int) -> NSString {
-        "\(store.paletteName)|\(frame.key)|\(z)/\(x)/\(y)" as NSString
+        "\(previewName(frame))|\(z)/\(x)/\(y)" as NSString
     }
 
     /// The layers on one tile, in map points, onto a bitmap of the tile;

@@ -63,9 +63,9 @@ struct StormEntry: Decodable, Sendable, Equatable {
     func tileContains(lat: Double, lon: Double) -> Bool {
         guard let tile, tile.count == 3 else { return false }
         let n = pow(2, Double(tile[0]))
-        let x = Int(((lon + 180) / 360 * n).rounded(.down))
         let φ = lat * .pi / 180
-        let y = Int(((1 - log(tan(φ) + 1 / cos(φ)) / .pi) / 2 * n).rounded(.down))
+        guard let x = Int(exactly: ((lon + 180) / 360 * n).rounded(.down)),
+              let y = Int(exactly: ((1 - log(tan(φ) + 1 / cos(φ)) / .pi) / 2 * n).rounded(.down)) else { return false }
         return x == tile[1] && y == tile[2]
     }
 
@@ -164,8 +164,8 @@ struct CellTrack: Decodable, Sendable {
         properties = try container.decode(Properties.self, forKey: .properties)
         let geometry = try container.nestedContainer(keyedBy: GeometryKeys.self, forKey: .geometry)
         if let line = try? geometry.decode([[Double]].self, forKey: .coordinates) {
-            path = line
-        } else if let point = try? geometry.decode([Double].self, forKey: .coordinates) {
+            path = line.allSatisfy { $0.count >= 2 } ? line : []
+        } else if let point = try? geometry.decode([Double].self, forKey: .coordinates), point.count >= 2 {
             path = [point]
         } else {
             path = []
@@ -295,8 +295,18 @@ final class StormFeed {
     var at: Int? {
         didSet {
             guard at != oldValue else { return }
-            // An earlier scan picked is neither the step's nor, back live, the newest.
+            cancelLoads()
             pinnedScan = nil
+            incoming = nil
+            latestIndex = nil
+            listedAt = nil
+            status = .loading
+            retryAfter = [:]
+            volumes = [:]
+            entries = []
+            coarse = [:]
+            cells = []
+            cellsByPath = [:]
             if at != nil {
                 strikes = []
                 mesocyclones = []
@@ -304,8 +314,10 @@ final class StormFeed {
             }
             onChange?()
             guard !polls.isEmpty else { return }
-            Task { [weak self] in
+            stepTask = Task { [weak self] in
+                guard !Task.isCancelled else { return }
                 await self?.loadVolumeIndex()
+                guard !Task.isCancelled else { return }
                 await self?.loadCells()
             }
         }
@@ -316,7 +328,10 @@ final class StormFeed {
         at.map { separator + "at=" + RadarWindow.at($0) } ?? ""
     }
 
-    private var inflight: Set<String> = []
+    private var stopped = false
+    private var inflight: [String: Task<Void, Never>] = [:]
+    private var stepTask: Task<Void, Never>?
+    private var generation = 0
     private var retryAfter: [String: Date] = [:]
     /// A newer scan's list, held back until the volumes replacing the ones
     /// drawn have loaded, so a new scan replaces the storms on screen at once
@@ -327,6 +342,7 @@ final class StormFeed {
     /// An earlier scan shown in place of the newest (the 3D map's picker),
     /// and the newest list, kept for when it goes back.
     private(set) var pinnedScan: Int?
+    private var scanSelection = 0
     private var latestIndex: VolumeIndex? {
         didSet { newestScan = (latestIndex?.volumes ?? []).compactMap { ScanHistory.scan(ofPath: $0.path) }.max() }
     }
@@ -342,8 +358,18 @@ final class StormFeed {
         self.session = session
     }
 
+    var sceneTime: Date {
+        at.map { Date(timeIntervalSince1970: TimeInterval($0)) } ?? Date()
+    }
+
+    func reconnect() {
+        stopPolling()
+        start()
+    }
+
     func start() {
         guard polls.isEmpty else { return }
+        stopped = false
         polls = [
             poll(every: .seconds(60)) { await $0.loadVolumeIndex() },
             poll(every: .seconds(60)) { await $0.loadCells() },
@@ -355,7 +381,22 @@ final class StormFeed {
         ]
     }
 
+    private func cancelLoads() {
+        scanSelection += 1
+        generation += 1
+        stepTask?.cancel()
+        stepTask = nil
+        for task in inflight.values { task.cancel() }
+        inflight.removeAll()
+    }
+
     func stop() {
+        stopped = true
+        cancelLoads()
+        stopPolling()
+    }
+
+    private func stopPolling() {
         polls.forEach { $0.cancel() }
         polls.removeAll()
     }
@@ -424,13 +465,13 @@ final class StormFeed {
     }
 
     private func loadVolumeIndex() async {
-        let at = at
-        guard let index = await get(VolumeIndex.self, "cells/volumes?coarse=true" + Self.query(at: at, "&")) else {
+        let request = generation
+        let index = await get(VolumeIndex.self, "cells/volumes?coarse=true" + Self.query(at: at, "&"))
+        guard generation == request, !stopped, !Task.isCancelled else { return }
+        guard let index else {
             if listedAt == nil { status = .failed; onChange?() }
             return
         }
-        // Another step's, asked before the reader moved on.
-        guard at == self.at else { return }
         latestIndex = index
         if pinnedScan != nil {
             // An earlier scan is on show; the newest waits for "Latest".
@@ -463,6 +504,9 @@ final class StormFeed {
     /// Asks the bucket for `scan`'s storms around where they are now, and
     /// shows them in place of the newest; false when it found none.
     func showScan(_ scan: Int, progress: @escaping @MainActor (Double) -> Void) async -> (found: Bool, failed: Bool) {
+        guard !Task.isCancelled, !stopped else { return (false, false) }
+        scanSelection += 1
+        let selection = scanSelection
         let listed = latestIndex?.volumes ?? (entries + Array(coarse.values))
         let template = listed.first?.path ?? ScanHistory.fallbackTemplate
         var known: [String: Int] = [:]
@@ -480,15 +524,16 @@ final class StormFeed {
                                                 if status == 403 || status == 404 { return nil }
                                                 guard (200 ..< 300).contains(status) else { throw URLError(.badServerResponse) }
                                                 return try StormVolume.decode(data)
-                                            }, progress: progress)
-        guard !result.entries.isEmpty else { return (false, result.failed > 0) }
+                                            }, progress: { share in
+                                                if selection == self.scanSelection, !Task.isCancelled { progress(share) }
+                                            })
+        guard selection == scanSelection, !Task.isCancelled, result.entries.contains(where: { $0.coarse != true }) else {
+            return (false, result.failed > 0)
+        }
         pinnedScan = scan
         incoming = nil
-        entries = result.entries.filter { $0.coarse != true }
-        coarse = Dictionary(result.entries.compactMap { entry in entry.coarse == true ? entry.tile.map { ($0, entry) } : nil },
-                            uniquingKeysWith: { first, _ in first })
         for (path, volume) in result.volumes { volumes[path] = volume }
-        linkCells()
+        ingest(VolumeIndex(referenceTime: nil, volumes: result.entries))
         reconcile()
         onChange?()
         return (true, false)
@@ -496,6 +541,7 @@ final class StormFeed {
 
     /// Back to the newest scan.
     func showLatest() {
+        scanSelection += 1
         guard pinnedScan != nil else { return }
         pinnedScan = nil
         if let latestIndex { ingest(latestIndex) }
@@ -538,8 +584,8 @@ final class StormFeed {
     }
 
     private func loadCells() async {
-        let at = at
-        guard let index = await get(CellIndex.self, "cells/current" + Self.query(at: at, "?")), at == self.at else { return }
+        let request = generation
+        guard let index = await get(CellIndex.self, "cells/current" + Self.query(at: at, "?")), request == generation, !stopped, !Task.isCancelled else { return }
         cells = index.cells ?? []
         linkCells()
         onChange?()
@@ -550,6 +596,10 @@ final class StormFeed {
     /// polled apart, and a cell names the newest scan's tile before the list
     /// has caught up), the listed tile its centroid falls in.
     func linkCells() {
+        guard pinnedScan == nil else {
+            cellsByPath = [:]
+            return
+        }
         let listed = Set(entries.map(\.path))
         var byPath: [String: TrackedCell] = [:]
         for cell in cells {
@@ -608,6 +658,7 @@ final class StormFeed {
     /// Storms in front of the camera rank first, then by distance: a storm
     /// behind the viewer can wait until they turn round.
     func reconcile() {
+        guard !stopped else { return }
         swapIfReady()
         // The newer scan's tiles for the ones drawn, first: they are what
         // is shown next.
@@ -645,7 +696,7 @@ final class StormFeed {
         // One replaced at its path is fetched too, and stays drawn until it
         // has come. As the incoming list has it, where both name it.
         let nextPaths = Set(next.map(\.path))
-        for entry in next + wanted.filter({ !nextPaths.contains($0.path) }) where !inflight.contains(entry.path) {
+        for entry in next + wanted.filter({ !nextPaths.contains($0.path) }) where inflight[entry.path] == nil {
             if let held = volumes[entry.path], !StormEntry.isReplaced(held.edition, by: entry.edition) { continue }
             if let after = retryAfter[entry.path], after > now { continue }
             // Four at a time, as core's VOLUME_FETCHES.
@@ -677,9 +728,8 @@ final class StormFeed {
 
     private func load(_ entry: StormEntry) {
         guard let url = URL(string: entry.path, relativeTo: NetworkHelper.assetURL) else { return }
-        inflight.insert(entry.path)
         let session = session
-        Task { [weak self] in
+        inflight[entry.path] = Task { [weak self] in
             var request = URLRequest(url: url)
             request.timeoutInterval = 30
             let result: Result<StormVolume, Error>
@@ -697,8 +747,8 @@ final class StormFeed {
             } catch {
                 result = .failure(error)
             }
-            guard let self else { return }
-            self.inflight.remove(entry.path)
+            guard let self, !Task.isCancelled else { return }
+            self.inflight[entry.path] = nil
             switch result {
             case .success(var volume):
                 volume.edition = entry.edition

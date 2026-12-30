@@ -153,6 +153,14 @@ struct ArchiveCheck {
         let ends = ArchiveCoverage(since: day - 86_400 + 7 * hour + 2 * 60, until: day + 9 * hour + 30 * 60)
         precondition(ends.startMinutes(day: day - 86_400, calendar: utc) == 7 * 60 + 5 ... 1435)
         precondition(ends.startMinutes(day: day, calendar: utc) == 0 ... 9 * 60 + 30)
+        var local = utc
+        local.timeZone = TimeZone(identifier: "Europe/Berlin")!
+        for (month, date, hours) in [(3, 29, 23), (10, 25, 25)] {
+            let noon = local.date(from: DateComponents(year: 2026, month: month, day: date, hour: 12))!
+            let midnight = Int(local.startOfDay(for: noon).timeIntervalSince1970)
+            let span = ArchiveCoverage(since: Int(noon.timeIntervalSince1970), until: midnight + 26 * hour)
+            precondition(span.startMinutes(day: midnight, calendar: local) == (hours - 12) * 60 ... hours * 60 - 5)
+        }
 
         // It starts on the last three hours kept, or on the window open now
         // at the first length that holds it.

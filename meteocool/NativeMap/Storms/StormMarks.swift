@@ -569,6 +569,7 @@ final class StormMarks: NativeMapFeature {
 
     func wake() {
         running = true
+        redraw()
         updateRings()
         store.refresh()
     }
@@ -678,6 +679,8 @@ final class StormMarks: NativeMapFeature {
     func stop() {
         sheet?.dismiss()
         running = false
+        stopEasing()
+        labelTimer?.invalidate()
         updateRings()
     }
 
@@ -697,7 +700,10 @@ final class StormMarks: NativeMapFeature {
     private var outlineEasings: [Easing<GroupOutline>] = []
     /// When the running transition began (s of media time), nil with none.
     private var easingSince: CFTimeInterval?
-    private lazy var ticker = FrameTicker { [weak self] in self?.frame() }
+    private lazy var ticker = FrameTicker { [weak self] ticker in
+        guard let self else { return ticker.stop() }
+        self.frame()
+    }
     /// How long a transition lasts, ms; UI tests slow it down to watch one
     /// (`MC_STORM_EASE_MS`).
     private let easeMs: Double = {
@@ -752,7 +758,7 @@ final class StormMarks: NativeMapFeature {
         }, resolution: resolution, selected: store.selection?.id)
         func shown(_ mark: StormMark) -> Bool {
             if crowded.contains(mark.storm) || mark.fromStorm.map(crowded.contains) == true { return false }
-            if !mark.live, !showsEnded, mark.storm != picked, mark.fromStorm != picked { return false }
+            if !mark.live, !showsEnded, mark.storm != picked, picked == nil || mark.fromStorm != picked { return false }
             return true
         }
         context = (picked, map.model.isDark, Set(drawn.pings.map(\.storm)))
@@ -768,7 +774,7 @@ final class StormMarks: NativeMapFeature {
 
         var stepGap: Double?
         if case .step(let gap) = change { stepGap = gap }
-        let ease = change != .view
+        let ease = running && change != .view
             && StormEasing.eases(reducedMotion: UIAccessibility.isReduceMotionEnabled, drawnBefore: drawnOnce, stepGap: stepGap)
         drawnOnce = true
         // Taken over from wherever a running transition has got to.
@@ -880,8 +886,12 @@ final class StormMarks: NativeMapFeature {
 
     /// Drop everything drawn and any transition, so the next drawing appears at once.
     private func dropDrawing() {
-        guard let mapView = map?.mapView else { return }
         stopEasing()
+        labelTimer?.invalidate()
+        labelTimer = nil
+        drawn = StormDrawingResult()
+        context = (nil, false, [])
+        guard let mapView = map?.mapView else { return }
         markEasings = []
         outlineEasings = []
         drawnOnce = false
@@ -917,7 +927,7 @@ final class StormMarks: NativeMapFeature {
         }
         mapView.addAnnotations(labels)
         labelTimer?.invalidate()
-        guard !labels.isEmpty else { return }
+        guard running, !labels.isEmpty else { return }
         labelTimer = Timer.scheduledTimer(withTimeInterval: 15, repeats: false) { [weak self] _ in
             Task { @MainActor in
                 guard let self else { return }
@@ -1001,9 +1011,9 @@ final class StormMarks: NativeMapFeature {
 @MainActor
 private final class FrameTicker: NSObject {
     private var link: CADisplayLink?
-    private let tick: @MainActor () -> Void
+    private let tick: @MainActor (FrameTicker) -> Void
 
-    init(_ tick: @escaping @MainActor () -> Void) {
+    init(_ tick: @escaping @MainActor (FrameTicker) -> Void) {
         self.tick = tick
     }
 
@@ -1019,5 +1029,5 @@ private final class FrameTicker: NSObject {
         link = nil
     }
 
-    @objc private func fire() { tick() }
+    @objc private func fire() { tick(self) }
 }

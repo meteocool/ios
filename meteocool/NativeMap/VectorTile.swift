@@ -83,7 +83,9 @@ struct VectorTile {
             case (2, 2): rawFeatures.append(try reader.delimited())
             case (3, 2): keys.append(String(decoding: try reader.delimited(), as: UTF8.self))
             case (4, 2): values.append(try value(try reader.delimited()))
-            case (5, 0): layer.extent = Int(try reader.varint())
+            case (5, 0):
+                layer.extent = try reader.uint32()
+                guard layer.extent > 0 else { throw DecodeError.malformed }
             default: try reader.skip(wire)
             }
         }
@@ -126,7 +128,7 @@ struct VectorTile {
                     if k < keys.count, v < values.count { feature.properties[keys[k]] = values[v] }
                     i += 2
                 }
-            case (3, 0): feature.type = GeometryType(rawValue: Int(try reader.varint())) ?? .unknown
+            case (3, 0): feature.type = GeometryType(rawValue: try reader.uint32()) ?? .unknown
             case (4, 2): geometry = try reader.packed()
             default: try reader.skip(wire)
             }
@@ -185,10 +187,16 @@ struct VectorTile {
                 guard at < buffer.count, shift < 64 else { throw DecodeError.truncated }
                 let byte = buffer[at]
                 at += 1
+                guard shift < 63 || byte <= 1 else { throw DecodeError.malformed }
                 result |= UInt64(byte & 0x7F) << shift
                 if byte & 0x80 == 0 { return result }
                 shift += 7
             }
+        }
+
+        mutating func uint32() throws -> Int {
+            guard let value = UInt32(exactly: try varint()) else { throw DecodeError.malformed }
+            return Int(value)
         }
 
         mutating func key() throws -> (Int, Int) {
@@ -197,8 +205,8 @@ struct VectorTile {
         }
 
         mutating func delimited() throws -> ArraySlice<UInt8> {
-            let length = Int(try varint())
-            guard length >= 0, at + length <= buffer.count else { throw DecodeError.truncated }
+            let length = try uint32()
+            guard length <= buffer.count - at else { throw DecodeError.truncated }
             defer { at += length }
             return buffer[at ..< at + length]
         }
@@ -206,7 +214,7 @@ struct VectorTile {
         mutating func packed() throws -> [UInt32] {
             var inner = Reader(buffer: Array(try delimited()))
             var out: [UInt32] = []
-            while !inner.atEnd { out.append(UInt32(truncatingIfNeeded: try inner.varint())) }
+            while !inner.atEnd { out.append(UInt32(try inner.uint32())) }
             return out
         }
 

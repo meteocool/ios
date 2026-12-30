@@ -51,7 +51,7 @@ final class StormCut: ObservableObject {
     private func step(_ seconds: Double) {
         guard timer != nil else { return }
         // Back where it started after whole swings, so nothing is kept.
-        if seconds >= Self.swings * Self.period { return stopSweep(keep: true) }
+        if seconds >= Self.swings * Self.period { return stopSweep(keep: false) }
         sweep = Self.amplitude * sin(seconds / Self.period * 2 * .pi)
     }
 

@@ -167,7 +167,7 @@ final class PointFeature: NativeMapFeature {
         closeMenu()
         guard let map else { return }
         map.model.point = coordinate
-        map.radar.point = coordinate
+        map.radar.selectPoint(coordinate)
     }
 
     private func showRing(_ point: CLLocationCoordinate2D?) {
@@ -210,7 +210,7 @@ final class PointFeature: NativeMapFeature {
         if let pair = PointLink.parsePair(link["point"]) {
             let coordinate = CLLocationCoordinate2D(latitude: pair.latitude, longitude: pair.longitude)
             map.model.point = coordinate
-            map.radar.point = coordinate
+            map.radar.selectPoint(coordinate)
         }
         // The model comparison's drawer, on whichever map it was opened over;
         // a storm's sheet is the one it would take, so not beside one.
@@ -253,12 +253,11 @@ final class PointFeature: NativeMapFeature {
     }
 
     func wake() {
+        compare?.wake()
         outlook?.wake()
     }
 
-    func tick() {
-        outlook?.update()
-    }
+    func tick() { wake() }
 
     func stepDidChange(_ step: RadarStep) {
         outlook?.update()

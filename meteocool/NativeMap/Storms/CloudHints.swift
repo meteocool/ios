@@ -56,7 +56,7 @@ final class CloudHintView: MKAnnotationView {
         guard let hint = annotation as? CloudHintAnnotation else { return }
         let dbz = ((hint.tag.cloud.peakDbz ?? 40) / CloudHintRules.dbzStep).rounded() * CloudHintRules.dbzStep
         image = Self.pill(dbz: dbz, palette: palette, dark: dark)
-        accessibilityValue = "\(Int(dbz)) dBZ"
+        accessibilityValue = hint.tag.cloud.peakDbz.flatMap { Int(exactly: $0.rounded()) }.map { "\($0) dBZ" }
     }
 
     private static func pill(dbz: Double, palette: String, dark: Bool) -> UIImage {
@@ -148,9 +148,12 @@ final class CloudHints: NativeMapFeature {
 
     func stepDidChange(_ step: RadarStep) {
         onStep = step.isLive || step.time == nil || step.window != nil
-        redraw()
-        // A window's cores are its step's.
-        if step.window != nil, map?.windowStep != cloudsAt { load() }
+        if step.window != nil, map?.windowStep != cloudsAt {
+            windowDidChange(step.window)
+            load()
+        } else {
+            redraw()
+        }
     }
 
     func regionDidChange() { redraw() }
@@ -170,7 +173,7 @@ final class CloudHints: NativeMapFeature {
     /// Opens the core on the 3D map, its panel up (`openCloudIn3D`): the open
     /// storm's own when it holds the core's patch.
     func didSelect(_ annotation: MKAnnotation) -> Bool {
-        guard let hint = annotation as? CloudHintAnnotation, let map else { return false }
+        guard let hint = annotation as? CloudHintAnnotation, let map, drawn.contains(hint), cloudsAt == map.windowStep else { return false }
         map.mapView.deselectAnnotation(annotation, animated: false)
         let cloud = hint.tag.cloud
         map.model.volumeRequest = cloud

@@ -33,6 +33,11 @@ struct StormDetailsView: View {
     @State private var scrolled = false
     /// The radar a row picks out on the minimap.
     @State private var pickedRadar: String?
+    private struct RadarListing: Equatable {
+        let sites: [String]
+        let step: Int?
+    }
+
     /// The volume's radars that publish sweeps, to open from their rows.
     @State private var openableRadars = Set<String>()
 
@@ -42,7 +47,7 @@ struct StormDetailsView: View {
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 15)) { context in
-            let now = context.date.timeIntervalSince1970 * 1000
+            let now = store.at ?? context.date.timeIntervalSince1970 * 1000
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     header
@@ -496,6 +501,7 @@ struct StormDetailsView: View {
         let position = selection.flatMap(StormSelect.positionOf)
         let radars = position.map { RadarSites.contributions(info.sites, lat: $0.lat, lon: $0.lon) }
             ?? info.sites.map { RadarSites.Contribution(code: $0, name: $0.uppercased(), distanceKm: nil, lowestBeamKm: nil, site: nil) }
+        let listing = RadarListing(sites: info.sites, step: store.map?.windowStep)
         if !radars.isEmpty {
             heading("storm.volume.radars", aside: info.coverage.map { CoreStrings.t("storm.volume.coverage", ["pct": Int(($0 * 100).rounded())]) })
             if let position {
@@ -509,8 +515,7 @@ struct StormDetailsView: View {
             }
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("nativeMap.storm.radars")
-            // Which of them have sweeps to open: asked once per volume.
-            .task(id: info.sites.joined(separator: ",")) { await listOpenable(info.sites) }
+            .task(id: listing) { await listOpenable(listing) }
         }
     }
 
@@ -548,20 +553,22 @@ struct StormDetailsView: View {
     }
 
     /// Which of these radars publish sweeps, by one listing of the box they stand in.
-    private func listOpenable(_ codes: [String]) async {
+    private func listOpenable(_ request: RadarListing) async {
+        guard !Task.isCancelled else { return }
         openableRadars = []
         guard let map = store.map else { return }
-        let sites = codes.compactMap { RadarSites.site($0) }
+        let sites = request.sites.compactMap { RadarSites.site($0) }
         guard !sites.isEmpty else { return }
         let pad = 0.1
         let box = [sites.map(\.lon).min()! - pad, sites.map(\.lat).min()! - pad, sites.map(\.lon).max()! + pad, sites.map(\.lat).max()! + pad]
             .map { String(format: "%.3f", $0) }.joined(separator: ",")
         let served: Set<String> = await withCheckedContinuation { done in
-            map.fetch(map.endpoints.sweeps(bbox: box, at: map.windowStep)) { data, _ in
+            map.fetch(map.endpoints.sweeps(bbox: box, at: request.step)) { data, _ in
                 let listing = data.flatMap { try? JSONDecoder().decode(SweepListing.self, from: $0) }
                 done.resume(returning: Set((listing?.sites ?? []).map(\.site)))
             }
         }
+        guard !Task.isCancelled, request.step == map.windowStep else { return }
         openableRadars = served
     }
 

@@ -281,6 +281,11 @@ struct NativeMapCheck {
         precondition(strikes.features[0].parts == [[CGPoint(x: 1, y: 2), CGPoint(x: 4, y: 6)]], "\(strikes.features[0].parts)")
         precondition(strikes.features[0].properties["kind"] == .string("cg") && strikes.features[0].properties["age"] == .double(1.5))
         precondition((try? VectorTile(data: Data([0x1A, 0x05, 0x0A]))) == nil)
+        for invalid in [[0x1A] + varint(UInt64.max), [0x1A] + varint(UInt64(Int.max)),
+                        field(3, number(5, UInt64.max)), field(3, number(5, 0)),
+                        field(3, field(2, number(3, UInt64.max)))] {
+            precondition((try? VectorTile(data: Data(invalid))) == nil)
+        }
         // The strip's physics (core's lib/timeline.ts).
         precondition(TimelinePhysics.rubberBand(5, last: 48) == 5)
         precondition(abs(TimelinePhysics.rubberBand(-1.5, last: 48) - -0.75) < 1e-9)

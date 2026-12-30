@@ -100,6 +100,7 @@ final class ThreeDGround {
     private(set) var radius = 0.0
     private var building = false
     private var builtFor: String?
+    private var retryDrapeAt: Date?
     private var token = 0
 
     /// The ground picture's side: four times the pixels where the memory
@@ -111,7 +112,7 @@ final class ThreeDGround {
     /// zoomed in or out enough that this one is too coarse or too small.
     func wants(_ camera: OrbitCamera, key: String) -> Bool {
         guard let centre, current != nil else { return true }
-        if key != builtFor { return true }
+        if key != builtFor || retryDrapeAt.map({ Date() >= $0 }) == true { return true }
         let away = Geo.distanceBearing(fromLat: centre.latitude, lon: centre.longitude, toLat: camera.latitude, lon: camera.longitude).metres
         let wanted = Self.radius(for: camera)
         return away > radius * 0.35 || wanted > radius * 1.25 || wanted < radius * 0.4
@@ -155,6 +156,7 @@ final class ThreeDGround {
             self.centre = centre
             self.radius = radius
             self.builtFor = key
+            self.retryDrapeAt = drape == nil ? Date().addingTimeInterval(30) : nil
         }
     }
 
@@ -584,7 +586,7 @@ final class ThreeDMapView: UIView, MTKViewDelegate, UIGestureRecognizerDelegate 
     /// place (an older link, or one made just before the scan): the openable
     /// storm standing where it stood.
     private func successor(of opened: OpenedStorm) -> StormGroup? {
-        guard opened.cell == nil, let lat = opened.latitude, let lon = opened.longitude, feed.status == .ready else { return nil }
+        guard feed.pinnedScan == nil, feed.at == nil, opened.cell == nil, let lat = opened.latitude, let lon = opened.longitude, feed.status == .ready else { return nil }
         let near = groups.filter(\.openable).map { group in
             (group, group.tiles.map { RadarSites.distanceKm(lat, lon, $0.entry.lat, $0.entry.lon) }.min() ?? .infinity)
         }
@@ -666,10 +668,28 @@ final class ThreeDMapView: UIView, MTKViewDelegate, UIGestureRecognizerDelegate 
     /// A link's earlier scan (`t` on the 3D map), picked once the newest is
     /// known: the scan list is read off it.
     private var scanWait: AnyCancellable?
+    private var scanRequest = 0
+
+    private func cancelScan() {
+        scanRequest += 1
+        scanWait = nil
+        scanTask?.cancel()
+        scanTask = nil
+        state.scanLoading = nil
+        state.scanNote = nil
+    }
+
     func openScan(_ scan: Int) {
+        cancelScan()
+        let request = scanRequest
         guard state.newestScan == nil else { return pickScan(scan) }
         scanWait = state.$newestScan.compactMap { $0 }.first()
-            .sink { [weak self] _ in DispatchQueue.main.async { self?.pickScan(scan) } }
+            .sink { [weak self] _ in
+                DispatchQueue.main.async {
+                    guard let self, self.scanRequest == request else { return }
+                    self.pickScan(scan)
+                }
+            }
     }
 
     private func place(_ link: LinkCamera) {
@@ -706,6 +726,7 @@ final class ThreeDMapView: UIView, MTKViewDelegate, UIGestureRecognizerDelegate 
 
     func hide() {
         shown = false
+        cancelScan()
         feed.stop()
         updatePaused()
         // The swing only where the cut is drawn.
@@ -715,9 +736,8 @@ final class ThreeDMapView: UIView, MTKViewDelegate, UIGestureRecognizerDelegate 
     /// Back with the map (`ThreeDMap.wake`, only while it is the map shown):
     /// `hide` paused it as the app left.
     func wake() {
-        feed.stop()
         followStep()
-        feed.start()
+        feed.reconnect()
         shown = true
         updatePaused()
     }
@@ -747,10 +767,10 @@ final class ThreeDMapView: UIView, MTKViewDelegate, UIGestureRecognizerDelegate 
     private func followStep() {
         let at = map?.windowStep
         guard feed.at != at else { return }
+        cancelScan()
         feed.at = at
         // An earlier scan picked live is not the window's step, nor the newest once it is left.
         state.scanShown = nil
-        state.scanLoading = nil
     }
 
     // MARK: Feed
@@ -781,22 +801,23 @@ final class ThreeDMapView: UIView, MTKViewDelegate, UIGestureRecognizerDelegate 
     /// One of the last two hours' scans, looked for in the bucket, or the
     /// newest again (`Cells3DCapability.showScan`). The radar under it is
     /// the same scan's.
+    private var scanTask: Task<Void, Never>?
+
     private func pickScan(_ scan: Int?) {
         guard let map else { return }
+        cancelScan()
         guard let scan else {
             feed.showLatest()
             state.scanShown = nil
-            state.scanLoading = nil
             map.player.showLive()
             return
         }
         state.scanLoading = scan
         state.scanProgress = 0
-        state.scanNote = nil
-        Task { @MainActor [weak self] in
-            guard let self else { return }
+        scanTask = Task { @MainActor [weak self] in
+            guard let self, !Task.isCancelled else { return }
             let result = await self.feed.showScan(scan) { [weak self] share in self?.state.scanProgress = share }
-            guard self.state.scanLoading == scan else { return }
+            guard !Task.isCancelled, self.state.scanLoading == scan else { return }
             self.state.scanLoading = nil
             if result.found {
                 self.state.scanShown = scan
@@ -804,7 +825,7 @@ final class ThreeDMapView: UIView, MTKViewDelegate, UIGestureRecognizerDelegate 
             } else {
                 self.state.scanNote = CoreStrings.t(result.failed ? "time_3d.failed" : "time_3d.nothing", ["time": StatusPill.clock(scan)])
                 try? await Task.sleep(for: .seconds(6))
-                if self.state.scanNote != nil { self.state.scanNote = nil }
+                if !Task.isCancelled { self.state.scanNote = nil }
             }
         }
     }
@@ -984,7 +1005,7 @@ final class ThreeDMapView: UIView, MTKViewDelegate, UIGestureRecognizerDelegate 
     @objc private func tapped(_ recognizer: UITapGestureRecognizer) {
         touched()
         guard let pose = lastPose, let scene else { return }
-        let key = scene.pick(recognizer.location(in: metalView), pose: pose, targets: drawn)?.key
+        let key = scene.pick(recognizer.location(in: metalView), pose: pose, targets: drawn, stretch: ThreeDScale.stretch)?.key
         select(key, toggle: false)
         if let key {
             open(key)
@@ -1084,7 +1105,7 @@ final class ThreeDMapView: UIView, MTKViewDelegate, UIGestureRecognizerDelegate 
             ground.build(camera, key: key, scene: scene, device: renderer.device, radar: map.radar, dark: map.model.isDark,
                          satellite: map.model.satellite, terrain: map.isOn(.terrain3d))
         }
-        scene.now = Date()
+        scene.now = feed.sceneTime
         scene.defaultPeelZoom = camera.zoom(height: Double(viewport.height)) - 1
         scene.alignmentError = 0
         // Placed again only when the storms or the scene's origin change: the
@@ -1097,6 +1118,15 @@ final class ThreeDMapView: UIView, MTKViewDelegate, UIGestureRecognizerDelegate 
             groups = scene.groups(placed)
             groupByKey = Dictionary(uniqueKeysWithValues: groups.map { ($0.key, $0) })
             drawn = drawTargets(scene: scene, groupByKey: groupByKey)
+            if let key = openedKey, groupByKey[key] == nil {
+                openedKey = nil
+                openedCut = false
+                map.model.cut.stopSweep(keep: false)
+            }
+            if let key = scene.selectedKey, groupByKey[key] == nil {
+                scene.selectedKey = nil
+                state.selected = nil
+            }
         }
         if opened != nil, openedKey == nil { resolveOpened() }
         scene.openCut = openCut()
@@ -1106,11 +1136,10 @@ final class ThreeDMapView: UIView, MTKViewDelegate, UIGestureRecognizerDelegate 
         let eye = SIMD3<Double>(pose.position)
         let storms = drawn.compactMap { storm, group -> StormRenderer.Storm? in
             guard let volume = storm.volume, volume.marchBounds(glow: scene.style != .cloud) != nil else { return nil }
-            var uniforms = scene.uniforms(for: storm, group: group, volume: volume, pose: pose, target: target, light: light)
+            var uniforms = scene.uniforms(for: storm, group: group, volume: volume, pose: pose, target: target, light: light, stretch: ThreeDScale.stretch)
             // Taller than life, as the ground is; and never grey, however
             // far the scan is behind (a storm in colour reads as a storm).
             let stretched = ThreeDScale.stretch * storm.boxToWorld
-            uniforms.worldToBox = simd_float4x4(converting: stretched.inverse)
             uniforms.behind = 0
             let centre = storm.centre + storm.up * 6_000
             return StormRenderer.Storm(path: storm.entry.path, volume: volume, uniforms: uniforms,
@@ -1124,7 +1153,7 @@ final class ThreeDMapView: UIView, MTKViewDelegate, UIGestureRecognizerDelegate 
         // KONRAD3D's cells as solids, where the switch is on; not inside a
         // radar volume that draws the same weather measured another way.
         var solids: StormRenderer.Solids?
-        if map.isOn(.cells3d) {
+        if feed.pinnedScan == nil, map.isOn(.cells3d) {
             let nearby = feed.cells.filter { cell in
                 Geo.distanceBearing(fromLat: camera.latitude, lon: camera.longitude, toLat: cell.lat, lon: cell.lon).metres <= StormFeed.rangeMetres
             }

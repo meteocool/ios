@@ -167,6 +167,8 @@ struct NativeMapSitesCheck {
         }
         test("the live step shows the newest sweep, whatever its stamp") {
             precondition(SiteSweepRules.sweepAt(scans, step: step(10), live: true)?.path == "p15")
+            precondition(SiteSweepRules.sweepAt(scans, step: step(45), live: true)?.path == "p15")
+            precondition(SiteSweepRules.sweepAt(scans, step: step(45) + 1, live: true) == nil)
         }
         test("a tilt is kept across a change of quantity, else the lowest is taken") {
             let tilts = [0.5, 1.5, 2.5].map { ListedTilt(elevationDeg: $0, scans: []) }
@@ -266,6 +268,29 @@ struct NativeMapSitesCheck {
             let sweep = try! Sweep.decode(encode(header, [1, 2, 3, 4, 5, 6]))
             precondition(sweep.header.site == "deasb" && sweep.header.nrays == 2)
             precondition(sweep.bins == [1, 2, 3, 4, 5, 6])
+        }
+        test("a single bin cannot reach past the horizon of the beam geometry") {
+            var oversized = header
+            oversized["nbins"] = 1
+            oversized["nrays"] = 1
+            oversized["range_step_m"] = 30_000_000
+            oversized["elevation_deg"] = 0
+            precondition((try? Sweep.decode(encode(oversized, [1]))) == nil, "Oversized beam")
+        }
+        test("azimuth origin and spacing cannot exceed one turn") {
+            for (origin, step) in [(1e308, 1e308), (361.0, 1.0), (0.0, 361.0)] {
+                var invalid = header
+                invalid["azimuth0_deg"] = origin
+                invalid["azimuth_step_deg"] = step
+                precondition((try? Sweep.decode(encode(invalid, [1, 2, 3, 4, 5, 6]))) == nil, "Invalid azimuth")
+            }
+        }
+        test("sweep dimensions and steps must make usable bins") {
+            for (key, value) in [("nrays", Int.max), ("nbins", -1), ("azimuth_step_deg", 0), ("range_step_m", 0)] {
+                var invalid = header
+                invalid[key] = value
+                precondition((try? Sweep.decode(encode(invalid, [1, 2, 3, 4, 5, 6]))) == nil)
+            }
         }
         test("anything that is not a sweep is refused") {
             precondition((try? Sweep.decode(Data(count: 4))) == nil)

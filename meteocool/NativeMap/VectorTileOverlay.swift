@@ -16,6 +16,7 @@ final class VectorTileOverlay: NSObject, MKOverlay, @unchecked Sendable {
     struct Tile {
         let rect: MKMapRect
         let layers: [VectorTile.Layer]
+        var fallbackRect: MKMapRect?
 
         /// A feature's parts in map points.
         func points(_ feature: VectorTile.Feature, extent: Int) -> [[CGPoint]] {
@@ -88,7 +89,9 @@ final class VectorTileOverlay: NSObject, MKOverlay, @unchecked Sendable {
                         while pz > minZoom {
                             (pz, px, py) = (pz - 1, px / 2, py / 2)
                             if let parent = tiles["\(pz)/\(px)/\(py)"] {
-                                if !out.contains(where: { MKMapRectEqualToRect($0.rect, parent.rect) }) { out.append(parent) }
+                                var fallback = parent
+                                fallback.fallbackRect = RadarTileKey.mapRect(z: z, x: x, y: y)
+                                out.append(fallback)
                                 break
                             }
                         }
@@ -107,13 +110,12 @@ final class VectorTileOverlay: NSObject, MKOverlay, @unchecked Sendable {
     }
 
     private func load(_ key: String, z: Int, x: Int, y: Int) {
-        let url: URL? = lock.withLock {
-            guard let template, loading.insert(key).inserted else { return nil }
-            return URL(string: template.replacingOccurrences(of: "{z}", with: "\(z)")
-                .replacingOccurrences(of: "{x}", with: "\(x)").replacingOccurrences(of: "{y}", with: "\(y)"))
+        guard let source = lock.withLock({ loading.insert(key).inserted ? template : nil }) else { return }
+        guard let url = URL(string: source.replacingOccurrences(of: "{z}", with: "\(z)")
+            .replacingOccurrences(of: "{x}", with: "\(x)").replacingOccurrences(of: "{y}", with: "\(y)")) else {
+            lock.withLock { if source == template { loading.remove(key) } }
+            return
         }
-        guard let url else { return }
-        let source = lock.withLock { template }
         URLSession.meteocool.dataTask(with: url) { [weak self] data, response, _ in
             guard let self else { return }
             let status = (response as? HTTPURLResponse)?.statusCode
@@ -125,7 +127,7 @@ final class VectorTileOverlay: NSObject, MKOverlay, @unchecked Sendable {
                 guard let decoded else {
                     // Absent (404) is nothing to draw; a failure is tried again later.
                     if status == 404 { self.failed.insert(key) }
-                    return false
+                    return status == 404
                 }
                 self.tiles[key] = Tile(rect: rect, layers: decoded.layers)
                 self.order.append(key)
@@ -146,7 +148,8 @@ final class VectorTileRenderer: MKOverlayRenderer {
         context.clip(to: CGRect(x: mapRect.minX, y: mapRect.minY, width: mapRect.width, height: mapRect.height))
         for tile in source.tiles(for: mapRect, zoomScale: zoomScale) {
             context.saveGState()
-            context.clip(to: CGRect(x: tile.rect.minX, y: tile.rect.minY, width: tile.rect.width, height: tile.rect.height))
+            let clip = tile.fallbackRect ?? tile.rect
+            context.clip(to: CGRect(x: clip.minX, y: clip.minY, width: clip.width, height: clip.height))
             source.draw(tile, zoomScale, context)
             context.restoreGState()
         }

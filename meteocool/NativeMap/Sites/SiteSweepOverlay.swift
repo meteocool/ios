@@ -153,6 +153,7 @@ final class SiteSweepRenderer: MKOverlayRenderer {
                         if binF < 0 { continue }
                         let bearing = atan2(sinLon[i] * cosLat, cosSite * sinLat - sinSite * cosLat * cosLon[i]) / rad
                         let steps = ((bearing - g.azimuth0Deg) / g.azimuthStepDeg + 0.5).rounded(.down)
+                        guard steps.isFinite, binF.isFinite else { continue }
                         var ray = Int(steps.truncatingRemainder(dividingBy: Double(g.nrays)))
                         if ray < 0 { ray += g.nrays }
                         var index = Int(bins[ray * g.nbins + Int(binF)])

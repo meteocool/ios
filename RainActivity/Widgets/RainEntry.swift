@@ -78,7 +78,7 @@ enum RainTimeline {
         let ends = places.compactMap(\.forecast)
             .flatMap { [$0.end, min($0.end, $0.now.addingTimeInterval(RainForecast.dryExpiry))] }.filter { $0 > now }
         let dates = dates(from: now, spacing: spacing, count: count).filter { $0 <= (ends.max() ?? now) }
-        return Set(dates + ends).sorted().map { date in
+        return Set(dates + ends + (map?.expirations(after: now) ?? [])).sorted().map { date in
             let advanced = places.map { $0.advanced(to: date) }
             return RainEntry(date: date, places: advanced, map: map, relevance: relevance(of: advanced.first?.forecast))
         }

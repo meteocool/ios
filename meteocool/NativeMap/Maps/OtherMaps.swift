@@ -64,6 +64,7 @@ final class PrecipTypesMap: NativeMapFeature {
     private let overlay = ClassTileOverlay()
     private var added = false
     private var shownId: String?
+    private var request = 0
 
     func attach(to map: NativeMapContext) {
         self.map = map
@@ -78,6 +79,7 @@ final class PrecipTypesMap: NativeMapFeature {
 
     func capabilityDidChange(_ capability: NativeMapModel.Capability) {
         guard let map else { return }
+        request += 1
         let wanted = capability == .precipitationTypes
         if wanted != added {
             added = wanted
@@ -90,15 +92,26 @@ final class PrecipTypesMap: NativeMapFeature {
 
     func tick() { if added, map?.model.window == nil { load() } }
 
-    func windowDidChange(_ window: RadarWindow?) { shownId = nil }
+    func windowDidChange(_ window: RadarWindow?) {
+        request += 1
+        guard let map else { return }
+        shownId = nil
+        overlay.set(base: map.endpoints.tiles, tilesId: nil)
+        if added {
+            map.model.lastUpdated = nil
+            (map.mapView.renderer(for: overlay) as? MKTileOverlayRenderer)?.reloadData()
+        }
+    }
 
     /// `GET /v3/radar/classification` (404 until a set has rendered); in a
     /// past window, the set measured at the step the radar was on.
     private func load() {
         guard let map else { return }
-        let at = map.model.window.map { window in window.clamp(map.player.step ?? window.end) }
+        request += 1
+        let mine = request
+        let at = map.windowStep
         map.fetch(map.endpoints.classification(at: at)) { [weak self] data, status in
-            guard let self, let map = self.map, at == map.model.window.map({ $0.clamp(map.player.step ?? $0.end) }) else { return }
+            guard let self, self.added, mine == self.request, let map = self.map, at == map.windowStep else { return }
             if at != nil, status == 404 {
                 // Nothing measured then: no types drawn rather than today's.
                 self.shownId = nil
@@ -199,14 +212,9 @@ final class LightningMap: NativeMapFeature {
     let chart = LightningChartState()
     private var chartHost: UIView?
     private var statsToken = 0
+    private var request = 0
     /// A past window's strikes, from the archive.
     private var archive: ArchiveStrikeLoader?
-
-    /// The step a past window shows here: the one the radar was on.
-    private var windowStep: Int? {
-        guard let map, let window = map.model.window else { return nil }
-        return window.clamp(map.player.step ?? window.end)
-    }
 
     func attach(to map: NativeMapContext) {
         self.map = map
@@ -234,6 +242,7 @@ final class LightningMap: NativeMapFeature {
 
     func capabilityDidChange(_ capability: NativeMapModel.Capability) {
         guard let map else { return }
+        request += 1
         let wanted = capability == .lightning
         if wanted != added {
             added = wanted
@@ -269,6 +278,12 @@ final class LightningMap: NativeMapFeature {
     func tick() { if added, map?.model.window == nil { load(backfill: false) } }
 
     func windowDidChange(_ window: RadarWindow?) {
+        request += 1
+        statsToken += 1
+        chart.bins = nil
+        chart.loading = true
+        chart.until = nil
+        live.strikes = []
         archive?.clear()
         book = LightningRules.StrikeBook()
         live.reference = nil
@@ -282,7 +297,7 @@ final class LightningMap: NativeMapFeature {
     /// A past window's step: the half hour of strikes before it, aged
     /// against it; no tile set, which is the newest hour's.
     private func showArchive() {
-        guard added, let step = windowStep, let archive else { return }
+        guard added, let step = map?.windowStep, let archive else { return }
         live.reference = Double(step) * 1000
         live.strikes = archive.strikes(at: step).map { strike in
             (MKMapPoint(WebMercator.coordinate(x: strike.x, y: strike.y)), strike.milliseconds)
@@ -317,14 +332,17 @@ final class LightningMap: NativeMapFeature {
     /// `GET /v3/lightning/layer`; a new set, then the strikes since its newest.
     private func load(backfill: Bool) {
         guard let map else { return }
-        if let step = windowStep {
+        request += 1
+        let mine = request
+        if let step = map.windowStep {
             map.model.lastUpdated = Date(timeIntervalSince1970: TimeInterval(step))
             showArchive()
             stats()
             return
         }
         map.fetch(map.endpoints.api.appendingPathComponent("v3/lightning/layer")) { [weak self] data, _ in
-            guard let self, let map = self.map, let data, let layer = LightningRules.Layer.decode(data) else { return }
+            guard let self, self.added, mine == self.request, let map = self.map,
+                  let data, let layer = LightningRules.Layer.decode(data) else { return }
             map.model.lastUpdated = Date(timeIntervalSince1970: TimeInterval(layer.processedTime))
             let fresh = layer.tileId != self.layer?.tileId
             self.layer = layer
@@ -345,7 +363,7 @@ final class LightningMap: NativeMapFeature {
         components.queryItems = [URLQueryItem(name: "baseline", value: String(baseline))]
         guard let url = components.url else { return }
         map.fetch(url) { [weak self] data, _ in
-            guard let self, let data, let strikes = LightningRules.backfill(data) else { return }
+            guard let self, self.layer?.tileId == layer.tileId, let data, let strikes = LightningRules.backfill(data) else { return }
             self.book.add(strikes)
             self.publish()
         }
@@ -383,12 +401,16 @@ final class LightningMap: NativeMapFeature {
         guard let map, added, let extent = StormStore.extent(of: map.mapView.visibleMapRect) else { return }
         statsToken += 1
         let mine = statsToken
+        if chart.until != map.windowStep {
+            chart.until = map.windowStep
+            chart.bins = nil
+        }
         chart.loading = chart.bins == nil
         var components = URLComponents(url: map.endpoints.api.appendingPathComponent("v3/lightning/stats"), resolvingAgainstBaseURL: false)!
         components.queryItems = [URLQueryItem(name: "bbox", value: LightningRules.statsRing(minLon: extent.west, minLat: extent.south,
                                                                                              maxLon: extent.east, maxLat: extent.north))]
             // A past window's half hour ends at its step.
-            + (windowStep.map { [URLQueryItem(name: "until", value: String($0))] } ?? [])
+            + (map.windowStep.map { [URLQueryItem(name: "until", value: String($0))] } ?? [])
         guard let url = components.url else { return }
         map.fetch(url) { [weak self] data, _ in
             guard let self, mine == self.statsToken else { return }
@@ -432,6 +454,7 @@ final class LightningMap: NativeMapFeature {
 @MainActor
 final class LightningChartState: ObservableObject {
     @Published var bins: [Int]?
+    @Published var until: Int?
     @Published var loading = true
     @Published var unavailable = false
     @Published var place: String?
@@ -498,7 +521,7 @@ struct LightningChartStrip: View {
                     Spacer()
                     Text("-15 min")
                     Spacer()
-                    Text(CoreStrings.t("now"))
+                    Text(state.until.map(StatusPill.clock) ?? CoreStrings.t("now"))
                 }
                 .scaledFont(9, relativeTo: .caption2)
                 .foregroundStyle(theme.text3)

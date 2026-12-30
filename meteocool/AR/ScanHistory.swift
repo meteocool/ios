@@ -74,7 +74,8 @@ enum ScanHistory {
 
     /// The coarse tile a tile of any zoom lies in.
     static func coarseOf(_ tile: [Int]) -> (x: Int, y: Int)? {
-        guard tile.count == 3, tile[0] >= coarseZoom else { return nil }
+        guard tile.count == 3, (coarseZoom ... 30).contains(tile[0]),
+              (0 ..< 1 << tile[0]).contains(tile[1]), (0 ..< 1 << tile[0]).contains(tile[2]) else { return nil }
         let shift = tile[0] - coarseZoom
         return (tile[1] >> shift, tile[2] >> shift)
     }
@@ -112,7 +113,7 @@ enum ScanHistory {
     /// The four zoom-10 tiles in a coarse tile, with the echo over each.
     static func quarters(_ volume: StormVolume) -> [Quarter] {
         let header = volume.header
-        guard let tile = header.tile, tile.count == 3 else { return [] }
+        guard let tile = header.tile, coarseOf(tile) != nil else { return [] }
         let (nx, ny, nz) = (header.nx, header.ny, header.nz)
         let ax = header.apron?.first ?? 0, ay = header.apron.flatMap { $0.count > 1 ? $0[1] : nil } ?? 0
         let across = nx - 2 * ax, up = ny - 2 * ay
@@ -245,25 +246,29 @@ enum ScanHistory {
             }
         }
         var fineDone = 0
-        let fine: [(String, StormVolume, String)] = await withTaskGroup(of: [(String, StormVolume, String)].self) { group in
+        typealias Found = (String, StormVolume, String)
+        let fine: [Found] = await withTaskGroup(of: ([Found], Int).self) { group in
             for (place, first, second) in asks {
                 let scan = scanOf(place.network)
                 group.addTask {
-                    func ask(_ tiles: [[Int]]) async -> [(String, StormVolume, String)] {
-                        var found: [(String, StormVolume, String)] = []
+                    var found: [Found] = []
+                    var failures = 0
+                    for tiles in [first, second] {
                         for tile in tiles {
-                            guard let path = pathAt(template, scan: scan, network: place.network, code: tileCode(tile[0], tile[1], tile[2])),
-                                  let volume = try? await fetch(path) else { continue }
-                            found.append((path, volume, place.network))
+                            guard !Task.isCancelled,
+                                  let path = pathAt(template, scan: scan, network: place.network, code: tileCode(tile[0], tile[1], tile[2])) else { continue }
+                            do {
+                                if let volume = try await fetch(path) { found.append((path, volume, place.network)) }
+                            } catch { failures += 1 }
                         }
-                        return found
+                        if !found.isEmpty { break }
                     }
-                    let found = await ask(first)
-                    return found.isEmpty && !second.isEmpty ? await ask(second) : found
+                    return (found, failures)
                 }
             }
-            var out: [(String, StormVolume, String)] = []
-            for await found in group {
+            var out: [Found] = []
+            for await (found, failures) in group {
+                failed += failures
                 out += found
                 fineDone += 1
                 await progress(0.6 + 0.4 * Double(fineDone) / Double(max(asks.count, 1)))

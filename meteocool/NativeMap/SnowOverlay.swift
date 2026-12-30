@@ -59,6 +59,7 @@ final class SnowOverlay: NativeMapFeature {
     private var windowStep: Int?
     private var past: [Int: SnowState?] = [:]
     private var asking = Set<Int>()
+    private var generation = 0
 
     func attach(to map: NativeMapContext) {
         self.map = map
@@ -85,6 +86,7 @@ final class SnowOverlay: NativeMapFeature {
     }
 
     func windowDidChange(_ window: RadarWindow?) {
+        generation += 1
         past = [:]
         asking = []
         windowStep = nil
@@ -100,10 +102,12 @@ final class SnowOverlay: NativeMapFeature {
             state = held
             return update()
         }
-        guard !asking.contains(step) else { return }
-        asking.insert(step)
+        state = nil
+        update()
+        guard asking.insert(step).inserted else { return }
+        let window = generation
         map.fetch(map.endpoints.snow(at: step)) { [weak self] data, status in
-            guard let self else { return }
+            guard let self, window == self.generation else { return }
             self.asking.remove(step)
             if status == 404 {
                 self.past[step] = .some(nil)
@@ -129,8 +133,10 @@ final class SnowOverlay: NativeMapFeature {
 
     private func load() {
         guard let map, map.isOn(.snow), map.model.window == nil else { return }
+        generation += 1
+        let request = generation
         map.fetch(map.endpoints.snow) { [weak self] data, status in
-            guard let self else { return }
+            guard let self, request == self.generation, self.map?.model.window == nil else { return }
             if status == 404 {
                 self.state = nil
             } else if let data, let state = SnowState.decode(data) {

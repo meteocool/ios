@@ -255,13 +255,10 @@ struct ArchiveCoverage: Decodable, Equatable, Sendable {
     /// in `calendar`), on the grid (`startMinutes`): the whole day, cut at
     /// the archive's ends on its first and last day.
     func startMinutes(day: Int, calendar: Calendar) -> ClosedRange<Int> {
-        func minuteOf(_ seconds: Int) -> Int {
-            let parts = calendar.dateComponents([.hour, .minute], from: Self.date(seconds))
-            return (parts.hour ?? 0) * 60 + (parts.minute ?? 0)
-        }
-        func midnight(_ seconds: Int) -> Int { Int(calendar.startOfDay(for: Self.date(seconds)).timeIntervalSince1970) }
-        let first = midnight(since) == day ? Int((Double(minuteOf(since)) / 5).rounded(.up)) * 5 : 0
-        let last = midnight(until) == day ? minuteOf(until) / 5 * 5 : 1435
+        let next = calendar.dateInterval(of: .day, for: Self.date(day))?.end ?? Self.date(until)
+        let step = RadarWindow.stepSeconds
+        let first = (max(0, since - day) + step - 1) / step * step / 60
+        let last = (min(until, Int(next.timeIntervalSince1970) - 1) - day) / step * step / 60
         return first ... max(first, last)
     }
 

@@ -275,7 +275,7 @@ enum OpenMeteo {
         components.queryItems = query(latitude, longitude) + [
             URLQueryItem(name: "hourly", value: variable),
             URLQueryItem(name: "models", value: models.joined(separator: ",")),
-            URLQueryItem(name: "forecast_days", value: String(days)),
+            URLQueryItem(name: "forecast_hours", value: String(days * 24)),
             URLQueryItem(name: "timezone", value: "auto"),
             URLQueryItem(name: "precipitation_unit", value: "mm"),
             URLQueryItem(name: "temperature_unit", value: "celsius"),
@@ -361,7 +361,7 @@ enum OpenMeteo {
               let rawTimes = hourly["time"] as? [String] else { return nil }
         let offset = (object["utc_offset_seconds"] as? NSNumber)?.intValue ?? 0
         let times = rawTimes.compactMap { instant($0, utcOffset: offset) }
-        guard times.count == rawTimes.count else { return nil }
+        guard !times.isEmpty, times.count == rawTimes.count else { return nil }
         var ids: [String] = []
         var series: [String: [Double?]] = [:]
         for id in models {
@@ -369,6 +369,7 @@ enum OpenMeteo {
             ids.append(id)
             series[id] = column
         }
+        guard !ids.isEmpty else { return nil }
         let units = (object["hourly_units"] as? [String: Any])?["\(variable)_\(models.first ?? "")"] as? String ?? "°C"
         return HourlySeries(times: times, ids: ids, series: series, units: units, utcOffset: offset)
     }
@@ -489,9 +490,13 @@ enum Outlook {
         -> (from: Int, hours: Int, title: Title) {
         guard let series else { return (0, 168, .asking) }
         let from = stepAt(series.times, now)
-        guard let wetIn = rainIn(series, from: from, hours: 168) else { return (from, 168, .dryWeek) }
+        let median = envelope(series, from: from, steps: min(168, series.times.count - from)).mid
+        guard !median.isEmpty, median.allSatisfy({ $0 != nil }) else { return (from, 168, .asking) }
+        guard let wetIn = median.firstIndex(where: { ($0 ?? -.infinity) >= rainLikelyMM }) else {
+            return (from, 168, median.count == 168 ? .dryWeek : .asking)
+        }
         if wetIn < 24 { return (from, 24, .hours(wetIn)) }
-        let at = from + wetIn < series.times.count ? series.times[from + wetIn] : now.addingTimeInterval(Double(wetIn) * 3600)
+        let at = series.times[from + wetIn]
         let days = daysAhead(at, now, calendar: calendar)
         if days <= 1 { return (from, 168, .tomorrow) }
         if days >= 7 { return (from, 168, .days(days)) }

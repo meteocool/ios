@@ -61,7 +61,7 @@ enum CellVolumeModel {
     }
 
     /// What a cell carries into the model.
-    struct Input {
+    struct Input: Equatable {
         let code: String
         let lon: Double
         let lat: Double

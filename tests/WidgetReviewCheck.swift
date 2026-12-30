@@ -1,7 +1,6 @@
 import CoreLocation
 import SwiftUI
 import UIKit
-import Vision
 import WidgetKit
 
 /// Reproduces the two map review findings through rendered views and the HTTP/file cache.
@@ -9,27 +8,20 @@ enum WidgetReviewCheck {
     @MainActor static func check(map: UIImage, directory: URL) async -> [String] {
         guard #available(iOS 27, *) else { return ["Widget review check requires iOS 27"] }
         var failures: [String] = []
-        let fresh = Date(), old = fresh.addingTimeInterval(-7200)
+        let fresh = Date(), old = fresh.addingTimeInterval(-900)
         let location = CLLocation(latitude: 48, longitude: 11)
         var snapshot = MapSnapshot(image: map, darkImage: map, rendered: fresh,
             card: PreviewCard(latitude: 48, longitude: 11, zoom: 9.5, wide: false), location: location.coordinate)
         snapshot.darkRendered = old
-        @MainActor func text<Content: View>(_ content: Content, name: String) -> String {
-            let renderer = ImageRenderer(content: content)
-            renderer.scale = 3
-            let image = renderer.uiImage!
-            try! image.pngData()!.write(to: directory.appendingPathComponent("review-\(name).png"))
-            let request = VNRecognizeTextRequest()
-            request.recognitionLevel = .accurate
-            try! VNImageRequestHandler(cgImage: image.cgImage!).perform([request])
-            return request.results!.compactMap { $0.topCandidates(1).first?.string }.joined().filter { !$0.isWhitespace }
+        let dates = RainTimeline.entries(places: [], map: snapshot, now: fresh).map(\.date)
+        if !dates.contains(old.addingTimeInterval(1800)) || !dates.contains(fresh.addingTimeInterval(1800)) {
+            failures.append("Both radar frames must expire even when the forecast ends earlier")
         }
-        let oldText = text(MapChip { Text(old, style: .time) }.frame(width: 130, height: 40).background(.black), name: "expected-old-time")
 #if !BETTERRAIN
         let places = [PlaceRain(id: "center", name: "Map Center", isCurrent: false, location: location,
                                forecast: RainForecast.sample(), fetched: fresh)]
 #endif
-        @MainActor func content(_ picture: MapSnapshot) -> some View {
+        @MainActor func content(_ picture: MapSnapshot?) -> some View {
 #if BETTERRAIN
             let entry = RadarMapEntry(date: fresh, center: WidgetLoader.sampleRows(1).first, places: [], map: picture, overlay: .none)
             return RadarMapContent(entry: entry, family: .systemExtraLargePortrait)
@@ -38,17 +30,34 @@ enum WidgetReviewCheck {
             return RadarMapContent(entry: entry, overlay: .none, family: .systemExtraLargePortrait)
 #endif
         }
-        let darkText = text(content(snapshot).environment(\.colorScheme, .dark).frame(width: 330, height: 624).background(.black), name: "dark-map-time")
-        if oldText.isEmpty || !darkText.contains(oldText) {
-            failures.append("Dark map must show its own older frame time: expected \(oldText), got \(darkText)")
+        @MainActor func render(_ picture: MapSnapshot?, _ scheme: ColorScheme, _ name: String) -> Data? {
+            let renderer = ImageRenderer(content: content(picture).environment(\.colorScheme, scheme)
+                .frame(width: 330, height: 624).background(scheme == .dark ? .black : .white))
+            renderer.scale = 3
+            guard let pixels = renderer.uiImage?.pngData() else {
+                failures.append("Could not render \(name)")
+                return nil
+            }
+            try? pixels.write(to: directory.appendingPathComponent("review-\(name).png"))
+            return pixels
         }
-        let freshText = text(MapChip { Text(fresh, style: .time) }.frame(width: 130, height: 40).background(.black), name: "expected-fresh-time")
-        if !text(content(snapshot).environment(\.colorScheme, .light).frame(width: 330, height: 624).background(.white), name: "light-map-time").contains(freshText) {
-            failures.append("The light map must retain its fresh frame time")
+        let freshOnly = MapSnapshot(image: map, rendered: fresh, card: snapshot.card, location: snapshot.location)
+        let oldOnly = MapSnapshot(image: map, rendered: old, card: snapshot.card, location: snapshot.location)
+        for scheme in [ColorScheme.light, .dark] {
+            let expected = render(scheme == .dark ? oldOnly : freshOnly, scheme, "expected-\(scheme)")
+            if render(snapshot, scheme, "map-\(scheme)") != expected
+                || render(scheme == .dark ? freshOnly : oldOnly, scheme, "other-\(scheme)") == expected {
+                failures.append("The \(scheme) map must show its own frame time")
+            }
+        }
+        var expired = snapshot
+        expired.darkRendered = fresh.addingTimeInterval(-7200)
+        if render(expired, .dark, "expired") != render(nil, .dark, "empty") {
+            failures.append("Expired radar must render the no-data view, even with a fresh light map")
         }
         var fallback = snapshot
         fallback.darkImage = nil
-        if !text(content(fallback).environment(\.colorScheme, .dark).frame(width: 330, height: 624).background(.black), name: "fallback-map-time").contains(freshText) {
+        if render(fallback, .dark, "fallback") != render(freshOnly, .dark, "fresh") {
             failures.append("A dark view falling back to the light image must also use its frame time")
         }
 #if !BETTERRAIN

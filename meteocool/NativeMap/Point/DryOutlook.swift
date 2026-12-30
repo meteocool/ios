@@ -32,6 +32,7 @@ final class DryOutlookDock {
     private var unavailable = false
     private var failedAt = Date.distantPast
     private var fetchedFor: String?
+    private var task: Task<Void, Never>?
     private var observers = Set<AnyCancellable>()
 
     /// A failed fetch keeps it down until a wake at least this much later.
@@ -61,7 +62,7 @@ final class DryOutlookDock {
 
     /// The radar has no rain for the reader's own position.
     private var dryAtUser: Bool {
-        guard let map, map.model.point == nil else { return false }
+        guard let map, map.model.point == nil, !map.player.loading else { return false }
         return Dryness.isDry(map.player.timeline.dbz.values.map { Optional($0) })
     }
 
@@ -84,11 +85,20 @@ final class DryOutlookDock {
             && !player.playing
     }
 
-    func update() {
+    func update(refresh: Bool = false) {
         guard let map else { return }
+        let location = map.model.userLocation?.coordinate
+        let key = location.map { OpenMeteo.hourlyKey(latitude: $0.latitude, longitude: $0.longitude, variable: SpreadSpec.rainfall.variable) }
+        if fetchedFor != key {
+            task?.cancel()
+            task = nil
+            fetchedFor = key
+            state.series = nil
+            unavailable = false
+        }
         let wanted = showable && !dismissed
         state.dark = map.model.isDark
-        if wanted, let location = map.model.userLocation?.coordinate { fetch(location) }
+        if wanted, let location, refresh || state.series == nil, task == nil { fetch(location) }
         if host.isHidden == wanted {
             UIView.animate(withDuration: 0.2) {
                 self.host.isHidden = !wanted
@@ -100,19 +110,19 @@ final class DryOutlookDock {
     }
 
     private func fetch(_ location: CLLocationCoordinate2D) {
-        let key = OpenMeteo.hourlyKey(latitude: location.latitude, longitude: location.longitude, variable: SpreadSpec.rainfall.variable)
-        guard key != fetchedFor else { return }
-        fetchedFor = key
-        Task {
+        task = Task { [weak self] in
             do {
-                state.series = try await OpenMeteoClient.shared.hourly(latitude: location.latitude, longitude: location.longitude,
-                                                                        variable: SpreadSpec.rainfall.variable)
+                let response = try await OpenMeteoClient.shared.hourly(latitude: location.latitude, longitude: location.longitude,
+                                                                    variable: SpreadSpec.rainfall.variable)
+                guard !Task.isCancelled, let self else { return }
+                self.task = nil
+                self.state.series = response.series
             } catch {
-                // A hint: an error in its place is noise.
-                unavailable = true
-                failedAt = Date()
-                fetchedFor = nil
-                update()
+                guard !Task.isCancelled, let self else { return }
+                self.task = nil
+                self.unavailable = true
+                self.failedAt = Date()
+                self.update()
             }
         }
     }
@@ -122,8 +132,7 @@ final class DryOutlookDock {
         // An app left open past the day is offered the strip again.
         if dismissed, !OutlookSnooze.snoozed() { dismissed = false }
         // The answer is ten minutes good; a wake asks again after that.
-        fetchedFor = nil
-        update()
+        update(refresh: true)
     }
 }
 

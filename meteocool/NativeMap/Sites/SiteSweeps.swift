@@ -122,7 +122,7 @@ final class SiteSweeps: NativeMapFeature {
     private var asked = 0
     private var answered = 0
     private var asking: Bool { answered < asked }
-    private var shown: (scan: ListedScan, sweep: Sweep)?
+    private var shown: (mode: SiteMode, scan: ListedScan, sweep: Sweep)?
     /// The open site's last sweep drawn, kept through a step with none: how far it reaches.
     private var reach: (geometry: SweepGeometry, groundM: Double)?
     /// Bumped on every redraw, so a sweep that lands after the reader moved on is not drawn.
@@ -235,6 +235,12 @@ final class SiteSweeps: NativeMapFeature {
         redraw()
         // A listing that could not be had is asked for again.
         if step.window == nil, brief, !asking { relist() }
+    }
+
+    func tick() {
+        if step.isLive || step.time == nil, let shown, Date().timeIntervalSince1970 - shown.scan.scannedS > SiteSweepRules.longestAgeS {
+            redraw()
+        }
     }
 
     func wake() {
@@ -474,9 +480,9 @@ final class SiteSweeps: NativeMapFeature {
 
     /// Draws what the step on screen should show of the open site, fetching it if need be.
     private func redraw() {
-        guard let state, let mode = state.mode, let site = openSite else { return }
-        let settled = brief ? mode : SiteSweepRules.settled(site, mode)
-        if settled != mode { state.mode = settled; return }
+        guard let state, let request = state.mode, let site = openSite, request.site == site.site else { return }
+        let mode = brief ? request : SiteSweepRules.settled(site, request)
+        if mode != request { state.mode = mode }
         generation += 1
         let generation = generation
         let tilts = SiteSweepRules.listed(site, mode.quantity)
@@ -492,7 +498,8 @@ final class SiteSweeps: NativeMapFeature {
             if player.only != (only.isEmpty ? nil : only) { player.only = only.isEmpty ? nil : only }
         }
         let live = step.isLive || step.time == nil
-        let scan = tilt.flatMap { SiteSweepRules.sweepAt($0.scans, step: Double(step.time ?? 0), live: live) }
+        let time = live ? Date().timeIntervalSince1970 : Double(step.time ?? 0)
+        let scan = tilt.flatMap { SiteSweepRules.sweepAt($0.scans, step: time, live: live) }
         let base = SiteSweepView(site: site, tilts: offered(site, mode), hasVelocity: !SiteSweepRules.listed(site, .velocity).isEmpty,
                                  status: .loading, srv: srv, stormMoves: motion() != nil,
                                  stormName: stormName())
@@ -507,17 +514,19 @@ final class SiteSweeps: NativeMapFeature {
             return
         }
         if shown?.scan.path != scan.path {
-            var loading = base
-            loading.startedAt = state.view?.startedAt
-            loading.scannedAt = state.view?.scannedAt
-            loading.nyquist = state.view?.nyquist
-            loading.dealiased = state.view?.dealiased
-            loading.dealiaser = state.view?.dealiaser
-            state.view = loading
+            shown = nil
+            show(nil)
+            clearRings()
+            state.view = base
         }
         let draw = { [weak self] (sweep: Sweep) in
-            guard let self, generation == self.generation, let state = self.state, let mode = state.mode else { return }
-            self.shown = (scan, sweep)
+            guard let self, generation == self.generation, let state = self.state, state.mode == mode else { return }
+            if live, Date().timeIntervalSince1970 - scan.scannedS > SiteSweepRules.longestAgeS {
+                self.takeDown()
+                state.view = base.with(status: .none)
+                return
+            }
+            self.shown = (mode, scan, sweep)
             let geometry = sweep.header.geometry
             self.reach = (geometry, SweepGeometryRules.reachM(geometry))
             // Taken now, not before the fetch: the dial may have turned while it was out.
@@ -543,9 +552,8 @@ final class SiteSweeps: NativeMapFeature {
         load(scan) { [weak self] sweep in
             if let sweep { return draw(sweep) }
             // Replaced, and the new file would not come: the one drawn is still that scan's.
-            guard let self, generation == self.generation, let state = self.state, self.shown?.scan.path != scan.path else { return }
-            self.shown = nil
-            self.show(nil)
+            guard let self, generation == self.generation, let state = self.state, state.mode == mode, self.shown?.scan.path != scan.path else { return }
+            self.takeDown()
             var failed = base.with(status: .failed)
             failed.scannedAt = scan.scannedAt
             state.view = failed
@@ -610,7 +618,7 @@ final class SiteSweeps: NativeMapFeature {
     // MARK: - Reading
 
     private func readAt(_ coordinate: CLLocationCoordinate2D) -> ReadingParts? {
-        guard let mode = state?.mode, let shown else { return nil }
+        guard let mode = state?.mode, let shown, mode == shown.mode else { return nil }
         let header = shown.sweep.header
         guard let bin = SweepGeometryRules.binAt(header.geometry, lon: coordinate.longitude, lat: coordinate.latitude) else { return nil }
         var reading = Sweep.read(header.encoding, shown.sweep.bins[bin.ray * header.nbins + bin.bin])

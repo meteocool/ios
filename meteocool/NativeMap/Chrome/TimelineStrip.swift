@@ -40,6 +40,7 @@ final class StripMotion: ObservableObject {
         if !dragging {
             stopLink()
             dragging = true
+            position = nil
             moved = false
             startX = start
             velocity = 0
@@ -104,7 +105,6 @@ final class StripMotion: ObservableObject {
 
     private func finish(at index: Int) {
         stopLink()
-        settle = nil
         position = nil
         report(Double(index))
         player?.release()
@@ -131,6 +131,7 @@ final class StripMotion: ObservableObject {
     }
 
     private func stopLink() {
+        settle = nil
         link?.invalidate()
         link = nil
         linkTarget = nil
@@ -143,7 +144,8 @@ final class StripMotion: ObservableObject {
         weak var owner: StripMotion?
         init(owner: StripMotion) { self.owner = owner }
         @objc func fire(_ link: CADisplayLink) {
-            owner?.frame(link.timestamp)
+            guard let owner else { return link.invalidate() }
+            owner.frame(link.timestamp)
         }
     }
 }
@@ -162,8 +164,10 @@ struct TimelineStrip: View {
             let width = geometry.size.width
             let count = player.timeline.steps.count
             ZStack(alignment: .topLeading) {
-                Canvas { context, size in draw(in: &context, size: size) }
-                if let position = motion.position, count > 0 {
+                Canvas { context, size in
+                    if !player.loading { draw(in: &context, size: size) }
+                }
+                if !player.loading, let position = motion.position, count > 0 {
                     readout(position: position, width: width, count: count)
                 }
                 if player.loading {

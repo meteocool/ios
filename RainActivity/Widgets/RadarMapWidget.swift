@@ -115,18 +115,21 @@ struct RadarMapContent: View {
 
     @ViewBuilder private var map: some View {
         let place = entry.main
+        let snapshot = entry.map.flatMap { map in
+            abs(entry.date.timeIntervalSince(map.rendered(for: colorScheme))) < Double(RadarTimeline.networkFreshness) ? map : nil
+        }
         ZStack {
-            RadarMapImage(snapshot: entry.map, isCurrent: place?.isCurrent ?? true)
+            RadarMapImage(snapshot: snapshot, isCurrent: place?.isCurrent ?? true)
             VStack(alignment: .leading, spacing: 0) {
                 HStack(alignment: .top) {
                     if let place { MapChip { PlaceLabel(place: place) } }
                     Spacer(minLength: 4)
-                    if let rendered = entry.map?.rendered(for: colorScheme), family != .systemSmall || overlay == .none {
+                    if let rendered = snapshot?.rendered(for: colorScheme), family != .systemSmall || overlay == .none {
                         MapChip { Text(rendered, style: .time) }
                     }
                 }
                 Spacer(minLength: 0)
-                if let problem = place?.problem, problem == .noLocation || entry.map == nil || overlay != .none {
+                if let problem = place?.problem, problem == .noLocation || snapshot == nil || overlay != .none {
                     MapPanel { ProblemView(problem: problem).fixedSize(horizontal: false, vertical: true) }
                 } else if overlay != .none, let forecast = place?.forecast {
                     MapPanel { panel(forecast) }

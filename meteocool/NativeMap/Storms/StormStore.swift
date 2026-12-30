@@ -29,6 +29,10 @@ final class StormStore: ObservableObject {
     @Published private(set) var groups: [StormSystem] = []
     @Published var selection: StormSelection? {
         didSet {
+            if selection == nil || StormSelect.selectionKey(selection) != StormSelect.selectionKey(oldValue) {
+                openToken += 1
+                detailInFlight = nil
+            }
             if selection == nil { details = false }
             if StormSelect.selectionKey(selection) != StormSelect.selectionKey(oldValue), !StormSelect.isResolution(oldValue, selection) {
                 named = nil
@@ -105,6 +109,8 @@ final class StormStore: ObservableObject {
     /// Each storm's newest detail, so one reopened shows its history at once.
     private var detailCache = StormSelect.DetailCache()
     private var detailInFlight: String?
+    private var detailToken = 0
+    private var openToken = 0
     private var familyRoot: String?
     private var familyIncomplete = false
     private var familyToken = 0
@@ -263,6 +269,7 @@ final class StormStore: ObservableObject {
     func tapped(_ code: String?) {
         let current = StormSelect.Tapped(code: selection?.id ?? selection?.cell.map { "cell:\($0.code)" }, details: details)
         let next = StormSelect.nextSelection(current, code, twoStage: twoStage)
+        openToken += 1
         if let code = next.code, let storm = held.first(where: { $0.properties.id == code }) {
             selection = StormSelect.withStorm(selection, storm)
         } else if next.code == nil {
@@ -286,6 +293,7 @@ final class StormStore: ObservableObject {
 
     /// A storm named by id: the held copy when there is one (merges list).
     func open(id: String, details: Bool = true) {
+        openToken += 1
         selection = StormSelect.byId(id, held: held)
         self.details = details
     }
@@ -324,17 +332,20 @@ final class StormStore: ObservableObject {
     private func fetchDetail(_ id: String, key: String) {
         guard let map, detailInFlight != key else { return }
         detailInFlight = key
+        detailToken += 1
+        let request = detailToken
         let asked = StormSelect.selectionKey(selection)
         map.fetch(map.endpoints.data.appendingPathComponent("storms/\(id)")) { [weak self] data, status in
             guard let self else { return }
-            if self.detailInFlight == key { self.detailInFlight = nil }
+            guard self.detailToken == request else { return }
+            let pending = self.detailInFlight == key
+            self.detailInFlight = nil
             let detail = data.flatMap(StormJSON.detail)
-            // Kept whatever is open now: a storm left before its detail
-            // landed shows it when tapped again. One that failed is asked
-            // again the next time it is opened.
-            if let detail { self.detailCache.remember(detail) }
-            guard StormSelect.selectionKey(self.selection) == asked else { return }
-            if let detail, let next = StormSelect.withDetail(self.selection, detail) {
+            if let detail, detail.storm.id == id { self.detailCache.remember(detail) }
+            guard pending, StormSelect.selectionKey(self.selection) == asked else { return }
+            if detail?.storm.id == id, let latest = self.detailCache.byId[id],
+               latest.storm.properties.lastSeen >= (self.selection?.summary?.properties.lastSeen ?? ""),
+               let next = StormSelect.withDetail(self.selection, latest) {
                 self.selection = next
                 self.changed(.view)
             } else if status == 404, self.selection?.summary == nil {
@@ -367,6 +378,7 @@ final class StormStore: ObservableObject {
     /// A box of sky (core's `cloud`, `openCloudIn3D`): the open storm's own
     /// when it holds the box's patch, else a storm core on its own.
     func openVolume(_ volume: RadarVolume, details: Bool) {
+        openToken += 1
         selection = StormSelect.withVolume(selection, volume)
         self.details = details
     }
@@ -401,10 +413,14 @@ final class StormStore: ObservableObject {
     /// one, or one from an earlier scan read from its own file.
     func openCloud(path: String, details: Bool) {
         guard let map else { return }
+        openToken += 1
+        let request = openToken
         let open: (RadarVolume) -> Void = { [weak self] volume in
-            self?.openVolume(volume, details: details)
+            guard let self, self.openToken == request else { return }
+            self.openVolume(volume, details: details)
         }
         map.fetch(map.endpoints.volumes(at: map.windowStep)) { [weak self] data, _ in
+            guard self?.openToken == request else { return }
             if let listed = data.flatMap(StormJSON.volumes)?.first(where: { $0.path == path }) {
                 open(listed)
                 return
@@ -415,6 +431,7 @@ final class StormStore: ObservableObject {
                       (response as? HTTPURLResponse)?.statusCode == 200,
                       let volume = try? await Task.detached(priority: .userInitiated, operation: { try StormVolume.decode(body) }).value
                 else {
+                    guard self?.openToken == request else { return }
                     self?.map?.model.toast = CoreStrings.t("storm.toast.volume_gone")
                     return
                 }
@@ -430,6 +447,8 @@ final class StormStore: ObservableObject {
     /// A cell from a link (`cell=`): fetched, then resolved to its storm.
     func openCell(code: String, details: Bool) {
         guard let map else { return }
+        openToken += 1
+        let request = openToken
         #if DEBUG
         // UI tests open a cell of their own (`MC_CELL_FIXTURE`, a track
         // feature as `/cells/tracks/{code}` sends it): the demo's cells come
@@ -442,8 +461,8 @@ final class StormStore: ObservableObject {
         }
         #endif
         map.fetch(map.endpoints.data.appendingPathComponent("cells/tracks/\(code)")) { [weak self] data, status in
-            guard let self else { return }
-            if let data, let track = StormJSON.track(data) {
+            guard let self, self.openToken == request else { return }
+            if let data, let track = StormJSON.track(data), track.code == code {
                 self.selection = StormSelect.withCell(self.selection, track)
                 self.details = details
             } else if status == 404 {
@@ -498,6 +517,7 @@ final class StormStore: ObservableObject {
     /// A walked-to relative becomes the open cell.
     func walk(to code: String) {
         guard let track = family[code] else { return }
+        openToken += 1
         selection = StormSelect.withCell(selection, track)
     }
 

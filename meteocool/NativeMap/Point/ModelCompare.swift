@@ -13,35 +13,45 @@ import SwiftUI
 /// per variable shared for ten minutes between the panel and the strip.
 @MainActor
 final class OpenMeteoClient {
-    static let shared = OpenMeteoClient()
+    static let shared = OpenMeteoClient(fetch: get)
+    let now: () -> Date
+    private let fetch: @MainActor (URL) async throws -> Data
 
-    private var hourlyCache: [String: (at: Date, series: OpenMeteo.HourlySeries)] = [:]
-    private let session: URLSession = {
+    init(now: @escaping () -> Date = Date.init, fetch: @escaping @MainActor (URL) async throws -> Data) {
+        self.now = now
+        self.fetch = fetch
+    }
+
+    typealias HourlyResponse = (at: Date, series: OpenMeteo.HourlySeries)
+    private var hourlyCache: [String: HourlyResponse] = [:]
+    private static let session: URLSession = {
         let configuration = URLSessionConfiguration.default
         configuration.timeoutIntervalForRequest = 20
         return URLSession(configuration: configuration)
     }()
 
     func forecast(latitude: Double, longitude: Double) async throws -> OpenMeteo.Forecast {
-        let data = try await get(OpenMeteo.dailyURL(latitude: latitude, longitude: longitude))
+        let data = try await fetch(OpenMeteo.dailyURL(latitude: latitude, longitude: longitude))
         guard let forecast = OpenMeteo.forecast(data) else { throw OpenMeteo.Failure(message: "open-meteo: unreadable answer") }
         return forecast
     }
 
-    func hourly(latitude: Double, longitude: Double, variable: String) async throws -> OpenMeteo.HourlySeries {
+    func hourly(latitude: Double, longitude: Double, variable: String) async throws -> HourlyResponse {
         let key = OpenMeteo.hourlyKey(latitude: latitude, longitude: longitude, variable: variable)
-        if let cached = hourlyCache[key], Date().timeIntervalSince(cached.at) < OpenMeteo.hourlyTTL { return cached.series }
-        let data = try await get(OpenMeteo.hourlyURL(latitude: latitude, longitude: longitude, variable: variable))
+        if let cached = hourlyCache[key], now().timeIntervalSince(cached.at) < OpenMeteo.hourlyTTL { return cached }
+        let data = try await fetch(OpenMeteo.hourlyURL(latitude: latitude, longitude: longitude, variable: variable))
         guard let series = OpenMeteo.hourly(data, variable: variable) else { throw OpenMeteo.Failure(message: "open-meteo: unreadable answer") }
-        hourlyCache[key] = (Date(), series)
-        return series
+        try Task.checkCancellation()
+        let response = (now(), series)
+        hourlyCache[key] = response
+        return response
     }
 
     /// Answers to turn away before asking for real, for the UI tests' retries
     /// (`MC_OPEN_METEO_FAILS`).
-    private var failsLeft = Int(ProcessInfo.processInfo.environment["MC_OPEN_METEO_FAILS"] ?? "") ?? 0
+    private static var failsLeft = Int(ProcessInfo.processInfo.environment["MC_OPEN_METEO_FAILS"] ?? "") ?? 0
 
-    private func get(_ url: URL) async throws -> Data {
+    private static func get(_ url: URL) async throws -> Data {
         if failsLeft > 0 {
             failsLeft -= 1
             throw OpenMeteo.failure(status: 429, body: Data())
@@ -275,11 +285,16 @@ final class ModelCompareModel: ObservableObject {
     // The spread.
     @Published var spec = SpreadSpec.rainfall
     @Published var hours: Int
-    @Published var hourly: [String: OpenMeteo.HourlySeries] = [:]
+    @Published var hourly: OpenMeteo.HourlySeries?
     @Published var spreadError: String?
-    @Published var spreadLoading = false
+    private var spreadTask: Task<Void, Never>?
+    private var dailyFetchedAt = Date.distantPast
+    private var hourlyFetchedAt = Date.distantPast
 
-    init(latitude: Double, longitude: Double, hours: Int) {
+    private let client: OpenMeteoClient
+
+    init(latitude: Double, longitude: Double, hours: Int, client: OpenMeteoClient = .shared) {
+        self.client = client
         self.latitude = latitude
         self.longitude = longitude
         self.hours = hours
@@ -300,7 +315,8 @@ final class ModelCompareModel: ObservableObject {
         error = nil
         Task {
             do {
-                forecast = try await OpenMeteoClient.shared.forecast(latitude: latitude, longitude: longitude)
+                forecast = try await client.forecast(latitude: latitude, longitude: longitude)
+                dailyFetchedAt = client.now()
             } catch {
                 self.error = (error as? OpenMeteo.Failure)?.message ?? error.localizedDescription
             }
@@ -309,25 +325,31 @@ final class ModelCompareModel: ObservableObject {
     }
 
     func loadSpread() {
-        let spec = self.spec
-        guard hourly[spec.variable] == nil else { spreadError = nil; return }
-        spreadLoading = true
+        spreadTask?.cancel()
+        hourly = nil
         spreadError = nil
-        Task {
+        let variable = spec.variable
+        spreadTask = Task {
             do {
-                let series = try await OpenMeteoClient.shared.hourly(latitude: latitude, longitude: longitude, variable: spec.variable)
-                hourly[spec.variable] = series
+                let response = try await client.hourly(latitude: latitude, longitude: longitude, variable: variable)
+                guard !Task.isCancelled else { return }
+                hourlyFetchedAt = response.at
+                hourly = response.series
             } catch {
-                if spec == self.spec { spreadError = (error as? OpenMeteo.Failure)?.message ?? error.localizedDescription }
+                guard !Task.isCancelled else { return }
+                spreadError = (error as? OpenMeteo.Failure)?.message ?? error.localizedDescription
             }
-            if spec == self.spec { spreadLoading = false }
+            spreadTask = nil
         }
     }
 
-    /// A wake: a failed answer is asked again.
     func wake() {
-        if error != nil, !loading { load() }
-        if spreadError != nil { loadSpread() }
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(secondsFromGMT: forecast?.utcOffset ?? 0) ?? .current
+        let now = client.now()
+        let newDay = !calendar.isDate(dailyFetchedAt, inSameDayAs: now)
+        if !loading, newDay || now.timeIntervalSince(dailyFetchedAt) >= OpenMeteo.hourlyTTL || error != nil { load() }
+        if spreadTask == nil, now.timeIntervalSince(hourlyFetchedAt) >= OpenMeteo.hourlyTTL || spreadError != nil { loadSpread() }
     }
 }
 
@@ -370,11 +392,16 @@ struct ModelCompareView: View {
         .accessibilityIdentifier("nativeMap.compare")
     }
 
+    private var visibleForecast: OpenMeteo.Forecast? {
+        model.loading || model.error != nil ? nil : model.forecast
+    }
+
     /// Everything under the title, scrolling; on a phone the title too.
     private var reading: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 if !wide { header.padding(.trailing, 56) }
+                spread
                 if model.loading {
                     Text(CoreStrings.t("compare.loading")).scaledFont(15, relativeTo: .subheadline).foregroundStyle(.secondary).padding(.vertical, 24)
                 } else if let error = model.error {
@@ -387,10 +414,9 @@ struct ModelCompareView: View {
                     .accessibilityElement(children: .contain)
                     .accessibilityIdentifier("nativeMap.compare.error")
                 } else {
-                    spread
                     days
-                    footer
                 }
+                if model.hourly != nil || visibleForecast != nil { footer }
             }
             // Full width while the models are still being asked, too.
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -435,7 +461,8 @@ struct ModelCompareView: View {
                 .tracking(-0.48)
                 .accessibilityLabel(model.place.map { CoreStrings.t("compare.title_place", ["place": $0]) } ?? CoreStrings.t("compare.title"))
                 .accessibilityIdentifier("nativeMap.compare.title")
-            Text(model.forecast.map { CoreStrings.t("compare.responding", ["count": $0.respondingModels.count]) } ?? CoreStrings.t("compare.comparing"))
+            let count = visibleForecast?.respondingModels.count ?? model.hourly?.ids.count
+            Text(count.map { CoreStrings.t("compare.responding", ["count": $0]) } ?? CoreStrings.t("compare.comparing"))
                 .scaledFont(wide ? 14 : 15, weight: .medium, relativeTo: .subheadline)
                 .foregroundStyle(.secondary)
         }
@@ -482,7 +509,7 @@ struct ModelCompareView: View {
                 }
                 .accessibilityElement(children: .contain)
                 .accessibilityIdentifier("nativeMap.compare.spreadError")
-            } else if let series = model.hourly[model.spec.variable] {
+            } else if let series = model.hourly {
                 SpreadChart(series: series, from: Outlook.stepAt(series.times, Date()), steps: model.hours, spec: model.spec,
                             dark: scheme == .dark)
                     .frame(height: 190)
@@ -523,10 +550,15 @@ struct ModelCompareView: View {
         formatter.locale = Locale(identifier: CoreStrings.language)
         formatter.timeZone = TimeZone(secondsFromGMT: forecast.utcOffset)
         formatter.dateFormat = "EEE"
-        return forecast.days.enumerated().map { index, day in
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = formatter.timeZone
+        let today = calendar.startOfDay(for: now)
+        return forecast.days.map { day in
             let lead = OpenMeteo.leadHours(date: day.date, utcOffset: forecast.utcOffset, now: now)
-            let name = index == 0 ? CoreStrings.t("compare.today") : index == 1 ? CoreStrings.t("compare.tomorrow")
-                : OpenMeteo.instant(day.date + "T12:00", utcOffset: forecast.utcOffset).map(formatter.string(from:)) ?? day.date
+            let date = OpenMeteo.instant(day.date + "T12:00", utcOffset: forecast.utcOffset)
+            let offset = date.flatMap { calendar.dateComponents([.day], from: today, to: calendar.startOfDay(for: $0)).day }
+            let name = offset == 0 ? CoreStrings.t("compare.today") : offset == 1 ? CoreStrings.t("compare.tomorrow")
+                : date.map(formatter.string(from:)) ?? day.date
             func of(_ variable: DailyVar) -> Consensus { Consensus.of(day.values[variable] ?? [], variable, leadHours: lead) }
             return DayView(id: day.date, name: name, code: of(.weatherCode), high: of(.temperatureMax), low: of(.temperatureMin),
                            precip: of(.precipitationSum), probability: of(.precipitationProbability))
@@ -620,11 +652,13 @@ struct ModelCompareView: View {
     // MARK: Footer
 
     private var footer: some View {
-        let method = CoreStrings.t("compare.footer.method", [
-            "lat": String(format: "%.4f", model.latitude), "lon": String(format: "%.4f", model.longitude),
-            "count": model.forecast?.respondingModels.count ?? 0,
-        ])
-        let markdown = "\(method) \(CoreStrings.t("compare.footer.registry")) [meteocompare](https://github.com/Flowm/meteocompare); "
+        let method = visibleForecast.map { forecast in
+            CoreStrings.t("compare.footer.method", [
+                "lat": String(format: "%.4f", model.latitude), "lon": String(format: "%.4f", model.longitude),
+                "count": forecast.respondingModels.count,
+            ]) + " "
+        } ?? ""
+        let markdown = "\(method)\(CoreStrings.t("compare.footer.registry")) [meteocompare](https://github.com/Flowm/meteocompare); "
             + "\(CoreStrings.t("compare.footer.data")) [Open-Meteo.com](https://open-meteo.com/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/))."
         return Text((try? AttributedString(markdown: markdown)) ?? AttributedString(markdown))
             .scaledFont(12, relativeTo: .caption)

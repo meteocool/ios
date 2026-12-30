@@ -149,7 +149,7 @@ struct StormGroup {
     /// Over its echo top, at its peak.
     let anchor: SIMD3<Double>
     /// The newest scan among its tiles.
-    let age: TimeInterval?
+    let scannedAt: Date?
     let openable: Bool
 
     var distance: Double { reference.distance }
@@ -334,7 +334,7 @@ final class StormScene {
                               peelFloor: floors.max() ?? StormVolume.dbzLow, peakDbz: peaks.max(), echoTopM: echoTop,
                               areaKm2: areas.isEmpty ? nil : areas.reduce(0, +),
                               anchor: reference.centre + reference.up * ((echoTop ?? 9_000) + 900),
-                              age: tiles.compactMap(\.age).min(), openable: tiles.contains { $0.entry.openable })
+                              scannedAt: tiles.compactMap(\.entry.scanDate).max(), openable: tiles.contains { $0.entry.openable })
         }
         .sorted { $0.distance < $1.distance }
     }
@@ -350,10 +350,10 @@ final class StormScene {
     /// One box's uniforms. `group` is the storm it belongs to: its peel
     /// floor and its cut are the storm's, so its tiles peel and cut as one.
     func uniforms(for storm: PlacedStorm, group: StormGroup, volume: StormVolume, pose: CameraPose,
-                  target: CGSize, light: SIMD3<Float>) -> VolumeUniforms {
+                  target: CGSize, light: SIMD3<Float>, stretch: simd_double4x4 = matrix_identity_double4x4) -> VolumeUniforms {
         var u = VolumeUniforms()
         u.inverseViewProjection = pose.viewProjection.inverse
-        u.worldToBox = simd_float4x4(converting: storm.worldToBox)
+        u.worldToBox = simd_float4x4(converting: (stretch * storm.boxToWorld).inverse)
         u.camera = SIMD4(pose.position, 1)
         let earth = frame.groundSphere()
         let earthCentre = worldDirection(earth.centre)
@@ -477,27 +477,25 @@ final class StormScene {
     /// first enters where the shader draws cloud. `targets` are the boxes
     /// drawn, each with the storm it draws for; a coarse tile far away draws
     /// for the storm it mostly covers.
-    func pick(_ point: CGPoint, pose: CameraPose, targets: [(storm: PlacedStorm, group: StormGroup)]) -> StormGroup? {
-        let (origin, direction) = pose.ray(through: point)
-        return firstEcho(origin: origin, direction: direction, targets: targets)?.group
+    func pick(_ point: CGPoint, pose: CameraPose, targets: [(storm: PlacedStorm, group: StormGroup)],
+              stretch: simd_double4x4 = matrix_identity_double4x4) -> StormGroup? {
+        firstEcho(point, pose: pose, targets: targets, stretch: stretch)?.group
     }
 
-    /// The storm a world ray first meets where the shader draws cloud, and
-    /// how far along the ray that is, in metres.
-    func firstEcho(origin: SIMD3<Float>, direction: SIMD3<Float>,
-                   targets: [(storm: PlacedStorm, group: StormGroup)]) -> (group: StormGroup, t: Float)? {
+    func firstEcho(_ point: CGPoint, pose: CameraPose, targets: [(storm: PlacedStorm, group: StormGroup)],
+                   stretch: simd_double4x4 = matrix_identity_double4x4) -> (group: StormGroup, t: Float)? {
+        let (origin, direction) = pose.ray(through: point)
         let earth = frame.groundSphere()
         let earthCentre = SIMD3<Float>(worldDirection(earth.centre))
         let limit = Self.rayEarthDistance(origin: origin, direction: direction, centre: earthCentre, radius: Float(earth.radius))
         var best: (StormGroup, Float)?
         for (storm, group) in targets {
             guard let volume = storm.volume else { continue }
-            let peeled = (selectedKey == nil || selectedKey == group.key) && mode == .peel
-            let low = Float(peeled ? StormVolume.dbzLow + sliderValue * (group.peelFloor - StormVolume.dbzLow) : StormVolume.dbzLow)
-            let toBox = simd_float4x4(converting: storm.worldToBox)
+            let u = uniforms(for: storm, group: group, volume: volume, pose: pose, target: pose.viewport, light: .zero, stretch: stretch)
+            let toBox = u.worldToBox
             let o4 = toBox * SIMD4(origin, 1), d4 = toBox * SIMD4(direction, 0)
             let o = SIMD3(o4.x, o4.y, o4.z), d = SIMD3(d4.x, d4.y, d4.z)
-            if let t = volume.firstHit(origin: o, direction: d, low: low, within: limit), t < (best?.1 ?? .infinity) {
+            if let t = volume.firstHit(origin: o, direction: d, uniforms: u, within: limit), t < (best?.1 ?? .infinity) {
                 best = (group, t)
             }
         }
@@ -567,6 +565,7 @@ final class StormScene {
             }
         }
 
+        guard feed.pinnedScan == nil else { return (under, over) }
         for meso in feed.mesocyclones {
             let (metres, _) = Geo.distanceBearing(fromLat: frame.latitude, lon: frame.longitude, toLat: meso.lat, lon: meso.lon)
             guard metres < StormFeed.rangeMetres else { continue }
@@ -716,7 +715,8 @@ final class StormScene {
         }
 
         var age = ""
-        if let seconds = group.age {
+        if let scannedAt = group.scannedAt {
+            let seconds = now.timeIntervalSince(scannedAt)
             age = String(format: NSLocalizedString("ar_label_age", comment: ""), max(0, Int(seconds / 60)))
         }
         if let minutes = group.reference.extrapolatedMinutes, minutes > 0 {

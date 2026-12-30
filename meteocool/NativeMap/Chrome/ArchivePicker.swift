@@ -25,7 +25,13 @@ final class ArchivePickerState: ObservableObject {
     /// The day: its midnight. Another day keeps the start's time of day,
     /// inside what that day has.
     @Published var day = Date() {
-        didSet { if day != oldValue { minute = clamped(minute) } }
+        didSet {
+            guard !calendar.isDate(day, inSameDayAs: oldValue) else { return }
+            let previous = calendar.startOfDay(for: oldValue).addingTimeInterval(TimeInterval(minute * 60))
+            let clock = calendar.dateComponents([.hour, .minute], from: previous)
+            let next = calendar.date(bySettingHour: clock.hour ?? 0, minute: clock.minute ?? 0, second: 0, of: day)
+            minute = elapsedMinutes(next ?? day)
+        }
     }
     /// The start, in minutes after the day's midnight, on the five-minute grid.
     @Published var minute = 0
@@ -67,7 +73,9 @@ final class ArchivePickerState: ObservableObject {
     var days: ClosedRange<Date>? {
         guard let days = coverage?.days(calendar: calendar), let first = days.first, let last = days.last else { return nil }
         // To the last day's end: the calendar keeps the time of day it was on.
-        return Date(timeIntervalSince1970: TimeInterval(first)) ... Date(timeIntervalSince1970: TimeInterval(last + 86_399))
+        let finalDay = Date(timeIntervalSince1970: TimeInterval(last))
+        guard let end = calendar.dateInterval(of: .day, for: finalDay)?.end else { return nil }
+        return Date(timeIntervalSince1970: TimeInterval(first)) ... end.addingTimeInterval(-1)
     }
 
     /// The minutes of the chosen day a window may start at.
@@ -77,7 +85,10 @@ final class ArchivePickerState: ObservableObject {
 
     private var midnight: Int { Int(calendar.startOfDay(for: day).timeIntervalSince1970) }
 
-    private func clamped(_ minute: Int) -> Int { min(max(minute, minutes.lowerBound), minutes.upperBound) }
+    private func elapsedMinutes(_ date: Date) -> Int {
+        let steps = (Int(date.timeIntervalSince1970) - midnight) / RadarWindow.stepSeconds
+        return min(max(steps * RadarWindow.stepSeconds / 60, minutes.lowerBound), minutes.upperBound)
+    }
 
     /// The start as a date, for the system's time picker; setting it keeps
     /// the day and snaps to the grid.
@@ -85,8 +96,7 @@ final class ArchivePickerState: ObservableObject {
         get { calendar.date(byAdding: .minute, value: minute, to: calendar.startOfDay(for: day)) ?? day }
         set {
             day = calendar.startOfDay(for: newValue)
-            let parts = calendar.dateComponents([.hour, .minute], from: newValue)
-            minute = clamped(((parts.hour ?? 0) * 60 + (parts.minute ?? 0)) / 5 * 5)
+            minute = elapsedMinutes(newValue)
         }
     }
 

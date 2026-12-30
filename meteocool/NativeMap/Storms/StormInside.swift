@@ -219,6 +219,7 @@ struct StormCutaway: View {
     @ObservedObject var cut: StormCut
 
     @State private var started = Date()
+    @State private var turned = false
     @State private var dragFrom: Double?
     @Environment(\.accessibilityReduceMotion) private var still
 
@@ -226,10 +227,13 @@ struct StormCutaway: View {
     static let turnSeconds = 24.0
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: still)) { context in
-            let elapsed = min(context.date.timeIntervalSince(started), Self.turnSeconds)
+        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: still || turned)) { context in
+            let elapsed = turned ? Self.turnSeconds : min(context.date.timeIntervalSince(started), Self.turnSeconds)
             let spin = still ? Double.pi * 0.25 : elapsed / Self.turnSeconds * 2 * .pi
             StormVolumeView(volume: volume, palette: palette, cut: .vertical((headingDeg ?? 0) + cut.shown), spin: spin, tilt: 0.32)
+                .onChange(of: elapsed >= Self.turnSeconds, initial: true) { _, done in
+                    if done { turned = true }
+                }
         }
         .gesture(DragGesture(minimumDistance: 2)
             .onChanged { value in

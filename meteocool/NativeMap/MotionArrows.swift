@@ -178,15 +178,17 @@ final class MotionArrowStyle: @unchecked Sendable {
         for layer in tile.layers {
             for feature in layer.features where feature.type == .point {
                 // A tile set from before the levels were sent has one level a zoom already.
-                if let own = feature.properties["level"]?.number, Int(own) != level { continue }
+                if let own = feature.properties["level"]?.number, Int(exactly: own) != level { continue }
                 guard let east = feature.properties["e"]?.number, let north = feature.properties["n"]?.number,
                       let shape = MotionArrowRules.arrow(east: east, north: north) else { continue }
                 // A tile's buffer repeats its neighbours' arrows: each is drawn from its own tile.
                 for part in feature.parts {
                     for at in part where at.x >= 0 && at.y >= 0 && at.x < Double(layer.extent) && at.y < Double(layer.extent) {
                         let scale = tile.rect.width / Double(layer.extent)
+                        let x = tile.rect.minX + at.x * scale, y = tile.rect.minY + at.y * scale
+                        if let clip = tile.fallbackRect, x < clip.minX || x >= clip.maxX || y < clip.minY || y >= clip.maxY { continue }
                         context.saveGState()
-                        context.translateBy(x: tile.rect.minX + at.x * scale, y: tile.rect.minY + at.y * scale)
+                        context.translateBy(x: x, y: y)
                         context.scaleBy(x: points, y: points)
                         // Twice: the casing wide underneath, then the ink.
                         for (colour, width) in [(casing, 4.5), (ink, 2.0)] {

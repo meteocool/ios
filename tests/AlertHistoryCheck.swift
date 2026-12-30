@@ -23,6 +23,9 @@ enum AlertHistoryCheck {
         check(!first.isSame(as: ReceivedAlert(title: "Rain in 15 min!", body: "Light rain for about 30 min.",
                                                received: now, request: "r9")), "the same words an hour later are a new alert")
 
+        let elsewhere = ReceivedAlert(title: first.title, body: first.body, received: first.received,
+                                      request: "other-place", thread: "home")
+        check(!first.isSame(as: elsewhere), "identical text in a different thread belongs to a separate alert")
         var alerts = AlertHistory.merged([], adding: [first], now: now)
         alerts = AlertHistory.merged(alerts, adding: [again], now: now)
         check(alerts.count == 1, "a second sighting adds nothing")

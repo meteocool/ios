@@ -15,6 +15,11 @@ struct MapSnapshot {
     var projection: NativeWidgetMap.Projection? = nil
     var darkRendered: Date? = nil
 
+    func expirations(after now: Date) -> [Date] {
+        [rendered, rendered(for: .dark)].map { $0.addingTimeInterval(Double(RadarTimeline.networkFreshness)) }
+            .filter { $0 > now }
+    }
+
     func rendered(for colorScheme: ColorScheme) -> Date {
         colorScheme == .dark && darkImage != nil ? darkRendered ?? rendered : rendered
     }

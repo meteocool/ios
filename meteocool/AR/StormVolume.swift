@@ -154,7 +154,20 @@ struct StormVolume: Sendable {
             throw DecodeError.badHeader
         }
         let voxels = data.subdata(in: data.startIndex + 12 + headerLength ..< data.endIndex)
-        let wanted = header.nx * header.ny * header.nz * 2
+        let shape = [header.nx, header.ny, header.nz]
+        let apron = header.apron ?? [0, 0, 0]
+        guard apron.count == 3, abs(header.lat) <= 90, abs(header.lon) <= 180,
+              [dbzLow, glowFloor].allSatisfy({ Int(exactly: (($0 - header.dbzFloor) * header.dbzScale).rounded(.up)) != nil }) else {
+            throw DecodeError.badHeader
+        }
+        var wanted = 2
+        for axis in shape.indices {
+            let count = shape[axis]
+            let (bytes, overflow) = wanted.multipliedReportingOverflow(by: count)
+            guard !overflow, apron[axis] >= 0, apron[axis] <= (count - 1) / 2,
+                  header.stepM[axis] > 0, Float(Double(count) * header.stepM[axis]).isFinite else { throw DecodeError.badHeader }
+            wanted = bytes
+        }
         guard voxels.count == wanted else { throw DecodeError.wrongSize(got: voxels.count, wanted: wanted) }
         return StormVolume(header: header, voxels: voxels)
     }
@@ -253,27 +266,47 @@ struct StormVolume: Sendable {
         return (Float(dbz) / Float(header.dbzScale) + Float(header.dbzFloor), Float(confidence) / 255)
     }
 
-    /// The ray parameter of the first point that the shader would draw as
-    /// storm, or nil.
-    ///
-    /// The ray is in normalised box coordinates, `origin + t * direction`. The
-    /// threshold is the same smooth step the shader uses, at a density where
-    /// the cloud is plainly visible, so a tap lands on what the reader sees.
-    func firstHit(origin: SIMD3<Float>, direction: SIMD3<Float>, low: Float, within limit: Float = .infinity) -> Float? {
-        guard let bounds = marchBounds,
-              let (near, far) = Self.intersect(origin: origin, direction: direction, min: bounds.min, max: bounds.max) else { return nil }
-        let end = min(far, limit)
+    private func density(at p: SIMD3<Float>, uniforms u: VolumeUniforms) -> Float {
+        guard let (dbz, confidence) = sample(p) else { return 0 }
+        if u.mode == 1 {
+            let offset = min(abs(dbz - u.shells.x), abs(dbz - u.shells.y), abs(dbz - u.shells.z)) / 1.6
+            return 3 * confidence * exp(-offset * offset)
+        }
+        let t = min(1, max(0, (dbz - u.low) / (u.high - u.low)))
+        if u.mode == 2 { return t * t * t * confidence }
+        let density = t * t * (3 - 2 * t) * confidence
+        guard u.mode == 5 else { return density }
+        let voxel = p * SIMD3<Float>(Float(header.nx), Float(header.ny), Float(header.nz)) - 0.5
+        let radius = 0.08 + 0.37 * t
+        let edge = min(1, max(0, (length(voxel - voxel.rounded(.toNearestOrAwayFromZero)) / radius - 0.8) * 5))
+        return density * (1 - edge * edge * (3 - 2 * edge))
+    }
+
+    func firstHit(origin: SIMD3<Float>, direction: SIMD3<Float>, uniforms u: VolumeUniforms, within limit: Float) -> Float? {
+        guard let bounds = marchBounds(glow: u.mode != 0),
+              let range = Self.intersect(origin: origin, direction: direction, min: bounds.min, max: bounds.max) else { return nil }
+        var near = range.0, end = min(range.1, limit)
+        if u.planeNormal.w > 0 {
+            let point = SIMD3(u.planePoint.x, u.planePoint.y, u.planePoint.z)
+            let normal = SIMD3(u.planeNormal.x, u.planeNormal.y, u.planeNormal.z)
+            let facing = dot(direction, normal)
+            let offset = dot(point - origin, normal)
+            if abs(facing) < 1e-9 {
+                if offset < 0 { return nil }
+            } else if facing > 0 {
+                end = min(end, offset / facing)
+            } else {
+                near = max(near, offset / facing)
+            }
+        }
         guard end > near else { return nil }
-        // Half a voxel along the finest axis, in this ray's own parameter.
         let voxel = SIMD3<Float>(1 / Float(header.nx), 1 / Float(header.ny), 1 / Float(header.nz))
         let perStep = length(direction / voxel)
-        let dt = perStep > 0 ? 0.5 / perStep : (end - near)
+        let dt = perStep > 0 ? (u.mode == 5 ? 0.1 : 0.5) / perStep : (end - near)
         var t = near
         while t < end {
-            if let (dbz, confidence) = sample(origin + direction * t),
-               confidence > 0.3, dbz >= low + Float(Self.peelBand) * 0.35 {
-                return t
-            }
+            if density(at: origin + direction * t, uniforms: u) > 0.002 { return t }
+            guard t + dt > t else { break }
             t += dt
         }
         return nil
