@@ -116,10 +116,12 @@ enum RainTimeline {
                      environment: MeteocoolEnvironment = MeteocoolEnvironment.stored(in: WidgetStore.defaults),
                      forecastFirst: Bool = true) async -> [PlaceRain] {
         WidgetPlaceQuery.remember(places)
+        let token = forecastFirst || places.count > 1 ? await WidgetStore.forecastToken(for: environment) : nil
         let loaded = await withTaskGroup(of: (Int, PlaceRain).self) { group in
             for (index, place) in places.enumerated() {
                 group.addTask {
-                    (index, await load(place, threshold: threshold, environment: environment, fetchForecast: index != 0 || forecastFirst))
+                    (index, await load(place, threshold: threshold, environment: environment, token: token,
+                                       fetchForecast: index != 0 || forecastFirst))
                 }
             }
             var loaded: [(Int, PlaceRain)] = []
@@ -131,13 +133,13 @@ enum RainTimeline {
     }
 
     private static func load(_ place: WidgetPlace, threshold: Double, environment: MeteocoolEnvironment,
-                             fetchForecast: Bool) async -> PlaceRain {
+                             token: String?, fetchForecast: Bool) async -> PlaceRain {
         let location = place.coordinate?.location ?? WidgetStore.currentLocation()
         guard let location else {
             return PlaceRain(id: place.id, name: place.name, isCurrent: place.isCurrent, location: nil, forecast: nil)
         }
         async let name = place.isCurrent ? townName(at: location) : place.name
-        let result = fetchForecast ? await WidgetStore.forecast(at: location, threshold: threshold, environment: environment) : nil
+        let result = fetchForecast ? await WidgetStore.forecast(at: location, threshold: threshold, environment: environment, token: token) : nil
         return PlaceRain(id: place.id, name: await name ?? place.name, isCurrent: place.isCurrent,
                          location: location, forecast: result)
     }

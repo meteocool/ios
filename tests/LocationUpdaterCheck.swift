@@ -11,7 +11,8 @@ import CoreLocation
     var canRegister = true
     var token: String? = String(repeating: "a", count: 64)
     func getToken() -> String? { token }
-    func unregister() {}
+    var removals = 0
+    func unregister() { removals += 1 }
     func registrationWillBegin(origin: URL) {}
     var lastKnown: Bool?
     var allowFailure = false
@@ -191,6 +192,10 @@ final class DelayedTransport: URLProtocol, @unchecked Sendable {
         updater.addObserver(observer: observer)
         SharedNotificationManager.canRegister = false
         manager.status = .denied
+        let priorRemovals = SharedNotificationManager.removals
+        updater.locationManagerDidChangeAuthorization(manager)
+        precondition(SharedNotificationManager.removals == priorRemovals + 1,
+                     "Revocation must request removal even before notification permission has been read")
         let late = CLLocation(latitude: 49, longitude: 12)
         updater.locationManager(manager, didUpdateLocations: [late])
         precondition(observer.locations.isEmpty, "A late fix after revocation must not reach maps or CarPlay")

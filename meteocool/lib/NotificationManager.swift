@@ -7,7 +7,8 @@ import UserNotifications
 @MainActor final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
     private let defaults = UserDefaults(suiteName: "group.org.frcy.app.meteocool")
     private var pushToken: String?
-    private(set) var authorized = false
+    private var notificationPermission: Bool?
+    var authorized: Bool { notificationPermission == true }
     private(set) var syncFailed = false
     private var unregistering = false
     private var removalPending = false
@@ -53,7 +54,7 @@ import UserNotifications
         Task {
             do {
                 let granted = try await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge])
-                authorized = granted
+                notificationPermission = granted
                 defaults?.set(granted, forKey: "pushNotification")
                 coverageCheckPending = granted
                 if granted {
@@ -65,7 +66,7 @@ import UserNotifications
                 changed()
                 completion(granted, nil)
             } catch {
-                authorized = false
+                notificationPermission = false
                 defaults?.set(false, forKey: "pushNotification")
                 syncFailed = true
                 unregister()
@@ -88,7 +89,7 @@ import UserNotifications
     private func refresh(foreground: Bool) {
         Task {
             let settings = await UNUserNotificationCenter.current().notificationSettings()
-            authorized = settings.authorizationStatus == .authorized || settings.authorizationStatus == .provisional
+            notificationPermission = settings.authorizationStatus == .authorized || settings.authorizationStatus == .provisional
             if enabled && authorized {
                 registerWithAPNs()
                 if let origin = registrationOrigin, origin != NetworkHelper.apiURL {
@@ -124,7 +125,7 @@ import UserNotifications
         UIApplication.shared.registerForRemoteNotifications()
     }
 
-    /// Removes the server registration. Falls back to the stored token if APNs
+    /// Removes the phone location or the whole registration. Falls back to the stored token if APNs
     /// has not delivered one this launch.
     /// The stored token is used only for removal. New registrations use the
     /// token APNs delivers in the current launch.
@@ -135,8 +136,9 @@ import UserNotifications
             removalPending = true
             return
         }
-        guard let token = pushToken ?? defaults?.string(forKey: "pushToken"),
-              let request = NetworkHelper.createJSONPostRequest(dst: (registrationOrigin ?? NetworkHelper.apiURL).appendingPathComponent("unregister").absoluteString, dictionary: ["token": token]) else { return }
+        guard let token = pushToken ?? defaults?.string(forKey: "pushToken") else { return }
+        let removal = RegistrationRules.Removal(token: token, api: NetworkHelper.apiURL, registered: registrationOrigin,
+                                                enabled: enabled, authorized: notificationPermission)
         unregistering = true
         Task {
             defer {
@@ -147,15 +149,16 @@ import UserNotifications
                 }
             }
             do {
-                let (data, response) = try await URLSession.meteocool.data(for: request)
-                // A "not registered" answer counts as a successful removal.
-                let body = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
-                let absent = (response as? HTTPURLResponse)?.statusCode == 200 && body?["message"] as? String == "not registered"
-                syncFailed = NetworkHelper.checkResponse(data: data, response: response, error: nil) == nil && !absent
+                let (data, response) = try await URLSession.meteocool.data(for: removal.request)
+                let absent = removal.acceptsAbsent(status: (response as? HTTPURLResponse)?.statusCode ?? 0, data: data)
+                syncFailed = !absent && NetworkHelper.checkResponse(data: data, response: response, error: nil) == nil
                 // Leave the origin to a queued removal: a registration that
                 // finished meanwhile set it again, possibly to an API the app
                 // has since switched away from.
-                if !syncFailed && !removalPending { defaults?.removeObject(forKey: "registrationOrigin") }
+                if !syncFailed && !removal.keepsWidgets {
+                    defaults?.set(UUID().uuidString, forKey: "widgetPushGeneration")
+                    if !removalPending { defaults?.removeObject(forKey: "registrationOrigin") }
+                }
             } catch {
                 syncFailed = true
             }

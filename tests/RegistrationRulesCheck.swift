@@ -15,6 +15,31 @@ import Foundation
 enum RegistrationRulesCheck {
     static func main() {
         let api = URL(string: "https://app.meteocool.com/")!
+        let previousAPI = URL(string: "https://api-next.meteocool.com/")!
+        for permission in [nil, true, false] as [Bool?] {
+            for origin in [nil, api, previousAPI] as [URL?] {
+                for enabled in [true, false] {
+                    let removal = RegistrationRules.Removal(token: "aa", api: api, registered: origin,
+                                                            enabled: enabled, authorized: permission)
+                    let request = removal.request
+                    check(request.url?.host == (origin ?? api).host, "remove from the registered deployment")
+                    let body = try? JSONDecoder().decode([String: String].self, from: request.httpBody ?? Data())
+                    check(body == ["token": "aa"], "removal addresses only the APNs device token")
+                    if permission != false && enabled && origin != previousAPI {
+                        check(request.httpMethod == "DELETE" && request.url?.path == "/v3/mobile/location",
+                              "losing location, including at startup, must preserve fixed widgets")
+                        check(removal.keepsWidgets && removal.acceptsAbsent(status: 404, data: Data()),
+                              "a missing phone location must preserve the widget receipt")
+                    } else {
+                        check(request.httpMethod == "POST" && request.url?.path == "/unregister" && !removal.keepsWidgets,
+                              "deployment switch or disabled alerts must remove the whole registration")
+                        check(!removal.acceptsAbsent(status: 404, data: Data()), "an unknown legacy route is not success")
+                        check(removal.acceptsAbsent(status: 200, data: Data(#"{"message":"not registered"}"#.utf8)),
+                              "legacy already removed response")
+                    }
+                }
+            }
+        }
         let settings: [String: Any] = ["token": "aa", "ahead": 15, "intensity": 20, "pausedUntil": NSNull(), "lang": "de"]
         let stored = RegistrationRules.fingerprint(settings, origin: api)
         let now = Date()

@@ -4,6 +4,29 @@ import Foundation
 /// When the app posts its push registration (`post_location`) and the Live
 /// Activity tokens, rather than doing it on every wake.
 enum RegistrationRules {
+    struct Removal {
+        let keepsWidgets: Bool
+        let request: URLRequest
+
+        init(token: String, api: URL, registered: URL?, enabled: Bool, authorized: Bool?) {
+            let origin = registered ?? api
+            // Core Location can report denial before the first notification permission read.
+            keepsWidgets = enabled && authorized != false && origin == api
+            var request = URLRequest(url: origin.appendingPathComponent(keepsWidgets ? "v3/mobile/location" : "unregister"))
+            request.httpMethod = keepsWidgets ? "DELETE" : "POST"
+            request.timeoutInterval = 20
+            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            request.httpBody = try? JSONEncoder().encode(["token": token])
+            self.request = request
+        }
+
+        func acceptsAbsent(status: Int, data: Data) -> Bool {
+            if keepsWidgets { return status == 404 }
+            let body = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
+            return status == 200 && body?["message"] as? String == "not registered"
+        }
+    }
+
     /// How long a background launch or wake leaves a registration alone: one
     /// made with the same token, API and settings this recently is what the
     /// backend still holds, so it is not posted again, nor the GPS woken for

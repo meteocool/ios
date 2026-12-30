@@ -37,8 +37,8 @@ xcrun --sdk iphonesimulator swiftc -parse-as-library -swift-version 6 -sdk "$sdk
     meteocool/NativeMap/{RadarFrames,RadarWindow,RadarCoverage,RadarPixels,ColumnValues,PreviewTileRules,PlaybackRules,RadarTileStore,RadarCompositor,NativeMapEndpoints}.swift \
     meteocool/NativeMap/Point/SectionRules.swift Shared/*.swift meteocool/AR/Colormaps.swift \
     meteocool/lib/Environment.swift meteocool/lib/NetworkHelper.swift \
-    RainActivity/RainChart.swift RainActivity/Widgets/{RadarMapWidget,RadarMapLayout,RadarMapImage,NativeWidgetMap,RainPlacesWidget,RainClockWidget,RainEntry,WidgetParts,WidgetStore,WidgetPlace,WidgetOptions,WidgetIntents,PreviewCard,RainForecast+Widgets}.swift \
-    tests/WidgetReviewCheck.swift tests/NativeWidgetMapCheck.swift tests/RadarMapLayoutCheck.swift \
+    RainActivity/RainChart.swift RainActivity/Widgets/{RadarMapWidget,RadarMapLayout,RadarMapImage,NativeWidgetMap,RainPlacesWidget,RainClockWidget,RainEntry,WidgetParts,WidgetStore,WidgetPushSync,WidgetPushAdapter,WidgetPlace,WidgetOptions,WidgetIntents,PreviewCard,RainForecast+Widgets}.swift \
+    tests/WidgetPushCheck.swift tests/WidgetReviewCheck.swift tests/NativeWidgetMapCheck.swift tests/RadarMapLayoutCheck.swift \
     -o "$app/RadarWidgetCheck"
 cat > "$app/Info.plist" <<'PLIST'
 <?xml version="1.0" encoding="UTF-8"?>

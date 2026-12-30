@@ -1,16 +1,29 @@
 import SwiftUI
 import WidgetKit
 
-/// The widget extension: the rain and the storm Live Activity, and the home
-/// and lock screen widgets (`Widgets/`).
 @main
-struct RainActivityBundle: WidgetBundle {
+enum RainActivityBundle {
+    @MainActor static func main() {
+        if #available(iOS 26, *) {
+            RainWidgets<Pushed<RainForecastWidget>, Pushed<RainClockWidget>, Pushed<RainPlacesWidget>>.main()
+        } else {
+            RainWidgets<RainForecastWidget, RainClockWidget, RainPlacesWidget>.main()
+        }
+    }
+}
+
+@available(iOS 26, *)
+private struct Pushed<Base: Widget>: Widget {
+    var body: some WidgetConfiguration { Base().body.pushHandler(WidgetPushSync.self) }
+}
+
+private struct RainWidgets<Forecast: Widget, Clock: Widget, Places: Widget>: WidgetBundle {
     var body: some Widget {
         RainActivityWidget()
         StormActivityWidget()
-        RainForecastWidget()
+        Forecast()
         RadarMapWidget()
-        RainClockWidget()
-        RainPlacesWidget()
+        Clock()
+        Places()
     }
 }

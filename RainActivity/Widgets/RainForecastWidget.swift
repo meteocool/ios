@@ -36,7 +36,8 @@ struct RainForecastProvider: AppIntentTimelineProvider {
     }
 
     func timeline(for configuration: RainForecastConfiguration, in context: Context) async -> Timeline<RainForecastEntry> {
-        Timeline(entries: await load(configuration, in: context), policy: RainTimeline.policy())
+        if #available(iOS 26, *), !context.isPreview { WidgetPushSync.refresh() }
+        return Timeline(entries: await load(configuration, in: context), policy: RainTimeline.policy())
     }
 
     private func load(_ configuration: RainForecastConfiguration, in context: Context) async -> [RainForecastEntry] {

@@ -2,6 +2,7 @@ import CoreLocation
 import ImageIO
 import UIKit
 import UniformTypeIdentifiers
+import UserNotifications
 
 /// Where the widgets get their data: the forecast and the radar map at a
 /// place, from the API of the deployment the app is set to, each kept in the
@@ -57,20 +58,31 @@ enum WidgetStore {
 
     // MARK: - Forecast
 
+    static func forecastToken(for environment: MeteocoolEnvironment) async -> String? {
+        guard let defaults, defaults.bool(forKey: "pushNotification") else { return nil }
+        let status = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
+        guard status == .authorized || status == .provisional,
+              defaults.bool(forKey: "pushNotification"), environment == MeteocoolEnvironment.stored(in: defaults),
+              let token = defaults.string(forKey: "pushToken"), (64...192).contains(token.count),
+              token.count.isMultiple(of: 2), token.allSatisfy(\.isHexDigit) else { return nil }
+        return token
+    }
+
     /// The forecast at `location`, with `threshold` as the rain that counts,
     /// and the backend's headlines for it. Kept per threshold, language and
     /// details switch, since the headlines depend on them.
     static func forecast(at location: CLLocation, threshold: Double,
-                         environment: MeteocoolEnvironment,
+                         environment: MeteocoolEnvironment, token: String? = nil,
                          cacheDirectory: URL? = directory, session: URLSession = .meteocool) async -> RainForecast? {
         let wording = Wording.current(threshold: threshold)
-        let file = cacheDirectory?.appendingPathComponent(String(format: "forecast-\(environment.rawValue)-%.3f,%.3f", location.coordinate.latitude,
+        let prefix = token == nil ? "forecast" : "forecast-mobile"
+        let file = cacheDirectory?.appendingPathComponent(String(format: "\(prefix)-\(environment.rawValue)-%.3f,%.3f", location.coordinate.latitude,
                                                             location.coordinate.longitude) + "\(wording.key).json")
         var result = cached(file, expiry: forecastExpiry).flatMap { data, saved in
             (try? JSONDecoder().decode(RainForecast.self, from: data)).map { ($0, saved) }
         }
         if !(result.map { reusable($0.1) } ?? false),
-           let fetched = await fetchForecast(at: location, wording: wording, origin: environment.apiBaseURL, session: session) {
+           let fetched = await fetchForecast(at: location, wording: wording, origin: environment.apiBaseURL, token: token, session: session) {
             result = (fetched, Date())
             if let file, let data = try? JSONEncoder().encode(fetched) { save(data, to: file) }
         }
@@ -79,19 +91,30 @@ enum WidgetStore {
         return forecast
     }
 
-    private static func fetchForecast(at location: CLLocation, wording: Wording, origin: URL, session: URLSession) async -> RainForecast? {
-        var components = URLComponents(url: origin.appendingPathComponent("v3/radar/timeseries"), resolvingAgainstBaseURL: false)
+    private final class NoRedirect: NSObject, URLSessionTaskDelegate {
+        func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
+                        newRequest request: URLRequest) async -> URLRequest? { nil }
+    }
+
+    private static func fetchForecast(at location: CLLocation, wording: Wording, origin: URL, token: String?,
+                                      session: URLSession) async -> RainForecast? {
+        let path = token == nil ? "v3/radar/timeseries" : "v3/mobile/forecast"
+        var components = URLComponents(url: origin.appendingPathComponent(path), resolvingAgainstBaseURL: false)
         components?.queryItems = [
             URLQueryItem(name: "lat", value: String(format: "%.4f", location.coordinate.latitude)),
             URLQueryItem(name: "lon", value: String(format: "%.4f", location.coordinate.longitude)),
-            // The chart alone, without the map's tiles.
-            URLQueryItem(name: "tiles", value: "false"),
+            token == nil ? URLQueryItem(name: "tiles", value: "false") : URLQueryItem(name: "app", value: "meteocool"),
         ] + wording.queryItems
         guard let url = components?.url else { return nil }
         var request = URLRequest(url: url)
         request.timeoutInterval = 12
-        guard let (data, response) = try? await session.data(for: request),
-              (response as? HTTPURLResponse)?.statusCode == 200 else { return nil }
+        request.setValue(token, forHTTPHeaderField: "X-Push-Token")
+        guard let (data, response) = try? await session.data(for: request, delegate: token == nil ? nil : NoRedirect()),
+              let status = (response as? HTTPURLResponse)?.statusCode else { return nil }
+        if token != nil && [401, 404, 405, 429].contains(status) {
+            return await fetchForecast(at: location, wording: wording, origin: origin, token: nil, session: session)
+        }
+        guard status == 200 else { return nil }
         return RainForecast.fromTimeseries(data, threshold: wording.threshold)
     }
 

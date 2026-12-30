@@ -87,6 +87,13 @@ struct RainPlacesConfiguration: WidgetConfigurationIntent {
     @Parameter(title: "Places", size: [.systemMedium: 3, .systemLarge: 6])
     var places: [WidgetPlace]?
 
+    static func limit(for family: WidgetFamily) -> Int { family == .systemLarge ? 6 : 3 }
+
+    func selected(for family: WidgetFamily) -> [WidgetPlace] {
+        guard let places, !places.isEmpty else { return [.current] }
+        return Array(places.prefix(Self.limit(for: family)))
+    }
+
     @Parameter(title: "Time Range", default: .nextHour)
     var range: ForecastRange
 

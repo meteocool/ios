@@ -29,7 +29,7 @@ struct RainPlacesEntry: TimelineEntry {
 
 struct RainPlacesProvider: AppIntentTimelineProvider {
     func placeholder(in context: Context) -> RainPlacesEntry {
-        RainPlacesEntry(entry: RainTimeline.sample(places: context.family == .systemLarge ? 6 : 3), range: .nextHour)
+        RainPlacesEntry(entry: RainTimeline.sample(places: RainPlacesConfiguration.limit(for: context.family)), range: .nextHour)
     }
 
     func snapshot(for configuration: RainPlacesConfiguration, in context: Context) async -> RainPlacesEntry {
@@ -38,13 +38,12 @@ struct RainPlacesProvider: AppIntentTimelineProvider {
     }
 
     func timeline(for configuration: RainPlacesConfiguration, in context: Context) async -> Timeline<RainPlacesEntry> {
-        Timeline(entries: await load(configuration, in: context), policy: RainTimeline.policy())
+        if #available(iOS 26, *), !context.isPreview { WidgetPushSync.refresh() }
+        return Timeline(entries: await load(configuration, in: context), policy: RainTimeline.policy())
     }
 
     private func load(_ configuration: RainPlacesConfiguration, in context: Context) async -> [RainPlacesEntry] {
-        let limit = context.family == .systemLarge ? 6 : 3
-        let chosen = configuration.places?.isEmpty == false ? configuration.places! : [.current]
-        let places = await RainTimeline.load(Array(chosen.prefix(limit)), threshold: configuration.intensity.threshold)
+        let places = await RainTimeline.load(configuration.selected(for: context.family), threshold: configuration.intensity.threshold)
         return RainTimeline.entries(places: places, map: nil)
             .map { RainPlacesEntry(entry: $0, range: configuration.range) }
     }
@@ -76,7 +75,7 @@ struct RainPlacesView: View {
                 }
                 .frame(maxHeight: .infinity)
             }
-            if family == .systemLarge && places.count < 6 { Spacer(minLength: 0) }
+            if family == .systemLarge && places.count < RainPlacesConfiguration.limit(for: family) { Spacer(minLength: 0) }
         }
         .rainBackground()
     }

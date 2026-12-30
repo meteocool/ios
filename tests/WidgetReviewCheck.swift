@@ -7,7 +7,13 @@ import WidgetKit
 enum WidgetReviewCheck {
     @MainActor static func check(map: UIImage, directory: URL) async -> [String] {
         guard #available(iOS 27, *) else { return ["Widget review check requires iOS 27"] }
-        var failures: [String] = []
+        var failures = await WidgetPushCheck.check(origin: MeteocoolEnvironment.staging.apiBaseURL)
+        let fixed = WidgetPlace(name: "Fixed", region: nil, latitude: 48, longitude: 11)
+        let choices: [(WidgetPlace, Double)] = [(.current, 20), (fixed, 26)]
+        let denied = WidgetPushAdapter.points(for: choices, authorized: false, current: CLLocation(latitude: 45, longitude: 10))
+        if denied != [WidgetPushPoint(lat: 48, lon: 11, threshold: 26)] {
+            failures.append("Denied widget location must preserve only chosen fixed points")
+        }
         let fresh = Date(), old = fresh.addingTimeInterval(-900)
         let location = CLLocation(latitude: 48, longitude: 11)
         var snapshot = MapSnapshot(image: map, darkImage: map, rendered: fresh,
@@ -98,6 +104,16 @@ enum WidgetReviewCheck {
             failures.append("A dark view falling back to the light image must also use its frame time")
         }
 #if !BETTERRAIN
+        let selection = RainPlacesConfiguration()
+        if selection.selected(for: .systemMedium).first?.isCurrent != true {
+            failures.append("Unconfigured places must default to the current location")
+        }
+        selection.places = (0..<7).map { WidgetPlace(name: "City \($0)", region: nil, latitude: 48, longitude: Double($0)) }
+        for (family, count) in [(WidgetFamily.systemMedium, 3), (.systemLarge, 6)] {
+            if selection.selected(for: family).map(\.id) != selection.places!.prefix(count).map(\.id) {
+                failures.append("Places must sync only the rows visible on each size")
+            }
+        }
         let selected = MeteocoolEnvironment.stored(in: WidgetStore.defaults)
         let previous: MeteocoolEnvironment = selected == .staging ? .app : .staging
         let switched = RainTimeline.entries(places: places, map: snapshot, environment: previous)
@@ -127,6 +143,20 @@ enum WidgetReviewCheck {
         if urls.map(\.host) != [MeteocoolEnvironment.staging.apiBaseURL.host, MeteocoolEnvironment.app.apiBaseURL.host] {
             failures.append("Forecast requests must use the environment captured by the loader")
         }
+        let paris = CLLocation(latitude: 48.8566, longitude: 2.3522)
+        for (token, expected) in [(nil, 0), (String(repeating: "a", count: 64), 38)] as [(String?, Double)] {
+            let forecast = await WidgetStore.forecast(at: paris, threshold: 20, environment: .app,
+                                                       token: token, cacheDirectory: cache, session: session)
+            if forecast?.value(at: 0) != expected {
+                failures.append("Paris must use regional radar with an enabled token, independent of the public cache")
+            }
+        }
+        let fallbackResponse = await WidgetStore.forecast(at: paris, threshold: 20, environment: .app,
+            token: String(repeating: "b", count: 64), cacheDirectory: nil, session: session)
+        if fallbackResponse?.value(at: 0) != 0 ||
+            ReviewForecastProtocol.state.urls.suffix(2).map(\.path) != ["/v3/mobile/forecast", "/v3/radar/timeseries"] {
+            failures.append("Rejected tokens must fall back to the public timeseries without the header")
+        }
 #endif
         return failures
     }
@@ -142,7 +172,7 @@ private final class ReviewForecastProtocol: URLProtocol, @unchecked Sendable {
     }
     static let state = State()
     override class func canInit(with request: URLRequest) -> Bool {
-        request.url?.path == "/v3/radar/timeseries" || request.url?.host == "preview.invalid"
+        true
     }
     override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
     override func startLoading() {
@@ -155,13 +185,21 @@ private final class ReviewForecastProtocol: URLProtocol, @unchecked Sendable {
             return
         }
         let count = Self.state.add(request.url!)
-        let value = count == 1 ? 30 : 0
+        let mobile = request.url?.path == "/v3/mobile/forecast"
+        let token = request.value(forHTTPHeaderField: "X-Push-Token")
+        let query = URLComponents(url: request.url!, resolvingAgainstBaseURL: false)?.queryItems ?? []
+        let regional = mobile && token == String(repeating: "a", count: 64)
+            && query.contains(URLQueryItem(name: "app", value: "meteocool"))
+            && query.contains(URLQueryItem(name: "lat", value: "48.8566"))
+            && query.contains(URLQueryItem(name: "lon", value: "2.3522"))
+        let status = regional || (!mobile && token == nil) ? 200 : 401
+        let value = regional ? 38 : (count == 1 ? 30 : 0)
         let now = Int(Date().timeIntervalSince1970) / 300 * 300
         let data = Data("""
         {"frames":{"\(now-300)":{"source":"observation","dbz":\(value)},
          "\(now)":{"source":"nowcast_phys","dbz":0},"\(now+300)":{"source":"nowcast_phys","dbz":0}}}
         """.utf8)
-        client?.urlProtocol(self, didReceive: HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!, cacheStoragePolicy: .notAllowed)
+        client?.urlProtocol(self, didReceive: HTTPURLResponse(url: request.url!, statusCode: status, httpVersion: nil, headerFields: nil)!, cacheStoragePolicy: .notAllowed)
         client?.urlProtocol(self, didLoad: data)
         client?.urlProtocolDidFinishLoading(self)
     }
