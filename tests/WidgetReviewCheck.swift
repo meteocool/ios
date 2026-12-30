@@ -19,7 +19,21 @@ enum WidgetReviewCheck {
         }
 #if !BETTERRAIN
         let places = [PlaceRain(id: "center", name: "Map Center", isCurrent: false, location: location,
-                               forecast: RainForecast.sample(), fetched: fresh)]
+                               forecast: RainForecast.sample())]
+        var longRain = RainForecast.sample()
+        longRain.dbz = Array(repeating: 30, count: longRain.observed + 25)
+        let longPlace = PlaceRain(id: "rain", name: "Rain", isCurrent: false, location: location, forecast: longRain)
+        let full = RainTimeline.entries(places: [longPlace], map: nil, now: longRain.now)
+        if full.dropLast().last?.main?.forecast?.now != longRain.now.addingTimeInterval(7200) || full.last?.main?.forecast != nil {
+            failures.append("A 125-minute forecast must advance through minute 120 and expire at minute 125")
+        }
+        let forecast = places[0].forecast!
+        let timeline = RainTimeline.entries(places: places, map: snapshot, now: forecast.now)
+        let late = forecast.now.addingTimeInterval(45 * 60)
+        let advanced = timeline.first { $0.date == late }
+        if advanced?.main?.forecast?.now != late || advanced?.main?.radar != forecast.date(at: forecast.nowIndex) {
+            failures.append("The forecast must still advance after 30 minutes without a reload")
+        }
 #endif
         @MainActor func content(_ picture: MapSnapshot?) -> some View {
 #if BETTERRAIN
@@ -41,6 +55,10 @@ enum WidgetReviewCheck {
             try? pixels.write(to: directory.appendingPathComponent("review-\(name).png"))
             return pixels
         }
+        let mapOnly = RainTimeline.entries(places: [places[0].withoutForecast()], map: snapshot, now: fresh)
+        if mapOnly.map(\.date) != dates || mapOnly.first?.map(for: .light) == nil || mapOnly.last?.map(for: .light) != nil {
+            failures.append("Map-only widgets must show and expire the map without requesting forecast steps")
+        }
         let freshOnly = MapSnapshot(image: map, rendered: fresh, card: snapshot.card, location: snapshot.location)
         let oldOnly = MapSnapshot(image: map, rendered: old, card: snapshot.card, location: snapshot.location)
         for scheme in [ColorScheme.light, .dark] {
@@ -50,10 +68,29 @@ enum WidgetReviewCheck {
                 failures.append("The \(scheme) map must show its own frame time")
             }
         }
+        func smallMap(_ picture: MapSnapshot?, at place: PlaceRain) -> Data? {
+            let entry = RainEntry(date: fresh, places: [place], map: picture)
+            return ImageRenderer(content: RadarMapContent(entry: entry, overlay: .headline, family: .systemSmall)
+                .frame(width: 160, height: 160)).uiImage?.pngData()
+        }
+        if smallMap(freshOnly, at: places[0]) == smallMap(oldOnly, at: places[0]) {
+            failures.append("Small radar with a headline must show the map age")
+        }
+        var earlier = forecast
+        earlier.observed -= 3
+        let older = PlaceRain(id: "center", name: "Map Center", isCurrent: false, location: location,
+                              forecast: earlier).advanced(to: forecast.now)
+        if smallMap(nil, at: older) == smallMap(nil, at: places[0]) {
+            failures.append("When only the forecast remains, the radar widget must show its observation age")
+        }
         var expired = snapshot
         expired.darkRendered = fresh.addingTimeInterval(-7200)
         if render(expired, .dark, "expired") != render(nil, .dark, "empty") {
             failures.append("Expired radar must render the no-data view, even with a fresh light map")
+        }
+        let mixed = RainEntry(date: fresh, places: places, map: expired)
+        if mixed.map(for: .dark) != nil || mixed.map(for: .light) == nil {
+            failures.append("The embedded forecast map must expire each appearance independently")
         }
         var fallback = snapshot
         fallback.darkImage = nil
@@ -74,9 +111,16 @@ enum WidgetReviewCheck {
         configuration.protocolClasses = [ReviewForecastProtocol.self]
         let session = URLSession(configuration: configuration)
         defer { session.invalidateAndCancel() }
+        for source in ["stale-error", "stale-busy", "default-error", "shared-hit"] {
+            let image = await WidgetStore.fetchMap(snapshot.card, style: .stored(dark: false),
+                origin: URL(string: "https://preview.invalid/\(source)")!, session: session)
+            if (image != nil) != (source == "shared-hit") {
+                failures.append("Unexpected preview acceptance for \(source)")
+            }
+        }
         let next = await WidgetStore.forecast(at: location, threshold: 20, environment: .staging, cacheDirectory: cache, session: session)
         let app = await WidgetStore.forecast(at: location, threshold: 20, environment: .app, cacheDirectory: cache, session: session)
-        if next?.forecast.value(at: 0) != 30 || app?.forecast.value(at: 0) != 0 || ReviewForecastProtocol.state.urls.count != 2 {
+        if next?.value(at: 0) != 30 || app?.value(at: 0) != 0 || ReviewForecastProtocol.state.urls.count != 2 {
             failures.append("Same-place next and app forecasts must have independent file-cache entries")
         }
         let urls = ReviewForecastProtocol.state.urls
@@ -97,9 +141,19 @@ private final class ReviewForecastProtocol: URLProtocol, @unchecked Sendable {
         func add(_ url: URL) -> Int { lock.withLock { requested.append(url); return requested.count } }
     }
     static let state = State()
-    override class func canInit(with request: URLRequest) -> Bool { request.url?.path == "/v3/radar/timeseries" }
+    override class func canInit(with request: URLRequest) -> Bool {
+        request.url?.path == "/v3/radar/timeseries" || request.url?.host == "preview.invalid"
+    }
     override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
     override func startLoading() {
+        if let url = request.url, url.host == "preview.invalid" {
+            let response = HTTPURLResponse(url: url, statusCode: 200, httpVersion: nil,
+                                           headerFields: ["X-Preview": url.pathComponents[1]])!
+            client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
+            client?.urlProtocol(self, didLoad: Data([1]))
+            client?.urlProtocolDidFinishLoading(self)
+            return
+        }
         let count = Self.state.add(request.url!)
         let value = count == 1 ? 30 : 0
         let now = Int(Date().timeIntervalSince1970) / 300 * 300

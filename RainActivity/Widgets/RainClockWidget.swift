@@ -43,9 +43,7 @@ struct RainClockProvider: AppIntentTimelineProvider {
 
     private func load(_ configuration: RainClockConfiguration) async -> [RainClockEntry] {
         let places = await RainTimeline.load([configuration.place ?? .current], threshold: configuration.intensity.threshold)
-        // A minute apart, so the minutes in the middle are right; the dial
-        // itself turns every five.
-        return RainTimeline.entries(places: places, map: nil, spacing: 60, count: 31)
+        return RainTimeline.entries(places: places, map: nil)
             .map { RainClockEntry(entry: $0, span: configuration.span) }
     }
 }
@@ -104,18 +102,20 @@ struct RainClockView: View {
         default:
             ZStack {
                 RainDial(forecast: forecast, steps: entry.span.steps, now: entry.date, lineWidth: 13, gap: 1.2)
-                DialCentre(forecast: forecast, now: entry.date, location: place.location, compact: false)
-                    .padding(22)
+                VStack(spacing: 2) {
+                    DialCentre(forecast: forecast, now: entry.date, location: place.location, compact: false)
+                    if let radar = place.radar { ObservationAge(date: radar).foregroundStyle(.secondary) }
+                }
+                .padding(22)
             }
             .overlay(alignment: .topLeading) {
                 Image(systemName: place.isCurrent ? "location.fill" : "mappin")
                     .font(.system(size: 9, weight: .bold))
                     .foregroundStyle(.secondary)
                     .offset(x: -4, y: -4)
-                    .accessibilityHidden(true)
+                    .accessibilityLabel(Text(place.name))
             }
             .accessibilityElement(children: .combine)
-            .accessibilityLabel(Text(place.name))
         }
     }
 }
@@ -198,15 +198,21 @@ private struct DialCentre: View {
             switch forecast.phase {
             case .approaching(let arrival, _):
                 if !compact { symbol(status) }
-                minutes(until: arrival)
-                Text(compact ? "widget_min" : "widget_until_rain")
-                    .font(.system(size: compact ? 9 : 11, weight: .semibold))
-                    .foregroundStyle(.secondary)
+                Group {
+                    if arrival <= now || arrival.timeIntervalSince(now) > 3600 {
+                        Text(arrival, style: .time)
+                    } else {
+                        Text(.currentDate, format: .reference(to: arrival, allowedFields: [.minute]))
+                    }
+                }
+                .font(.system(compact ? .caption2 : .headline, design: .rounded, weight: .bold).monospacedDigit())
+                .lineLimit(2)
+                .minimumScaleFactor(0.7)
             case .raining(let end):
                 symbol(status)
                 if let end {
                     if compact {
-                        minutes(until: end)
+                        Text(end, style: .time).font(.caption2.weight(.bold)).minimumScaleFactor(0.7)
                     } else {
                         Text(String(localized: "widget_ends \(end.formatted(date: .omitted, time: .shortened))"))
                             .font(.system(size: 13, weight: .semibold).monospacedDigit())
@@ -235,14 +241,6 @@ private struct DialCentre: View {
             .symbolRenderingMode(.palette)
             .foregroundStyle(.primary, status.colour)
             .widgetAccentable()
-    }
-
-    private func minutes(until date: Date) -> some View {
-        let minutes = max(Int((date.timeIntervalSince(now) / 60).rounded(.up)), 0)
-        return Text(minutes >= 100 ? String(format: "%d:%02d", minutes / 60, minutes % 60) : "\(minutes)")
-            .font(.system(size: compact ? 20 : 38, weight: .bold, design: .rounded).monospacedDigit())
-            .minimumScaleFactor(0.6)
-            .contentTransition(.numericText(countsDown: true))
     }
 }
 

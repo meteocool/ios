@@ -46,7 +46,8 @@ struct RadarMapProvider: AppIntentTimelineProvider {
         let environment = MeteocoolEnvironment.stored(in: WidgetStore.defaults)
         let additional = RadarMapLayout.locations(configuration.places ?? [], family: context.family)
         let places = await RainTimeline.load([configuration.place ?? .current] + additional,
-                                             threshold: configuration.intensity.threshold, environment: environment)
+                                             threshold: configuration.intensity.threshold, environment: environment,
+                                             forecastFirst: configuration.overlay != .none)
         // The medium and extra large widgets are about twice as wide as
         // they are tall, as is the service's wide card.
         let wide = context.family == .systemMedium || context.family == .systemExtraLarge
@@ -115,19 +116,22 @@ struct RadarMapContent: View {
 
     @ViewBuilder private var map: some View {
         let place = entry.main
-        let snapshot = entry.map.flatMap { map in
-            abs(entry.date.timeIntervalSince(map.rendered(for: colorScheme))) < Double(RadarTimeline.networkFreshness) ? map : nil
-        }
+        let snapshot = entry.map(for: colorScheme)
+        let forecastTime = overlay != .none && place?.problem == nil ? place?.radar : nil
         ZStack {
             RadarMapImage(snapshot: snapshot, isCurrent: place?.isCurrent ?? true)
             VStack(alignment: .leading, spacing: 0) {
-                HStack(alignment: .top) {
+                let header = family == .systemSmall
+                    ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
+                    : AnyLayout(HStackLayout(alignment: .top))
+                header {
                     if let place { MapChip { PlaceLabel(place: place) } }
-                    Spacer(minLength: 4)
-                    if let rendered = snapshot?.rendered(for: colorScheme), family != .systemSmall || overlay == .none {
-                        MapChip { Text(rendered, style: .time) }
+                    if family != .systemSmall { Spacer(minLength: 4) }
+                    if let time = snapshot?.rendered(for: colorScheme) ?? forecastTime {
+                        MapChip { ObservationAge(date: time) }
                     }
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
                 Spacer(minLength: 0)
                 if let problem = place?.problem, problem == .noLocation || snapshot == nil || overlay != .none {
                     MapPanel { ProblemView(problem: problem).fixedSize(horizontal: false, vertical: true) }

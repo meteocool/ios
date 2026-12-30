@@ -123,6 +123,17 @@ struct PlaceLabel: View {
         }
         .font(font)
     }
+
+    var withAge: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 4) {
+                self
+                if let radar = place.radar { ObservationAge(date: radar).foregroundStyle(.secondary) }
+            }
+            .fixedSize(horizontal: true, vertical: false)
+            self
+        }
+    }
 }
 
 /// What a widget shows instead of rain it cannot know.
@@ -146,23 +157,31 @@ struct ProblemView: View {
     }
 }
 
-/// The refresh button and the time of the forecast it would replace.
+struct ObservationAge: View {
+    let date: Date
+
+    var body: some View {
+        Text(.currentDate, format: .reference(to: date, allowedFields: [.hour, .minute], maxFieldCount: 1))
+            .font(.caption2.monospacedDigit())
+            .lineLimit(1)
+            .minimumScaleFactor(0.75)
+    }
+}
+
 struct RefreshButton: View {
-    let fetched: Date?
+    let radar: Date?
 
     var body: some View {
         Button(intent: RefreshRainIntent()) {
             HStack(spacing: 3) {
-                if let fetched {
-                    Text(fetched, style: .time)
-                }
+                if let radar { ObservationAge(date: radar) }
                 Image(systemName: "arrow.clockwise")
+                    .accessibilityLabel(Text("Refresh Rain"))
             }
             .font(.caption2.weight(.semibold).monospacedDigit())
             .foregroundStyle(.secondary)
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(Text("Refresh Rain"))
     }
 }
 

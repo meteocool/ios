@@ -94,11 +94,13 @@ struct RainForecastView: View {
     }
 
     @ViewBuilder private func content(place: PlaceRain, forecast: RainForecast) -> some View {
+        let snapshot = entry.entry.map(for: colorScheme)
         let chart = RainChart(forecast: forecast.window(past: steps.past, ahead: steps.ahead))
         switch family {
         case .systemSmall:
             VStack(alignment: .leading, spacing: 4) {
                 PlaceLabel(place: place).foregroundStyle(.secondary)
+                if let radar = place.radar { ObservationAge(date: radar).foregroundStyle(.secondary) }
                 title(forecast, lines: 3)
                 Spacer(minLength: 0)
                 chart.frame(height: 44)
@@ -106,18 +108,12 @@ struct RainForecastView: View {
         case .systemMedium:
             HStack(alignment: .top, spacing: 12) {
                 if entry.showMap {
-                    RadarMapImage(snapshot: entry.entry.map, isCurrent: place.isCurrent)
+                    RadarMapImage(snapshot: snapshot, isCurrent: place.isCurrent)
                         .aspectRatio(1, contentMode: .fit)
                         .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                 }
                 VStack(alignment: .leading, spacing: 4) {
-                    HStack {
-                        PlaceLabel(place: place).foregroundStyle(.secondary)
-                        Spacer(minLength: 4)
-                        if let time = entry.entry.map?.rendered(for: colorScheme) ?? place.fetched {
-                            Text(time, style: .time).font(.caption2.monospacedDigit()).foregroundStyle(.secondary)
-                        }
-                    }
+                    PlaceLabel(place: place).withAge.foregroundStyle(.secondary)
                     Headline(forecast: forecast, stale: false)
                     Spacer(minLength: 0)
                     chart.frame(height: 52)
@@ -126,7 +122,7 @@ struct RainForecastView: View {
         default:
             VStack(alignment: .leading, spacing: 10) {
                 if entry.showMap {
-                    RadarMapImage(snapshot: entry.entry.map, isCurrent: place.isCurrent)
+                    RadarMapImage(snapshot: snapshot, isCurrent: place.isCurrent)
                         .frame(maxWidth: .infinity)
                         .frame(height: Self.largeMapHeight)
                         .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
@@ -136,7 +132,7 @@ struct RainForecastView: View {
                 }
                 Headline(forecast: forecast, stale: false)
                 chart.frame(maxHeight: .infinity)
-                Facts(forecast: forecast, ahead: steps.ahead, fetched: place.fetched)
+                Facts(forecast: forecast, ahead: steps.ahead, radar: place.radar)
             }
         }
     }
@@ -154,7 +150,7 @@ struct RainForecastView: View {
 private struct Facts: View {
     let forecast: RainForecast
     let ahead: Int
-    let fetched: Date?
+    let radar: Date?
 
     var body: some View {
         let peak = forecast.window(past: 0, ahead: ahead).peak
@@ -164,7 +160,7 @@ private struct Facts: View {
             Spacer()
             fact("widget_rain_minutes", value: String(localized: "widget_minutes \(forecast.rainMinutes(ahead: ahead))"))
             Spacer()
-            RefreshButton(fetched: fetched)
+            RefreshButton(radar: radar)
         }
     }
 

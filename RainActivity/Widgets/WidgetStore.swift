@@ -62,7 +62,7 @@ enum WidgetStore {
     /// details switch, since the headlines depend on them.
     static func forecast(at location: CLLocation, threshold: Double,
                          environment: MeteocoolEnvironment,
-                         cacheDirectory: URL? = directory, session: URLSession = .meteocool) async -> (forecast: RainForecast, fetched: Date)? {
+                         cacheDirectory: URL? = directory, session: URLSession = .meteocool) async -> RainForecast? {
         let wording = Wording.current(threshold: threshold)
         let file = cacheDirectory?.appendingPathComponent(String(format: "forecast-\(environment.rawValue)-%.3f,%.3f", location.coordinate.latitude,
                                                             location.coordinate.longitude) + "\(wording.key).json")
@@ -74,9 +74,9 @@ enum WidgetStore {
             result = (fetched, Date())
             if let file, let data = try? JSONEncoder().encode(fetched) { save(data, to: file) }
         }
-        guard var forecast = result?.0, let fetched = result?.1 else { return nil }
+        guard var forecast = result?.0 else { return nil }
         forecast.threshold = threshold
-        return (forecast, fetched)
+        return forecast
     }
 
     private static func fetchForecast(at location: CLLocation, wording: Wording, origin: URL, session: URLSession) async -> RainForecast? {
@@ -190,7 +190,7 @@ enum WidgetStore {
         return (picture, image.saved, nil)
     }
 
-    private static func fetchMap(_ card: PreviewCard, style: MapStyle, origin: URL) async -> Data? {
+    static func fetchMap(_ card: PreviewCard, style: MapStyle, origin: URL, session: URLSession = .meteocool) async -> Data? {
         var components = URLComponents(url: origin.appendingPathComponent("v3/preview/og.png"), resolvingAgainstBaseURL: false)
         components?.queryItems = [
             URLQueryItem(name: "latLonZ", value: String(format: "%.5f,%.5f,%.1f", card.latitude, card.longitude, card.zoom)),
@@ -201,8 +201,10 @@ enum WidgetStore {
         var request = URLRequest(url: url)
         // A cold render takes up to 20 s; past that the last map will do.
         request.timeoutInterval = 20
-        guard let (data, response) = try? await URLSession.meteocool.data(for: request),
-              (response as? HTTPURLResponse)?.statusCode == 200 else { return nil }
+        guard let (data, response) = try? await session.data(for: request),
+              let response = response as? HTTPURLResponse, response.statusCode == 200 else { return nil }
+        let source = response.value(forHTTPHeaderField: "X-Preview") ?? ""
+        guard !source.hasPrefix("stale-"), !source.hasPrefix("default-") else { return nil }
         return data
     }
 

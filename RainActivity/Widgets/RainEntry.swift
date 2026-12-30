@@ -1,5 +1,6 @@
 import CoreLocation
 import MapKit
+import SwiftUI
 import UIKit
 import WidgetKit
 
@@ -10,9 +11,17 @@ struct PlaceRain: Identifiable {
     let name: String
     let isCurrent: Bool
     let location: CLLocation?
-    let forecast: RainForecast?
-    /// When the forecast was fetched.
-    let fetched: Date?
+    private(set) var forecast: RainForecast?
+    let radar: Date?
+
+    init(id: String, name: String, isCurrent: Bool, location: CLLocation?, forecast: RainForecast?) {
+        self.id = id
+        self.name = name
+        self.isCurrent = isCurrent
+        self.location = location
+        self.forecast = forecast
+        radar = forecast.flatMap { $0.observed > 0 ? $0.date(at: $0.nowIndex) : nil }
+    }
 
     var problem: WidgetProblem? {
         if location == nil { return .noLocation }
@@ -22,12 +31,13 @@ struct PlaceRain: Identifiable {
     }
 
     func advanced(to date: Date) -> PlaceRain {
-        PlaceRain(id: id, name: name, isCurrent: isCurrent, location: location,
-                  forecast: forecast?.shown(at: date), fetched: fetched)
+        var place = self
+        place.forecast = forecast?.shown(at: date)
+        return place
     }
 
     func withoutForecast() -> PlaceRain {
-        PlaceRain(id: id, name: name, isCurrent: isCurrent, location: location, forecast: nil, fetched: nil)
+        PlaceRain(id: id, name: name, isCurrent: isCurrent, location: location, forecast: nil)
     }
 
     /// The web map at this place, which a tap on the widget opens.
@@ -57,19 +67,16 @@ struct RainEntry: TimelineEntry {
     var relevance: TimelineEntryRelevance?
 
     var main: PlaceRain? { places.first }
+
+    func map(for scheme: ColorScheme) -> MapSnapshot? {
+        guard let map, abs(date.timeIntervalSince(map.rendered(for: scheme))) < Double(RadarTimeline.networkFreshness) else { return nil }
+        return map
+    }
 }
 
 /// Builds the entries all the widgets share.
 enum RainTimeline {
-    /// The next `count` moments a widget changes at: now, then every
-    /// `spacing` seconds on the clock (step edges for 300).
-    static func dates(from now: Date, spacing: TimeInterval, count: Int) -> [Date] {
-        let first = (floor(now.timeIntervalSince1970 / spacing) + 1) * spacing
-        return [now] + (0..<(count - 1)).map { Date(timeIntervalSince1970: first + Double($0) * spacing) }
-    }
-
     static func entries(places: [PlaceRain], map: MapSnapshot?, now: Date = Date(),
-                        spacing: TimeInterval = 300, count: Int = 7,
                         environment: MeteocoolEnvironment? = nil) -> [RainEntry] {
         let current = environment == nil || environment == MeteocoolEnvironment.stored(in: WidgetStore.defaults)
         let places = current ? places : places.map { $0.withoutForecast() }
@@ -77,15 +84,15 @@ enum RainTimeline {
         // Also when a dry one gets too old to say so, however late WidgetKit asks again.
         let ends = places.compactMap(\.forecast)
             .flatMap { [$0.end, min($0.end, $0.now.addingTimeInterval(RainForecast.dryExpiry))] }.filter { $0 > now }
-        let dates = dates(from: now, spacing: spacing, count: count).filter { $0 <= (ends.max() ?? now) }
-        return Set(dates + ends + (map?.expirations(after: now) ?? [])).sorted().map { date in
+        let first = (floor(now.timeIntervalSince1970 / 300) + 1) * 300
+        let end = min(ends.max() ?? now, now.addingTimeInterval(WidgetStore.forecastExpiry))
+        let steps = stride(from: first, through: end.timeIntervalSince1970, by: 300).map(Date.init(timeIntervalSince1970:))
+        return Set([now] + steps + ends + (map?.expirations(after: now) ?? [])).sorted().map { date in
             let advanced = places.map { $0.advanced(to: date) }
             return RainEntry(date: date, places: advanced, map: map, relevance: relevance(of: advanced.first?.forecast))
         }
     }
 
-    /// Asks for a new timeline in a quarter of an hour; WidgetKit grants
-    /// about that many a day to a widget the user looks at.
     static func policy(now: Date = Date()) -> TimelineReloadPolicy {
         .after(now.addingTimeInterval(15 * 60))
     }
@@ -106,11 +113,14 @@ enum RainTimeline {
 
     /// Each place's location, name and forecast.
     static func load(_ places: [WidgetPlace], threshold: Double,
-                     environment: MeteocoolEnvironment = MeteocoolEnvironment.stored(in: WidgetStore.defaults)) async -> [PlaceRain] {
+                     environment: MeteocoolEnvironment = MeteocoolEnvironment.stored(in: WidgetStore.defaults),
+                     forecastFirst: Bool = true) async -> [PlaceRain] {
         WidgetPlaceQuery.remember(places)
         let loaded = await withTaskGroup(of: (Int, PlaceRain).self) { group in
             for (index, place) in places.enumerated() {
-                group.addTask { (index, await load(place, threshold: threshold, environment: environment)) }
+                group.addTask {
+                    (index, await load(place, threshold: threshold, environment: environment, fetchForecast: index != 0 || forecastFirst))
+                }
             }
             var loaded: [(Int, PlaceRain)] = []
             for await result in group { loaded.append(result) }
@@ -120,16 +130,16 @@ enum RainTimeline {
             ? loaded : loaded.map { $0.withoutForecast() }
     }
 
-    private static func load(_ place: WidgetPlace, threshold: Double, environment: MeteocoolEnvironment) async -> PlaceRain {
+    private static func load(_ place: WidgetPlace, threshold: Double, environment: MeteocoolEnvironment,
+                             fetchForecast: Bool) async -> PlaceRain {
         let location = place.coordinate?.location ?? WidgetStore.currentLocation()
         guard let location else {
-            return PlaceRain(id: place.id, name: place.name, isCurrent: place.isCurrent, location: nil, forecast: nil, fetched: nil)
+            return PlaceRain(id: place.id, name: place.name, isCurrent: place.isCurrent, location: nil, forecast: nil)
         }
-        async let forecast = WidgetStore.forecast(at: location, threshold: threshold, environment: environment)
         async let name = place.isCurrent ? townName(at: location) : place.name
-        let result = await forecast
+        let result = fetchForecast ? await WidgetStore.forecast(at: location, threshold: threshold, environment: environment) : nil
         return PlaceRain(id: place.id, name: await name ?? place.name, isCurrent: place.isCurrent,
-                         location: location, forecast: result?.forecast, fetched: result?.fetched)
+                         location: location, forecast: result)
     }
 
     /// The town the user is in, looked up once per kilometre or so.
@@ -171,7 +181,7 @@ enum RainTimeline {
             var forecast = RainForecast.sample()
             if index % 2 == 1 { forecast.dbz = forecast.dbz.map { $0.map { max($0 - 18, 0) } } }
             return PlaceRain(id: "sample-\(index)", name: names[index % names.count], isCurrent: index == 0,
-                             location: CLLocation(latitude: 48.0, longitude: 11.85), forecast: forecast, fetched: Date())
+                             location: CLLocation(latitude: 48.0, longitude: 11.85), forecast: forecast)
         }
         let card = PreviewCard(latitude: 48.0, longitude: 11.85, zoom: 9, wide: false)
         let resource = WidgetStore.defaults?.bool(forKey: "nativeMap") == true ? "SampleNativeRadar" : "SampleRadar"

@@ -42,7 +42,7 @@ struct RadarMapLayoutCheck: App {
         var missing = sample.main!.forecast!
         missing.dbz[missing.nowIndex] = nil
         let missingPlace = PlaceRain(id: "missing", name: "Unknown", isCurrent: false, location: location,
-                                     forecast: missing, fetched: Date())
+                                     forecast: missing)
         precondition(missingPlace.problem == .noData, "Missing current readings must also mark the map forecast unavailable")
         let missingRenderer = ImageRenderer(content: PlaceRow(place: missingPlace, range: .nextHour)
             .frame(width: 330, height: 80).background(.white))
@@ -62,17 +62,17 @@ struct RadarMapLayoutCheck: App {
         """
         let partial = RainForecast.fromTimeseries(Data(partialJSON.utf8), threshold: 20)!
         let munich = PlaceRain(id: "munich", name: "Munich", isCurrent: true, location: location,
-                               forecast: partial, fetched: Date())
+                               forecast: partial)
         let partialTimeline = RainTimeline.entries(places: [munich], map: snapshot, now: partial.now)
         precondition(partialTimeline.first!.main!.problem == nil,
                      "A decoded forecast with an absent tail must still show upcoming rain")
-        precondition(partialTimeline.last!.date == Date(timeIntervalSince1970: TimeInterval(now + 900))
+        precondition(partialTimeline.contains { $0.date == partial.end && $0.main?.forecast == nil }
                      && partialTimeline.last!.main!.forecast == nil,
                      "The timeline must expire at the last available reading")
         let dry = RainForecast(start: now, interval: 300, dbz: Array(repeating: 0, count: 26), observed: 2, threshold: 20)
         let hour = dry.now.addingTimeInterval(3600)
         let dryTimeline = RainTimeline.entries(places: [PlaceRain(id: "dry", name: "Dry", isCurrent: false, location: location,
-                                                                  forecast: dry, fetched: Date())], map: nil, now: dry.now)
+                                                                  forecast: dry)], map: nil, now: dry.now)
         precondition(dryTimeline.contains { $0.date == hour && $0.main!.problem == .noData }
                      && dryTimeline.allSatisfy { ($0.main!.problem == nil) == ($0.date < hour) },
                      "A widget WidgetKit does not refresh must stop saying dry after an hour")
@@ -105,9 +105,9 @@ struct RadarMapLayoutCheck: App {
             failures.append("The Rain Clock must show the same unavailable state for missing current data and no forecast")
         }
         let unavailableCenter = PlaceRain(id: "center", name: "Map Center", isCurrent: false, location: location,
-                                          forecast: nil, fetched: nil)
+                                          forecast: nil)
         let validRow = PlaceRain(id: "row", name: "Alpha", isCurrent: false, location: location,
-                                 forecast: sample.main?.forecast, fetched: Date())
+                                 forecast: sample.main?.forecast)
         let timeline = RainTimeline.entries(places: [unavailableCenter, validRow], map: nil)
         if timeline.count < 2 || timeline.last?.places.last?.forecast != nil {
             failures.append("A row must advance and expire even when the map center has no forecast")
@@ -120,7 +120,7 @@ struct RadarMapLayoutCheck: App {
                     for dark in [false, true] {
                         let places = names.prefix(count + 1).enumerated().map { index, name in
                             PlaceRain(id: "place-\(index)", name: name, isCurrent: false, location: location,
-                                      forecast: index == 3 ? nil : sample.main?.forecast, fetched: Date())
+                                      forecast: index == 3 ? nil : sample.main?.forecast)
                         }
                         let entry = RainEntry(date: Date(), places: places, map: snapshot)
                         let view = RadarMapContent(entry: entry, overlay: .headline, family: family)

@@ -61,7 +61,7 @@ struct RainPlacesView: View {
                 HStack {
                     Text("widget_places_title").font(.headline)
                     Spacer()
-                    RefreshButton(fetched: places.compactMap(\.fetched).min())
+                    RefreshButton(radar: places.compactMap(\.radar).min())
                 }
                 .padding(.bottom, 8)
             }
@@ -97,7 +97,7 @@ struct PlaceRow: View {
                     .frame(width: 26)
                     .widgetAccentable()
                 VStack(alignment: .leading, spacing: 1) {
-                    PlaceLabel(place: place, font: .subheadline.weight(.semibold))
+                    PlaceLabel(place: place, font: .subheadline.weight(.semibold)).withAge
                     status.line
                         .font(.caption)
                         .foregroundStyle(.secondary)
