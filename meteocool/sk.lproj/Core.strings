@@ -1080,6 +1080,7 @@
 "stations.sheet.silent_since" = "Posledné meranie: {time}.";
 "stations.sheet.source" = "Údaje: Deutscher Wetterdienst (CC BY 4.0)";
 "stations.sheet.sourceEumetnet" = "Údaje: EUMETNET (CC BY 4.0)";
+"stations.sheet.sourceLanuk" = "Údaje: LANUK NRW (dl-de/zero-2-0)";
 "stations.toast.station_gone" = "Táto stanica v poslednom čase nič nehlásila.";
 "stations.toggle" = "Zobraziť meteostanice";
 "status.all_arriving" = "Všetko na tejto mape prichádza.";

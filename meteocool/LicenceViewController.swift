@@ -79,6 +79,8 @@ struct DataSource {
                    url: "https://eumetnet.github.io/openradardata-documentation/"),
         DataSource(name: "© EUMETNET", detailKey: "source_stations",
                    url: "https://creativecommons.org/licenses/by/4.0/"),
+        DataSource(name: "LANUK NRW", detailKey: "source_lanuk",
+                   url: "https://www.govdata.de/dl-de/zero-2-0"),
         DataSource(name: "© Blitzortung.org", detailKey: "source_blitzortung",
                    url: "https://www.blitzortung.org/en/contact.php"),
         DataSource(name: "EUMETSAT · KNMI", detailKey: "source_eumetsat",

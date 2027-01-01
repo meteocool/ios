@@ -186,6 +186,7 @@
 "source_noaa_mrms" = "Radar États-Unis et sud du Canada : composite, maximum de colonne, sommets d’écho, VIL et volumes 3D · domaine public ; données traitées par meteocool, ce ne sont donc pas les données originales de la NOAA";
 "source_environment_canada" = "Radar du sud du Canada, dans la mosaïque MRMS · Données radar canadiennes fournies gracieusement par Environment Canada";
 "source_stations" = "Stations météo hors d’Allemagne, par EUMETNET et ses services météorologiques membres · CC BY 4.0, modifié";
+"source_lanuk" = "Pluviomètres horaires de Rhénanie-du-Nord-Westphalie, données brutes · Datenlizenz Deutschland Zero 2.0";
 "source_blitzortung" = "Foudre · CC BY-SA 4.0, modifié";
 "source_eumetsat" = "Nuages satellite · Contient des données Meteosat d’EUMETSAT modifiées, traitées par le KNMI (MTG-CPP) · CC BY 4.0";
 "source_noaa_goes" = "Nuages satellite · États-Unis (GOES-19) · domaine public ; données traitées par meteocool, ce ne sont donc pas les données originales de la NOAA";

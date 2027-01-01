@@ -1080,6 +1080,7 @@
 "stations.sheet.silent_since" = "Viimeisin mittaus: {time}.";
 "stations.sheet.source" = "Tiedot: Deutscher Wetterdienst (CC BY 4.0)";
 "stations.sheet.sourceEumetnet" = "Tiedot: EUMETNET (CC BY 4.0)";
+"stations.sheet.sourceLanuk" = "Tiedot: LANUK NRW (dl-de/zero-2-0)";
 "stations.toast.station_gone" = "Tämä asema ei ole raportoinut viime aikoina.";
 "stations.toggle" = "Näytä sääasemat";
 "status.all_arriving" = "Kaikki tämän kartan tiedot saapuvat.";

@@ -1080,6 +1080,7 @@
 "stations.sheet.silent_since" = "Siste måling: {time}.";
 "stations.sheet.source" = "Data: Deutscher Wetterdienst (CC BY 4.0)";
 "stations.sheet.sourceEumetnet" = "Data: EUMETNET (CC BY 4.0)";
+"stations.sheet.sourceLanuk" = "Data: LANUK NRW (dl-de/zero-2-0)";
 "stations.toast.station_gone" = "Den stasjonen har ikke meldt noe i det siste.";
 "stations.toggle" = "Vis værstasjoner";
 "status.all_arriving" = "Alt på dette kartet kommer inn.";

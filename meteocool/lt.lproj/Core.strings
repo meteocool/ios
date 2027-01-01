@@ -1080,6 +1080,7 @@
 "stations.sheet.silent_since" = "Paskutinis matavimas: {time}.";
 "stations.sheet.source" = "Duomenys: Deutscher Wetterdienst (CC BY 4.0)";
 "stations.sheet.sourceEumetnet" = "Duomenys: EUMETNET (CC BY 4.0)";
+"stations.sheet.sourceLanuk" = "Duomenys: LANUK NRW (dl-de/zero-2-0)";
 "stations.toast.station_gone" = "Ši stotis pastaruoju metu duomenų neperdavė.";
 "stations.toggle" = "Rodyti meteorologijos stotis";
 "status.all_arriving" = "Visi šio žemėlapio duomenys gaunami.";

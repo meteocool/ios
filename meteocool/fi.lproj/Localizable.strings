@@ -186,6 +186,7 @@
 "source_noaa_mrms" = "Tutka Yhdysvallat ja Etelä-Kanada: yhdistelmä, pylväsmaksimi, kaikujen huiput, VIL ja 3D-tilavuudet · public domain; meteocoolin muokkaamia, joten ne eivät ole NOAA:n alkuperäisiä tietoja";
 "source_environment_canada" = "Tutka Etelä-Kanada, osana MRMS-mosaiikkia · Canadian radar data was provided courtesy of Environment Canada";
 "source_stations" = "Sääasemat Saksan ulkopuolella, EUMETNETiltä ja sen jäseninä olevilta ilmatieteen laitoksilta · CC BY 4.0, muokattu";
+"source_lanuk" = "Tunneittaiset sademittarit Nordrhein-Westfalenissa, raakadataa · Datenlizenz Deutschland Zero 2.0";
 "source_blitzortung" = "Salamat · CC BY-SA 4.0, muokattu";
 "source_eumetsat" = "Satelliittipilvet · Sisältää muokattua EUMETSATin Meteosat-dataa, käsitellyt KNMI (MTG-CPP) · CC BY 4.0";
 "source_noaa_goes" = "Satelliittipilvet · Yhdysvallat (GOES-19) · public domain; meteocoolin muokkaamia, joten ne eivät ole NOAA:n alkuperäisiä tietoja";

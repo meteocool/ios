@@ -1080,6 +1080,7 @@
 "stations.sheet.silent_since" = "Viimane mõõtmine: {time}.";
 "stations.sheet.source" = "Andmed: Deutscher Wetterdienst (CC BY 4.0)";
 "stations.sheet.sourceEumetnet" = "Andmed: EUMETNET (CC BY 4.0)";
+"stations.sheet.sourceLanuk" = "Andmed: LANUK NRW (dl-de/zero-2-0)";
 "stations.toast.station_gone" = "See jaam pole viimasel ajal andmeid saatnud.";
 "stations.toggle" = "Näita ilmajaamu";
 "status.all_arriving" = "Kõik sellel kaardil saabub.";

@@ -186,6 +186,7 @@
 "source_noaa_mrms" = "Radar USA i południowa Kanada: kompozyt, maksimum kolumny, wierzchołki echa, VIL i wolumeny 3D · domena publiczna; dane przetworzone przez meteocool, więc nie są to oryginalne dane NOAA";
 "source_environment_canada" = "Radar południowa Kanada, w ramach mozaiki MRMS · Kanadyjskie dane radarowe udostępniono dzięki uprzejmości Environment Canada";
 "source_stations" = "Stacje pogodowe poza Niemcami, z EUMETNET i jego członkowskich służb meteorologicznych · CC BY 4.0, zmodyfikowane";
+"source_lanuk" = "Godzinowe deszczomierze w Nadrenii Północnej-Westfalii, dane surowe · Datenlizenz Deutschland Zero 2.0";
 "source_blitzortung" = "Wyładowania · CC BY-SA 4.0, zmodyfikowane";
 "source_eumetsat" = "Chmury z satelity · Zawiera zmodyfikowane dane EUMETSAT Meteosat, przetworzone przez KNMI (MTG-CPP) · CC BY 4.0";
 "source_noaa_goes" = "Chmury z satelity · Stany Zjednoczone (GOES-19) · domena publiczna; dane przetworzone przez meteocool, więc nie są to oryginalne dane NOAA";

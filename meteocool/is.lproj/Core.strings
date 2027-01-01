@@ -1080,6 +1080,7 @@
 "stations.sheet.silent_since" = "Síðasta mæling: {time}.";
 "stations.sheet.source" = "Gögn: Deutscher Wetterdienst (CC BY 4.0)";
 "stations.sheet.sourceEumetnet" = "Gögn: EUMETNET (CC BY 4.0)";
+"stations.sheet.sourceLanuk" = "Gögn: LANUK NRW (dl-de/zero-2-0)";
 "stations.toast.station_gone" = "Þessi stöð hefur ekki sent mælingar nýlega.";
 "stations.toggle" = "Sýna veðurstöðvarnar";
 "status.all_arriving" = "Öll gögn á þessu korti berast.";

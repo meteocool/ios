@@ -188,6 +188,7 @@
 "source_noaa_mrms" = "Radar USA und südliches Kanada: Komposit, Säulenmaximum, Echotops, VIL und 3D-Volumen · gemeinfrei; von meteocool bearbeitet, also nicht die Originaldaten der NOAA";
 "source_environment_canada" = "Radar südliches Kanada, im MRMS-Mosaik · Canadian radar data was provided courtesy of Environment Canada";
 "source_stations" = "Wetterstationen außerhalb Deutschlands, von EUMETNET und seinen Mitgliedswetterdiensten · CC BY 4.0, bearbeitet";
+"source_lanuk" = "Stündliche Regenmesser in Nordrhein-Westfalen, ungeprüfte Rohdaten · Datenlizenz Deutschland Zero 2.0";
 "source_blitzortung" = "Blitze · CC BY-SA 4.0, bearbeitet";
 "source_eumetsat" = "Satellitenwolken · Enthält veränderte Meteosat-Daten von EUMETSAT, verarbeitet vom KNMI (MTG-CPP) · CC BY 4.0";
 "source_noaa_goes" = "Satellitenwolken · USA (GOES-19) · gemeinfrei; von meteocool bearbeitet, also nicht die Originaldaten der NOAA";

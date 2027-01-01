@@ -1080,6 +1080,7 @@
 "stations.sheet.silent_since" = "Utolsó mérés: {time}.";
 "stations.sheet.source" = "Adatok: Deutscher Wetterdienst (CC BY 4.0)";
 "stations.sheet.sourceEumetnet" = "Adatok: EUMETNET (CC BY 4.0)";
+"stations.sheet.sourceLanuk" = "Adatok: LANUK NRW (dl-de/zero-2-0)";
 "stations.toast.station_gone" = "Ez az állomás mostanában nem küldött adatot.";
 "stations.toggle" = "Időjárás-állomások mutatása";
 "status.all_arriving" = "Ezen a térképen minden adat rendben érkezik.";

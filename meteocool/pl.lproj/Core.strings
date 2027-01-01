@@ -1080,6 +1080,7 @@
 "stations.sheet.silent_since" = "Ostatni pomiar: {time}.";
 "stations.sheet.source" = "Dane: Deutscher Wetterdienst (CC BY 4.0)";
 "stations.sheet.sourceEumetnet" = "Dane: EUMETNET (CC BY 4.0)";
+"stations.sheet.sourceLanuk" = "Dane: LANUK NRW (dl-de/zero-2-0)";
 "stations.toast.station_gone" = "Ta stacja ostatnio nie przesłała danych.";
 "stations.toggle" = "Pokaż stacje pogodowe";
 "status.all_arriving" = "Wszystkie dane na tej mapie docierają.";

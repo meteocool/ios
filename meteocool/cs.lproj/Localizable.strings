@@ -186,6 +186,7 @@
 "source_noaa_mrms" = "Radar USA a jižní Kanada: kompozit, maximum sloupce, echotopy, VIL a 3D objemy · volné dílo; zpracoval meteocool, takže nejde o původní data NOAA";
 "source_environment_canada" = "Radar jižní Kanada, v rámci mozaiky MRMS · Kanadská radarová data laskavě poskytla Environment Canada";
 "source_stations" = "Meteostanice mimo Německo, od EUMETNET a jeho členských meteorologických služeb · CC BY 4.0, upraveno";
+"source_lanuk" = "Hodinové srážkoměry v Severním Porýní-Vestfálsku, neověřená data · Datenlizenz Deutschland Zero 2.0";
 "source_blitzortung" = "Blesky · CC BY-SA 4.0, upraveno";
 "source_eumetsat" = "Oblačnost z družice · Obsahuje upravená data EUMETSAT Meteosat, zpracovaná KNMI (MTG-CPP) · CC BY 4.0";
 "source_noaa_goes" = "Oblačnost z družice · Spojené státy (GOES-19) · volné dílo; zpracoval meteocool, takže nejde o původní data NOAA";

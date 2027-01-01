@@ -186,6 +186,7 @@
 "source_noaa_mrms" = "Radar USA og det sydlige Canada: komposit, søjlemaksimum, ekkotoppe, VIL og 3D-volumener · offentligt domæne; bearbejdet af meteocool og derfor ikke NOAA’s originale data";
 "source_environment_canada" = "Radar det sydlige Canada, i MRMS-mosaikken · Canadian radar data was provided courtesy of Environment Canada";
 "source_stations" = "Vejrstationer uden for Tyskland, fra EUMETNET og dets medlemmers vejrtjenester · CC BY 4.0, bearbejdet";
+"source_lanuk" = "Nedbørsmålere time for time i Nordrhein-Westfalen, rådata · Datenlizenz Deutschland Zero 2.0";
 "source_blitzortung" = "Lyn · CC BY-SA 4.0, bearbejdet";
 "source_eumetsat" = "Satellitskyer · Indeholder bearbejdede Meteosat-data fra EUMETSAT, behandlet af KNMI (MTG-CPP) · CC BY 4.0";
 "source_noaa_goes" = "Satellitskyer · USA (GOES-19) · offentligt domæne; bearbejdet af meteocool og derfor ikke NOAA’s originale data";

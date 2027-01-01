@@ -125,6 +125,8 @@ struct NativeMapStationsCheck {
             precondition(R.credit(one) == "stations.sheet.source")
             one.source = "esoh"
             precondition(R.credit(one) == "stations.sheet.sourceEumetnet")
+            one.source = "lanuk"
+            precondition(R.credit(one) == "stations.sheet.sourceLanuk")
         }
         test("a station that reports by the hour has its hour's gust for a barb, from where its wind blows") {
             let byTheHour = station(["gust_1h_m_s": 12, "wind_direction_deg": 250])

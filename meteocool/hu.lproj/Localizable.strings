@@ -187,6 +187,7 @@
 "source_noaa_mrms" = "Az Egyesült Államok és Dél-Kanada radarja: kompozit, oszlopmaximum, echótetők, VIL és 3D-s térfogati adatok · public domain; a meteocool feldolgozta, tehát nem a NOAA eredeti adatai";
 "source_environment_canada" = "Dél-Kanada radarja, az MRMS-mozaikon belül · A kanadai radaradatokat az Environment Canada bocsátotta rendelkezésre";
 "source_stations" = "Időjárás-állomások Németországon kívül, az EUMETNET-től és tagszolgálataitól · CC BY 4.0, módosítva";
+"source_lanuk" = "Óránkénti csapadékmérők Észak-Rajna-Vesztfáliában, ellenőrizetlen adatok · Datenlizenz Deutschland Zero 2.0";
 "source_blitzortung" = "Villámok · CC BY-SA 4.0, módosítva";
 "source_eumetsat" = "Műholdas felhők · Módosított EUMETSAT Meteosat-adatokat tartalmaz, feldolgozta a KNMI (MTG-CPP) · CC BY 4.0";
 "source_noaa_goes" = "Műholdas felhők · Egyesült Államok (GOES-19) · public domain; a meteocool feldolgozta, tehát nem a NOAA eredeti adatai";

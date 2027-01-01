@@ -187,6 +187,7 @@
 "source_noaa_mrms" = "Radar Statele Unite și sudul Canadei: compozit, maxim pe coloană, vârfurile ecourilor, VIL și volume 3D · public domain; prelucrat de meteocool, deci nu sunt datele originale NOAA";
 "source_environment_canada" = "Radar sudul Canadei, în cadrul mozaicului MRMS · Datele radar canadiene au fost puse la dispoziție prin amabilitatea Environment Canada";
 "source_stations" = "Stații meteo din afara Germaniei, de la EUMETNET și serviciile meteorologice membre · CC BY 4.0, modificat";
+"source_lanuk" = "Pluviometre orare din Renania de Nord-Westfalia, date brute · Datenlizenz Deutschland Zero 2.0";
 "source_blitzortung" = "Fulgere · CC BY-SA 4.0, modificat";
 "source_eumetsat" = "Nori din satelit · Conține date EUMETSAT Meteosat modificate, prelucrate de KNMI (MTG-CPP) · CC BY 4.0";
 "source_noaa_goes" = "Nori din satelit · Statele Unite (GOES-19) · public domain; prelucrat de meteocool, deci nu sunt datele originale NOAA";

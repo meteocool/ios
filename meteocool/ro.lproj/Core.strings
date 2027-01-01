@@ -1080,6 +1080,7 @@
 "stations.sheet.silent_since" = "Ultima măsurătoare: {time}.";
 "stations.sheet.source" = "Date: Deutscher Wetterdienst (CC BY 4.0)";
 "stations.sheet.sourceEumetnet" = "Date: EUMETNET (CC BY 4.0)";
+"stations.sheet.sourceLanuk" = "Date: LANUK NRW (dl-de/zero-2-0)";
 "stations.toast.station_gone" = "Această stație nu a mai transmis date în ultima vreme.";
 "stations.toggle" = "Arată stațiile meteo";
 "status.all_arriving" = "Toate datele de pe această hartă sosesc.";

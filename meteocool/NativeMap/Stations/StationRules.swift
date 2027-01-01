@@ -151,10 +151,15 @@ enum StationRules {
         return Locale(identifier: language).localizedString(forRegionCode: code.uppercased()) ?? code
     }
 
-    /// The text that credits a station's values: Germany's weather service
-    /// for its own, Europe's services together for the rest.
+    /// The text that credits a station's values.
     static func credit(_ station: ObservedStation) -> String {
-        station.source == "esoh" ? "stations.sheet.sourceEumetnet" : "stations.sheet.source"
+        switch station.source {
+        // Europe's services together.
+        case "esoh": "stations.sheet.sourceEumetnet"
+        // North Rhine-Westphalia's environment agency, for the rain gauges it runs itself.
+        case "lanuk": "stations.sheet.sourceLanuk"
+        default: "stations.sheet.source"
+        }
     }
 
     /// The number a station shows for a choice drawn as one, or nil.

@@ -1080,6 +1080,7 @@
 "stations.sheet.silent_since" = "Zadnje mjerenje: {time}.";
 "stations.sheet.source" = "Podaci: Deutscher Wetterdienst (CC BY 4.0)";
 "stations.sheet.sourceEumetnet" = "Podaci: EUMETNET (CC BY 4.0)";
+"stations.sheet.sourceLanuk" = "Podaci: LANUK NRW (dl-de/zero-2-0)";
 "stations.toast.station_gone" = "Ta postaja u posljednje vrijeme nije javila podatke.";
 "stations.toggle" = "Prikaži meteorološke postaje";
 "status.all_arriving" = "Sve na ovoj karti stiže.";

@@ -186,6 +186,7 @@
 "source_noaa_mrms" = "Radar Ameerika Ühendriigid ja Lõuna-Kanada: liitpilt, sambamaksimum, kajade ülapiirid, VIL ja 3D-mahud · avalik omand; meteocooli töödeldud, seega mitte NOAA algandmed";
 "source_environment_canada" = "Radar Lõuna-Kanada, MRMS-mosaiigis · Canadian radar data was provided courtesy of Environment Canada";
 "source_stations" = "Ilmajaamad väljaspool Saksamaad, EUMETNETilt ja selle liikmesriikide ilmateenistustelt · CC BY 4.0, muudetud";
+"source_lanuk" = "Tunnised sademõõturid Nordrhein-Westfalenis, kontrollimata andmed · Datenlizenz Deutschland Zero 2.0";
 "source_blitzortung" = "Välk · CC BY-SA 4.0, muudetud";
 "source_eumetsat" = "Satelliidipilved · Sisaldab muudetud EUMETSATi Meteosati andmeid, töödelnud KNMI (MTG-CPP) · CC BY 4.0";
 "source_noaa_goes" = "Satelliidipilved · Ameerika Ühendriigid (GOES-19) · avalik omand; meteocooli töödeldud, seega mitte NOAA algandmed";

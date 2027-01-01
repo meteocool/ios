@@ -187,6 +187,7 @@
 "source_noaa_mrms" = "Veðursjár í Bandaríkjunum og suðurhluta Kanada: samsett mynd, súluhámark, endurvarpstoppar, VIL og þrívíddargögn · public domain; meteocool hefur unnið úr þeim, svo þetta eru ekki upprunaleg gögn NOAA";
 "source_environment_canada" = "Veðursjár í suðurhluta Kanada, í samsettri mynd MRMS · Kanadísku veðursjárgögnin eru birt með góðfúslegu leyfi Environment Canada";
 "source_stations" = "Veðurstöðvar utan Þýskalands, frá EUMETNET og aðildarveðurstofum þess · CC BY 4.0, breytt";
+"source_lanuk" = "Úrkomumælar í Norðurrín-Vestfalíu, klukkustund fyrir klukkustund, óyfirfarin gögn · Datenlizenz Deutschland Zero 2.0";
 "source_blitzortung" = "Eldingar · CC BY-SA 4.0, breytt";
 "source_eumetsat" = "Ský frá gervitungli · Inniheldur breytt Meteosat-gögn frá EUMETSAT, unnin af KNMI (MTG-CPP) · CC BY 4.0";
 "source_noaa_goes" = "Ský frá gervitungli · Bandaríkin (GOES-19) · public domain; meteocool hefur unnið úr þeim, svo þetta eru ekki upprunaleg gögn NOAA";

@@ -186,6 +186,7 @@
 "source_noaa_mrms" = "JAV ir pietų Kanados radaras: kompozitas, stulpelio maksimumas, aido viršūnės, VIL ir 3D tūriai · viešasis domenas; apdoroti meteocool, todėl tai nėra NOAA originalūs duomenys";
 "source_environment_canada" = "Pietų Kanados radarai, MRMS mozaikoje · Canadian radar data was provided courtesy of Environment Canada";
 "source_stations" = "Meteorologijos stotys už Vokietijos ribų, iš EUMETNET ir jos narių meteorologijos tarnybų · CC BY 4.0, su pakeitimais";
+"source_lanuk" = "Valandiniai kritulių matuokliai Šiaurės Reine-Vestfalijoje, nepatikrinti duomenys · Datenlizenz Deutschland Zero 2.0";
 "source_blitzortung" = "Žaibai · CC BY-SA 4.0, su pakeitimais";
 "source_eumetsat" = "Palydoviniai debesys · Yra pakeistų EUMETSAT „Meteosat“ duomenų, apdorojo KNMI (MTG-CPP) · CC BY 4.0";
 "source_noaa_goes" = "Palydoviniai debesys · JAV (GOES-19) · viešasis domenas; apdoroti meteocool, todėl tai nėra NOAA originalūs duomenys";

@@ -187,6 +187,7 @@
 "source_noaa_mrms" = "Radar USA och södra Kanada: komposit, kolumnmax, ekotoppar, VIL och 3D-volymer · allmän egendom; bearbetad av meteocool och därför inte NOAA:s originaldata";
 "source_environment_canada" = "Radar södra Kanada, i MRMS-mosaiken · Canadian radar data was provided courtesy of Environment Canada";
 "source_stations" = "Väderstationer utanför Tyskland, från EUMETNET och dess medlemmars vädertjänster · CC BY 4.0, bearbetad";
+"source_lanuk" = "Regnmätare timme för timme i Nordrhein-Westfalen, rådata · Datenlizenz Deutschland Zero 2.0";
 "source_blitzortung" = "Blixtar · CC BY-SA 4.0, bearbetad";
 "source_eumetsat" = "Satellitmoln · Innehåller bearbetade Meteosat-data från EUMETSAT, behandlade av KNMI (MTG-CPP) · CC BY 4.0";
 "source_noaa_goes" = "Satellitmoln · USA (GOES-19) · allmän egendom; bearbetad av meteocool och därför inte NOAA:s originaldata";
