@@ -1,7 +1,8 @@
 @main
 enum AlertLanguageCheck {
     static func main() {
-        for language in ["de", "en", "nl", "lt", "et", "hr", "da", "fi", "sv", "nb", "fr", "it", "pl", "cs", "sk"] {
+        for language in ["de", "en", "nl", "lt", "et", "hr", "da", "fi", "sv", "nb", "fr", "it", "pl", "cs", "sk",
+                         "es", "hu", "ro", "is"] {
             precondition(AlertLanguage.code(for: language) == language, "\(language) is worded by the backend")
         }
         precondition(AlertLanguage.code(for: "de-AT") == "de")

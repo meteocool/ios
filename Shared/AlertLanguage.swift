@@ -11,7 +11,7 @@ import Foundation
 enum AlertLanguage {
     /// What the backend words alerts in: ng's `wording.LANGUAGES`.
     static let worded: Set<String> = ["de", "en", "nl", "lt", "et", "hr", "da", "fi", "sv", "nb",
-                                      "fr", "it", "pl", "cs", "sk"]
+                                      "fr", "it", "pl", "cs", "sk", "es", "hu", "ro", "is"]
 
     /// The app's own language, so an alert reads like the app around it and
     /// follows the per-app language in Settings. The widget extension has
